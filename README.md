@@ -46,13 +46,13 @@ Ensure that you are in the correct directory (usually the root directory of the 
 
 or
 
-You can use the PyCharm IDE to develop or modify the code of MoilApp. Ensure that Step Number 2 above was successfully executed.
+You can use the PyCharm IDE to develop or modify the code of Video Conference Using Fisheye. Ensure that Step Number 2 above was successfully executed.
 
 - Open PyCharm IDE.
 - Choose "Open" from the main menu.
-- Navigate to the directory where you have cloned the MoilApp repository and select the root directory.
+- Navigate to the directory where you have cloned the Video Conference Using Fisheye repository and select the root directory.
 - Click "Open" to load the project into PyCharm.
 - Select the python interpreter based on the virtual environment you created.
 - Run the main.py
 
-Now, you can run the moilapp project. Once the program is running, you will see the view as shown in the figure below.
+Now, you can run the Video Conference Using Fisheye project. Once the program is running, you will see the view as shown in the figure below.
