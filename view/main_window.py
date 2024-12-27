@@ -1,18 +1,25 @@
 # -*- coding: utf-8 -*-
+import os
 from PySide6.QtCore import QCoreApplication, QMetaObject, Qt
-from PySide6.QtGui import QFont
+from PySide6.QtGui import QFont, QIcon
 from PySide6.QtWidgets import (
     QMainWindow, QPushButton, QVBoxLayout, QHBoxLayout, QLabel, QSpacerItem,
     QSizePolicy, QWidget, QStatusBar, QCheckBox
 )
 from PySide6.QtMultimediaWidgets import QVideoWidget
 from PySide6.QtMultimedia import QMediaPlayer
+from config import get_icon
+
+
 
 
 class Ui_MainWindow(object):
     def setupUi(self, MainWindow):
         MainWindow.setObjectName("MainWindow")
         MainWindow.resize(1980, 1080)
+        
+        # Set Window Icon
+        MainWindow.setWindowIcon(get_icon("logo"))
 
         # Central Widget
         self.centralwidget = QWidget(MainWindow)
@@ -72,8 +79,10 @@ class Ui_MainWindow(object):
         MainWindow.setCentralWidget(self.centralwidget)
         self.statusbar = QStatusBar(MainWindow)
         MainWindow.setStatusBar(self.statusbar)
+        
+        # koneksi
         self.retranslateUi(MainWindow)
         QMetaObject.connectSlotsByName(MainWindow)
 
     def retranslateUi(self, MainWindow):
-        MainWindow.setWindowTitle(QCoreApplication.translate("MainWindow", "MainWindow"))
+        MainWindow.setWindowTitle(QCoreApplication.translate("MainWindow", "Fisheye Video Conference System"))

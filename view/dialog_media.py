@@ -1,16 +1,22 @@
-from PySide6.QtWidgets import QDialog, QVBoxLayout, QLabel, QLineEdit, QPushButton, QHBoxLayout
+from PySide6.QtWidgets import (
+    QDialog, QVBoxLayout, QLabel, QLineEdit, QPushButton, QHBoxLayout, QGridLayout
+)
 from PySide6.QtGui import QFont
 from PySide6.QtCore import Qt
+from config import get_icon
 
 
 class MediaSourceDialog(QDialog):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setWindowTitle("Select Camera")
+        self.setWindowIcon(get_icon("open"))
         self.setFixedSize(400, 300)
 
         # Main Layout
         self.main_layout = QVBoxLayout(self)
+        self.main_layout.setContentsMargins(20, 20, 20, 20)
+        self.main_layout.setSpacing(15)
 
         # Title
         title_label = QLabel("Camera Configuration")
@@ -18,44 +24,58 @@ class MediaSourceDialog(QDialog):
         title_label.setAlignment(Qt.AlignCenter)
         self.main_layout.addWidget(title_label)
 
+        # Input Fields Layout
+        input_layout = QGridLayout()
+        input_layout.setHorizontalSpacing(10)
+        input_layout.setVerticalSpacing(15)
+
         # Camera Parameter Field
-        param_layout = QHBoxLayout()
         param_label = QLabel("Camera Parameter:")
-        param_label.setAlignment(Qt.AlignLeft | Qt.AlignVCenter)
+        param_label.setFont(QFont("Poppins", 10))
+        param_label.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
         self.param_input = QLineEdit(self)
         self.param_input.setPlaceholderText("Enter camera parameter")
-        param_layout.addWidget(param_label)
-        param_layout.addWidget(self.param_input)
-        self.main_layout.addLayout(param_layout)
+        input_layout.addWidget(param_label, 0, 0)
+        input_layout.addWidget(self.param_input, 0, 1)
 
         # Camera Token Field
-        token_layout = QHBoxLayout()
         token_label = QLabel("Camera Token:")
-        token_label.setAlignment(Qt.AlignLeft | Qt.AlignVCenter)
+        token_label.setFont(QFont("Poppins", 10))
+        token_label.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
         self.token_input = QLineEdit(self)
         self.token_input.setPlaceholderText("Enter camera token here")
-        token_layout.addWidget(token_label)
-        token_layout.addWidget(self.token_input)
-        self.main_layout.addLayout(token_layout)
+        input_layout.addWidget(token_label, 1, 0)
+        input_layout.addWidget(self.token_input, 1, 1)
 
         # Device Field
-        device_layout = QHBoxLayout()
         device_label = QLabel("Device:")
-        device_label.setAlignment(Qt.AlignLeft | Qt.AlignVCenter)
+        device_label.setFont(QFont("Poppins", 10))
+        device_label.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
         self.device_input = QLineEdit(self)
         self.device_input.setPlaceholderText("Enter device name")
-        device_layout.addWidget(device_label)
-        device_layout.addWidget(self.device_input)
-        self.main_layout.addLayout(device_layout)
+        input_layout.addWidget(device_label, 2, 0)
+        input_layout.addWidget(self.device_input, 2, 1)
 
-        # Buttons
+        # Add Grid Layout to Main Layout
+        self.main_layout.addLayout(input_layout)
+
+        # Buttons Layout
         button_layout = QHBoxLayout()
+        button_layout.setSpacing(10)
+        button_layout.setAlignment(Qt.AlignRight)
+
         self.ok_button = QPushButton("OK")
+        # self.ok_button.setIcon(get_icon("open"))
+        self.ok_button.setFixedWidth(80)
         self.ok_button.clicked.connect(self.accept)
+
         self.cancel_button = QPushButton("Cancel")
+        self.cancel_button.setFixedWidth(80)
         self.cancel_button.clicked.connect(self.reject)
+
         button_layout.addWidget(self.ok_button)
         button_layout.addWidget(self.cancel_button)
+
         self.main_layout.addLayout(button_layout)
 
     def get_values(self):

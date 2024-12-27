@@ -19,6 +19,12 @@ class MainController:
         
     def __init__(self, parent):
         self.parent = parent
+        
+    def on_mirror_button_clicked(self):
+        print("Mirror button clicked")
+        
+    def on_start_button_clicked(self):
+        print("Start button clicked")
 
     def select_file(self):
         # Membuka dialog untuk memilih file

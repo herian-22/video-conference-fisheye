@@ -4,6 +4,7 @@ from view.dialog_media import MediaSourceDialog
 from view.dialog_config import ConfigDialog
 from controller.config_controller import ConfigController
 from controller.media_controller import MediaController
+from controller.main_controller import MainController
 
 
 class MainWindow(QMainWindow):
@@ -11,6 +12,7 @@ class MainWindow(QMainWindow):
         super().__init__()
         self.ui = Ui_MainWindow()
         self.ui.setupUi(self)
+        self.controller = MainController(self)
 
         # Initialize controllers
         self.config_controller = ConfigController()
@@ -22,6 +24,10 @@ class MainWindow(QMainWindow):
 
         # Connect Open Button
         self.ui.pushButton.clicked.connect(self.open_camera_dialog)
+        
+        # Other Buttons
+        self.ui.pushButton_2.clicked.connect(self.controller.mirror_action)
+        self.ui.pushButton_3.clicked.connect(self.controller.start_action)
 
     def open_camera_dialog(self):
         try:
