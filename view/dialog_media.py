@@ -1,140 +1,67 @@
-from PySide6.QtWidgets import (
-    QDialog, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit, QComboBox, QPushButton, QWidget
-)
-from PySide6.QtCore import Qt
+from PySide6.QtWidgets import QDialog, QVBoxLayout, QLabel, QLineEdit, QPushButton, QHBoxLayout
 from PySide6.QtGui import QFont
+from PySide6.QtCore import Qt
 
-
-from PySide6.QtWidgets import QFileDialog
 
 class MediaSourceDialog(QDialog):
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.setWindowTitle("Select Media Source")
-        self.setFixedSize(600, 300)
-
-        # Tambahkan atribut untuk menyimpan path file yang dipilih
-        self.selected_file_path = None
+        self.setWindowTitle("Select Camera")
+        self.setFixedSize(400, 300)
 
         # Main Layout
-        self.main_layout = QVBoxLayout()
+        self.main_layout = QVBoxLayout(self)
 
         # Title
-        title_label = QLabel("SELECT MEDIA SOURCE")
-        title_font = QFont("Poppins", 16, QFont.Bold)
-        title_label.setFont(title_font)
+        title_label = QLabel("Camera Configuration")
+        title_label.setFont(QFont("Poppins", 14, QFont.Bold))
         title_label.setAlignment(Qt.AlignCenter)
         self.main_layout.addWidget(title_label)
 
-        # Source Selection
-        source_layout = QHBoxLayout()
-        source_label = QLabel("Source")
-        self.source_combo = QComboBox()
-        self.source_combo.addItems(["Camera", "Media"])
-        self.source_combo.currentIndexChanged.connect(self.update_layout)
-        source_layout.addWidget(source_label)
-        source_layout.addWidget(self.source_combo)
+        # Camera Parameter Field
+        param_layout = QHBoxLayout()
+        param_label = QLabel("Camera Parameter:")
+        param_label.setAlignment(Qt.AlignLeft | Qt.AlignVCenter)
+        self.param_input = QLineEdit(self)
+        self.param_input.setPlaceholderText("Enter camera parameter")
+        param_layout.addWidget(param_label)
+        param_layout.addWidget(self.param_input)
+        self.main_layout.addLayout(param_layout)
 
-        # Forms for Camera and Media
-        self.camera_form = self.create_camera_form()
-        self.media_form = self.create_media_form()
+        # Camera Token Field
+        token_layout = QHBoxLayout()
+        token_label = QLabel("Camera Token:")
+        token_label.setAlignment(Qt.AlignLeft | Qt.AlignVCenter)
+        self.token_input = QLineEdit(self)
+        self.token_input.setPlaceholderText("Enter camera token here")
+        token_layout.addWidget(token_label)
+        token_layout.addWidget(self.token_input)
+        self.main_layout.addLayout(token_layout)
 
-        # Add forms to the main layout
-        self.main_layout.addLayout(source_layout)
-        self.main_layout.addWidget(self.camera_form)
-        self.main_layout.addWidget(self.media_form)
+        # Device Field
+        device_layout = QHBoxLayout()
+        device_label = QLabel("Device:")
+        device_label.setAlignment(Qt.AlignLeft | Qt.AlignVCenter)
+        self.device_input = QLineEdit(self)
+        self.device_input.setPlaceholderText("Enter device name")
+        device_layout.addWidget(device_label)
+        device_layout.addWidget(self.device_input)
+        self.main_layout.addLayout(device_layout)
 
         # Buttons
         button_layout = QHBoxLayout()
+        self.ok_button = QPushButton("OK")
+        self.ok_button.clicked.connect(self.accept)
         self.cancel_button = QPushButton("Cancel")
-        self.ok_button = QPushButton("Ok")
-        self.ok_button.clicked.connect(self.accept)  # Tombol Ok akan menerima dialog
-        self.cancel_button.clicked.connect(self.reject)  # Tombol Cancel menutup dialog
-        button_layout.addWidget(self.cancel_button)
+        self.cancel_button.clicked.connect(self.reject)
         button_layout.addWidget(self.ok_button)
+        button_layout.addWidget(self.cancel_button)
         self.main_layout.addLayout(button_layout)
 
-        # Set Main Layout
-        self.setLayout(self.main_layout)
-
-        # Initialize Layout
-        self.update_layout()
-
-    def create_camera_form(self):
-        """Create the form for Camera."""
-        form_widget = QVBoxLayout()
-
-        # ID Input
-        id_layout = QHBoxLayout()
-        id_label = QLabel("Id")
-        id_input = QLineEdit()
-        id_layout.addWidget(id_label)
-        id_layout.addWidget(id_input)
-        form_widget.addLayout(id_layout)
-
-        # Parameter Selection
-        parameter_layout = QHBoxLayout()
-        parameter_label = QLabel("Select Parameter")
-        parameter_combo = QComboBox()
-        parameter_combo.addItems(["Default", "Custom"])
-        self.config_button_camera = QPushButton("Config")  # Definisikan tombol untuk Camera
-        parameter_layout.addWidget(parameter_label)
-        parameter_layout.addWidget(parameter_combo)
-        parameter_layout.addWidget(self.config_button_camera)
-        form_widget.addLayout(parameter_layout)
-
-        container = QWidget()
-        container.setLayout(form_widget)
-        return container
-
-    def create_media_form(self):
-        """Create the form for Media."""
-        form_widget = QVBoxLayout()
-
-        # Media Path Input
-        media_path_layout = QHBoxLayout()
-        media_label = QLabel("Media Path")
-        self.media_input = QLineEdit()  # Media Input untuk path file
-        self.select_file_button = QPushButton("Select File")
-        self.select_file_button.clicked.connect(self.select_file)
-        media_path_layout.addWidget(media_label)
-        media_path_layout.addWidget(self.media_input)
-        media_path_layout.addWidget(self.select_file_button)
-        form_widget.addLayout(media_path_layout)
-
-        # Parameter Selection
-        parameter_layout = QHBoxLayout()
-        parameter_label = QLabel("Select Parameter")
-        parameter_combo = QComboBox()
-        parameter_combo.addItems(["Default", "Custom"])
-        self.config_button_media = QPushButton("Config")  # Definisikan tombol untuk Media
-        parameter_layout.addWidget(parameter_label)
-        parameter_layout.addWidget(parameter_combo)
-        parameter_layout.addWidget(self.config_button_media)
-        form_widget.addLayout(parameter_layout)
-
-        container = QWidget()
-        container.setLayout(form_widget)
-        return container
-
-    def select_file(self):
-        """Handle file selection."""
-        file_dialog = QFileDialog(self)
-        file_dialog.setFileMode(QFileDialog.ExistingFile)
-        file_dialog.setNameFilter("Media Files (*.mp4 *.avi *.mkv *.png *.jpg);;All Files (*)")
-        if file_dialog.exec():
-            self.selected_file_path = file_dialog.selectedFiles()[0]
-            self.media_input.setText(self.selected_file_path)
-
-    def get_selected_file_path(self):
-        """Return the selected file path."""
-        return self.selected_file_path
-
-    def update_layout(self):
-        """Show/Hide forms based on the selected source."""
-        if self.source_combo.currentText() == "Camera":
-            self.camera_form.setVisible(True)
-            self.media_form.setVisible(False)
-        elif self.source_combo.currentText() == "Media":
-            self.camera_form.setVisible(False)
-            self.media_form.setVisible(True)
+    def get_values(self):
+        """Return the entered values as a dictionary."""
+        return {
+            "camera_parameter": self.param_input.text().strip(),
+            "camera_token": self.token_input.text().strip(),
+            "device": self.device_input.text().strip()
+        }
