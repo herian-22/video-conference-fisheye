@@ -1,5 +1,5 @@
 from PySide6.QtWidgets import (
-    QDialog, QVBoxLayout, QLabel, QLineEdit, QPushButton, QHBoxLayout, QGridLayout
+    QDialog, QVBoxLayout, QLabel, QLineEdit, QPushButton, QHBoxLayout, QGridLayout, QComboBox
 )
 from PySide6.QtGui import QFont
 from PySide6.QtCore import Qt
@@ -29,30 +29,35 @@ class MediaSourceDialog(QDialog):
         input_layout.setHorizontalSpacing(10)
         input_layout.setVerticalSpacing(15)
 
-        # Camera Parameter Field
+        # Camera Parameter Field (Dropdown)
         param_label = QLabel("Camera Parameter:")
         param_label.setFont(QFont("Poppins", 10))
         param_label.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
-        self.param_input = QLineEdit(self)
-        self.param_input.setPlaceholderText("Enter camera parameter")
+        self.param_input = QComboBox(self)
+        self.param_input.addItems([str(i) for i in range(1, 11)])  # Default "1", options "2" to "10"
         input_layout.addWidget(param_label, 0, 0)
         input_layout.addWidget(self.param_input, 0, 1)
 
-        # Camera Token Field
+        # Camera Token Field with Reset Button
         token_label = QLabel("Camera Token:")
         token_label.setFont(QFont("Poppins", 10))
         token_label.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
         self.token_input = QLineEdit(self)
         self.token_input.setPlaceholderText("Enter camera token here")
+        reset_button = QPushButton("Reset", self)
+        # reset_button.clicked.connect(self.reset_token_field)
+        token_layout = QHBoxLayout()
+        token_layout.addWidget(self.token_input)
+        token_layout.addWidget(reset_button)
         input_layout.addWidget(token_label, 1, 0)
-        input_layout.addWidget(self.token_input, 1, 1)
+        input_layout.addLayout(token_layout, 1, 1)
 
-        # Device Field
+        # Device Field (Dropdown)
         device_label = QLabel("Device:")
         device_label.setFont(QFont("Poppins", 10))
         device_label.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
-        self.device_input = QLineEdit(self)
-        self.device_input.setPlaceholderText("Enter device name")
+        self.device_input = QComboBox(self)
+        self.device_input.addItems([str(i) for i in range(1, 11)])  # Default "1", options "2" to "10"
         input_layout.addWidget(device_label, 2, 0)
         input_layout.addWidget(self.device_input, 2, 1)
 
