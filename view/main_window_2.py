@@ -1,61 +1,65 @@
 from PySide6.QtWidgets import (
-    QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, QPushButton, QLabel, QStackedWidget, QListWidget, QRadioButton, QCheckBox, QLineEdit
+    QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, QPushButton, QLabel, QStackedWidget, QListWidget,
+    QRadioButton, QCheckBox
 )
 from PySide6.QtCore import Qt
-import sys
+from config import get_icon
+from view.dialog_media import MediaSourceDialog
 
 
-class KandaoMeetingUI(QMainWindow):
-    def __init__(self):
-        super().__init__()
-        self.setWindowTitle("Video conference")
-        self.setGeometry(100, 100, 1440, 768)
+class Ui_MainWindow2(QMainWindow):
+    def setupUi(self, MainWindow):
+        MainWindow.setObjectName("MainWindow")
+        MainWindow.resize(1440, 768)
+        MainWindow.setWindowIcon(get_icon("logo"))
+        MainWindow.setWindowTitle("Fisheye Video Conference System")
 
         # Central Widget
         central_widget = QWidget()
-        self.setCentralWidget(central_widget)
+        MainWindow.setCentralWidget(central_widget)
         main_layout = QVBoxLayout(central_widget)
 
-        # Top Layout (Sidebar + Device List + Main Area)
+        # Top Layout
         top_layout = QHBoxLayout()
         main_layout.addLayout(top_layout)
 
         # Sidebar
         self.sidebar = QWidget()
         self.sidebar.setFixedWidth(200)
-        self.sidebar.setStyleSheet("background-color: #2E3B4E; z-index: 10;")
+        self.sidebar.setStyleSheet("background-color: #2E3B4E;")
         sidebar_layout = QVBoxLayout(self.sidebar)
-        sidebar_layout.setContentsMargins(10, 10, 10, 50)  # Tambahkan margin bawah
-        sidebar_layout.setSpacing(10)
 
-        # Sidebar Buttons
+        self.toggle_button = QPushButton("Hide Panel")
+        self.toggle_button.setStyleSheet("color: white; background: none; font-size: 14px;")
+        self.toggle_button.clicked.connect(self.toggle_device_list)
+        sidebar_layout.addWidget(self.toggle_button)
+
         self.device_button = QPushButton("Device")
-        self.device_button.setStyleSheet("color: white; font-size: 16px; background: none;")
+        self.device_button.setStyleSheet("color: white; background: none; font-size: 14px;")
         self.device_button.clicked.connect(lambda: self.switch_page(0))
         sidebar_layout.addWidget(self.device_button)
 
         self.projection_button = QPushButton("Projection")
-        self.projection_button.setStyleSheet("color: white; font-size: 16px; background: none;")
+        self.projection_button.setStyleSheet("color: white; background: none; font-size: 14px;")
         self.projection_button.clicked.connect(lambda: self.switch_page(1))
         sidebar_layout.addWidget(self.projection_button)
 
         self.settings_button = QPushButton("Settings")
-        self.settings_button.setStyleSheet("color: white; font-size: 16px; background: none;")
+        self.settings_button.setStyleSheet("color: white; background: none; font-size: 14px;")
         self.settings_button.clicked.connect(lambda: self.switch_page(2))
         sidebar_layout.addWidget(self.settings_button)
 
-        sidebar_layout.addStretch()  # Tambahkan stretch untuk mendorong tombol ke atas
+        sidebar_layout.addStretch()
         self.sidebar.setLayout(sidebar_layout)
         top_layout.addWidget(self.sidebar)
 
-        # Device List Area with Pages
+        # Device List Area
         self.device_list_pages = QStackedWidget()
-        self.device_list_pages.setFixedWidth(300)
+        self.device_list_pages.setStyleSheet("background-color: #1F2A3C;")
         top_layout.addWidget(self.device_list_pages)
 
         # Page 1: Device List
         self.page_device_list = QWidget()
-        self.page_device_list.setStyleSheet("background-color: #1F2A3C;")
         device_list_layout = QVBoxLayout(self.page_device_list)
         device_list_layout.setContentsMargins(10, 10, 10, 10)
 
@@ -77,9 +81,8 @@ class KandaoMeetingUI(QMainWindow):
         self.page_device_list.setLayout(device_list_layout)
         self.device_list_pages.addWidget(self.page_device_list)
 
-        # Page 2: Projection (Placeholder)
+        # Page 2: Projection
         self.page_projection = QWidget()
-        self.page_projection.setStyleSheet("background-color: #123456;")
         projection_layout = QVBoxLayout(self.page_projection)
         projection_layout.setContentsMargins(10, 10, 10, 10)
 
@@ -96,11 +99,9 @@ class KandaoMeetingUI(QMainWindow):
 
         # Page 3: Settings
         self.page_settings = QWidget()
-        self.page_settings.setStyleSheet("background-color: #2E3B4E;")
         settings_layout = QVBoxLayout(self.page_settings)
         settings_layout.setContentsMargins(10, 10, 10, 10)
 
-        # Resolution Section
         resolution_label = QLabel("Resolution")
         resolution_label.setStyleSheet("color: white; font-size: 16px;")
         settings_layout.addWidget(resolution_label)
@@ -113,16 +114,14 @@ class KandaoMeetingUI(QMainWindow):
         self.res_720p.setStyleSheet("color: white;")
         settings_layout.addWidget(self.res_720p)
 
-        # HDR Section
         hdr_checkbox = QCheckBox("HDR")
         hdr_checkbox.setStyleSheet("color: white;")
         settings_layout.addWidget(hdr_checkbox)
 
-        hdr_info = QLabel("This feature is hdr")
+        hdr_info = QLabel("This feature is HDR")
         hdr_info.setStyleSheet("color: gray; font-size: 12px;")
         settings_layout.addWidget(hdr_info)
 
-        # Video Save Location Section
         location_label = QLabel("Video Save Location")
         location_label.setStyleSheet("color: white; font-size: 16px;")
         settings_layout.addWidget(location_label)
@@ -137,7 +136,6 @@ class KandaoMeetingUI(QMainWindow):
         location_buttons.addWidget(open_button)
         settings_layout.addLayout(location_buttons)
 
-        # About Section
         about_label = QLabel("About")
         about_label.setStyleSheet("color: white; font-size: 16px;")
         settings_layout.addWidget(about_label)
@@ -153,7 +151,7 @@ class KandaoMeetingUI(QMainWindow):
         self.page_settings.setLayout(settings_layout)
         self.device_list_pages.addWidget(self.page_settings)
 
-        # Main Content Area (Static)
+        # Main Content Area
         self.main_area = QWidget()
         self.main_area.setStyleSheet("background-color: #1C1C1C;")
         main_area_layout = QVBoxLayout(self.main_area)
@@ -163,65 +161,77 @@ class KandaoMeetingUI(QMainWindow):
         main_label.setAlignment(Qt.AlignCenter)
         main_area_layout.addWidget(main_label)
 
-        # Add Device Button in Main Area
-        add_device_button = QPushButton("Add Device")
-        add_device_button.setStyleSheet(
+        self.add_device_button = QPushButton("Add Device")
+        self.add_device_button.setStyleSheet(
             "background-color: #00BFA5; color: white; font-size: 16px; padding: 10px; border-radius: 10px;"
         )
-        add_device_button.setFixedWidth(150)
-        main_area_layout.addWidget(add_device_button, alignment=Qt.AlignCenter)
+        self.add_device_button.setFixedWidth(150)
+        self.add_device_button.clicked.connect(self.show_add_device_dialog) 
+        main_area_layout.addWidget(self.add_device_button, alignment=Qt.AlignCenter)
+
 
         top_layout.addWidget(self.main_area)
         top_layout.setStretchFactor(self.main_area, 1)
 
-        # Bottom Bar (Footer)
+        # Bottom Bar
         self.bottom_bar = QWidget()
         self.bottom_bar.setFixedHeight(50)
         self.bottom_bar.setStyleSheet("background-color: #2E3B4E;")
         bottom_bar_layout = QHBoxLayout(self.bottom_bar)
-        bottom_bar_layout.setContentsMargins(220, 0, 10, 0)  # Offset to avoid overlap with sidebar
+        bottom_bar_layout.setContentsMargins(220, 0, 10, 0)
 
-        # Add Buttons to Bottom Bar
-        self.remove_panorama_button = QPushButton("Remove Panorama")
-        self.remove_panorama_button.setStyleSheet("color: white; background: none;")
-        bottom_bar_layout.addWidget(self.remove_panorama_button)
+        remove_panorama_button = QPushButton("Remove Panorama")
+        remove_panorama_button.setStyleSheet("color: white; background: none;")
+        bottom_bar_layout.addWidget(remove_panorama_button)
 
-        self.gallery_view_button = QPushButton("Gallery View")
-        self.gallery_view_button.setStyleSheet("color: white; background: none;")
-        bottom_bar_layout.addWidget(self.gallery_view_button)
+        gallery_view_button = QPushButton("Gallery View")
+        gallery_view_button.setStyleSheet("color: white; background: none;")
+        bottom_bar_layout.addWidget(gallery_view_button)
 
-        self.speaker_view_button = QPushButton("Speaker View")
-        self.speaker_view_button.setStyleSheet("color: white; background: none;")
-        bottom_bar_layout.addWidget(self.speaker_view_button)
+        speaker_view_button = QPushButton("Speaker View")
+        speaker_view_button.setStyleSheet("color: white; background: none;")
+        bottom_bar_layout.addWidget(speaker_view_button)
 
         bottom_bar_layout.addStretch()
 
-        # Center Record Button
-        self.record_button = QPushButton("Record")
-        self.record_button.setStyleSheet(
+        record_button = QPushButton("Record")
+        record_button.setStyleSheet(
             "background-color: #00BFA5; color: white; font-size: 16px; padding: 10px; border-radius: 10px;"
         )
-        bottom_bar_layout.addWidget(self.record_button)
+        bottom_bar_layout.addWidget(record_button)
 
         bottom_bar_layout.addStretch()
 
-        self.ai_tracking_button = QPushButton("AI Tracking")
-        self.ai_tracking_button.setStyleSheet("color: white; background: none;")
-        bottom_bar_layout.addWidget(self.ai_tracking_button)
+        ai_tracking_button = QPushButton("AI Tracking")
+        ai_tracking_button.setStyleSheet("color: white; background: none;")
+        bottom_bar_layout.addWidget(ai_tracking_button)
 
-        self.lock_and_zoom_button = QPushButton("Lock and Zoom")
-        self.lock_and_zoom_button.setStyleSheet("color: white; background: none;")
-        bottom_bar_layout.addWidget(self.lock_and_zoom_button)
+        lock_and_zoom_button = QPushButton("Lock and Zoom")
+        lock_and_zoom_button.setStyleSheet("color: white; background: none;")
+        bottom_bar_layout.addWidget(lock_and_zoom_button)
 
         main_layout.addWidget(self.bottom_bar)
 
     def switch_page(self, index):
-        """Switch pages in the device list area."""
         self.device_list_pages.setCurrentIndex(index)
 
+    def toggle_device_list(self):
+        if self.device_list_pages.isVisible():
+            self.device_list_pages.hide()
+            self.toggle_button.setText("Show Panel")
+        else:
+            self.device_list_pages.show()
+            self.toggle_button.setText("Hide Panel")
+            
+    def show_add_device_dialog(self):
+        dialog = MediaSourceDialog(self)
+        if dialog.exec():  # Jika dialog ditutup dengan tombol OK
+            values = dialog.get_values()
+            # Lakukan sesuatu dengan nilai yang diambil dari dialog
+            print(f"Selected Values: {values}")
+            self.device_list.addItem(f"{values['device']} - {values['camera_token']}")
+        else:
+            print("Dialog cancelled")
 
-if __name__ == "__main__":
-    app = QApplication(sys.argv)
-    window = KandaoMeetingUI()
-    window.show()
-    sys.exit(app.exec())
+
+
