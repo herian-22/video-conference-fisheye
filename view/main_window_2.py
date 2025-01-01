@@ -73,11 +73,13 @@ class Ui_MainWindow2(QMainWindow):
         )
         device_list_layout.addWidget(self.device_list)
 
-        add_device_button = QPushButton("Add Devices")
-        add_device_button.setStyleSheet(
+        self.add_device_button = QPushButton("Add Device")
+        self.add_device_button.setStyleSheet(
             "background-color: #00BFA5; color: white; font-size: 16px; padding: 10px; border-radius: 10px;"
         )
-        device_list_layout.addWidget(add_device_button, alignment=Qt.AlignCenter)
+        self.add_device_button.setFixedWidth(150)
+        self.add_device_button.clicked.connect(self.show_add_device_dialog)
+        device_list_layout.addWidget(self.add_device_button, alignment=Qt.AlignCenter)
         self.page_device_list.setLayout(device_list_layout)
         self.device_list_pages.addWidget(self.page_device_list)
 
@@ -161,13 +163,13 @@ class Ui_MainWindow2(QMainWindow):
         main_label.setAlignment(Qt.AlignCenter)
         main_area_layout.addWidget(main_label)
 
-        self.add_device_button = QPushButton("Add Device")
-        self.add_device_button.setStyleSheet(
-            "background-color: #00BFA5; color: white; font-size: 16px; padding: 10px; border-radius: 10px;"
-        )
-        self.add_device_button.setFixedWidth(150)
-        self.add_device_button.clicked.connect(self.show_add_device_dialog) 
-        main_area_layout.addWidget(self.add_device_button, alignment=Qt.AlignCenter)
+        # self.add_device_button = QPushButton("Add Device")
+        # self.add_device_button.setStyleSheet(
+        #     "background-color: #00BFA5; color: white; font-size: 16px; padding: 10px; border-radius: 10px;"
+        # )
+        # self.add_device_button.setFixedWidth(150)
+        # self.add_device_button.clicked.connect(self.show_add_device_dialog)
+        # main_area_layout.addWidget(self.add_device_button, alignment=Qt.AlignCenter)
 
 
         top_layout.addWidget(self.main_area)
