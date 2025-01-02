@@ -175,13 +175,23 @@ class Ui_MainWindow2(QMainWindow):
         bottom_bar_layout = QHBoxLayout(self.bottom_bar)
         bottom_bar_layout.setContentsMargins(220, 0, 10, 0)
 
-        remove_panorama_button = QPushButton("Remove Panorama")
-        remove_panorama_button.setStyleSheet("color: white; background: none;")
-        bottom_bar_layout.addWidget(remove_panorama_button)
+        # Original View Button
+        original_button = QPushButton("Original View")
+        original_button.setStyleSheet("color: white; background: none;")
+        bottom_bar_layout.addWidget(original_button)
+        original_button.clicked.connect(lambda: self.set_view_mode(None))
 
+        # Panorama View Button
+        panorama_button = QPushButton("Panorama View")
+        panorama_button.setStyleSheet("color: white; background: none;")
+        bottom_bar_layout.addWidget(panorama_button)
+        panorama_button.clicked.connect(lambda: self.set_view_mode("panorama"))
+
+        # Gallery View Button
         gallery_view_button = QPushButton("Gallery View")
         gallery_view_button.setStyleSheet("color: white; background: none;")
         bottom_bar_layout.addWidget(gallery_view_button)
+        gallery_view_button.clicked.connect(lambda: self.set_view_mode("anypoint"))
 
         speaker_view_button = QPushButton("Speaker View")
         speaker_view_button.setStyleSheet("color: white; background: none;")
@@ -247,7 +257,7 @@ class Ui_MainWindow2(QMainWindow):
 
     def start_virtual_camera(self, camera_parameter, camera_token, device):
         """Start the virtual camera worker."""
-        self.worker = VirtualCameraWorker(camera_parameter, camera_token, device)
+        self.worker = VirtualCameraWorker(camera_parameter, camera_token, device, None)
         self.worker.frame_processed.connect(self.update_video_label)
         self.worker.error_signal.connect(self.handle_error)
         self.worker.start()
@@ -265,3 +275,16 @@ class Ui_MainWindow2(QMainWindow):
         if hasattr(self, 'worker') and self.worker.isRunning():
             self.worker.stop()
         event.accept()
+
+    def set_view_mode(self, view_mode):
+        """Set the view mode dynamically."""
+        if not hasattr(self, 'worker') or not self.worker.isRunning():
+            print("Worker is not running. Start the worker before changing the view mode.")
+            return
+
+        valid_modes = ["anypoint", "panorama", None]
+        if view_mode not in valid_modes:
+            print(f"Invalid view mode: {view_mode}. Valid modes are {valid_modes}.")
+            return
+
+        self.worker.set_view_mode(view_mode)
