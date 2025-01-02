@@ -1,3 +1,4 @@
+import cv2
 from PySide6.QtWidgets import (
     QDialog, QVBoxLayout, QLabel, QLineEdit, QPushButton, QHBoxLayout, QGridLayout, QComboBox
 )
@@ -34,7 +35,7 @@ class MediaSourceDialog(QDialog):
         param_label.setFont(QFont("Poppins", 10))
         param_label.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
         self.param_input = QComboBox(self)
-        self.param_input.addItems([str(i) for i in range(1, 11)])  # Default "1", options "2" to "10"
+        self.param_input.addItems([str(i) for i in range(0, 11)])  # Default "0", options "2" to "10"
         input_layout.addWidget(param_label, 0, 0)
         input_layout.addWidget(self.param_input, 0, 1)
 
@@ -57,7 +58,7 @@ class MediaSourceDialog(QDialog):
         device_label.setFont(QFont("Poppins", 10))
         device_label.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
         self.device_input = QComboBox(self)
-        self.device_input.addItems([str(i) for i in range(1, 11)])  # Default "1", options "2" to "10"
+        self.populate_device_dropdown()
         input_layout.addWidget(device_label, 2, 0)
         input_layout.addWidget(self.device_input, 2, 1)
 
@@ -86,7 +87,19 @@ class MediaSourceDialog(QDialog):
     def get_values(self):
         """Return the entered values as a dictionary."""
         return {
-            "camera_parameter": self.param_input.text().strip(),
+            "camera_parameter": self.param_input.currentText().strip(),
             "camera_token": self.token_input.text().strip(),
-            "device": self.device_input.text().strip()
+            "device": self.device_input.currentText().strip()
         }
+
+    def populate_device_dropdown(self):
+        """Detect available webcams and populate the dropdown."""
+        available_devices = []
+        for index in range(10):  # Check the first 10 devices
+            cap = cv2.VideoCapture(index)
+            if cap.isOpened():
+                available_devices.append(f"{index}")
+                cap.release()
+        if not available_devices:
+            available_devices.append("No Cameras Found")
+        self.device_input.addItems(available_devices)
