@@ -1,0 +1,30 @@
+class MediaDialogController:
+    def __init__(self, model):
+        self.model = model
+        self.model.initialize_firebase()        
+        self.selected_camera_parameter = None
+        self.selected_device_index = None
+
+    def handle_fetch_and_cache(self):
+        """Fetch and cache data using the model."""
+        data = self.model.fetch_data()
+        if data:
+            self.model.save_data_to_file(data)
+            print("Data fetched and cached successfully.")
+        else:
+            print("No data found or error occurred.")
+            
+    def get_available_cameras(self):
+        """Get the list of available cameras from the model."""
+        return self.model.available_cameras
+    
+    def get_camera_names(self):
+        """Get the list of camera names from the model."""
+        return self.model.get_camera_names()
+    
+    def set_selected_values(self, camera_parameter, device_index):
+        """Set selected values from dialog."""
+        self.selected_camera_parameter = camera_parameter
+        self.selected_device_index = device_index
+        print(f"Controller: Camera Parameter: {self.selected_camera_parameter}, Device Index: {self.selected_device_index}")
+    
