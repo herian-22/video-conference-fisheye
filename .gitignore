@@ -163,5 +163,5 @@ cython_debug/
 .codegpt
 
 # Ignore specific files
-models/camera_parameters.json
-models/token_params.txt
+#models/camera_parameters.json
+#models/token_params.txt

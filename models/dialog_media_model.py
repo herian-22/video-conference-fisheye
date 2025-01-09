@@ -12,11 +12,12 @@ class DialogMediaModel:
         self.firebase_credential_file = os.path.join(self.path_file, 'moil_key.json')
         self.token = None  # Token will now come directly from input, not from a file
         self.db = None
-        
+
         self.available_cameras = []  # To store detected cameras
         self.detect_cameras()  # Detect cameras during initialization
-        self.load_camera_parameters() 
-        
+        self.load_camera_parameters()
+        self.load_default_token()
+
     def initialize_firebase(self):
         """Initialize Firebase connection."""
         if not self.firebase_initialized:
@@ -46,7 +47,7 @@ class DialogMediaModel:
         except Exception as e:
             print(f"Error fetching data: {e}")
             return None
-        
+
     def detect_cameras(self):
         """Detect available cameras on the system."""
         print("Detecting available cameras...")
@@ -64,7 +65,6 @@ class DialogMediaModel:
                 cap.release()  # Release the camera even if not opened
         print(f"Available cameras: {self.available_cameras}")
 
-            
     def load_camera_parameters(self):
         """Load camera parameters from camera_parameters.json."""
         json_file = os.path.join(os.path.dirname(os.path.realpath(__file__)), "camera_parameters.json")
@@ -74,13 +74,13 @@ class DialogMediaModel:
                 with open(json_file, 'r') as file:
                     # Load JSON data
                     self.camera_parameters = json.load(file)
-                    
+
                     # Sort the parameters by keys in ascending order
                     self.camera_parameters = {
                         key: self.camera_parameters[key]
                         for key in sorted(self.camera_parameters.keys())
                     }
-                    
+
                     print(f"Camera parameters loaded and sorted: {list(self.camera_parameters.keys())}")
             except Exception as e:
                 print(f"Error loading camera parameters: {e}")
@@ -89,16 +89,39 @@ class DialogMediaModel:
             print("camera_parameters.json not found.")
             self.camera_parameters = {}
 
-
     def get_camera_names(self):
         """Get the list of camera names from parameters."""
         return list(self.camera_parameters.keys())
 
-    def save_data_to_file(self, data, filename="camera_parameters.json"):
-        """Save data to a JSON file."""
+    def save_data_to_file(self, data, filename):
+        """Save data to a file, format depends on the file extension."""
         try:
+            # Get Extension file
+            _, file_extension = os.path.splitext(filename)
+            file_extension = file_extension.lower().strip('.')
+
             with open(filename, 'w') as file:
-                json.dump(data, file, indent=4)
+                if file_extension == "json":
+                    # Save Data with JSON
+                    json.dump(data, file, indent=4)
+                else:
+                    # Save data with Text
+                    file.write(data)
             print(f"Data successfully saved to {filename}.")
         except Exception as e:
             print(f"Error saving data to file: {e}")
+
+    def load_default_token(self):
+        """Load default token from token_params.txt."""
+        token_file_path = os.path.join(self.path_file, 'token_params.txt')
+        if os.path.exists(token_file_path):
+            try:
+                with open(token_file_path, 'r') as file:
+                    self.token = file.read().strip()
+                    print(f"Default token loaded: {self.token}")
+            except Exception as e:
+                print(f"Error reading token file: {e}")
+                self.token = None
+        else:
+            print("Token file not found.")
+            self.token = None

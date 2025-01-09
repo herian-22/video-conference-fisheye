@@ -1,5 +1,7 @@
 import json
 
+from PySide6.QtWidgets import QMessageBox
+
 
 class MediaDialogController:
     def __init__(self, model):
@@ -18,11 +20,19 @@ class MediaDialogController:
             self.model.load_camera_parameters()
             print("Data fetched and cached successfully.")
         else:
+            # Show pop-up error message using QMessageBox
+            QMessageBox.critical(
+                None,
+                "Error",
+                "Camera Token Not Found",
+                QMessageBox.Ok
+            )
             print("No data found or error occurred.")
 
     def set_token(self, token):
         """Set the token in the model."""
         self.model.token = token  # Update the token in the model
+        self.model.save_data_to_file(token, "models/token_params.txt")
         print(f"Controller: Token set to {token}")
 
     def get_available_cameras(self):
