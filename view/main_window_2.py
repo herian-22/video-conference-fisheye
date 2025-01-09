@@ -1,7 +1,7 @@
 from PySide6.QtGui import QImage, QPixmap
 from PySide6.QtWidgets import (
     QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, QPushButton, QLabel, QStackedWidget, QListWidget,
-    QRadioButton, QCheckBox
+    QRadioButton, QCheckBox, QComboBox
 )
 from PySide6.QtCore import Qt, QMetaObject, QSize
 from config import get_icon
@@ -183,32 +183,32 @@ class Ui_MainWindow2(QMainWindow):
         bottom_bar_layout.setContentsMargins(10, 0, 10, 0)
 
         # Original View Button
-        original_button = QPushButton("DISCUSSION 1")
+        original_button = QPushButton(" DISCUSSION 1")
         original_button.setIcon(get_icon("discussion1"))
         original_button.setStyleSheet("background-color: #00BFA5; color: white; font-size: 12px; padding: 10px; border-radius: 10px;")
         bottom_bar_layout.addWidget(original_button)
         original_button.clicked.connect(lambda: self.set_view_mode(None))
 
         # Panorama View Button
-        panorama_button = QPushButton("DISSCUSSION2")
+        panorama_button = QPushButton(" DISCUSSION 2")
         panorama_button.setIcon(get_icon("discussion2"))
         panorama_button.setStyleSheet("background-color: #00BFA5; color: white; font-size: 12px; padding: 10px; border-radius: 10px;")
         bottom_bar_layout.addWidget(panorama_button)
         panorama_button.clicked.connect(lambda: self.set_view_mode("panorama"))
 
         # Gallery View Button
-        gallery_view_button = QPushButton("GLOBAL MODE")
+        gallery_view_button = QPushButton(" GLOBAL MODE")
         gallery_view_button.setIcon(get_icon("global"))
         gallery_view_button.setStyleSheet("background-color: #00BFA5; color: white; font-size: 12px; padding: 10px; border-radius: 10px;")
         bottom_bar_layout.addWidget(gallery_view_button)
         gallery_view_button.clicked.connect(lambda: self.set_view_mode("anypoint"))
 
-        speaker_view_button = QPushButton("PATROL MODE")
+        speaker_view_button = QPushButton(" PATROL MODE")
         speaker_view_button.setIcon(get_icon("patrol"))
         speaker_view_button.setStyleSheet("background-color: #00BFA5; color: white; font-size: 12px; padding: 10px; border-radius: 10px;")
         bottom_bar_layout.addWidget(speaker_view_button)
         
-        presentation_view_button = QPushButton("PRESENTATION")
+        presentation_view_button = QPushButton(" PRESENTATION")
         presentation_view_button.setIcon(get_icon("presentation"))  # Set ikon
         # presentation_view_button.setIconSize(QSize(32, 32))
         presentation_view_button.setStyleSheet("background-color: #00BFA5; color: white; font-size: 12px; padding: 10px; border-radius: 10px;")
@@ -216,13 +216,42 @@ class Ui_MainWindow2(QMainWindow):
 
         bottom_bar_layout.addStretch()
 
+        # Label and Dropdown for "Limit Person"
+        limit_layout = QHBoxLayout()
+
+        limit_label = QLabel("Limit Person:")
+        limit_label.setStyleSheet("color: white; font-size: 12px;")
+        limit_layout.addWidget(limit_label)
+
+        limit_dropdown = QComboBox()
+        limit_dropdown.setStyleSheet(
+            """
+            QComboBox {
+                color: white;
+                font-size: 12px;
+                padding: 5px;
+                border-radius: 5px;
+                border: 1px;
+                border-color: white;
+            }
+            QComboBox QAbstractItemView {
+                color: white;
+            }
+            """
+        )
+        limit_dropdown.addItems([str(i) for i in range(2, 9)])  # Add values 2-8
+        limit_dropdown.setFixedWidth(50)
+        limit_layout.addWidget(limit_dropdown)
+
+        bottom_bar_layout.addLayout(limit_layout)
+        
         # record_button = QPushButton("Record")
         # record_button.setStyleSheet(
         #     "background-color: #00BFA5; color: white; font-size: 16px; padding: 10px; border-radius: 10px;"
         # )
         # bottom_bar_layout.addWidget(record_button)
 
-        bottom_bar_layout.addStretch()
+        # bottom_bar_layout.addStretch()
 
         # ai_tracking_button = QPushButton("AI Tracking")
         # ai_tracking_button.setStyleSheet("color: white; background: none;")
