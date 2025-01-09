@@ -20,6 +20,11 @@ class MediaDialogController:
         else:
             print("No data found or error occurred.")
 
+    def set_token(self, token):
+        """Set the token in the model."""
+        self.model.token = token  # Update the token in the model
+        print(f"Controller: Token set to {token}")
+
     def get_available_cameras(self):
         """Get the list of available cameras from the model."""
         return self.model.available_cameras

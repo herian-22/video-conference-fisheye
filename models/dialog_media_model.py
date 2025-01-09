@@ -10,8 +10,7 @@ class DialogMediaModel:
         self.firebase_initialized = False
         self.path_file = os.path.dirname(os.path.realpath(__file__))
         self.firebase_credential_file = os.path.join(self.path_file, 'moil_key.json')
-        self.token_file = os.path.join(self.path_file, 'token_params.txt')
-        self.token = None
+        self.token = None  # Token will now come directly from input, not from a file
         self.db = None
         
         self.available_cameras = []  # To store detected cameras
@@ -30,23 +29,6 @@ class DialogMediaModel:
             except Exception as e:
                 print(f"Error initializing Firebase: {e}")
                 return
-
-        # Load default token
-        self.load_default_token()
-
-    def load_default_token(self):
-        """Load default token from token_params.txt."""
-        if os.path.exists(self.token_file):
-            try:
-                with open(self.token_file, 'r') as file:
-                    self.token = file.read().strip()
-                    print(f"Default token loaded: {self.token}")
-            except Exception as e:
-                print(f"Error reading token file: {e}")
-                self.token = None
-        else:
-            print("Token file not found.")
-            self.token = None
 
     def fetch_data(self):
         """Fetch data from Firestore using the token."""

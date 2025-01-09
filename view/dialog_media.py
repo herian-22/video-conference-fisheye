@@ -98,6 +98,11 @@ class MediaSourceDialog(QDialog):
 
     def on_reset_clicked(self):
         """Handle reset button click."""
+        token = self.token_input.text().strip()
+        if not token:
+            print("Token input is empty.")
+            return
+        self.controller.set_token(token)
         self.controller.handle_fetch_and_cache()
         self.update_camera_dropdown()
     
