@@ -12,10 +12,9 @@ class VirtualCameraWorker(QThread):
     frame_processed = Signal(QPixmap)  # Signal to update the main window with frames
     error_signal = Signal(str)  # Signal to handle errors
 
-    def __init__(self, camera_parameter, camera_token, device, view, parent=None):
+    def __init__(self, camera_parameter, device, view, parent=None):
         super().__init__(parent)
-        self.camera_parameter = camera_parameter
-        self.camera_token = camera_token
+        self.camera_parameter = camera_parameter #change with real value all parameters to self.moildev
         self.device = device
         self.running = True
         self.view_mode = view
