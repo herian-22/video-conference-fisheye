@@ -18,7 +18,7 @@ class VirtualCameraWorker(QThread):
         self.device = device
         self.running = True
         self.view_mode = view
-        self.moildev = Moildev.Moildev("E:/Perseverence/video-conference-using-fisheye/util/syue_7730v1_7_2592x1944_yuanman_Andy_20231031.json")
+        self.moildev = Moildev.Moildev("models/camera_parameters.json")
         # Initialize view parameters
         self.map_x, self.map_y = None, None
         self.WIDTH, self.HEIGHT = 640, 480
