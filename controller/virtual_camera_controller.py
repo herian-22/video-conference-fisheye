@@ -18,7 +18,7 @@ class VirtualCameraWorker(QThread):
         self.device = device
         self.running = True
         self.view_mode = view
-        self.moildev = Moildev.Moildev("models/camera_parameters.json")
+        self.moildev = Moildev.Moildev("models/camera_parameters.json", self.camera_parameter)
         # Initialize view parameters
         self.map_x, self.map_y = None, None
         self.WIDTH, self.HEIGHT = 640, 480
