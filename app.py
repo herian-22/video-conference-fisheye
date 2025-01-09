@@ -19,21 +19,21 @@ class MainWindow(QMainWindow):
         # Pass controller to UI
         print("Setting up UI...")
         self.ui.setupUi(self, self.media_dialog_controller)
-        self.init_connections()
+        # self.init_connections()
 
-    def init_connections(self):
-        self.ui.device_button.clicked.connect(self.show_device)
-        self.ui.projection_button.clicked.connect(self.show_projection)
-        self.ui.settings_button.clicked.connect(self.show_settings)
+    # def init_connections(self):
+    #     self.ui.device_button.clicked.connect(self.show_device)
+    #     self.ui.projection_button.clicked.connect(self.show_projection)
+    #     self.ui.settings_button.clicked.connect(self.show_settings)
 
-    def show_device(self):
-        self.ui.video_display.setText("Device Page")
-        self.ui.image_label.setText("Displaying Devices")
+    # def show_device(self):
+    #     self.ui.video_display.setText("Device Page")
+    #     self.ui.image_label.setText("Displaying Devices")
 
-    def show_projection(self):
-        self.ui.video_display.setText("Projection Page")
-        self.ui.image_label.setText("Projection Settings")
+    # def show_projection(self):
+    #     self.ui.video_display.setText("Projection Page")
+    #     self.ui.image_label.setText("Projection Settings")
 
-    def show_settings(self):
-        self.ui.video_display.setText("Settings Page")
-        self.ui.image_label.setText("Application Settings")
+    # def show_settings(self):
+    #     self.ui.video_display.setText("Settings Page")
+    #     self.ui.image_label.setText("Application Settings")

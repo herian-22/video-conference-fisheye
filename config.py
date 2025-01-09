@@ -6,11 +6,19 @@ ICON_DIR = os.path.abspath("assets/icons/")
 
 # Dictionary untuk menyimpan semua ikon
 ICONS = {
+    # sidebar logo
     "logo": os.path.join(ICON_DIR, "logo.png"),
-    "open": os.path.join(ICON_DIR, "open.png"),
+    "open": os.path.join(ICON_DIR, "plus.svg"),
     "camera": os.path.join(ICON_DIR, "camera.png"),
     "settings": os.path.join(ICON_DIR, "settings.png"),
-    # Tambahkan ikon lainnya di sini
+    
+    # bottom bar logo
+    "discussion1": os.path.join(ICON_DIR, "discussion1.svg"),
+    "discussion2": os.path.join(ICON_DIR, "discussion2.svg"),
+    "global": os.path.join(ICON_DIR, "global.svg"),
+    "patrol": os.path.join(ICON_DIR, "patrol.svg"),
+    "presentation": os.path.join(ICON_DIR, "presentation.svg"),
+    
 }
 
 def get_icon(name):
