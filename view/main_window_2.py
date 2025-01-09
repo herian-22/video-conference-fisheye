@@ -210,7 +210,7 @@ class Ui_MainWindow2(QMainWindow):
         
         presentation_view_button = QPushButton("PRESENTATION")
         presentation_view_button.setIcon(get_icon("presentation"))  # Set ikon
-        # presentation_view_button.setIconSize(QSize(32, 32))  # Atur ukuran ikon
+        # presentation_view_button.setIconSize(QSize(32, 32))
         presentation_view_button.setStyleSheet("background-color: #00BFA5; color: white; font-size: 12px; padding: 10px; border-radius: 10px;")
         bottom_bar_layout.addWidget(presentation_view_button)
 
