@@ -161,3 +161,7 @@ cython_debug/
 #  option (not recommended) you can uncomment the following to ignore the entire idea folder.
 .idea/
 .codegpt
+
+# Ignore specific files
+models/camera_parameters.json
+models/token_params.txt
