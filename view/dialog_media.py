@@ -1,4 +1,8 @@
-import cv2
+
+import os
+import firebase_admin
+from firebase_admin import credentials, db
+import json
 from PySide6.QtWidgets import (
     QDialog, QVBoxLayout, QLabel, QLineEdit, QPushButton, QHBoxLayout, QGridLayout, QComboBox
 )
@@ -8,8 +12,9 @@ from config import get_icon
 
 
 class MediaSourceDialog(QDialog):
-    def __init__(self, parent=None):
+    def __init__(self, controller, parent=None):
         super().__init__(parent)
+        self.controller = controller
         self.setWindowTitle("Select Camera")
         self.setWindowIcon(get_icon("open"))
         self.setFixedSize(400, 300)
@@ -35,7 +40,7 @@ class MediaSourceDialog(QDialog):
         param_label.setFont(QFont("Poppins", 10))
         param_label.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
         self.param_input = QComboBox(self)
-        self.param_input.addItems([str(i) for i in range(0, 11)])  # Default "0", options "2" to "10"
+        self.update_camera_dropdown()
         input_layout.addWidget(param_label, 0, 0)
         input_layout.addWidget(self.param_input, 0, 1)
 
@@ -45,8 +50,15 @@ class MediaSourceDialog(QDialog):
         token_label.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
         self.token_input = QLineEdit(self)
         self.token_input.setPlaceholderText("Enter camera token here")
+        
+        # Set default token from model
+        default_token = self.controller.model.token
+        print(f"Default token in dialog: {default_token}")  # Debug log
+        if default_token:
+            self.token_input.setText(default_token)
+            
         reset_button = QPushButton("Reset", self)
-        # reset_button.clicked.connect(self.reset_token_field)
+        reset_button.clicked.connect(self.on_reset_clicked)
         token_layout = QHBoxLayout()
         token_layout.addWidget(self.token_input)
         token_layout.addWidget(reset_button)
@@ -58,7 +70,7 @@ class MediaSourceDialog(QDialog):
         device_label.setFont(QFont("Poppins", 10))
         device_label.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
         self.device_input = QComboBox(self)
-        self.populate_device_dropdown()
+        self.populate_device_list() 
         input_layout.addWidget(device_label, 2, 0)
         input_layout.addWidget(self.device_input, 2, 1)
 
@@ -73,7 +85,7 @@ class MediaSourceDialog(QDialog):
         self.ok_button = QPushButton("OK")
         # self.ok_button.setIcon(get_icon("open"))
         self.ok_button.setFixedWidth(80)
-        self.ok_button.clicked.connect(self.accept)
+        self.ok_button.clicked.connect(self.on_ok_clicked)
 
         self.cancel_button = QPushButton("Cancel")
         self.cancel_button.setFixedWidth(80)
@@ -84,22 +96,51 @@ class MediaSourceDialog(QDialog):
 
         self.main_layout.addLayout(button_layout)
 
+    def on_reset_clicked(self):
+        """Handle reset button click."""
+        self.controller.handle_fetch_and_cache()
+        self.update_camera_dropdown()
+    
+    def populate_device_list(self):
+        """Populate device list with available cameras."""
+        available_devices = self.controller.get_available_cameras()
+        if available_devices:
+            self.device_input.addItems(available_devices)
+        else:
+            self.device_input.addItem("No Camera Found")
+        
+    def on_ok_clicked(self):
+        """Handle OK button click."""
+        self.selected_camera_parameter = self.param_input.currentText()
+        self.selected_device_index = self.device_input.currentText()
+        print(f"Selected Camera Parameter: {self.selected_camera_parameter}")  # Debug log
+        print(f"Selected Device Index: {self.selected_device_index}")  # Debug log
+        self.accept()
+    
     def get_values(self):
-        """Return the entered values as a dictionary."""
+        """Get input values from the dialog."""
         return {
-            "camera_parameter": self.param_input.currentText().strip(),
-            "camera_token": self.token_input.text().strip(),
-            "device": self.device_input.currentText().strip()
+            "camera_token": self.token_input.text().strip()
         }
 
-    def populate_device_dropdown(self):
-        """Detect available webcams and populate the dropdown."""
-        available_devices = []
-        for index in range(10):  # Check the first 10 devices
-            cap = cv2.VideoCapture(index)
-            if cap.isOpened():
-                available_devices.append(f"{index}")
-                cap.release()
-        if not available_devices:
-            available_devices.append("No Cameras Found")
-        self.device_input.addItems(available_devices)
+
+    def get_selected_values(self):
+        """Get selected camera parameter and device index."""
+        return {
+            "camera_parameter": self.selected_camera_parameter,
+            "camera_token": self.token_input.text().strip(),
+            "device_index": self.selected_device_index,
+        }
+
+    def update_camera_dropdown(self):
+        """Update the dropdown with camera names."""
+        camera_names = self.controller.model.get_camera_names()
+        if not camera_names:
+            print("No camera parameters available to update dropdown.")
+            return
+
+        if camera_names:
+            self.param_input.clear()  # Clear existing items
+            self.param_input.addItems(camera_names)
+        else:
+            self.param_input.addItem("No Parameters Found")

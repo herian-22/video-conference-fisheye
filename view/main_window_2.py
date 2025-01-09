@@ -10,7 +10,8 @@ from controller.virtual_camera_controller import VirtualCameraWorker
 
 
 class Ui_MainWindow2(QMainWindow):
-    def setupUi(self, MainWindow):
+    def setupUi(self, MainWindow, controller):
+        self.controller = controller
         MainWindow.setObjectName("MainWindow")
         MainWindow.resize(1440, 768)
         MainWindow.setWindowIcon(get_icon("logo"))
@@ -233,14 +234,19 @@ class Ui_MainWindow2(QMainWindow):
         if hasattr(self, 'worker') and self.worker.isRunning():
             self.worker.stop()
             self.worker.wait()  # Ensure the thread is fully stopped before proceeding
-
-        dialog = MediaSourceDialog(self)
-        if dialog.exec():  # Jika dialog ditutup dengan tombol OK
+        print("Opening MediaSourceDialog...")  # Debug log
+        dialog = MediaSourceDialog(self.controller, self)
+        if dialog.exec():  # If dialog is accepted
             values = dialog.get_values()
-            print(values)
-            # Lakukan sesuatu dengan nilai yang diambil dari dialog
-            print(f"Selected Values: {values}")
-            self.device_list.addItem(f"{values['device']} - {values['camera_token']}")
+            selected_values = dialog.get_selected_values()
+            self.controller.set_selected_values(
+                selected_values["camera_parameter"],
+                selected_values["device_index"]
+            )
+            if values:
+                self.device_list.addItem(f"Camera Token: {values['camera_token']}")
+        else:
+            print("Dialog cancelled")
 
             # Menggunakan nilai untuk mengonfigurasi pyvirtualcam
             camera_parameter = int(values["camera_parameter"])  # Contoh konversi parameter
