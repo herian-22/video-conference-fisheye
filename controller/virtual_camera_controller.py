@@ -8,93 +8,192 @@ from PySide6.QtGui import QPixmap, QImage
 from pyvirtualcam import PixelFormat
 # from ultralytics import YOLO
 from util.moildev import Moildev
+
+
 class VirtualCameraWorker(QThread):
     frame_processed = Signal(QPixmap)  # Signal to update the main window with frames
     error_signal = Signal(str)  # Signal to handle errors
 
     def __init__(self, camera_parameter, device, view, parent=None):
         super().__init__(parent)
-        self.camera_parameter = camera_parameter #change with real value all parameters to self.moildev
+        self.camera_parameter = camera_parameter  #change with real value all parameters to self.moildev
         self.device = device
         self.running = True
         self.view_mode = view
         self.moildev = Moildev.Moildev("models/camera_parameters.json", self.camera_parameter)
         # Initialize view parameters
         self.map_x, self.map_y = None, None
-        self.WIDTH, self.HEIGHT = 640, 480
-        self.PROCESSED_WIDTH, self.PROCESSED_HEIGHT = 640, 480
         self.view_parameters_dirty = True
+
+
+        self.maps = None
+        # Set the output frame dimensions
+        self.pano_width, self.pano_height = 640, 480
+        self.new_width, self.new_height = 640, 480
+
+        self.canvas_width = 1280
+        self.canvas_height = 720
+
+        self.frame_width = self.canvas_width  # Width for the panorama
+        self.frame_height = self.canvas_height // 2  # Height for the panorama (top half)
+        self.any_width = self.canvas_width // 4  # Width for each anypoint view
+        self.any_height = self.canvas_height // 2  # Height for each anypoint view
+
+        self.set_panorama_show = True
+        # View configurations
+        self.views_config = [
+            {"type": "panorama", "method": self.moildev.maps_panorama_car, "args": (110, 0, 160)},
+            {"type": "anypoint", "method": self.moildev.maps_anypoint_mode1, "args": (90, 0, 8)},
+            {"type": "anypoint", "method": self.moildev.maps_anypoint_mode1, "args": (90, 30, 8)},
+            {"type": "anypoint", "method": self.moildev.maps_anypoint_mode1, "args": (90, 60, 8)},
+            {"type": "anypoint", "method": self.moildev.maps_anypoint_mode1, "args": (90, 90, 8)},
+            {"type": "anypoint", "method": self.moildev.maps_anypoint_mode1, "args": (90, 120, 8)},
+            {"type": "anypoint", "method": self.moildev.maps_anypoint_mode1, "args": (90, 160, 8)},
+            {"type": "anypoint", "method": self.moildev.maps_anypoint_mode1, "args": (90, 180, 8)},
+            {"type": "anypoint", "method": self.moildev.maps_anypoint_mode1, "args": (90, -30, 8)},
+            {"type": "anypoint", "method": self.moildev.maps_anypoint_mode1, "args": (90, -60, 8)},
+            {"type": "anypoint", "method": self.moildev.maps_anypoint_mode1, "args": (90, -90, 8)},
+            {"type": "anypoint", "method": self.moildev.maps_anypoint_mode1, "args": (90, -120, 8)},
+            {"type": "anypoint", "method": self.moildev.maps_anypoint_mode1, "args": (90, -160, 8)},
+        ]
+        self.generate_maps()
+
     def run(self):
         try:
-            video_path = int(self.device)
-            cap = cv2.VideoCapture(video_path, cv2.CAP_DSHOW)
-            if not cap.isOpened():
-                self.error_signal.emit(f"Error: Unable to open video device '{video_path}'.")
+            # UNCOMMENT THIS IF USING IMAGE
+            image_path = "assets/syue_7.png"
+            frame = cv2.imread(image_path)
+
+            if frame is None:
+                self.error_signal.emit(f"Error: Unable to read image file '{image_path}'.")
                 return
 
-            imageWidth, imageHeight = 2592, 1944
-            cap.set(cv2.CAP_PROP_FRAME_WIDTH, imageWidth)
-            cap.set(cv2.CAP_PROP_FRAME_HEIGHT, imageHeight)
-            fourcc = cv2.VideoWriter_fourcc(*'MJPG')
-            cap.set(cv2.CAP_PROP_FOURCC, fourcc)
+            # UNCOMMENT THIS IF USING CAMERA
+            # video_path = int(self.device)
+            # cap = cv2.VideoCapture(video_path, cv2.CAP_DSHOW)
+            # if not cap.isOpened():
+            #     self.error_signal.emit(f"Error: Unable to open video device '{video_path}'.")
+            #     return
+            #
+            # imageWidth, imageHeight = 2592, 1944
+            # cap.set(cv2.CAP_PROP_FRAME_WIDTH, imageWidth)
+            # cap.set(cv2.CAP_PROP_FRAME_HEIGHT, imageHeight)
+            # fourcc = cv2.VideoWriter_fourcc(*'MJPG')
+            # cap.set(cv2.CAP_PROP_FOURCC, fourcc)
 
-            # map_x, map_y, WIDTH, HEIGHT, PROCESSED_WIDTH, PROCESSED_HEIGHT = self.get_view_parameters()
-
-
-            with pyvirtualcam.Camera(width= self.WIDTH, height= self.HEIGHT, fps=30, fmt=PixelFormat.BGR) as cam:
-                while self.running and cap.isOpened():
+            with pyvirtualcam.Camera(width=self.canvas_width, height=self.canvas_height, fps=30,
+                                     fmt=PixelFormat.BGR) as cam:
+                while self.running:
                     if self.view_parameters_dirty:
                         self.refresh_view_parameters()
-                    # time_start = time.time()
-                    ret, frame = cap.read()
-                    if not ret:
-                        self.error_signal.emit("End of video file or error reading the frame.")
-                        break
 
-                    if self.map_x is not None and self.map_y is not None:
-                        # Apply the mapping
-                        processed_frame = cv2.remap(frame,  self.map_x,  self.map_y, interpolation=cv2.INTER_LINEAR)
+                    # UNCOMMENT THIS IF USING CAMERA
+                    # ret, frame = cap.read()
+                    # if not ret:
+                    #     self.error_signal.emit("End of video file or error reading the frame.")
+                    #     break
+
+                    if self.view_mode is not None:
                         if self.view_mode == "panorama":
-                            processed_frame = cv2.resize(processed_frame, ( self.PROCESSED_WIDTH,  self.PROCESSED_HEIGHT),
-                                                         interpolation=cv2.INTER_LINEAR)
-                            # Calculate aspect ratio
-                            original_height, original_width = processed_frame.shape[:2]
-                            scale = min(self.WIDTH / original_width, self.HEIGHT / original_height)
+                            # Create a blank canvas
+                            canvas = np.zeros((self.canvas_height, self.canvas_width, 3), dtype=np.uint8)
 
-                            # Calculate new dimensions
-                            new_width = int(original_width * scale)
-                            new_height = int(original_height * scale)
+                            # Remap the input frame to create the panorama view
+                            pano_view = cv2.remap(frame, self.map_x, self.map_y, interpolation=cv2.INTER_CUBIC)
 
-                            # Resize the frame to the new dimensions
-                            resized_frame = cv2.resize(processed_frame, (new_width, new_height),
+                            # Resize the remapped panorama view to double its width
+                            remapped_view = cv2.resize(pano_view,
+                                                       (pano_view.shape[1] * 2, pano_view.shape[0]),
                                                        interpolation=cv2.INTER_LINEAR)
+                            # Dynamically calculate the crop dimensions
+                            height, width, _ = remapped_view.shape  # Get the dimensions of the remapped view
+                            crop_top = int(height * 0.53)  # Crop 53%
+                            crop_bottom = height - int(height * 0.1)  # Crop 10% from the bottom
 
-                            # Create a black canvas to fit the target dimensions
-                            fitted_frame = np.zeros((self.HEIGHT, self.WIDTH, 3), dtype=np.uint8)
+                            # Crop the remapped view
+                            remapped_view = remapped_view[crop_top:crop_bottom, :]  # Apply top and bottom cropping
 
-                            # Calculate offsets to center the resized frame
-                            y_offset = (self.HEIGHT - new_height) // 2
-                            x_offset = (self.WIDTH - new_width) // 2
+                            # Split the remapped view vertically into two parts
+                            height, width, _ = remapped_view.shape
+                            split_index = width // 2  # Calculate the midpoint of the width
 
-                            # Place the resized frame onto the canvas
-                            fitted_frame[y_offset:y_offset + new_height, x_offset:x_offset + new_width] = resized_frame
+                            remapped_left = remapped_view[:, :split_index]  # Left half
+                            remapped_right = remapped_view[:, split_index:]  # Right half
 
-                            processed_frame = fitted_frame  # Update the processed frame with the padded result
+                            # Fit remapped_left into the top half of the canvas
+                            top_fitted = self.place_with_aspect_ratio(remapped_left, self.canvas_width, self.frame_height)
+
+                            # Fit remapped_right into the bottom half of the canvas
+                            bottom_fitted = self.place_with_aspect_ratio(remapped_right, self.canvas_width,
+                                                                    self.frame_height)
+
+                            # Place the resized images on the canvas
+                            canvas[:self.frame_height, :] = top_fitted  # Top half of the canvas
+                            canvas[self.frame_height:, :] = bottom_fitted  # Bottom half of the canvas
+
+                            # The `canvas` now contains the grid with top and bottom views
+                            processed_frame = canvas  # Use canvas as the final processed frame
 
                         elif self.view_mode == "anypoint":
-                            processed_frame = cv2.resize(processed_frame, (self.WIDTH, self.HEIGHT),
+
+                            canvas = np.zeros((self.canvas_height, self.canvas_width, 3), dtype=np.uint8)
+
+                            # Split data maps by type
+                            panorama_maps = [maps for i, maps in enumerate(self.maps) if
+                                             i == 0]  # Panorama element in first data
+                            anypoint_maps = [maps for i, maps in enumerate(self.maps) if
+                                             i > 0]  # all element after panorama define by anypoint
+
+                            # Check panorama show
+                            has_panorama = self.set_panorama_show
+
+                            # Main code
+                            if has_panorama:
+                                # Panorama at top
+                                map_x, map_y = panorama_maps[0]
+                                pano_view = cv2.remap(frame, map_x, map_y, interpolation=cv2.INTER_CUBIC)
+                                # Resize the remapped panorama view to double its width
+                                remapped_view = cv2.resize(pano_view,
+                                                           (pano_view.shape[1] * 2, pano_view.shape[0]),
+                                                           interpolation=cv2.INTER_LINEAR)
+
+                                original_height, original_width, _ = remapped_view.shape  # Get the dimensions of the remapped view
+                                custom_y_offset = original_height - int(original_height * 0.3)
+                                self.place_view_on_canvas(canvas, remapped_view, 0, 0, self.canvas_width, self.frame_height, None, custom_y_offset)
+
+                                # Anypoint views at bottom
+                                if len(anypoint_maps) > 0:
+                                    remapped_views = [
+                                        cv2.remap(frame, map_x, map_y, interpolation=cv2.INTER_CUBIC) for map_x, map_y
+                                        in anypoint_maps
+                                    ]
+                                    self.generate_grid_layout(canvas, remapped_views, self.canvas_width, self.frame_height,
+                                                         start_y=self.frame_height)
+                            else:
+                                # Anypoint views fill all canvas
+                                if len(anypoint_maps) > 0:
+                                    remapped_views = [
+                                        cv2.remap(frame, map_x, map_y, interpolation=cv2.INTER_CUBIC) for map_x, map_y
+                                        in anypoint_maps
+                                    ]
+                                    self.generate_grid_layout(canvas, remapped_views, self.canvas_width, self.canvas_height)
+
+                            processed_frame = cv2.resize(canvas, (self.canvas_width, self.canvas_height),
                                                          interpolation=cv2.INTER_LINEAR)
                         else:
-                            processed_frame = cv2.resize(processed_frame, ( self.WIDTH,  self.HEIGHT),
+                            # Apply the mapping
+                            processed_frame = cv2.remap(frame, self.map_x, self.map_y, interpolation=cv2.INTER_LINEAR)
+                            processed_frame = cv2.resize(processed_frame, (self.canvas_width, self.canvas_height),
                                                          interpolation=cv2.INTER_LINEAR)
                     else:
-                        processed_frame = cv2.resize(frame, (self.WIDTH,  self.HEIGHT),
+                        fitting = self.place_with_aspect_ratio(frame, self.canvas_width, self.canvas_height)
+                        processed_frame = cv2.resize(fitting, (self.canvas_width, self.canvas_height),
                                                      interpolation=cv2.INTER_LINEAR)
 
                     cam.send(processed_frame)
                     cam.sleep_until_next_frame()
 
-                    # Convert frame to QPixmap for QLabel
+                    # Convert the frame to QPixmap for QLabel
                     rgb_frame = cv2.cvtColor(processed_frame, cv2.COLOR_BGR2RGB)
                     height, width, channel = rgb_frame.shape
                     bytes_per_line = channel * width
@@ -104,10 +203,6 @@ class VirtualCameraWorker(QThread):
                     # Emit the processed frame to the main thread
                     self.frame_processed.emit(pixmap)
 
-                    # Log processing time for the frame
-                    # print(f"Frame processing time: {time.time() - time_start:.3f}s")
-
-            cap.release()
         except Exception as e:
             self.error_signal.emit(str(e))
 
@@ -119,19 +214,14 @@ class VirtualCameraWorker(QThread):
     def refresh_view_parameters(self):
         """Refresh mapping and dimensions based on the current view mode."""
         if self.view_mode == "panorama":
-            self.map_x, self.map_y = self.moildev.maps_panorama_car(110, 0, 160)
-            self.WIDTH, self.HEIGHT = 640, 480
-            self.PROCESSED_WIDTH, self.PROCESSED_HEIGHT = self.WIDTH * 2, self.HEIGHT
+            # get original map_x map_y panorama
+            first_view = self.views_config[0]
+            self.map_x, self.map_y = first_view["method"](*first_view["args"])
             print("Refreshed to panorama view parameters.")
         elif self.view_mode == "anypoint":
-            self.map_x, self.map_y = self.moildev.maps_anypoint_mode1(0, 180, 4)
-            self.WIDTH, self.HEIGHT = 640, 480
-            self.PROCESSED_WIDTH, self.PROCESSED_HEIGHT = self.WIDTH, self.HEIGHT
             print("Refreshed to anypoint view parameters.")
         elif self.view_mode is None:
             self.map_x, self.map_y = None, None
-            self.WIDTH, self.HEIGHT = 640, 480
-            self.PROCESSED_WIDTH, self.PROCESSED_HEIGHT = self.WIDTH, self.HEIGHT
             print("Refreshed to default view parameters (None).")
         else:
             raise ValueError(f"Invalid view type: {self.view_mode}")
@@ -145,3 +235,109 @@ class VirtualCameraWorker(QThread):
         self.view_mode = view_mode
         self.view_parameters_dirty = True  # Mark parameters for refresh
         print(f"View mode set to: {self.view_mode}")
+
+    def change_panorama_show(self, value):
+        """Update the view Panorama dynamically and mark parameters for refresh."""
+        self.set_panorama_show = value
+        self.view_parameters_dirty = True  # Mark parameters for refresh
+        print(f"Panorama Show set to: {self.set_panorama_show}")
+
+    def get_panorama_show_value(self):
+        """Update the view Panorama dynamically and mark parameters for refresh."""
+        return self.set_panorama_show
+    def resize_maps(self, map_x, map_y, is_panorama=False):
+        """Resize the remap maps to the desired output dimensions."""
+        width, height = (self.pano_width, self.pano_height) if is_panorama else (self.new_width, self.new_height)
+        map_x = cv2.resize(map_x, (width, height), interpolation=cv2.INTER_LINEAR).astype(np.float32)
+        map_y = cv2.resize(map_y, (width, height), interpolation=cv2.INTER_LINEAR)
+        if not is_panorama:  # Rotate maps for anypoint views
+            map_x = cv2.rotate(map_x, cv2.ROTATE_180)
+            map_y = cv2.rotate(map_y, cv2.ROTATE_180)
+        return map_x, map_y
+
+    def generate_maps(self):
+        """Generate and resize maps dynamically."""
+        self.maps = []
+        for i, view in enumerate(self.views_config):
+            ori_map_x, ori_map_y = view["method"](*view["args"])
+            is_panorama = view["type"] == "panorama"
+            self.map_x, self.map_y = self.resize_maps(ori_map_x, ori_map_y, is_panorama)
+            self.maps.append((self.map_x, self.map_y))
+
+    def place_with_aspect_ratio(self, source, target_width, target_height):
+        """Fit an image within the target size, maintaining aspect ratio with padding."""
+        src_height, src_width, _ = source.shape
+        scale = min(target_width / src_width, target_height / src_height)
+        new_width = int(src_width * scale)
+        new_height = int(src_height * scale)
+
+        # Resize the source image
+        resized = cv2.resize(source, (new_width, new_height), interpolation=cv2.INTER_LINEAR)
+
+        # Create a blank (black) image for the target size
+        fitted = np.zeros((target_height, target_width, 3), dtype=np.uint8)
+
+        # Calculate offsets to center the resized image
+        y_offset = (target_height - new_height) // 2
+        x_offset = (target_width - new_width) // 2
+
+        # Place the resized image onto the blank canvas
+        fitted[y_offset:y_offset + new_height, x_offset:x_offset + new_width] = resized
+        return fitted
+
+    def place_view_on_canvas(self, canvas, view, x_start, y_start, target_width, target_height, custom_x_offset=None,
+                             custom_y_offset=None, padding=1):
+        """
+        Crop, resize, and place a view on the canvas with optional custom offsets and padding.
+
+        Args:
+            canvas: Target canvas where the view will be placed.
+            view: Input image or frame to be placed on the canvas.
+            x_start: Starting x-coordinate on the canvas.
+            y_start: Starting y-coordinate on the canvas.
+            target_width: Desired width for the view on the canvas.
+            target_height: Desired height for the view on the canvas.
+            custom_x_offset: Custom x offset for cropping the view. Defaults to centering.
+            custom_y_offset: Custom y offset for cropping the view. Defaults to centering.
+            padding: Padding size in pixels around the view.
+        """
+        original_height, original_width = view.shape[:2]
+
+        # Calculate scaling factor to fit the view within the target dimensions minus padding
+        effective_width = target_width - 2 * padding
+        effective_height = target_height - 2 * padding
+        scale = max(effective_width / original_width, effective_height / original_height)
+        crop_width = int(effective_width / scale)
+        crop_height = int(effective_height / scale)
+
+        # Determine x and y offsets for cropping
+        x_offset = custom_x_offset if custom_x_offset is not None else (original_width - crop_width) // 2
+        y_offset = custom_y_offset if custom_y_offset is not None else (original_height - crop_height) // 2
+
+        # Ensure offsets stay within bounds
+        x_offset = max(0, min(x_offset, original_width - crop_width))
+        y_offset = max(0, min(y_offset, original_height - crop_height))
+
+        # Crop and resize the view
+        cropped_view = view[y_offset:y_offset + crop_height, x_offset:x_offset + crop_width]
+        resized_view = cv2.resize(cropped_view, (effective_width, effective_height), interpolation=cv2.INTER_LINEAR)
+
+        # Add padding and place the view on the canvas
+        canvas[y_start + padding:y_start + target_height - padding,
+        x_start + padding:x_start + target_width - padding] = resized_view
+
+    def generate_grid_layout(self, canvas, views, grid_width, grid_height, start_x=0, start_y=0):
+        """
+        Generate a grid layout for multiple views on the canvas.
+        """
+        rows = int(len(views) ** 0.5)
+        cols = (len(views) + rows - 1) // rows
+        each_width = grid_width // cols
+        each_height = grid_height // rows
+
+        for idx, view in enumerate(views):
+            row = idx // cols
+            col = idx % cols
+            x_start = start_x + each_width * col
+            y_start = start_y + each_height * row
+            self.place_view_on_canvas(canvas, view, x_start, y_start, each_width, each_height)

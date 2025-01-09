@@ -194,9 +194,10 @@ class Ui_MainWindow2(QMainWindow):
         bottom_bar_layout.addWidget(gallery_view_button)
         gallery_view_button.clicked.connect(lambda: self.set_view_mode("anypoint"))
 
-        speaker_view_button = QPushButton("Speaker View")
-        speaker_view_button.setStyleSheet("color: white; background: none;")
-        bottom_bar_layout.addWidget(speaker_view_button)
+        self.remove_panorama_button = QPushButton("Remove Panorama")
+        self.remove_panorama_button.setStyleSheet("color: white; background: none;")
+        bottom_bar_layout.addWidget(self.remove_panorama_button)
+        self.remove_panorama_button.clicked.connect(lambda: self.set_panorama_show())
 
         bottom_bar_layout.addStretch()
 
@@ -292,3 +293,18 @@ class Ui_MainWindow2(QMainWindow):
             return
 
         self.worker.set_view_mode(view_mode)
+
+    def set_panorama_show(self):
+        """Set the view mode dynamically."""
+        if not hasattr(self, 'worker') or not self.worker.isRunning():
+            print("Worker is not running. Start the worker before changing the mode.")
+            return
+
+        check = self.worker.get_panorama_show_value()
+        # Perbarui teks tombol sesuai status panorama
+        if check:
+            self.remove_panorama_button.setText("Remove Panorama")
+            self.worker.change_panorama_show(False)
+        else:
+            self.remove_panorama_button.setText("Show Panorama")
+            self.worker.change_panorama_show(True)
