@@ -8,7 +8,8 @@ from view.dialog_media import MediaSourceDialog
 
 
 class Ui_MainWindow2(QMainWindow):
-    def setupUi(self, MainWindow):
+    def setupUi(self, MainWindow, controller):
+        self.controller = controller
         MainWindow.setObjectName("MainWindow")
         MainWindow.resize(1440, 768)
         MainWindow.setWindowIcon(get_icon("logo"))
@@ -226,14 +227,20 @@ class Ui_MainWindow2(QMainWindow):
             self.toggle_button.setText("Hide Panel")
             
     def show_add_device_dialog(self):
-        dialog = MediaSourceDialog(self)
-        if dialog.exec():  # Jika dialog ditutup dengan tombol OK
+        print("Opening MediaSourceDialog...")  # Debug log
+        dialog = MediaSourceDialog(self.controller, self)
+        if dialog.exec():  # If dialog is accepted
             values = dialog.get_values()
-            # Lakukan sesuatu dengan nilai yang diambil dari dialog
-            print(f"Selected Values: {values}")
-            self.device_list.addItem(f"{values['device']} - {values['camera_token']}")
+            selected_values = dialog.get_selected_values()
+            self.controller.set_selected_values(
+                selected_values["camera_parameter"],
+                selected_values["device_index"]
+            )
+            if values:
+                self.device_list.addItem(f"Camera Token: {values['camera_token']}")
         else:
             print("Dialog cancelled")
+
 
 
 
