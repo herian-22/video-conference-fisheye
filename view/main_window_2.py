@@ -1,10 +1,12 @@
+from PySide6.QtGui import QImage, QPixmap
 from PySide6.QtWidgets import (
     QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, QPushButton, QLabel, QStackedWidget, QListWidget,
     QRadioButton, QCheckBox
 )
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, QMetaObject
 from config import get_icon
 from view.dialog_media import MediaSourceDialog
+from controller.virtual_camera_controller import VirtualCameraWorker
 
 
 class Ui_MainWindow2(QMainWindow):
@@ -159,19 +161,10 @@ class Ui_MainWindow2(QMainWindow):
         self.main_area.setStyleSheet("background-color: #1C1C1C;")
         main_area_layout = QVBoxLayout(self.main_area)
 
-        main_label = QLabel("Main Content Area")
-        main_label.setStyleSheet("color: white; font-size: 24px;")
-        main_label.setAlignment(Qt.AlignCenter)
-        main_area_layout.addWidget(main_label)
-
-        # self.add_device_button = QPushButton("Add Device")
-        # self.add_device_button.setStyleSheet(
-        #     "background-color: #00BFA5; color: white; font-size: 16px; padding: 10px; border-radius: 10px;"
-        # )
-        # self.add_device_button.setFixedWidth(150)
-        # self.add_device_button.clicked.connect(self.show_add_device_dialog)
-        # main_area_layout.addWidget(self.add_device_button, alignment=Qt.AlignCenter)
-
+        self.video_label = QLabel("Waiting for video...")
+        self.video_label.setStyleSheet("color: white; font-size: 18px;")
+        self.video_label.setAlignment(Qt.AlignCenter)
+        main_area_layout.addWidget(self.video_label)
 
         top_layout.addWidget(self.main_area)
         top_layout.setStretchFactor(self.main_area, 1)
@@ -183,13 +176,23 @@ class Ui_MainWindow2(QMainWindow):
         bottom_bar_layout = QHBoxLayout(self.bottom_bar)
         bottom_bar_layout.setContentsMargins(220, 0, 10, 0)
 
-        remove_panorama_button = QPushButton("Remove Panorama")
-        remove_panorama_button.setStyleSheet("color: white; background: none;")
-        bottom_bar_layout.addWidget(remove_panorama_button)
+        # Original View Button
+        original_button = QPushButton("Original View")
+        original_button.setStyleSheet("color: white; background: none;")
+        bottom_bar_layout.addWidget(original_button)
+        original_button.clicked.connect(lambda: self.set_view_mode(None))
 
+        # Panorama View Button
+        panorama_button = QPushButton("Panorama View")
+        panorama_button.setStyleSheet("color: white; background: none;")
+        bottom_bar_layout.addWidget(panorama_button)
+        panorama_button.clicked.connect(lambda: self.set_view_mode("panorama"))
+
+        # Gallery View Button
         gallery_view_button = QPushButton("Gallery View")
         gallery_view_button.setStyleSheet("color: white; background: none;")
         bottom_bar_layout.addWidget(gallery_view_button)
+        gallery_view_button.clicked.connect(lambda: self.set_view_mode("anypoint"))
 
         speaker_view_button = QPushButton("Speaker View")
         speaker_view_button.setStyleSheet("color: white; background: none;")
@@ -225,8 +228,12 @@ class Ui_MainWindow2(QMainWindow):
         else:
             self.device_list_pages.show()
             self.toggle_button.setText("Hide Panel")
-            
+
     def show_add_device_dialog(self):
+        # Stop the worker thread if it is running
+        if hasattr(self, 'worker') and self.worker.isRunning():
+            self.worker.stop()
+            self.worker.wait()  # Ensure the thread is fully stopped before proceeding
         print("Opening MediaSourceDialog...")  # Debug log
         dialog = MediaSourceDialog(self.controller, self)
         if dialog.exec():  # If dialog is accepted
@@ -241,6 +248,49 @@ class Ui_MainWindow2(QMainWindow):
         else:
             print("Dialog cancelled")
 
+            # Menggunakan nilai untuk mengonfigurasi pyvirtualcam
+            camera_parameter = int(values["camera_parameter"])  # Contoh konversi parameter
+            camera_token = values["camera_token"]
+            device = values["device"]
 
+            # Memulai pyvirtualcam dengan nilai yang dipilih
+            try:
+                self.start_virtual_camera(camera_parameter, camera_token, device)
+            except Exception as e:
+                print(f"Error starting virtual camera: {e}")
+        else:
+            print("Dialog cancelled")
 
+    def start_virtual_camera(self, camera_parameter, camera_token, device):
+        """Start the virtual camera worker."""
+        self.worker = VirtualCameraWorker(camera_parameter, camera_token, device, None)
+        self.worker.frame_processed.connect(self.update_video_label)
+        self.worker.error_signal.connect(self.handle_error)
+        self.worker.start()
 
+    def update_video_label(self, pixmap):
+        """Update the QLabel with the processed frame."""
+        self.video_label.setPixmap(pixmap)
+
+    def handle_error(self, error_message):
+        """Handle errors emitted from the worker."""
+        print(f"Error: {error_message}")
+
+    def closeEvent(self, event):
+        """Ensure the worker thread stops when the application closes."""
+        if hasattr(self, 'worker') and self.worker.isRunning():
+            self.worker.stop()
+        event.accept()
+
+    def set_view_mode(self, view_mode):
+        """Set the view mode dynamically."""
+        if not hasattr(self, 'worker') or not self.worker.isRunning():
+            print("Worker is not running. Start the worker before changing the view mode.")
+            return
+
+        valid_modes = ["anypoint", "panorama", None]
+        if view_mode not in valid_modes:
+            print(f"Invalid view mode: {view_mode}. Valid modes are {valid_modes}.")
+            return
+
+        self.worker.set_view_mode(view_mode)
