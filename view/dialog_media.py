@@ -39,13 +39,7 @@ class MediaSourceDialog(QDialog):
         param_label.setFont(QFont("Poppins", 10))
         param_label.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
         self.param_input = QComboBox(self)
-        # Populate with camera parameters
-        camera_names = self.controller.get_camera_names()
-        if camera_names:
-            self.param_input.addItems(camera_names)
-        else:
-            self.param_input.addItem("No Parameters Found")
-            
+        self.update_camera_dropdown()
         input_layout.addWidget(param_label, 0, 0)
         input_layout.addWidget(self.param_input, 0, 1)
 
@@ -104,6 +98,7 @@ class MediaSourceDialog(QDialog):
     def on_reset_clicked(self):
         """Handle reset button click."""
         self.controller.handle_fetch_and_cache()
+        self.update_camera_dropdown()
     
     def populate_device_list(self):
         """Populate device list with available cameras."""
@@ -135,3 +130,16 @@ class MediaSourceDialog(QDialog):
             "camera_token": self.token_input.text().strip(),
             "device_index": self.selected_device_index,
         }
+
+    def update_camera_dropdown(self):
+        """Update the dropdown with camera names."""
+        camera_names = self.controller.model.get_camera_names()
+        if not camera_names:
+            print("No camera parameters available to update dropdown.")
+            return
+
+        if camera_names:
+            self.param_input.clear()  # Clear existing items
+            self.param_input.addItems(camera_names)
+        else:
+            self.param_input.addItem("No Parameters Found")

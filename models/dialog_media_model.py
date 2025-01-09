@@ -54,7 +54,7 @@ class DialogMediaModel:
             print("Token is not set.")
             return None
         try:
-            doc_ref = self.db.collection('camera_parameters').document(self.token)
+            doc_ref = self.db.collection('authentication').document(self.token)
             doc = doc_ref.get()
             if doc.exists:
                 return doc.to_dict()
@@ -102,3 +102,12 @@ class DialogMediaModel:
     def get_camera_names(self):
         """Get the list of camera names from parameters."""
         return list(self.camera_parameters.keys())
+
+    def save_data_to_file(self, data, filename="camera_parameters.json"):
+        """Save data to a JSON file."""
+        try:
+            with open(filename, 'w') as file:
+                json.dump(data, file, indent=4)
+            print(f"Data successfully saved to {filename}.")
+        except Exception as e:
+            print(f"Error saving data to file: {e}")
