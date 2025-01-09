@@ -90,14 +90,23 @@ class DialogMediaModel:
         if os.path.exists(json_file):
             try:
                 with open(json_file, 'r') as file:
+                    # Load JSON data
                     self.camera_parameters = json.load(file)
-                    print(f"Camera parameters loaded: {list(self.camera_parameters.keys())}")
+                    
+                    # Sort the parameters by keys in ascending order
+                    self.camera_parameters = {
+                        key: self.camera_parameters[key]
+                        for key in sorted(self.camera_parameters.keys())
+                    }
+                    
+                    print(f"Camera parameters loaded and sorted: {list(self.camera_parameters.keys())}")
             except Exception as e:
                 print(f"Error loading camera parameters: {e}")
                 self.camera_parameters = {}
         else:
             print("camera_parameters.json not found.")
             self.camera_parameters = {}
+
 
     def get_camera_names(self):
         """Get the list of camera names from parameters."""
