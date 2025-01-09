@@ -57,11 +57,11 @@ class MediaSourceDialog(QDialog):
         if default_token:
             self.token_input.setText(default_token)
             
-        reset_button = QPushButton("Reset", self)
-        reset_button.clicked.connect(self.on_reset_clicked)
+        refresh_button = QPushButton("Refresh", self)
+        refresh_button.clicked.connect(self.on_refresh_clicked)
         token_layout = QHBoxLayout()
         token_layout.addWidget(self.token_input)
-        token_layout.addWidget(reset_button)
+        token_layout.addWidget(refresh_button)
         input_layout.addWidget(token_label, 1, 0)
         input_layout.addLayout(token_layout, 1, 1)
 
@@ -96,7 +96,7 @@ class MediaSourceDialog(QDialog):
 
         self.main_layout.addLayout(button_layout)
 
-    def on_reset_clicked(self):
+    def on_refresh_clicked(self):
         """Handle reset button click."""
         token = self.token_input.text().strip()
         if not token:
