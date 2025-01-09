@@ -36,25 +36,23 @@ class VirtualCameraWorker(QThread):
 
         self.frame_width = self.canvas_width  # Width for the panorama
         self.frame_height = self.canvas_height // 2  # Height for the panorama (top half)
-        self.any_width = self.canvas_width // 4  # Width for each anypoint view
-        self.any_height = self.canvas_height // 2  # Height for each anypoint view
 
         self.set_panorama_show = True
         # View configurations
         self.views_config = [
             {"type": "panorama", "method": self.moildev.maps_panorama_car, "args": (110, 0, 160)},
-            {"type": "anypoint", "method": self.moildev.maps_anypoint_mode1, "args": (90, 0, 8)},
-            {"type": "anypoint", "method": self.moildev.maps_anypoint_mode1, "args": (90, 30, 8)},
-            {"type": "anypoint", "method": self.moildev.maps_anypoint_mode1, "args": (90, 60, 8)},
-            {"type": "anypoint", "method": self.moildev.maps_anypoint_mode1, "args": (90, 90, 8)},
-            {"type": "anypoint", "method": self.moildev.maps_anypoint_mode1, "args": (90, 120, 8)},
-            {"type": "anypoint", "method": self.moildev.maps_anypoint_mode1, "args": (90, 160, 8)},
-            {"type": "anypoint", "method": self.moildev.maps_anypoint_mode1, "args": (90, 180, 8)},
-            {"type": "anypoint", "method": self.moildev.maps_anypoint_mode1, "args": (90, -30, 8)},
-            {"type": "anypoint", "method": self.moildev.maps_anypoint_mode1, "args": (90, -60, 8)},
-            {"type": "anypoint", "method": self.moildev.maps_anypoint_mode1, "args": (90, -90, 8)},
-            {"type": "anypoint", "method": self.moildev.maps_anypoint_mode1, "args": (90, -120, 8)},
-            {"type": "anypoint", "method": self.moildev.maps_anypoint_mode1, "args": (90, -160, 8)},
+            {"type": "anypoint", "method": self.moildev.maps_anypoint_mode1, "args": (90, 0, 12)},
+            {"type": "anypoint", "method": self.moildev.maps_anypoint_mode1, "args": (90, 30, 12)},
+            {"type": "anypoint", "method": self.moildev.maps_anypoint_mode1, "args": (90, 60, 12)},
+            {"type": "anypoint", "method": self.moildev.maps_anypoint_mode1, "args": (90, 90, 12)},
+            {"type": "anypoint", "method": self.moildev.maps_anypoint_mode1, "args": (90, 120, 12)},
+            {"type": "anypoint", "method": self.moildev.maps_anypoint_mode1, "args": (90, 160, 12)},
+            {"type": "anypoint", "method": self.moildev.maps_anypoint_mode1, "args": (90, 180, 12)},
+            {"type": "anypoint", "method": self.moildev.maps_anypoint_mode1, "args": (90, -30, 12)},
+            {"type": "anypoint", "method": self.moildev.maps_anypoint_mode1, "args": (90, -60, 12)},
+            {"type": "anypoint", "method": self.moildev.maps_anypoint_mode1, "args": (90, -90, 12)},
+            {"type": "anypoint", "method": self.moildev.maps_anypoint_mode1, "args": (90, -120, 12)},
+            {"type": "anypoint", "method": self.moildev.maps_anypoint_mode1, "args": (90, -160, 12)},
         ]
         self.generate_maps()
 
@@ -84,6 +82,9 @@ class VirtualCameraWorker(QThread):
             with pyvirtualcam.Camera(width=self.canvas_width, height=self.canvas_height, fps=30,
                                      fmt=PixelFormat.BGR) as cam:
                 while self.running:
+
+                    frame_start_time = time.time()
+                    print(f"Frame shape: {frame.shape}")
                     if self.view_parameters_dirty:
                         self.refresh_view_parameters()
 
@@ -202,6 +203,10 @@ class VirtualCameraWorker(QThread):
 
                     # Emit the processed frame to the main thread
                     self.frame_processed.emit(pixmap)
+
+                    # Print FPS and processing time for the current frame
+                    frame_processing_time = time.time() - frame_start_time
+                    print(f"Frame Processing Time: {frame_processing_time:.3f} seconds")
 
         except Exception as e:
             self.error_signal.emit(str(e))
