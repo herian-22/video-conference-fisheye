@@ -184,15 +184,15 @@ class Ui_MainWindow2(QMainWindow):
         bottom_bar_layout.setContentsMargins(10, 0, 10, 0)
 
         # Original View Button
-        original_button = QPushButton(" DISCUSSION 1")
-        original_button.setIcon(get_icon("discussion1"))
+        original_button = QPushButton(" ORIGINAL MODE")
+        original_button.setIcon(get_icon("original"))
         original_button.setStyleSheet(
             "background-color: #00BFA5; color: white; font-size: 12px; padding: 10px; border-radius: 10px;")
         bottom_bar_layout.addWidget(original_button)
         original_button.clicked.connect(lambda: self.set_view_mode(None))
 
         # Panorama View Button
-        panorama_button = QPushButton(" DISCUSSION 2")
+        panorama_button = QPushButton(" DISCUSSION MODE")
         panorama_button.setIcon(get_icon("discussion2"))
         panorama_button.setStyleSheet(
             "background-color: #00BFA5; color: white; font-size: 12px; padding: 10px; border-radius: 10px;")
@@ -222,8 +222,8 @@ class Ui_MainWindow2(QMainWindow):
         bottom_bar_layout.addWidget(presentation_view_button)
         presentation_view_button.clicked.connect(lambda: self.set_view_mode(None))
 
-        self.remove_panorama_button = QPushButton("Remove Panorama")
-        self.remove_panorama_button.setIcon(get_icon("panorama"))
+        self.remove_panorama_button = QPushButton(" Remove Panorama")
+        self.remove_panorama_button.setIcon(get_icon("invisible"))
         self.remove_panorama_button.setStyleSheet(
             "background-color: #00BFA5; color: white; font-size: 12px; padding: 10px; border-radius: 10px;")
         bottom_bar_layout.addWidget(self.remove_panorama_button)
@@ -361,9 +361,11 @@ class Ui_MainWindow2(QMainWindow):
         # Perbarui teks tombol sesuai status panorama
         if check:
             self.remove_panorama_button.setText("Remove Panorama")
+            self.remove_panorama_button.setIcon(get_icon("invisible"))
             self.worker.change_panorama_show(False)
         else:
             self.remove_panorama_button.setText("Show Panorama")
+            self.remove_panorama_button.setIcon(get_icon("visible"))
             self.worker.change_panorama_show(True)
 
     def set_limit_anypoint_view(self):

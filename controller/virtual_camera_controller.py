@@ -74,8 +74,9 @@ class VirtualCameraWorker(QThread):
             # if not cap.isOpened():
             #     self.error_signal.emit(f"Error: Unable to open video device '{video_path}'.")
             #     return
-            #
-            # imageWidth, imageHeight = 2592, 1944
+
+            # imageWidth, imageHeight = self.moildev.image_width, self.moildev.image_height
+            # print(imageWidth, imageHeight)
             # cap.set(cv2.CAP_PROP_FRAME_WIDTH, imageWidth)
             # cap.set(cv2.CAP_PROP_FRAME_HEIGHT, imageHeight)
             # fourcc = cv2.VideoWriter_fourcc(*'MJPG')
@@ -86,7 +87,6 @@ class VirtualCameraWorker(QThread):
                 while self.running:
 
                     frame_start_time = time.time()
-                    # print(f"Frame shape: {frame.shape}")
                     if self.view_parameters_dirty:
                         self.refresh_view_parameters()
 
@@ -208,7 +208,7 @@ class VirtualCameraWorker(QThread):
 
                     # Print FPS and processing time for the current frame
                     frame_processing_time = time.time() - frame_start_time
-                    # print(f"Frame Processing Time: {frame_processing_time:.3f} seconds")
+                    print(f"Frame Processing Time: {frame_processing_time:.3f} seconds")
 
         except Exception as e:
             self.error_signal.emit(str(e))

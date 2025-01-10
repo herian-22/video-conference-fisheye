@@ -16,6 +16,9 @@ ICONS = {
     "global": os.path.join(ICON_DIR, "global.svg"),
     "patrol": os.path.join(ICON_DIR, "patrol.svg"),
     "presentation": os.path.join(ICON_DIR, "presentation.svg"),
+    "visible": os.path.join(ICON_DIR, "visible.png"),
+    "invisible": os.path.join(ICON_DIR, "invisible.png"),
+    "original": os.path.join(ICON_DIR, "original.png"),
     
 }
 
