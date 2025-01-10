@@ -184,10 +184,11 @@ class VirtualCameraWorker(QThread):
                             processed_frame = cv2.resize(canvas, (self.canvas_width, self.canvas_height),
                                                          interpolation=cv2.INTER_LINEAR)
                         else:
+                            map_x_data, map_y_data = self.maps[2]
                             # Apply the mapping
-                            processed_frame = cv2.remap(frame, self.map_x, self.map_y, interpolation=cv2.INTER_LINEAR)
-                            processed_frame = cv2.resize(processed_frame, (self.canvas_width, self.canvas_height),
-                                                         interpolation=cv2.INTER_LINEAR)
+                            processed_frame = cv2.remap(frame, map_x_data, map_y_data, interpolation=cv2.INTER_LINEAR)
+                            processed_frame = self.place_with_aspect_ratio(processed_frame, self.canvas_width,
+                                                                      self.canvas_height)
                     else:
                         fitting = self.place_with_aspect_ratio(frame, self.canvas_width, self.canvas_height)
                         processed_frame = cv2.resize(fitting, (self.canvas_width, self.canvas_height),
@@ -227,6 +228,8 @@ class VirtualCameraWorker(QThread):
             print("Refreshed to panorama view parameters.")
         elif self.view_mode == "anypoint":
             print("Refreshed to anypoint view parameters.")
+        elif self.view_mode == "presentation":
+            print("Refreshed to Presentation view parameters.")
         elif self.view_mode is None:
             self.map_x, self.map_y = None, None
             print("Refreshed to default view parameters (None).")
@@ -237,7 +240,7 @@ class VirtualCameraWorker(QThread):
 
     def set_view_mode(self, view_mode):
         """Update the view mode dynamically and mark parameters for refresh."""
-        if view_mode not in ["panorama", "anypoint", None]:
+        if view_mode not in ["panorama", "anypoint", "presentation", None]:
             raise ValueError(f"Invalid view mode: {view_mode}")
         self.view_mode = view_mode
         self.view_parameters_dirty = True  # Mark parameters for refresh

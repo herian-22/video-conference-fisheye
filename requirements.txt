@@ -1,4 +1,5 @@
-PySide6==6.8.1
+PySide6
 opencv-python
 pyvirtualcam
 ultralytics
+firebase_admin
