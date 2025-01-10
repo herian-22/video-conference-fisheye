@@ -51,10 +51,11 @@ class Ui_MainWindow2(QMainWindow):
         # self.settings_button.setStyleSheet("color: white; background: none; font-size: 14px;")
         # self.settings_button.clicked.connect(lambda: self.switch_page(2))
         # sidebar_layout.addWidget(self.settings_button)
-        
+
         self.add_device_button = QPushButton()
         self.add_device_button.setIcon(get_icon("open"))
-        self.add_device_button.setStyleSheet("background-color: #00BFA5; color: white; font-size: 16px; padding: 10px; border-radius: 10px;")
+        self.add_device_button.setStyleSheet(
+            "background-color: #00BFA5; color: white; font-size: 16px; padding: 10px; border-radius: 10px;")
         self.add_device_button.clicked.connect(self.show_add_device_dialog)
         sidebar_layout.addWidget(self.add_device_button)
 
@@ -185,34 +186,39 @@ class Ui_MainWindow2(QMainWindow):
         # Original View Button
         original_button = QPushButton(" DISCUSSION 1")
         original_button.setIcon(get_icon("discussion1"))
-        original_button.setStyleSheet("background-color: #00BFA5; color: white; font-size: 12px; padding: 10px; border-radius: 10px;")
+        original_button.setStyleSheet(
+            "background-color: #00BFA5; color: white; font-size: 12px; padding: 10px; border-radius: 10px;")
         bottom_bar_layout.addWidget(original_button)
         original_button.clicked.connect(lambda: self.set_view_mode(None))
 
         # Panorama View Button
         panorama_button = QPushButton(" DISCUSSION 2")
         panorama_button.setIcon(get_icon("discussion2"))
-        panorama_button.setStyleSheet("background-color: #00BFA5; color: white; font-size: 12px; padding: 10px; border-radius: 10px;")
+        panorama_button.setStyleSheet(
+            "background-color: #00BFA5; color: white; font-size: 12px; padding: 10px; border-radius: 10px;")
         bottom_bar_layout.addWidget(panorama_button)
         panorama_button.clicked.connect(lambda: self.set_view_mode("anypoint"))
 
         # Gallery View Button
         gallery_view_button = QPushButton(" GLOBAL MODE")
         gallery_view_button.setIcon(get_icon("global"))
-        gallery_view_button.setStyleSheet("background-color: #00BFA5; color: white; font-size: 12px; padding: 10px; border-radius: 10px;")
+        gallery_view_button.setStyleSheet(
+            "background-color: #00BFA5; color: white; font-size: 12px; padding: 10px; border-radius: 10px;")
         bottom_bar_layout.addWidget(gallery_view_button)
         gallery_view_button.clicked.connect(lambda: self.set_view_mode("panorama"))
 
         speaker_view_button = QPushButton(" PATROL MODE")
         speaker_view_button.setIcon(get_icon("patrol"))
-        speaker_view_button.setStyleSheet("background-color: #00BFA5; color: white; font-size: 12px; padding: 10px; border-radius: 10px;")
+        speaker_view_button.setStyleSheet(
+            "background-color: #00BFA5; color: white; font-size: 12px; padding: 10px; border-radius: 10px;")
         bottom_bar_layout.addWidget(speaker_view_button)
         speaker_view_button.clicked.connect(lambda: self.set_view_mode(None))
-        
+
         presentation_view_button = QPushButton(" PRESENTATION")
         presentation_view_button.setIcon(get_icon("presentation"))  # Set ikon
         # presentation_view_button.setIconSize(QSize(32, 32))
-        presentation_view_button.setStyleSheet("background-color: #00BFA5; color: white; font-size: 12px; padding: 10px; border-radius: 10px;")
+        presentation_view_button.setStyleSheet(
+            "background-color: #00BFA5; color: white; font-size: 12px; padding: 10px; border-radius: 10px;")
         bottom_bar_layout.addWidget(presentation_view_button)
         presentation_view_button.clicked.connect(lambda: self.set_view_mode(None))
 
@@ -232,8 +238,8 @@ class Ui_MainWindow2(QMainWindow):
         limit_label.setStyleSheet("color: white; font-size: 12px;")
         limit_layout.addWidget(limit_label)
 
-        limit_dropdown = QComboBox()
-        limit_dropdown.setStyleSheet(
+        self.limit_dropdown = QComboBox()
+        self.limit_dropdown.setStyleSheet(
             """
             QComboBox {
                 color: white;
@@ -248,12 +254,12 @@ class Ui_MainWindow2(QMainWindow):
             }
             """
         )
-        limit_dropdown.addItems([str(i) for i in range(2, 9)])  # Add values 2-8
-        limit_dropdown.setFixedWidth(50)
-        limit_layout.addWidget(limit_dropdown)
-
+        self.limit_dropdown.addItems([str(i) for i in range(2, 13)])  # Add values 2-8
+        self.limit_dropdown.setFixedWidth(50)
+        limit_layout.addWidget(self.limit_dropdown)
+        self.limit_dropdown.currentTextChanged.connect(lambda: self.set_limit_anypoint_view())
         bottom_bar_layout.addLayout(limit_layout)
-        
+
         # record_button = QPushButton("Record")
         # record_button.setStyleSheet(
         #     "background-color: #00BFA5; color: white; font-size: 16px; padding: 10px; border-radius: 10px;"
@@ -359,3 +365,7 @@ class Ui_MainWindow2(QMainWindow):
         else:
             self.remove_panorama_button.setText("Show Panorama")
             self.worker.change_panorama_show(True)
+
+    def set_limit_anypoint_view(self):
+        self.worker.change_limit_anypoint_show(int(self.limit_dropdown.currentText()))
+        print(f"Limit changed to: {self.limit_dropdown.currentText()}")

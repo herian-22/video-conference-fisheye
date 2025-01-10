@@ -38,6 +38,8 @@ class VirtualCameraWorker(QThread):
         self.frame_height = self.canvas_height // 2  # Height for the panorama (top half)
 
         self.set_panorama_show = True
+
+        self.limit_anypoint_show = 2
         # View configurations
         self.views_config = [
             {"type": "panorama", "method": self.moildev.maps_panorama_car, "args": (110, 0, 160)},
@@ -84,7 +86,7 @@ class VirtualCameraWorker(QThread):
                 while self.running:
 
                     frame_start_time = time.time()
-                    print(f"Frame shape: {frame.shape}")
+                    # print(f"Frame shape: {frame.shape}")
                     if self.view_parameters_dirty:
                         self.refresh_view_parameters()
 
@@ -166,7 +168,7 @@ class VirtualCameraWorker(QThread):
                                 if len(anypoint_maps) > 0:
                                     remapped_views = [
                                         cv2.remap(frame, map_x, map_y, interpolation=cv2.INTER_CUBIC) for map_x, map_y
-                                        in anypoint_maps
+                                        in anypoint_maps[:self.limit_anypoint_show]
                                     ]
                                     self.generate_grid_layout(canvas, remapped_views, self.canvas_width, self.frame_height,
                                                          start_y=self.frame_height)
@@ -175,7 +177,7 @@ class VirtualCameraWorker(QThread):
                                 if len(anypoint_maps) > 0:
                                     remapped_views = [
                                         cv2.remap(frame, map_x, map_y, interpolation=cv2.INTER_CUBIC) for map_x, map_y
-                                        in anypoint_maps
+                                        in anypoint_maps[:self.limit_anypoint_show]
                                     ]
                                     self.generate_grid_layout(canvas, remapped_views, self.canvas_width, self.canvas_height)
 
@@ -206,7 +208,7 @@ class VirtualCameraWorker(QThread):
 
                     # Print FPS and processing time for the current frame
                     frame_processing_time = time.time() - frame_start_time
-                    print(f"Frame Processing Time: {frame_processing_time:.3f} seconds")
+                    # print(f"Frame Processing Time: {frame_processing_time:.3f} seconds")
 
         except Exception as e:
             self.error_signal.emit(str(e))
@@ -246,6 +248,12 @@ class VirtualCameraWorker(QThread):
         self.set_panorama_show = value
         self.view_parameters_dirty = True  # Mark parameters for refresh
         print(f"Panorama Show set to: {self.set_panorama_show}")
+
+    def change_limit_anypoint_show(self, value):
+        """Update the view Panorama dynamically and mark parameters for refresh."""
+        self.limit_anypoint_show = value
+        self.view_parameters_dirty = True  # Mark parameters for refresh
+        print(f"Anypoint Show set to limit: {self.limit_anypoint_show}")
 
     def get_panorama_show_value(self):
         """Update the view Panorama dynamically and mark parameters for refresh."""
