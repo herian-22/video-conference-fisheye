@@ -27,10 +27,10 @@ class Ui_MainWindow2(QMainWindow):
         main_layout.addLayout(top_layout)
 
         # Sidebar
-        self.sidebar = QWidget()
-        # self.sidebar.setFixedWidth(200)
-        self.sidebar.setStyleSheet("background-color: #2E3B4E;")
-        sidebar_layout = QVBoxLayout(self.sidebar)
+        # self.sidebar = QWidget()
+        # # self.sidebar.setFixedWidth(200)
+        # self.sidebar.setStyleSheet("background-color: #2E3B4E;")
+        # sidebar_layout = QVBoxLayout(self.sidebar)
 
         # self.toggle_button = QPushButton("Hide Panel")
         # self.toggle_button.setStyleSheet("color: white; background: none; font-size: 14px;")
@@ -52,16 +52,16 @@ class Ui_MainWindow2(QMainWindow):
         # self.settings_button.clicked.connect(lambda: self.switch_page(2))
         # sidebar_layout.addWidget(self.settings_button)
 
-        self.add_device_button = QPushButton()
-        self.add_device_button.setIcon(get_icon("open"))
-        self.add_device_button.setStyleSheet(
-            "background-color: #00BFA5; color: white; font-size: 16px; padding: 10px; border-radius: 10px;")
-        self.add_device_button.clicked.connect(self.show_add_device_dialog)
-        sidebar_layout.addWidget(self.add_device_button)
-
-        sidebar_layout.addStretch()
-        self.sidebar.setLayout(sidebar_layout)
-        top_layout.addWidget(self.sidebar)
+        # self.add_device_button = QPushButton()
+        # self.add_device_button.setIcon(get_icon("open"))
+        # self.add_device_button.setStyleSheet(
+        #     "background-color: #00BFA5; color: white; font-size: 16px; padding: 10px; border-radius: 10px;")
+        # self.add_device_button.clicked.connect(self.show_add_device_dialog)
+        # sidebar_layout.addWidget(self.add_device_button)
+        #
+        # sidebar_layout.addStretch()
+        # self.sidebar.setLayout(sidebar_layout)
+        # top_layout.addWidget(self.sidebar)
 
         # Device List Area
         # self.device_list_pages = QStackedWidget()
@@ -183,6 +183,13 @@ class Ui_MainWindow2(QMainWindow):
         bottom_bar_layout = QHBoxLayout(self.bottom_bar)
         bottom_bar_layout.setContentsMargins(10, 0, 10, 0)
 
+        self.add_device_button = QPushButton()
+        self.add_device_button.setIcon(get_icon("open"))
+        self.add_device_button.setStyleSheet(
+            "background-color: #00BFA5; color: white; font-size: 16px; padding: 10px; border-radius: 10px;")
+        self.add_device_button.clicked.connect(self.show_add_device_dialog)
+        bottom_bar_layout.addWidget(self.add_device_button)
+
         # Original View Button
         original_button = QPushButton(" ORIGINAL MODE")
         original_button.setIcon(get_icon("original"))
@@ -228,6 +235,8 @@ class Ui_MainWindow2(QMainWindow):
             "background-color: #00BFA5; color: white; font-size: 12px; padding: 10px; border-radius: 10px;")
         bottom_bar_layout.addWidget(self.remove_panorama_button)
         self.remove_panorama_button.clicked.connect(lambda: self.set_panorama_show())
+
+
 
         bottom_bar_layout.addStretch()
 
