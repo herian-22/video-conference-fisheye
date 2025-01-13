@@ -229,10 +229,10 @@ class Ui_MainWindow2(QMainWindow):
         bottom_bar_layout.addWidget(presentation_view_button)
         presentation_view_button.clicked.connect(lambda: self.set_view_mode("presentation"))
 
-        self.remove_panorama_button = QPushButton(" Remove Panorama")
+        self.remove_panorama_button = QPushButton(" Show Panorama")
         self.remove_panorama_button.setIcon(get_icon("invisible"))
         self.remove_panorama_button.setStyleSheet(
-            "background-color: #00BFA5; color: white; font-size: 12px; padding: 10px; border-radius: 10px;")
+            "background-color: green; color: white; font-size: 12px; padding: 10px; border-radius: 10px;")
         bottom_bar_layout.addWidget(self.remove_panorama_button)
         self.remove_panorama_button.clicked.connect(lambda: self.set_panorama_show())
 
@@ -371,10 +371,15 @@ class Ui_MainWindow2(QMainWindow):
         if check:
             self.remove_panorama_button.setText("Remove Panorama")
             self.remove_panorama_button.setIcon(get_icon("invisible"))
+
+            self.remove_panorama_button.setStyleSheet(
+                "background-color: red; color: white; font-size: 12px; padding: 10px; border-radius: 10px;")
             self.worker.change_panorama_show(False)
         else:
             self.remove_panorama_button.setText("Show Panorama")
             self.remove_panorama_button.setIcon(get_icon("visible"))
+            self.remove_panorama_button.setStyleSheet(
+                "background-color: green; color: white; font-size: 12px; padding: 10px; border-radius: 10px;")
             self.worker.change_panorama_show(True)
 
     def set_limit_anypoint_view(self):
