@@ -52,18 +52,24 @@ class DialogMediaModel:
         """Detect available cameras on the system."""
         print("Detecting available cameras...")
         self.available_cameras = []
-        for i in range(10):  # Check first 10 indices for cameras
-            cap = cv2.VideoCapture(i)
-            if cap.isOpened():
+        index = 0
+        while True:
+            cap = cv2.VideoCapture(index, cv2.CAP_DSHOW)  # Use DirectShow as the backend
+            if not cap.isOpened():
+                break
+            else:
                 ret, _ = cap.read()  # Attempt to read a frame
                 if ret:  # Camera is valid if a frame is successfully read
-                    self.available_cameras.append(f"{i}")
+                    self.available_cameras.append(f"{index}")
                 else:
-                    print(f"Invalid camera detected at index {i}")
+                    print(f"Invalid camera detected at index {index}")
                 cap.release()
-            else:
-                cap.release()  # Release the camera even if not opened
-        print(f"Available cameras: {self.available_cameras}")
+            index += 1
+        
+        if self.available_cameras:
+            print(f"Available cameras: {self.available_cameras}")
+        else:
+            print("No cameras detected.")
 
     def load_camera_parameters(self):
         """Load camera parameters from camera_parameters.json."""

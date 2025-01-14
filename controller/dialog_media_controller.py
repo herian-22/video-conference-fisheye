@@ -37,6 +37,7 @@ class MediaDialogController:
 
     def get_available_cameras(self):
         """Get the list of available cameras from the model."""
+        self.model.detect_cameras()
         return self.model.available_cameras
 
     def get_camera_names(self):
