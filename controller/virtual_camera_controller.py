@@ -67,6 +67,13 @@ class VirtualCameraWorker(QThread):
             # if frame is None:
             #     self.error_signal.emit(f"Error: Unable to read image file '{image_path}'.")
             #     return
+            
+            # UNCOMMENT THIS IF USING VIDEO
+            # video_path = "assets/syue_7.avi"
+            # cap = cv2.VideoCapture(video_path)
+            # if not cap.isOpened():
+            #     self.error_signal.emit(f"Error: Unable to open video device '{video_path}'.")
+            #     return
 
             # UNCOMMENT THIS IF USING CAMERA
             video_path = int(self.device)
@@ -90,7 +97,7 @@ class VirtualCameraWorker(QThread):
                     if self.view_parameters_dirty:
                         self.refresh_view_parameters()
 
-                    # UNCOMMENT THIS IF USING CAMERA
+                    # UNCOMMENT THIS IF USING CAMERA OR VIDEO
                     ret, frame = cap.read()
                     if not ret:
                         self.error_signal.emit("End of video file or error reading the frame.")
