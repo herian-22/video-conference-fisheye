@@ -24,9 +24,9 @@ model = YOLO(model_path)  # Load model
 # map_x, map_y = moildev.maps_panorama_car(130, 80, 0)
 
 #  webcam
-video_path = 0
-cap = cv2.VideoCapture(video_path, cv2.CAP_DSHOW)
-map_x, map_y = moildev.maps_panorama_car(180, 80, 180)
+video_path = "assets/recorded_video_Original_FisheyeView_20250114_142133.avi"
+cap = cv2.VideoCapture(video_path)
+map_x, map_y = moildev.maps_panorama_car(110, 0, 160)
 
 # Set frame dimensions for the video
 imageWidth, imageHeight = 2592, 1944
