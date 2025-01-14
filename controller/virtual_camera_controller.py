@@ -28,7 +28,7 @@ class VirtualCameraWorker(QThread):
 
         self.maps = None
         # Set the output frame dimensions
-        self.pano_width, self.pano_height = 640, 480
+        self.pano_width, self.pano_height = 640*2, 480*2
         self.new_width, self.new_height = 640, 480
 
         self.canvas_width = 1280
@@ -63,27 +63,26 @@ class VirtualCameraWorker(QThread):
             # UNCOMMENT THIS IF USING IMAGE
             # image_path = "assets/syue_7.png"
             # frame = cv2.imread(image_path)
-
             # if frame is None:
             #     self.error_signal.emit(f"Error: Unable to read image file '{image_path}'.")
             #     return
             
             # UNCOMMENT THIS IF USING VIDEO
-            # video_path = "assets/syue_7.avi"
-            # cap = cv2.VideoCapture(video_path)
-            # if not cap.isOpened():
-            #     self.error_signal.emit(f"Error: Unable to open video device '{video_path}'.")
-            #     return
-
-            # UNCOMMENT THIS IF USING CAMERA
-            video_path = int(self.device)
-            cap = cv2.VideoCapture(video_path, cv2.CAP_DSHOW)
+            video_path = "assets/syue_7.avi"
+            cap = cv2.VideoCapture(video_path)
             if not cap.isOpened():
                 self.error_signal.emit(f"Error: Unable to open video device '{video_path}'.")
                 return
 
+            # UNCOMMENT THIS IF USING CAMERA
+            # video_path = int(self.device)
+            # cap = cv2.VideoCapture(video_path, cv2.CAP_DSHOW)
+            # if not cap.isOpened():
+            #     self.error_signal.emit(f"Error: Unable to open video device '{video_path}'.")
+            #     return
+
+            # UNCOMMENT THIS IF YOU'RE USING VIDEO OR CAMERA
             imageWidth, imageHeight = self.moildev.image_width, self.moildev.image_height
-            print(imageWidth, imageHeight)
             cap.set(cv2.CAP_PROP_FRAME_WIDTH, imageWidth)
             cap.set(cv2.CAP_PROP_FRAME_HEIGHT, imageHeight)
             fourcc = cv2.VideoWriter_fourcc(*'MJPG')
@@ -97,7 +96,7 @@ class VirtualCameraWorker(QThread):
                     if self.view_parameters_dirty:
                         self.refresh_view_parameters()
 
-                    # UNCOMMENT THIS IF USING CAMERA OR VIDEO
+                    # UNCOMMENT THIS IF USING VIDEO OR CAMERA
                     ret, frame = cap.read()
                     if not ret:
                         self.error_signal.emit("End of video file or error reading the frame.")
@@ -108,8 +107,13 @@ class VirtualCameraWorker(QThread):
                             # Create a blank canvas
                             canvas = np.zeros((self.canvas_height, self.canvas_width, 3), dtype=np.uint8)
 
-                            # Remap the input frame to create the panorama view
-                            pano_view = cv2.remap(frame, self.map_x, self.map_y, interpolation=cv2.INTER_CUBIC)
+                            # Get data panorama from self.maps
+                            panorama_maps = [maps for i, maps in enumerate(self.maps) if
+                                             i == 0]  # Panorama element in first data
+
+                            map_x, map_y = panorama_maps[0]
+
+                            pano_view = cv2.remap(frame, map_x, map_y, interpolation=cv2.INTER_CUBIC)
 
                             # Resize the remapped panorama view to double its width
                             remapped_view = cv2.resize(pano_view,
@@ -229,9 +233,6 @@ class VirtualCameraWorker(QThread):
     def refresh_view_parameters(self):
         """Refresh mapping and dimensions based on the current view mode."""
         if self.view_mode == "panorama":
-            # get original map_x map_y panorama
-            first_view = self.views_config[0]
-            self.map_x, self.map_y = first_view["method"](*first_view["args"])
             print("Refreshed to panorama view parameters.")
         elif self.view_mode == "anypoint":
             print("Refreshed to anypoint view parameters.")
