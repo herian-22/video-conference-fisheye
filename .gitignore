@@ -163,4 +163,3 @@ cython_debug/
 # Ignore specific files
 models/camera_parameters.json
 models/token_params.txt
-assets/syue_7.avi
