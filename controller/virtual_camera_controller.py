@@ -171,6 +171,12 @@ class VirtualCameraWorker(QThread):
                                                            (pano_view.shape[1] * 2, pano_view.shape[0]),
                                                            interpolation=cv2.INTER_LINEAR)
 
+                                # Dynamically calculate the crop dimensions
+                                height, width, _ = remapped_view.shape  # Get the dimensions of the remapped view
+                                crop_bottom = height - int(height * 0.075)  # Crop 10% from the bottom
+                                # Crop the remapped view
+                                remapped_view = remapped_view[0:crop_bottom, :]  # Apply bottom cropping
+
                                 original_height, original_width, _ = remapped_view.shape  # Get the dimensions of the remapped view
                                 custom_y_offset = original_height - int(original_height * 0.3)
                                 self.place_view_on_canvas(canvas, remapped_view, 0, 0, self.canvas_width, self.frame_height, None, custom_y_offset)
