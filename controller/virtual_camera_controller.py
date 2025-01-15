@@ -7,7 +7,7 @@ import pyvirtualcam
 from PySide6.QtGui import QPixmap, QImage
 from pyvirtualcam import PixelFormat
 # from ultralytics import YOLO
-from util.moildev import Moildev
+from models.util.moildev import Moildev
 
 
 class VirtualCameraWorker(QThread):
@@ -28,7 +28,7 @@ class VirtualCameraWorker(QThread):
 
         self.maps = None
         # Set the output frame dimensions
-        self.pano_width, self.pano_height = 640*2, 480*2
+        self.pano_width, self.pano_height = 640, 480
         self.new_width, self.new_height = 640, 480
 
         self.canvas_width = 1280
@@ -63,6 +63,7 @@ class VirtualCameraWorker(QThread):
             # UNCOMMENT THIS IF USING IMAGE
             # image_path = "assets/syue_7.png"
             # frame = cv2.imread(image_path)
+
             # if frame is None:
             #     self.error_signal.emit(f"Error: Unable to read image file '{image_path}'.")
             #     return
@@ -81,8 +82,8 @@ class VirtualCameraWorker(QThread):
             #     self.error_signal.emit(f"Error: Unable to open video device '{video_path}'.")
             #     return
 
-            # UNCOMMENT THIS IF YOU'RE USING VIDEO OR CAMERA
             imageWidth, imageHeight = self.moildev.image_width, self.moildev.image_height
+            print(imageWidth, imageHeight)
             cap.set(cv2.CAP_PROP_FRAME_WIDTH, imageWidth)
             cap.set(cv2.CAP_PROP_FRAME_HEIGHT, imageHeight)
             fourcc = cv2.VideoWriter_fourcc(*'MJPG')
@@ -96,7 +97,7 @@ class VirtualCameraWorker(QThread):
                     if self.view_parameters_dirty:
                         self.refresh_view_parameters()
 
-                    # UNCOMMENT THIS IF USING VIDEO OR CAMERA
+                    # UNCOMMENT THIS IF USING CAMERA OR VIDEO
                     ret, frame = cap.read()
                     if not ret:
                         self.error_signal.emit("End of video file or error reading the frame.")
@@ -107,13 +108,8 @@ class VirtualCameraWorker(QThread):
                             # Create a blank canvas
                             canvas = np.zeros((self.canvas_height, self.canvas_width, 3), dtype=np.uint8)
 
-                            # Get data panorama from self.maps
-                            panorama_maps = [maps for i, maps in enumerate(self.maps) if
-                                             i == 0]  # Panorama element in first data
-
-                            map_x, map_y = panorama_maps[0]
-
-                            pano_view = cv2.remap(frame, map_x, map_y, interpolation=cv2.INTER_CUBIC)
+                            # Remap the input frame to create the panorama view
+                            pano_view = cv2.remap(frame, self.map_x, self.map_y, interpolation=cv2.INTER_CUBIC)
 
                             # Resize the remapped panorama view to double its width
                             remapped_view = cv2.resize(pano_view,
@@ -170,12 +166,6 @@ class VirtualCameraWorker(QThread):
                                 remapped_view = cv2.resize(pano_view,
                                                            (pano_view.shape[1] * 2, pano_view.shape[0]),
                                                            interpolation=cv2.INTER_LINEAR)
-
-                                # Dynamically calculate the crop dimensions
-                                height, width, _ = remapped_view.shape  # Get the dimensions of the remapped view
-                                crop_bottom = height - int(height * 0.075)  # Crop 10% from the bottom
-                                # Crop the remapped view
-                                remapped_view = remapped_view[0:crop_bottom, :]  # Apply bottom cropping
 
                                 original_height, original_width, _ = remapped_view.shape  # Get the dimensions of the remapped view
                                 custom_y_offset = original_height - int(original_height * 0.3)
@@ -239,6 +229,9 @@ class VirtualCameraWorker(QThread):
     def refresh_view_parameters(self):
         """Refresh mapping and dimensions based on the current view mode."""
         if self.view_mode == "panorama":
+            # get original map_x map_y panorama
+            first_view = self.views_config[0]
+            self.map_x, self.map_y = first_view["method"](*first_view["args"])
             print("Refreshed to panorama view parameters.")
         elif self.view_mode == "anypoint":
             print("Refreshed to anypoint view parameters.")

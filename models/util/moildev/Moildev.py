@@ -162,23 +162,6 @@ class Moildev(object):
                     self.__parameter_4 = data[camera_type]['parameter4'] * self._image_resolution_ratio
                     self.__parameter_5 = data[camera_type]['parameter5'] * self._image_resolution_ratio
 
-                    # print(self.__camera_name)
-                    # print(self.__camera_fov)
-                    # print(self.__sensor_width)
-                    # print(self.__sensor_height)
-                    # print(self.__icx)
-                    # print(self.__icy)
-                    # print(self.__ratio)
-                    # print(self.__image_height)
-                    # print(self.__calibration_ratio)
-                    # print(self.__image_width)
-                    # print(self.__parameter_0)
-                    # print(self.__parameter_1)
-                    # print(self.__parameter_2)
-                    # print(self.__parameter_3)
-                    # print(self.__parameter_4)
-                    # print(self.__parameter_5)
-
                 else:
                     if "cameraName" in data.keys() and camera_type is None:
                         with open(parameter) as file:
