@@ -6,6 +6,7 @@ import cv2
 import pyvirtualcam
 from PySide6.QtGui import QPixmap, QImage
 from pyvirtualcam import PixelFormat
+import cairosvg
 # from ultralytics import YOLO
 from models.util.moildev import Moildev
 
@@ -43,20 +44,23 @@ class VirtualCameraWorker(QThread):
         # View configurations
         self.views_config = [
             {"type": "panorama", "method": self.moildev.maps_panorama_car, "args": (110, 0, 160)},
-            {"type": "anypoint", "method": self.moildev.maps_anypoint_mode1, "args": (90, 0, 12)},
-            {"type": "anypoint", "method": self.moildev.maps_anypoint_mode1, "args": (90, 30, 12)},
-            {"type": "anypoint", "method": self.moildev.maps_anypoint_mode1, "args": (90, 60, 12)},
-            {"type": "anypoint", "method": self.moildev.maps_anypoint_mode1, "args": (90, 90, 12)},
-            {"type": "anypoint", "method": self.moildev.maps_anypoint_mode1, "args": (90, 120, 12)},
-            {"type": "anypoint", "method": self.moildev.maps_anypoint_mode1, "args": (90, 160, 12)},
-            {"type": "anypoint", "method": self.moildev.maps_anypoint_mode1, "args": (90, 180, 12)},
-            {"type": "anypoint", "method": self.moildev.maps_anypoint_mode1, "args": (90, -30, 12)},
-            {"type": "anypoint", "method": self.moildev.maps_anypoint_mode1, "args": (90, -60, 12)},
-            {"type": "anypoint", "method": self.moildev.maps_anypoint_mode1, "args": (90, -90, 12)},
-            {"type": "anypoint", "method": self.moildev.maps_anypoint_mode1, "args": (90, -120, 12)},
-            {"type": "anypoint", "method": self.moildev.maps_anypoint_mode1, "args": (90, -160, 12)},
+            {"type": "anypoint", "method": self.moildev.maps_anypoint_mode1, "args": (83, 30, 10)},
+            {"type": "anypoint", "method": self.moildev.maps_anypoint_mode1, "args": (83, 0, 10)},
+            {"type": "anypoint", "method": self.moildev.maps_anypoint_mode1, "args": (83, -30, 10)},
+            {"type": "anypoint", "method": self.moildev.maps_anypoint_mode1, "args": (83, 60, 10)},
+            {"type": "anypoint", "method": self.moildev.maps_anypoint_mode1, "args": (83, 90, 10)},
+            {"type": "anypoint", "method": self.moildev.maps_anypoint_mode1, "args": (83, 120, 10)},
+            {"type": "anypoint", "method": self.moildev.maps_anypoint_mode1, "args": (83, 160, 10)},
+            {"type": "anypoint", "method": self.moildev.maps_anypoint_mode1, "args": (83, 180, 10)},
+            {"type": "anypoint", "method": self.moildev.maps_anypoint_mode1, "args": (83, -60, 10)},
+            {"type": "anypoint", "method": self.moildev.maps_anypoint_mode1, "args": (83, -90, 10)},
+            {"type": "anypoint", "method": self.moildev.maps_anypoint_mode1, "args": (83, -120, 10)},
+            {"type": "anypoint", "method": self.moildev.maps_anypoint_mode1, "args": (83, -160, 10)},
         ]
         self.generate_maps()
+
+        self.current_offset = 0
+        self.direction = 1  # 1 untuk ke kanan, -1 untuk ke kiri
 
     def run(self):
         try:
@@ -66,7 +70,7 @@ class VirtualCameraWorker(QThread):
             # if frame is None:
             #     self.error_signal.emit(f"Error: Unable to read image file '{image_path}'.")
             #     return
-            
+
             # UNCOMMENT THIS IF USING VIDEO
             video_path = "assets/syue_7.avi"
             cap = cv2.VideoCapture(video_path)
@@ -103,7 +107,7 @@ class VirtualCameraWorker(QThread):
                         break
 
                     if self.view_mode is not None:
-                        if self.view_mode == "panorama":
+                        if self.view_mode == "global_mode":
                             # Create a blank canvas
                             canvas = np.zeros((self.canvas_height, self.canvas_width, 3), dtype=np.uint8)
 
@@ -148,7 +152,7 @@ class VirtualCameraWorker(QThread):
                             # The `canvas` now contains the grid with top and bottom views
                             processed_frame = canvas  # Use canvas as the final processed frame
 
-                        elif self.view_mode == "anypoint":
+                        elif self.view_mode == "discussion_mode":
 
                             canvas = np.zeros((self.canvas_height, self.canvas_width, 3), dtype=np.uint8)
 
@@ -179,7 +183,10 @@ class VirtualCameraWorker(QThread):
 
                                 original_height, original_width, _ = remapped_view.shape  # Get the dimensions of the remapped view
                                 custom_y_offset = original_height - int(original_height * 0.3)
-                                self.place_view_on_canvas(canvas, remapped_view, 0, 0, self.canvas_width, self.frame_height, None, custom_y_offset)
+
+                                # Resize panorama to fit 25% of canvas height
+                                panorama_height = int(self.canvas_height * 0.35)
+                                self.place_view_on_canvas(canvas, remapped_view, 0, 0, self.canvas_width, panorama_height, None, custom_y_offset)
 
                                 # Anypoint views at bottom
                                 if len(anypoint_maps) > 0:
@@ -187,8 +194,11 @@ class VirtualCameraWorker(QThread):
                                         cv2.remap(frame, map_x, map_y, interpolation=cv2.INTER_CUBIC) for map_x, map_y
                                         in anypoint_maps[:self.limit_anypoint_show]
                                     ]
-                                    self.generate_grid_layout(canvas, remapped_views, self.canvas_width, self.frame_height,
-                                                         start_y=self.frame_height)
+
+                                    # Generate grid layout for anypoint views
+                                    anypoint_height = int(self.canvas_height * 0.65)
+                                    self.generate_grid_layout(canvas, remapped_views, self.canvas_width, anypoint_height,
+                                                         start_y=panorama_height)
                             else:
                                 # Anypoint views fill all canvas
                                 if len(anypoint_maps) > 0:
@@ -200,7 +210,82 @@ class VirtualCameraWorker(QThread):
 
                             processed_frame = cv2.resize(canvas, (self.canvas_width, self.canvas_height),
                                                          interpolation=cv2.INTER_LINEAR)
-                        else:
+
+                        elif self.view_mode == "patrol_mode":
+
+                            # Split data maps by type
+                            panorama_maps = [maps for i, maps in enumerate(self.maps) if
+                                             i == 0]  # Panorama element in first data
+                            anypoint_maps = [maps for i, maps in enumerate(self.maps) if
+                                             i > 0]  # All element after panorama define by anypoint
+
+                            # Create a blank canvas
+                            canvas = np.zeros((self.canvas_height, self.canvas_width, 3), dtype=np.uint8)
+
+                            # Bagian 25% untuk anypoint_maps
+                            map_x, map_y = anypoint_maps[0]
+                            anypoint_view = cv2.remap(frame, map_x, map_y, interpolation=cv2.INTER_CUBIC)
+
+                            # Tentukan dimensi target untuk area 25%
+                            target_width = int(self.canvas_width * 0.25)
+                            target_height = self.canvas_height
+
+                            # Gunakan fungsi untuk menempatkan gambar di canvas dengan rasio yang terjaga
+                            self.place_view_on_canvas(
+                                canvas=canvas,
+                                view=anypoint_view,
+                                x_start=0,  # Mulai dari sisi kiri canvas
+                                y_start=0,  # Mulai dari atas canvas
+                                target_width=target_width,
+                                target_height=target_height,
+                                custom_x_offset=None,  # Otomatis di tengah horizontal
+                                custom_y_offset=None,  # Otomatis di tengah vertikal
+                            )
+
+                            # Bagian 75% untuk panorama
+                            map_x, map_y = panorama_maps[0]
+                            pano_view = cv2.remap(frame, map_x, map_y, interpolation=cv2.INTER_CUBIC)
+                            remapped_view = cv2.resize(pano_view, (pano_view.shape[1] * 2, pano_view.shape[0]),
+                                                       interpolation=cv2.INTER_LINEAR)
+
+                            height, width, _ = remapped_view.shape
+                            crop_bottom = height - int(height * 0.075)
+                            remapped_view = remapped_view[0:crop_bottom, :]
+
+                            original_height, original_width, _ = remapped_view.shape  # Get the dimensions of the remapped view
+                            custom_y_offset = original_height - int(original_height * 0.3)
+
+                            # Geser panorama dari kiri ke kanan
+                            display_width = int(self.canvas_width * 0.75)
+                            self.current_offset += self.direction * 2  # Kecepatan geser
+                            if self.current_offset + display_width >= remapped_view.shape[
+                                1] or self.current_offset <= 0:
+                                self.direction *= -1  # Ubah arah jika mencapai batas
+
+                            cropped_panorama = remapped_view[:, self.current_offset:self.current_offset + display_width]
+                            if cropped_panorama.shape[1] != display_width:
+                                # Tambal kekurangan jika width tidak mencukupi
+                                cropped_panorama = cv2.copyMakeBorder(
+                                    cropped_panorama, 0, 0, 0, display_width - cropped_panorama.shape[1],
+                                    cv2.BORDER_CONSTANT, value=0
+                                )
+
+                            # Gunakan fungsi untuk menempatkan panorama di canvas
+                            self.place_view_on_canvas(
+                                canvas=canvas,
+                                view=cropped_panorama,
+                                x_start=int(self.canvas_width * 0.25),  # Mulai dari batas kanan 25% area anypoint
+                                y_start=0,  # Mulai dari atas canvas
+                                target_width=display_width,
+                                target_height=self.canvas_height,
+                                custom_x_offset=None,
+                                custom_y_offset=custom_y_offset,
+                            )
+
+                            # Tampilkan canvas
+                            processed_frame = canvas
+
+                        elif self.view_mode == "presentation_mode":
                             map_x_data, map_y_data = self.maps[2]
                             # Apply the mapping
                             processed_frame = cv2.remap(frame, map_x_data, map_y_data, interpolation=cv2.INTER_LINEAR)
@@ -211,6 +296,7 @@ class VirtualCameraWorker(QThread):
                         processed_frame = cv2.resize(fitting, (self.canvas_width, self.canvas_height),
                                                      interpolation=cv2.INTER_LINEAR)
 
+                    self.put_icon_by_view(processed_frame)
                     cam.send(processed_frame)
                     cam.sleep_until_next_frame()
 
@@ -226,7 +312,7 @@ class VirtualCameraWorker(QThread):
 
                     # Print FPS and processing time for the current frame
                     frame_processing_time = time.time() - frame_start_time
-                    print(f"Frame Processing Time: {frame_processing_time:.3f} seconds")
+                    # print(f"Frame Processing Time: {frame_processing_time:.3f} seconds")
 
         except Exception as e:
             self.error_signal.emit(str(e))
@@ -238,24 +324,14 @@ class VirtualCameraWorker(QThread):
 
     def refresh_view_parameters(self):
         """Refresh mapping and dimensions based on the current view mode."""
-        if self.view_mode == "panorama":
-            print("Refreshed to panorama view parameters.")
-        elif self.view_mode == "anypoint":
-            print("Refreshed to anypoint view parameters.")
-        elif self.view_mode == "presentation":
-            print("Refreshed to Presentation view parameters.")
-        elif self.view_mode is None:
+        if self.view_mode is None:
             self.map_x, self.map_y = None, None
-            print("Refreshed to default view parameters (None).")
-        else:
-            raise ValueError(f"Invalid view type: {self.view_mode}")
 
+        print(f"Refreshed to {self.view_mode} view parameters.")
         self.view_parameters_dirty = False  # Reset the flag
 
     def set_view_mode(self, view_mode):
         """Update the view mode dynamically and mark parameters for refresh."""
-        if view_mode not in ["panorama", "anypoint", "presentation", None]:
-            raise ValueError(f"Invalid view mode: {view_mode}")
         self.view_mode = view_mode
         self.view_parameters_dirty = True  # Mark parameters for refresh
         print(f"View mode set to: {self.view_mode}")
@@ -371,3 +447,64 @@ class VirtualCameraWorker(QThread):
             x_start = start_x + each_width * col
             y_start = start_y + each_height * row
             self.place_view_on_canvas(canvas, view, x_start, y_start, each_width, each_height)
+
+    def add_icon_to_canvas(self, canvas, icon_path, x_offset=20, y_offset=20, icon_width=25, icon_height=25):
+        """
+        Add an icon (supports SVG) to the canvas at a specified position.
+
+        Args:
+            canvas: The canvas where the icon will be placed.
+            icon_path: Path to the icon image file (SVG or raster image).
+            x_offset: Horizontal offset from the left side of the canvas (default: 20 pixels).
+            y_offset: Vertical offset from the bottom of the canvas (default: 20 pixels).
+            icon_width: Width of the icon in pixels (default: 25 pixels).
+            icon_height: Height of the icon in pixels (default: 25 pixels).
+        """
+        # Load the icon
+        if icon_path.lower().endswith('.svg'):
+            # Convert SVG to PNG and load into numpy array
+            png_data = cairosvg.svg2png(url=icon_path, output_width=icon_width, output_height=icon_height)
+            icon = cv2.imdecode(np.frombuffer(png_data, np.uint8), cv2.IMREAD_UNCHANGED)
+        else:
+            # Load raster image
+            icon = cv2.imread(icon_path, cv2.IMREAD_UNCHANGED)
+
+        if icon is None:
+            raise FileNotFoundError(f"Icon file not found or unsupported format: {icon_path}")
+
+        # Resize the icon (if needed)
+        resized_icon = cv2.resize(icon, (icon_width, icon_height), interpolation=cv2.INTER_AREA)
+
+        # Determine the position on the canvas
+        canvas_height, canvas_width = canvas.shape[:2]
+        x_start = x_offset
+        y_start = canvas_height - icon_height - y_offset
+
+        # Ensure the icon fits within the canvas bounds
+        if x_start + icon_width > canvas_width or y_start + icon_height > canvas_height or x_start < 0 or y_start < 0:
+            raise ValueError("Icon position or size exceeds canvas dimensions.")
+
+        # Add the icon to the canvas
+        if resized_icon.shape[2] == 4:  # Check if the icon has an alpha channel
+            alpha_channel = resized_icon[:, :, 3] / 255.0
+            for c in range(3):  # Apply alpha blending for RGB channels
+                canvas[y_start:y_start + icon_height, x_start:x_start + icon_width, c] = (
+                        canvas[y_start:y_start + icon_height, x_start:x_start + icon_width, c] * (1 - alpha_channel) +
+                        resized_icon[:, :, c] * alpha_channel
+                )
+        else:
+            canvas[y_start:y_start + icon_height, x_start:x_start + icon_width] = resized_icon
+
+    def put_icon_by_view(self, canvas):
+        if self.view_mode == "discussion_mode":
+            path = "assets/icons/discussion2.svg"
+        elif self.view_mode == "global_mode":
+            path = "assets/icons/global.svg"
+        elif self.view_mode == "patrol_mode":
+            path = "assets/icons/patrol.svg"
+        elif self.view_mode == "presentation_mode":
+            path = "assets/icons/presentation.svg"
+        else:
+            path = "assets/icons/original.svg"
+        self.add_icon_to_canvas(canvas=canvas, icon_path=path)
+
