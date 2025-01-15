@@ -217,7 +217,7 @@ class Ui_MainWindow2(QMainWindow):
         panorama_button.setStyleSheet(
             "background-color: #00BFA5; color: white; font-size: 12px; padding: 10px; border-radius: 10px;")
         bottom_bar_layout.addWidget(panorama_button)
-        panorama_button.clicked.connect(lambda: self.set_view_mode("anypoint"))
+        panorama_button.clicked.connect(lambda: self.set_view_mode("discussion_mode"))
 
         # Gallery View Button
         gallery_view_button = QPushButton(" GLOBAL MODE")
@@ -225,7 +225,7 @@ class Ui_MainWindow2(QMainWindow):
         gallery_view_button.setStyleSheet(
             "background-color: #00BFA5; color: white; font-size: 12px; padding: 10px; border-radius: 10px;")
         bottom_bar_layout.addWidget(gallery_view_button)
-        gallery_view_button.clicked.connect(lambda: self.set_view_mode("panorama"))
+        gallery_view_button.clicked.connect(lambda: self.set_view_mode("global_mode"))
 
         speaker_view_button = QPushButton(" PATROL MODE")
         speaker_view_button.setIcon(get_icon("patrol"))
@@ -241,7 +241,7 @@ class Ui_MainWindow2(QMainWindow):
         presentation_view_button.setStyleSheet(
             "background-color: #00BFA5; color: white; font-size: 12px; padding: 10px; border-radius: 10px;")
         bottom_bar_layout.addWidget(presentation_view_button)
-        presentation_view_button.clicked.connect(lambda: self.set_view_mode("presentation"))
+        presentation_view_button.clicked.connect(lambda: self.set_view_mode("presentation_mode"))
         
         # remove panorama button
         self.remove_panorama_button = QPushButton(" Show Panorama")
@@ -367,11 +367,6 @@ class Ui_MainWindow2(QMainWindow):
         if not hasattr(self, 'worker') or not self.worker.isRunning():
             print("Worker is not running. Start the worker before changing the view mode.")
             return self.show_add_device_dialog()
-
-        valid_modes = ["anypoint", "panorama", "presentation", "patrol_mode", None]
-        if view_mode not in valid_modes:
-            print(f"Invalid view mode: {view_mode}. Valid modes are {valid_modes}.")
-            return
 
         # Tampilkan loader
         # self.loader.show()

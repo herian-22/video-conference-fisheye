@@ -6,6 +6,7 @@ import cv2
 import pyvirtualcam
 from PySide6.QtGui import QPixmap, QImage
 from pyvirtualcam import PixelFormat
+import cairosvg
 # from ultralytics import YOLO
 from models.util.moildev import Moildev
 
@@ -106,7 +107,7 @@ class VirtualCameraWorker(QThread):
                         break
 
                     if self.view_mode is not None:
-                        if self.view_mode == "panorama":
+                        if self.view_mode == "global_mode":
                             # Create a blank canvas
                             canvas = np.zeros((self.canvas_height, self.canvas_width, 3), dtype=np.uint8)
 
@@ -151,7 +152,7 @@ class VirtualCameraWorker(QThread):
                             # The `canvas` now contains the grid with top and bottom views
                             processed_frame = canvas  # Use canvas as the final processed frame
 
-                        elif self.view_mode == "anypoint":
+                        elif self.view_mode == "discussion_mode":
 
                             canvas = np.zeros((self.canvas_height, self.canvas_width, 3), dtype=np.uint8)
 
@@ -284,7 +285,7 @@ class VirtualCameraWorker(QThread):
                             # Tampilkan canvas
                             processed_frame = canvas
 
-                        else:
+                        elif self.view_mode == "presentation_mode":
                             map_x_data, map_y_data = self.maps[2]
                             # Apply the mapping
                             processed_frame = cv2.remap(frame, map_x_data, map_y_data, interpolation=cv2.INTER_LINEAR)
@@ -295,6 +296,7 @@ class VirtualCameraWorker(QThread):
                         processed_frame = cv2.resize(fitting, (self.canvas_width, self.canvas_height),
                                                      interpolation=cv2.INTER_LINEAR)
 
+                    self.put_icon_by_view(processed_frame)
                     cam.send(processed_frame)
                     cam.sleep_until_next_frame()
 
@@ -445,3 +447,64 @@ class VirtualCameraWorker(QThread):
             x_start = start_x + each_width * col
             y_start = start_y + each_height * row
             self.place_view_on_canvas(canvas, view, x_start, y_start, each_width, each_height)
+
+    def add_icon_to_canvas(self, canvas, icon_path, x_offset=20, y_offset=20, icon_width=25, icon_height=25):
+        """
+        Add an icon (supports SVG) to the canvas at a specified position.
+
+        Args:
+            canvas: The canvas where the icon will be placed.
+            icon_path: Path to the icon image file (SVG or raster image).
+            x_offset: Horizontal offset from the left side of the canvas (default: 20 pixels).
+            y_offset: Vertical offset from the bottom of the canvas (default: 20 pixels).
+            icon_width: Width of the icon in pixels (default: 25 pixels).
+            icon_height: Height of the icon in pixels (default: 25 pixels).
+        """
+        # Load the icon
+        if icon_path.lower().endswith('.svg'):
+            # Convert SVG to PNG and load into numpy array
+            png_data = cairosvg.svg2png(url=icon_path, output_width=icon_width, output_height=icon_height)
+            icon = cv2.imdecode(np.frombuffer(png_data, np.uint8), cv2.IMREAD_UNCHANGED)
+        else:
+            # Load raster image
+            icon = cv2.imread(icon_path, cv2.IMREAD_UNCHANGED)
+
+        if icon is None:
+            raise FileNotFoundError(f"Icon file not found or unsupported format: {icon_path}")
+
+        # Resize the icon (if needed)
+        resized_icon = cv2.resize(icon, (icon_width, icon_height), interpolation=cv2.INTER_AREA)
+
+        # Determine the position on the canvas
+        canvas_height, canvas_width = canvas.shape[:2]
+        x_start = x_offset
+        y_start = canvas_height - icon_height - y_offset
+
+        # Ensure the icon fits within the canvas bounds
+        if x_start + icon_width > canvas_width or y_start + icon_height > canvas_height or x_start < 0 or y_start < 0:
+            raise ValueError("Icon position or size exceeds canvas dimensions.")
+
+        # Add the icon to the canvas
+        if resized_icon.shape[2] == 4:  # Check if the icon has an alpha channel
+            alpha_channel = resized_icon[:, :, 3] / 255.0
+            for c in range(3):  # Apply alpha blending for RGB channels
+                canvas[y_start:y_start + icon_height, x_start:x_start + icon_width, c] = (
+                        canvas[y_start:y_start + icon_height, x_start:x_start + icon_width, c] * (1 - alpha_channel) +
+                        resized_icon[:, :, c] * alpha_channel
+                )
+        else:
+            canvas[y_start:y_start + icon_height, x_start:x_start + icon_width] = resized_icon
+
+    def put_icon_by_view(self, canvas):
+        if self.view_mode == "discussion_mode":
+            path = "assets/icons/discussion2.svg"
+        elif self.view_mode == "global_mode":
+            path = "assets/icons/global.svg"
+        elif self.view_mode == "patrol_mode":
+            path = "assets/icons/patrol.svg"
+        elif self.view_mode == "presentation_mode":
+            path = "assets/icons/presentation.svg"
+        else:
+            path = "assets/icons/original.svg"
+        self.add_icon_to_canvas(canvas=canvas, icon_path=path)
+
