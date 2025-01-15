@@ -7,7 +7,7 @@ import pyvirtualcam
 from PySide6.QtGui import QPixmap, QImage
 from pyvirtualcam import PixelFormat
 # from ultralytics import YOLO
-from util.moildev import Moildev
+from models.util.moildev import Moildev
 
 
 class VirtualCameraWorker(QThread):
