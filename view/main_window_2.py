@@ -3,15 +3,22 @@ from PySide6.QtWidgets import (
     QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, QPushButton, QLabel, QStackedWidget, QListWidget,
     QRadioButton, QCheckBox, QComboBox
 )
-from PySide6.QtCore import Qt, QMetaObject, QSize
+from PySide6.QtCore import Qt, QMetaObject, QSize, QTimer
 from config import get_icon
 from view.dialog_media import MediaSourceDialog
 from controller.virtual_camera_controller import VirtualCameraWorker
+from view.loader import CircularLoader
 
 
 class Ui_MainWindow2(QMainWindow):
     def setupUi(self, MainWindow, controller):
         self.controller = controller
+        
+        # Inisialisasi loader
+        self.loader = CircularLoader(self)
+        self.loader.hide()  # Sembunyikan loader awalnya
+        
+        
         MainWindow.setObjectName("MainWindow")
         MainWindow.resize(1440, 768)
         MainWindow.setWindowIcon(get_icon("logo"))
@@ -366,7 +373,20 @@ class Ui_MainWindow2(QMainWindow):
             print(f"Invalid view mode: {view_mode}. Valid modes are {valid_modes}.")
             return
 
-        self.worker.set_view_mode(view_mode)
+        # Tampilkan loader
+        self.loader.show()
+        self.loader.move(self.geometry().center() - self.loader.rect().center())  # Tempatkan di tengah
+
+        # Simulasikan proses panjang
+        QTimer.singleShot(2000, lambda: self.complete_mode_change(view_mode))  # Simulasi proses 2 detik
+
+    def complete_mode_change(self, view_mode):
+        """Complete the mode change process and hide the loader."""
+        if hasattr(self, 'worker') and self.worker.isRunning():
+            self.worker.set_view_mode(view_mode)
+
+    # Sembunyikan loader setelah proses selesai
+        self.loader.hide()
 
     def set_panorama_show(self):
         """Set the view mode dynamically."""
