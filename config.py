@@ -19,6 +19,8 @@ ICONS = {
     "visible": os.path.join(ICON_DIR, "visible.svg"),
     "invisible": os.path.join(ICON_DIR, "invisible.svg"),
     "original": os.path.join(ICON_DIR, "original.svg"),
+    "start" : os.path.join(ICON_DIR, "play.svg"),
+    "stop" : os.path.join(ICON_DIR, "pause.svg"),
     
 }
 

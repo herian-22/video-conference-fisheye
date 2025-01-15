@@ -189,6 +189,12 @@ class Ui_MainWindow2(QMainWindow):
             "background-color: #00BFA5; color: white; font-size: 16px; padding: 10px; border-radius: 10px;")
         self.add_device_button.clicked.connect(self.show_add_device_dialog)
         bottom_bar_layout.addWidget(self.add_device_button)
+        
+        # Play Button
+        play_button = QPushButton()
+        play_button.setIcon(get_icon("start"))
+        play_button.setStyleSheet("background-color: #00BFA5; color: white; font-size: 12px; padding: 10px; border-radius: 10px;")
+        bottom_bar_layout.addWidget(play_button)
 
         # Original View Button
         original_button = QPushButton(" ORIGINAL MODE")
@@ -223,12 +229,14 @@ class Ui_MainWindow2(QMainWindow):
 
         presentation_view_button = QPushButton(" PRESENTATION")
         presentation_view_button.setIcon(get_icon("presentation"))  # Set ikon
+        
         # presentation_view_button.setIconSize(QSize(32, 32))
         presentation_view_button.setStyleSheet(
             "background-color: #00BFA5; color: white; font-size: 12px; padding: 10px; border-radius: 10px;")
         bottom_bar_layout.addWidget(presentation_view_button)
         presentation_view_button.clicked.connect(lambda: self.set_view_mode("presentation"))
-
+        
+        # remove panorama button
         self.remove_panorama_button = QPushButton(" Show Panorama")
         self.remove_panorama_button.setIcon(get_icon("invisible"))
         self.remove_panorama_button.setStyleSheet(
@@ -381,6 +389,7 @@ class Ui_MainWindow2(QMainWindow):
             self.remove_panorama_button.setStyleSheet(
                 "background-color: green; color: white; font-size: 12px; padding: 10px; border-radius: 10px;")
             self.worker.change_panorama_show(True)
+        
 
     def set_limit_anypoint_view(self):
         self.worker.change_limit_anypoint_show(int(self.limit_dropdown.currentText()))
