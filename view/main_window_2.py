@@ -232,7 +232,7 @@ class Ui_MainWindow2(QMainWindow):
         speaker_view_button.setStyleSheet(
             "background-color: #00BFA5; color: white; font-size: 12px; padding: 10px; border-radius: 10px;")
         bottom_bar_layout.addWidget(speaker_view_button)
-        speaker_view_button.clicked.connect(lambda: self.set_view_mode(None))
+        speaker_view_button.clicked.connect(lambda: self.set_view_mode("patrol_mode"))
 
         presentation_view_button = QPushButton(" PRESENTATION")
         presentation_view_button.setIcon(get_icon("presentation"))  # Set ikon
@@ -368,17 +368,17 @@ class Ui_MainWindow2(QMainWindow):
             print("Worker is not running. Start the worker before changing the view mode.")
             return self.show_add_device_dialog()
 
-        valid_modes = ["anypoint", "panorama", "presentation", None]
+        valid_modes = ["anypoint", "panorama", "presentation", "patrol_mode", None]
         if view_mode not in valid_modes:
             print(f"Invalid view mode: {view_mode}. Valid modes are {valid_modes}.")
             return
 
         # Tampilkan loader
-        self.loader.show()
-        self.loader.move(self.geometry().center() - self.loader.rect().center())  # Tempatkan di tengah
-
+        # self.loader.show()
+        # self.loader.move(self.geometry().center() - self.loader.rect().center())  # Tempatkan di tengah
+        self.complete_mode_change(view_mode)
         # Simulasikan proses panjang
-        QTimer.singleShot(2000, lambda: self.complete_mode_change(view_mode))  # Simulasi proses 2 detik
+        # QTimer.singleShot(2000, lambda: self.complete_mode_change(view_mode))  # Simulasi proses 2 detik
 
     def complete_mode_change(self, view_mode):
         """Complete the mode change process and hide the loader."""
