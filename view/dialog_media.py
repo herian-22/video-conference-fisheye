@@ -36,34 +36,34 @@ class MediaSourceDialog(QDialog):
         input_layout.setVerticalSpacing(15)
 
         # Camera Parameter Field (Dropdown)
-        param_label = QLabel("Camera Parameter:")
-        param_label.setFont(QFont("Poppins", 10))
-        param_label.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
-        self.param_input = QComboBox(self)
-        self.update_camera_dropdown()
-        input_layout.addWidget(param_label, 0, 0)
-        input_layout.addWidget(self.param_input, 0, 1)
+        # param_label = QLabel("Camera Parameter:")
+        # param_label.setFont(QFont("Poppins", 10))
+        # param_label.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
+        # self.param_input = QComboBox(self)
+        # self.update_camera_dropdown()
+        # input_layout.addWidget(param_label, 0, 0)
+        # input_layout.addWidget(self.param_input, 0, 1)
 
         # Camera Token Field with Reset Button
-        token_label = QLabel("Camera Token:")
-        token_label.setFont(QFont("Poppins", 10))
-        token_label.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
-        self.token_input = QLineEdit(self)
-        self.token_input.setPlaceholderText("Enter camera token here")
+        # token_label = QLabel("Camera Token:")
+        # token_label.setFont(QFont("Poppins", 10))
+        # token_label.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
+        # self.token_input = QLineEdit(self)
+        # self.token_input.setPlaceholderText("Enter camera token here")
         
-        # Set default token from model
-        default_token = self.controller.model.token
-        print(f"Default token in dialog: {default_token}")  # Debug log
-        if default_token:
-            self.token_input.setText(default_token)
+        # # Set default token from model
+        # default_token = self.controller.model.token
+        # print(f"Default token in dialog: {default_token}")  # Debug log
+        # if default_token:
+        #     self.token_input.setText(default_token)
             
-        refresh_button = QPushButton("Refresh", self)
-        refresh_button.clicked.connect(self.on_refresh_clicked)
-        token_layout = QHBoxLayout()
-        token_layout.addWidget(self.token_input)
-        token_layout.addWidget(refresh_button)
-        input_layout.addWidget(token_label, 1, 0)
-        input_layout.addLayout(token_layout, 1, 1)
+        # refresh_button = QPushButton("Refresh", self)
+        # refresh_button.clicked.connect(self.on_refresh_clicked)
+        # token_layout = QHBoxLayout()
+        # token_layout.addWidget(self.token_input)
+        # token_layout.addWidget(refresh_button)
+        # input_layout.addWidget(token_label, 1, 0)
+        # input_layout.addLayout(token_layout, 1, 1)
 
         # Device Field (Dropdown)
         device_label = QLabel("Device:")
@@ -71,8 +71,8 @@ class MediaSourceDialog(QDialog):
         device_label.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
         self.device_input = QComboBox(self)
         self.populate_device_list() 
-        input_layout.addWidget(device_label, 2, 0)
-        input_layout.addWidget(self.device_input, 2, 1)
+        input_layout.addWidget(device_label, 0, 0)
+        input_layout.addWidget(self.device_input, 0, 1)
 
         # Add Grid Layout to Main Layout
         self.main_layout.addLayout(input_layout)
@@ -96,15 +96,15 @@ class MediaSourceDialog(QDialog):
 
         self.main_layout.addLayout(button_layout)
 
-    def on_refresh_clicked(self):
-        """Handle reset button click."""
-        token = self.token_input.text().strip()
-        if not token:
-            print("Token input is empty.")
-            return
-        self.controller.set_token(token)
-        self.controller.handle_fetch_and_cache()
-        self.update_camera_dropdown()
+    # def on_refresh_clicked(self):
+    #     """Handle reset button click."""
+    #     token = self.token_input.text().strip()
+    #     if not token:
+    #         print("Token input is empty.")
+    #         return
+    #     self.controller.set_token(token)
+    #     self.controller.handle_fetch_and_cache()
+    #     self.update_camera_dropdown()
     
     def populate_device_list(self):
         """Populate device list with available cameras."""
@@ -123,26 +123,26 @@ class MediaSourceDialog(QDialog):
         """Handle OK button click."""
         selected_index = self.device_input.currentData()  # Get the associated data (index)
         if selected_index is not None:
-            self.selected_camera_parameter = self.param_input.currentText()
+            # self.selected_camera_parameter = self.param_input.currentText()
             self.selected_device_index = selected_index
-            print(f"Selected Camera Parameter: {self.selected_camera_parameter}")  # Debug log
+            # print(f"Selected Camera Parameter: {self.selected_camera_parameter}")  # Debug log
             print(f"Selected Device Index: {self.selected_device_index}")  # Debug log
             self.accept()
         else:
             print("No valid device selected.")
     
-    def get_values(self):
-        """Get input values from the dialog."""
-        return {
-            "camera_token": self.token_input.text().strip()
-        }
+    # def get_values(self):
+    #     """Get input values from the dialog."""
+    #     return {
+    #         "camera_token": self.token_input.text().strip()
+    #     }
 
 
     def get_selected_values(self):
         """Get selected camera parameter and device index."""
         return {
-            "camera_parameter": self.selected_camera_parameter,
-            "camera_token": self.token_input.text().strip(),
+            # "camera_parameter": self.selected_camera_parameter,
+            # "camera_token": self.token_input.text().strip(),
             "device_index": self.selected_device_index,
         }
 
