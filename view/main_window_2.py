@@ -321,29 +321,32 @@ class Ui_MainWindow2(QMainWindow):
         print("Opening MediaSourceDialog...")  # Debug log
         dialog = MediaSourceDialog(self.controller, self)
         if dialog.exec():  # If dialog is accepted
-            values = dialog.get_values()
-            print(values)
+            # values = dialog.get_values()
+            # print(values)
             selected_values = dialog.get_selected_values()
             self.controller.set_selected_values(
-                selected_values["camera_parameter"],
+                # selected_values["camera_parameter"],
                 selected_values["device_index"]
             )
 
             # Menggunakan nilai untuk mengonfigurasi pyvirtualcam
-            camera_parameter = selected_values["camera_parameter"]  # Contoh konversi parameter
+            # camera_parameter = selected_values["camera_parameter"]  # Contoh konversi parameter
             device = selected_values["device_index"]
 
             # Memulai pyvirtualcam dengan nilai yang dipilih
             try:
-                self.start_virtual_camera(camera_parameter, device)
+                # self.start_virtual_camera(camera_parameter, device)
+                self.start_virtual_camera(device)
             except Exception as e:
                 print(f"Error starting virtual camera: {e}")
         else:
             print("Dialog cancelled")
 
-    def start_virtual_camera(self, camera_parameter, device):
+    # def start_virtual_camera(self, camera_parameter, device):
+    def start_virtual_camera(self, device):
         """Start the virtual camera worker."""
-        self.worker = VirtualCameraWorker(camera_parameter, device, None)
+        self.worker = VirtualCameraWorker(device, None)
+        # self.worker = VirtualCameraWorker(camera_parameter, device, None)
         self.worker.frame_processed.connect(self.update_video_label)
         self.worker.error_signal.connect(self.handle_error)
         self.worker.start()
