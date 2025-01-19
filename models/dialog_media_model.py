@@ -3,6 +3,7 @@ import firebase_admin
 from firebase_admin import credentials, firestore
 import cv2
 import json
+from pygrabber.dshow_graph import FilterGraph
 
 
 class DialogMediaModel:
@@ -49,28 +50,33 @@ class DialogMediaModel:
             return None
 
     def detect_cameras(self):
-        """Detect available cameras on the system."""
+        """Detect available cameras on the system and their indices."""
         print("Detecting available cameras...")
+        
+        # Initialize the FilterGraph
+        graph = FilterGraph()
+        camera_list = graph.get_input_devices()  # Get camera names from pygrabber
+
         self.available_cameras = []
-        index = 0
-        while True:
+        for index, camera_name in enumerate(camera_list):
             cap = cv2.VideoCapture(index, cv2.CAP_DSHOW)  # Use DirectShow as the backend
-            if not cap.isOpened():
-                break
-            else:
+            if cap.isOpened():  # Check if the camera is valid
                 ret, _ = cap.read()  # Attempt to read a frame
                 if ret:  # Camera is valid if a frame is successfully read
-                    self.available_cameras.append(f"{index}")
+                    self.available_cameras.append((index, camera_name))
+                    print(f"{camera_name} - {index}")
                 else:
-                    print(f"Invalid camera detected at index {index}")
+                    print(f"Invalid camera detected at index {index} ({camera_name})")
                 cap.release()
-            index += 1
+            else:
+                print(f"Failed to open camera at index {index} ({camera_name})")
         
         if self.available_cameras:
-            print(f"Available cameras: {self.available_cameras}")
+            print("Available cameras:")
+            for index, name in self.available_cameras:
+                print(f"  Index {index}: {name}")
         else:
             print("No cameras detected.")
-
     def load_camera_parameters(self):
         """Load camera parameters from camera_parameters.json."""
         json_file = os.path.join(os.path.dirname(os.path.realpath(__file__)), "camera_parameters.json")

@@ -109,18 +109,27 @@ class MediaSourceDialog(QDialog):
     def populate_device_list(self):
         """Populate device list with available cameras."""
         available_devices = self.controller.get_available_cameras()
+        print(f"Available Devices: {available_devices}")  # Debugging line
+        self.device_input.clear()  # Clear any existing items
         if available_devices:
-            self.device_input.addItems(available_devices)
+            for index, name in available_devices:
+                self.device_input.addItem(name, index)  # Add name for display, index as data
         else:
-            self.device_input.addItem("No Camera Found")
+            self.device_input.addItem("No Camera Found", -1)
+
         
+    # Handle OK button click
     def on_ok_clicked(self):
         """Handle OK button click."""
-        self.selected_camera_parameter = self.param_input.currentText()
-        self.selected_device_index = self.device_input.currentText()
-        print(f"Selected Camera Parameter: {self.selected_camera_parameter}")  # Debug log
-        print(f"Selected Device Index: {self.selected_device_index}")  # Debug log
-        self.accept()
+        selected_index = self.device_input.currentData()  # Get the associated data (index)
+        if selected_index is not None:
+            self.selected_camera_parameter = self.param_input.currentText()
+            self.selected_device_index = selected_index
+            print(f"Selected Camera Parameter: {self.selected_camera_parameter}")  # Debug log
+            print(f"Selected Device Index: {self.selected_device_index}")  # Debug log
+            self.accept()
+        else:
+            print("No valid device selected.")
     
     def get_values(self):
         """Get input values from the dialog."""

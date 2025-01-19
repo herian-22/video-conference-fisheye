@@ -38,7 +38,9 @@ class MediaDialogController:
     def get_available_cameras(self):
         """Get the list of available cameras from the model."""
         self.model.detect_cameras()
-        return self.model.available_cameras
+        # Ensure the format is a list of tuples: [(index, name), ...]
+        return [(index, name) for index, name in self.model.available_cameras]
+
 
     def get_camera_names(self):
         """Get the list of camera names from the model."""
