@@ -11,6 +11,7 @@ from view.loader import CircularLoader
 from PySide6.QtGui import QDrag, QPixmap
 from PySide6.QtCore import QMimeData
 from PySide6.QtWidgets import QFrame, QVBoxLayout, QLabel, QPushButton, QHBoxLayout, QWidget
+from view.dialog_camera_settings import CameraSettingsForm 
 
 
 
@@ -44,6 +45,7 @@ class DeviceCard(QFrame):
         self.up_button = QPushButton("↑")
         self.down_button = QPushButton("↓")
         self.setting_button = QPushButton("Set")
+        self.setting_button.clicked.connect(self.show_camera_setting)
         for button in [self.up_button, self.down_button, self.setting_button]:
             button.setFixedSize(40, 30)
             button.setStyleSheet("""
@@ -90,6 +92,14 @@ class DeviceCard(QFrame):
             drag.setPixmap(pixmap)
 
             drag.exec(Qt.MoveAction)
+    
+    def show_camera_setting(self):
+        """Tampilkan dialog pengaturan kamera."""
+        dialog = CameraSettingsForm(self)  # Buat instance dialog
+        if dialog.exec():  # Tampilkan dialog
+            print("Dialog closed with OK")
+        else:
+            print("Dialog canceled")
 
 
 class DeviceListWidget(QWidget):
