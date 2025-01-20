@@ -1,13 +1,141 @@
 from PySide6.QtGui import QImage, QPixmap
 from PySide6.QtWidgets import (
     QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, QPushButton, QLabel, QStackedWidget, QListWidget,
-    QRadioButton, QCheckBox, QComboBox
+    QRadioButton, QCheckBox, QComboBox,QScrollArea
 )
 from PySide6.QtCore import Qt, QMetaObject, QSize, QTimer
 from config import get_icon
 from view.dialog_media import MediaSourceDialog
 from controller.virtual_camera_controller import VirtualCameraWorker
 from view.loader import CircularLoader
+from PySide6.QtGui import QDrag, QPixmap
+from PySide6.QtCore import QMimeData
+from PySide6.QtWidgets import QFrame, QVBoxLayout, QLabel, QPushButton, QHBoxLayout, QWidget
+
+
+
+class DeviceCard(QFrame):
+    """Widget untuk setiap perangkat (Card)."""
+    def __init__(self, name, parent=None):
+        super().__init__(parent)
+        self.setObjectName(name)
+        self.setStyleSheet("""
+            background-color: #00BFA5; 
+            border-radius: 8px; 
+            padding: 8px;
+        """)
+        self.setFixedHeight(200)  # Tinggi card yang lebih besar
+
+        # Layout utama
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(10, 10, 10, 10)
+        layout.setSpacing(10)
+
+        # Baris atas: Label dan tombol
+        top_layout = QHBoxLayout()
+        top_layout.setSpacing(10)
+
+        # Label perangkat
+        self.label = QLabel(name, self)
+        self.label.setStyleSheet("color: white; font-size: 16px; font-weight: bold;")
+        top_layout.addWidget(self.label, alignment=Qt.AlignLeft)
+
+        # Tombol atas, bawah, dan pengaturan
+        self.up_button = QPushButton("↑")
+        self.down_button = QPushButton("↓")
+        self.setting_button = QPushButton("Set")
+        for button in [self.up_button, self.down_button, self.setting_button]:
+            button.setFixedSize(40, 30)
+            button.setStyleSheet("""
+                QPushButton {
+                    background-color: white;
+                    color: black;
+                    font-size: 12px;
+                    border-radius: 5px;
+                }
+                QPushButton:hover {
+                    background-color: #eeeeee;
+                }
+            """)
+            top_layout.addWidget(button, alignment=Qt.AlignRight)
+
+        # Tambahkan baris atas ke layout utama
+        layout.addLayout(top_layout)
+
+        # Placeholder untuk video kamera
+        self.video_widget = QLabel("Video Placeholder", self)
+        self.video_widget.setStyleSheet("""
+            background-color: #ffffff; 
+            border: 1px solid #cccccc; 
+            border-radius: 5px;
+        """)
+        self.video_widget.setAlignment(Qt.AlignCenter)
+        self.video_widget.setFixedHeight(120)
+        self.video_widget.setFixedWidth(240)
+
+        # Tambahkan video widget ke layout utama
+        layout.addWidget(self.video_widget, alignment=Qt.AlignCenter)
+
+    def mousePressEvent(self, event):
+        """Memulai drag ketika mouse ditekan."""
+        if event.button() == Qt.LeftButton:
+            drag = QDrag(self)
+            mime_data = QMimeData()
+            mime_data.setText(self.objectName())  # Kirimkan nama card
+            drag.setMimeData(mime_data)
+
+            # Tambahkan representasi visual selama drag
+            pixmap = QPixmap(self.size())
+            self.render(pixmap)
+            drag.setPixmap(pixmap)
+
+            drag.exec(Qt.MoveAction)
+
+
+class DeviceListWidget(QWidget):
+    """Widget untuk mengelola daftar perangkat."""
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setAcceptDrops(True)
+
+        # Layout utama
+        self.main_layout = QVBoxLayout(self)
+        self.main_layout.setContentsMargins(10, 10, 30, 10)
+        self.main_layout.setSpacing(15)
+
+        # Tambahkan beberapa card sebagai contoh
+        self.cards = []
+        for i in range(1, 6):
+            card = DeviceCard(f"CAM {i}", self)
+            self.cards.append(card)
+            self.main_layout.addWidget(card)
+
+        self.main_layout.addStretch()  # Tambahkan stretch di akhir
+
+    def dragEnterEvent(self, event):
+        """Handle ketika drag memasuki widget."""
+        event.accept()
+
+    def dropEvent(self, event):
+        """Handle ketika drop terjadi."""
+        source_name = event.mimeData().text()
+        source_widget = self.findChild(QFrame, source_name)
+
+        if source_widget:
+            # Hapus dan tambahkan widget pada posisi baru
+            self.main_layout.removeWidget(source_widget)
+            pos = event.position().toPoint()
+
+            # Tentukan indeks untuk posisi baru
+            for i in range(self.main_layout.count() - 1):  # Jangan hitung stretch
+                widget = self.main_layout.itemAt(i).widget()
+                if widget and widget.geometry().contains(pos):
+                    self.main_layout.insertWidget(i, source_widget)
+                    break
+            else:
+                self.main_layout.addWidget(source_widget)
+
+            event.accept()
 
 
 class Ui_MainWindow2(QMainWindow):
@@ -35,7 +163,7 @@ class Ui_MainWindow2(QMainWindow):
 
         # Sidebar
         # self.sidebar = QWidget()
-        # # self.sidebar.setFixedWidth(200)
+        # self.sidebar.setFixedWidth(200)
         # self.sidebar.setStyleSheet("background-color: #2E3B4E;")
         # sidebar_layout = QVBoxLayout(self.sidebar)
 
@@ -65,40 +193,66 @@ class Ui_MainWindow2(QMainWindow):
         #     "background-color: #00BFA5; color: white; font-size: 16px; padding: 10px; border-radius: 10px;")
         # self.add_device_button.clicked.connect(self.show_add_device_dialog)
         # sidebar_layout.addWidget(self.add_device_button)
-        #
+        
         # sidebar_layout.addStretch()
         # self.sidebar.setLayout(sidebar_layout)
         # top_layout.addWidget(self.sidebar)
 
         # Device List Area
-        # self.device_list_pages = QStackedWidget()
-        # self.device_list_pages.setStyleSheet("background-color: #1F2A3C;")
-        # top_layout.addWidget(self.device_list_pages)
+        self.device_list_pages = QStackedWidget()
+        self.device_list_pages.setStyleSheet("background-color: #1F2A3C;")
+        top_layout.addWidget(self.device_list_pages)
 
-        # # Page 1: Device List
-        # self.page_device_list = QWidget()
-        # device_list_layout = QVBoxLayout(self.page_device_list)
-        # device_list_layout.setContentsMargins(10, 10, 10, 10)
+        # Device List Area
+        self.device_list_pages = QStackedWidget()
+        self.device_list_pages.setStyleSheet("background-color: #1F2A3C;")
+        top_layout.addWidget(self.device_list_pages)
 
-        # device_label = QLabel("Device List")
-        # device_label.setStyleSheet("color: white; font-size: 18px;")
-        # device_list_layout.addWidget(device_label)
+        # Page 1: Device List
+        self.page_device_list = QWidget()
+        device_list_layout = QVBoxLayout(self.page_device_list)
+        device_list_layout.setContentsMargins(10, 10, 10, 10)
+
+        # Label untuk Camera List
+        device_label = QLabel("Camera List")
+        device_label.setStyleSheet("color: white; font-size: 18px;")
+        device_list_layout.addWidget(device_label)
+
+        # Tambahkan QScrollArea
+        scroll_area = QScrollArea()
+        scroll_area.setWidgetResizable(True)
+        scroll_area.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)  # Nonaktifkan slider horizontal
+        scroll_area.setStyleSheet("background-color: #1F2A3C; border: none;")
+
+        # Buat DeviceListWidget dan tambahkan ke QScrollArea
+        self.device_list_widget = DeviceListWidget()
+        scroll_area.setWidget(self.device_list_widget)
+
+        # Tambahkan QScrollArea ke layout
+        device_list_layout.addWidget(scroll_area)
+
+        # Tetapkan layout ke page
+        self.page_device_list.setLayout(device_list_layout)
+        self.device_list_pages.addWidget(self.page_device_list)
+
 
         # self.device_list = QListWidget()
         # self.device_list.setStyleSheet(
         #     "background-color: #2E3B4E; color: white; font-size: 14px; border: none;"
         # )
         # device_list_layout.addWidget(self.device_list)
+        
+        
 
-        # self.add_device_button = QPushButton("Add Device")
-        # self.add_device_button.setStyleSheet(
-        #     "background-color: #00BFA5; color: white; font-size: 16px; padding: 10px; border-radius: 10px;"
-        # )
+        self.add_device_button = QPushButton("Add Device")
+        self.add_device_button.setStyleSheet(
+            "background-color: #00BFA5; color: white; font-size: 16px; padding: 10px; border-radius: 10px;"
+        )
         # self.add_device_button.setFixedWidth(150)
         # self.add_device_button.clicked.connect(self.show_add_device_dialog)
         # device_list_layout.addWidget(self.add_device_button, alignment=Qt.AlignCenter)
-        # self.page_device_list.setLayout(device_list_layout)
-        # self.device_list_pages.addWidget(self.page_device_list)
+        self.page_device_list.setLayout(device_list_layout)
+        self.device_list_pages.addWidget(self.page_device_list)
 
         # # Page 2: Projection
         # self.page_projection = QWidget()
@@ -252,7 +406,6 @@ class Ui_MainWindow2(QMainWindow):
         self.remove_panorama_button.clicked.connect(lambda: self.set_panorama_show())
 
 
-
         bottom_bar_layout.addStretch()
 
         # Label and Dropdown for "Limit Person"
@@ -283,6 +436,13 @@ class Ui_MainWindow2(QMainWindow):
         limit_layout.addWidget(self.limit_dropdown)
         self.limit_dropdown.currentTextChanged.connect(lambda: self.set_limit_anypoint_view())
         bottom_bar_layout.addLayout(limit_layout)
+        
+        # config button
+        self.config_button = QPushButton("Config")
+        self.config_button.setIcon(get_icon("configuration"))
+        self.config_button.setStyleSheet( "background-color: #00BFA5; color: white; font-size: 12px; padding: 10px; border-radius: 10px;")
+        bottom_bar_layout.addWidget(self.config_button)
+        self.config_button.clicked.connect(self.toggle_device_list)
 
         # record_button = QPushButton("Record")
         # record_button.setStyleSheet(

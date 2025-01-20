@@ -21,6 +21,8 @@ ICONS = {
     "original": os.path.join(ICON_DIR, "original.svg"),
     "start" : os.path.join(ICON_DIR, "play.svg"),
     "stop" : os.path.join(ICON_DIR, "pause.svg"),
+    "refresh" : os.path.join(ICON_DIR, "refresh.svg"),
+    "configuration" : os.path.join(ICON_DIR, "configuration.svg")
     
 }
 
