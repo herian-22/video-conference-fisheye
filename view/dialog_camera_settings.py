@@ -9,7 +9,7 @@ class CameraSettingsForm(QDialog):
     def __init__(self, parent=None):
         super().__init__(parent)
 
-        self.setStyleSheet("background-color: #1C1C1C;")
+        self.setStyleSheet("background-color: #ffffff;")
         
         # Layout utama
         main_layout = QVBoxLayout(self)
@@ -75,7 +75,7 @@ class CameraSettingsForm(QDialog):
         alpha_layout = QHBoxLayout()
         alpha_layout.setSpacing(5)  # Kurangi jarak antar elemen
         alpha_label = QLabel("alpha:")
-        alpha_label.setStyleSheet("font-size: 12px; padding: 0px; margin: 0px;")
+        alpha_label.setStyleSheet("font-size: 12px; padding: 2px; margin: 0px;")
         alpha_label.setMaximumWidth(50)
         alpha_input = QDoubleSpinBox()
         alpha_input.setFixedWidth(90)
@@ -90,7 +90,7 @@ class CameraSettingsForm(QDialog):
         beta_layout = QHBoxLayout()
         beta_layout.setSpacing(5)
         beta_label = QLabel("beta:")
-        beta_label.setStyleSheet("font-size: 12px; padding: 0px; margin: 0px;")
+        beta_label.setStyleSheet("font-size: 12px; padding: 2px; margin: 0px;")
         beta_label.setMaximumWidth(50)
         beta_input = QDoubleSpinBox()
         beta_input.setFixedWidth(90)
@@ -105,7 +105,7 @@ class CameraSettingsForm(QDialog):
         zoom_layout = QHBoxLayout()
         zoom_layout.setSpacing(5)
         zoom_label = QLabel("zoom:")
-        zoom_label.setStyleSheet("font-size: 12px; padding: 0px; margin: 0px;")
+        zoom_label.setStyleSheet("font-size: 12px; padding: 2px; margin: 0px;")
         zoom_label.setMaximumWidth(50)
         zoom_input = QDoubleSpinBox()
         zoom_input.setFixedWidth(90)
