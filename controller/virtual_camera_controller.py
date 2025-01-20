@@ -6,7 +6,6 @@ import cv2
 import pyvirtualcam
 from PySide6.QtGui import QPixmap, QImage
 from pyvirtualcam import PixelFormat
-import cairosvg
 # from ultralytics import YOLO
 from models.util.moildev import Moildev
 
@@ -452,24 +451,18 @@ class VirtualCameraWorker(QThread):
 
     def add_icon_to_canvas(self, canvas, icon_path, x_offset=20, y_offset=20, icon_width=25, icon_height=25):
         """
-        Add an icon (supports SVG) to the canvas at a specified position.
+        Add a PNG icon to the canvas at a specified position.
 
         Args:
             canvas: The canvas where the icon will be placed.
-            icon_path: Path to the icon image file (SVG or raster image).
+            icon_path: Path to the PNG icon image file.
             x_offset: Horizontal offset from the left side of the canvas (default: 20 pixels).
             y_offset: Vertical offset from the bottom of the canvas (default: 20 pixels).
             icon_width: Width of the icon in pixels (default: 25 pixels).
             icon_height: Height of the icon in pixels (default: 25 pixels).
         """
-        # Load the icon
-        if icon_path.lower().endswith('.svg'):
-            # Convert SVG to PNG and load into numpy array
-            png_data = cairosvg.svg2png(url=icon_path, output_width=icon_width, output_height=icon_height)
-            icon = cv2.imdecode(np.frombuffer(png_data, np.uint8), cv2.IMREAD_UNCHANGED)
-        else:
-            # Load raster image
-            icon = cv2.imread(icon_path, cv2.IMREAD_UNCHANGED)
+        # Load the PNG icon
+        icon = cv2.imread(icon_path, cv2.IMREAD_UNCHANGED)
 
         if icon is None:
             raise FileNotFoundError(f"Icon file not found or unsupported format: {icon_path}")
@@ -499,14 +492,14 @@ class VirtualCameraWorker(QThread):
 
     def put_icon_by_view(self, canvas):
         if self.view_mode == "discussion_mode":
-            path = "assets/icons/discussion2.svg"
+            path = "assets/icons/discussion2.png"
         elif self.view_mode == "global_mode":
-            path = "assets/icons/global.svg"
+            path = "assets/icons/global.png"
         elif self.view_mode == "patrol_mode":
-            path = "assets/icons/patrol.svg"
+            path = "assets/icons/patrol.png"
         elif self.view_mode == "presentation_mode":
-            path = "assets/icons/presentation.svg"
+            path = "assets/icons/presentation.png"
         else:
-            path = "assets/icons/original.svg"
+            path = "assets/icons/original.png"
         self.add_icon_to_canvas(canvas=canvas, icon_path=path)
 

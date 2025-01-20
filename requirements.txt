@@ -3,4 +3,4 @@ opencv-python
 pyvirtualcam
 ultralytics
 firebase_admin
-cairosvg
+pygrabber
