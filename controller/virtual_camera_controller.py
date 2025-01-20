@@ -27,10 +27,9 @@ class VirtualCameraWorker(QThread):
         self.map_x, self.map_y = None, None
         self.view_parameters_dirty = True
 
-
         self.maps = None
         # Set the output frame dimensions
-        self.pano_width, self.pano_height = 640*2, 480*2
+        self.pano_width, self.pano_height = 640 * 2, 480 * 2
         self.new_width, self.new_height = 640, 480
 
         self.canvas_width = 1280
@@ -106,197 +105,7 @@ class VirtualCameraWorker(QThread):
                     if not ret:
                         self.error_signal.emit("End of video file or error reading the frame.")
                         break
-
-                    if self.view_mode is not None:
-                        if self.view_mode == "global_mode":
-                            # Create a blank canvas
-                            canvas = np.zeros((self.canvas_height, self.canvas_width, 3), dtype=np.uint8)
-
-                            # Get data panorama from self.maps
-                            panorama_maps = [maps for i, maps in enumerate(self.maps) if
-                                             i == 0]  # Panorama element in first data
-
-                            map_x, map_y = panorama_maps[0]
-
-                            pano_view = cv2.remap(frame, map_x, map_y, interpolation=cv2.INTER_CUBIC)
-
-                            # Resize the remapped panorama view to double its width
-                            remapped_view = cv2.resize(pano_view,
-                                                       (pano_view.shape[1] * 2, pano_view.shape[0]),
-                                                       interpolation=cv2.INTER_LINEAR)
-                            # Dynamically calculate the crop dimensions
-                            height, width, _ = remapped_view.shape  # Get the dimensions of the remapped view
-                            crop_top = int(height * 0.53)  # Crop 53%
-                            crop_bottom = height - int(height * 0.1)  # Crop 10% from the bottom
-
-                            # Crop the remapped view
-                            remapped_view = remapped_view[crop_top:crop_bottom, :]  # Apply top and bottom cropping
-
-                            # Split the remapped view vertically into two parts
-                            height, width, _ = remapped_view.shape
-                            split_index = width // 2  # Calculate the midpoint of the width
-
-                            remapped_left = remapped_view[:, :split_index]  # Left half
-                            remapped_right = remapped_view[:, split_index:]  # Right half
-
-                            # Fit remapped_left into the top half of the canvas
-                            top_fitted = self.place_with_aspect_ratio(remapped_left, self.canvas_width, self.frame_height)
-
-                            # Fit remapped_right into the bottom half of the canvas
-                            bottom_fitted = self.place_with_aspect_ratio(remapped_right, self.canvas_width,
-                                                                    self.frame_height)
-
-                            # Place the resized images on the canvas
-                            canvas[:self.frame_height, :] = top_fitted  # Top half of the canvas
-                            canvas[self.frame_height:, :] = bottom_fitted  # Bottom half of the canvas
-
-                            # The `canvas` now contains the grid with top and bottom views
-                            processed_frame = canvas  # Use canvas as the final processed frame
-
-                        elif self.view_mode == "discussion_mode":
-
-                            canvas = np.zeros((self.canvas_height, self.canvas_width, 3), dtype=np.uint8)
-
-                            # Split data maps by type
-                            panorama_maps = [maps for i, maps in enumerate(self.maps) if
-                                             i == 0]  # Panorama element in first data
-                            anypoint_maps = [maps for i, maps in enumerate(self.maps) if
-                                             i > 0]  # all element after panorama define by anypoint
-
-                            # Check panorama show
-                            has_panorama = self.set_panorama_show
-
-                            # Main code
-                            if has_panorama:
-                                # Panorama at top
-                                map_x, map_y = panorama_maps[0]
-                                pano_view = cv2.remap(frame, map_x, map_y, interpolation=cv2.INTER_CUBIC)
-                                # Resize the remapped panorama view to double its width
-                                remapped_view = cv2.resize(pano_view,
-                                                           (pano_view.shape[1] * 2, pano_view.shape[0]),
-                                                           interpolation=cv2.INTER_LINEAR)
-
-                                # Dynamically calculate the crop dimensions
-                                height, width, _ = remapped_view.shape  # Get the dimensions of the remapped view
-                                crop_bottom = height - int(height * 0.075)  # Crop 10% from the bottom
-                                # Crop the remapped view
-                                remapped_view = remapped_view[0:crop_bottom, :]  # Apply bottom cropping
-
-                                original_height, original_width, _ = remapped_view.shape  # Get the dimensions of the remapped view
-                                custom_y_offset = original_height - int(original_height * 0.3)
-
-                                # Resize panorama to fit 25% of canvas height
-                                panorama_height = int(self.canvas_height * 0.35)
-                                self.place_view_on_canvas(canvas, remapped_view, 0, 0, self.canvas_width, panorama_height, None, custom_y_offset)
-
-                                # Anypoint views at bottom
-                                if len(anypoint_maps) > 0:
-                                    remapped_views = [
-                                        cv2.remap(frame, map_x, map_y, interpolation=cv2.INTER_CUBIC) for map_x, map_y
-                                        in anypoint_maps[:self.limit_anypoint_show]
-                                    ]
-
-                                    # Generate grid layout for anypoint views
-                                    anypoint_height = int(self.canvas_height * 0.65)
-                                    self.generate_grid_layout(canvas, remapped_views, self.canvas_width, anypoint_height,
-                                                         start_y=panorama_height)
-                            else:
-                                # Anypoint views fill all canvas
-                                if len(anypoint_maps) > 0:
-                                    remapped_views = [
-                                        cv2.remap(frame, map_x, map_y, interpolation=cv2.INTER_CUBIC) for map_x, map_y
-                                        in anypoint_maps[:self.limit_anypoint_show]
-                                    ]
-                                    self.generate_grid_layout(canvas, remapped_views, self.canvas_width, self.canvas_height)
-
-                            processed_frame = cv2.resize(canvas, (self.canvas_width, self.canvas_height),
-                                                         interpolation=cv2.INTER_LINEAR)
-
-                        elif self.view_mode == "patrol_mode":
-
-                            # Split data maps by type
-                            panorama_maps = [maps for i, maps in enumerate(self.maps) if
-                                             i == 0]  # Panorama element in first data
-                            anypoint_maps = [maps for i, maps in enumerate(self.maps) if
-                                             i > 0]  # All element after panorama define by anypoint
-
-                            # Create a blank canvas
-                            canvas = np.zeros((self.canvas_height, self.canvas_width, 3), dtype=np.uint8)
-
-                            # Bagian 25% untuk anypoint_maps
-                            map_x, map_y = anypoint_maps[0]
-                            anypoint_view = cv2.remap(frame, map_x, map_y, interpolation=cv2.INTER_CUBIC)
-
-                            # Tentukan dimensi target untuk area 25%
-                            target_width = int(self.canvas_width * 0.25)
-                            target_height = self.canvas_height
-
-                            # Gunakan fungsi untuk menempatkan gambar di canvas dengan rasio yang terjaga
-                            self.place_view_on_canvas(
-                                canvas=canvas,
-                                view=anypoint_view,
-                                x_start=0,  # Mulai dari sisi kiri canvas
-                                y_start=0,  # Mulai dari atas canvas
-                                target_width=target_width,
-                                target_height=target_height,
-                                custom_x_offset=None,  # Otomatis di tengah horizontal
-                                custom_y_offset=None,  # Otomatis di tengah vertikal
-                            )
-
-                            # Bagian 75% untuk panorama
-                            map_x, map_y = panorama_maps[0]
-                            pano_view = cv2.remap(frame, map_x, map_y, interpolation=cv2.INTER_CUBIC)
-                            remapped_view = cv2.resize(pano_view, (pano_view.shape[1] * 2, pano_view.shape[0]),
-                                                       interpolation=cv2.INTER_LINEAR)
-
-                            height, width, _ = remapped_view.shape
-                            crop_bottom = height - int(height * 0.075)
-                            remapped_view = remapped_view[0:crop_bottom, :]
-
-                            original_height, original_width, _ = remapped_view.shape  # Get the dimensions of the remapped view
-                            custom_y_offset = original_height - int(original_height * 0.3)
-
-                            # Geser panorama dari kiri ke kanan
-                            display_width = int(self.canvas_width * 0.75)
-                            self.current_offset += self.direction * 2  # Kecepatan geser
-                            if self.current_offset + display_width >= remapped_view.shape[
-                                1] or self.current_offset <= 0:
-                                self.direction *= -1  # Ubah arah jika mencapai batas
-
-                            cropped_panorama = remapped_view[:, self.current_offset:self.current_offset + display_width]
-                            if cropped_panorama.shape[1] != display_width:
-                                # Tambal kekurangan jika width tidak mencukupi
-                                cropped_panorama = cv2.copyMakeBorder(
-                                    cropped_panorama, 0, 0, 0, display_width - cropped_panorama.shape[1],
-                                    cv2.BORDER_CONSTANT, value=0
-                                )
-
-                            # Gunakan fungsi untuk menempatkan panorama di canvas
-                            self.place_view_on_canvas(
-                                canvas=canvas,
-                                view=cropped_panorama,
-                                x_start=int(self.canvas_width * 0.25),  # Mulai dari batas kanan 25% area anypoint
-                                y_start=0,  # Mulai dari atas canvas
-                                target_width=display_width,
-                                target_height=self.canvas_height,
-                                custom_x_offset=None,
-                                custom_y_offset=custom_y_offset,
-                            )
-
-                            # Tampilkan canvas
-                            processed_frame = canvas
-
-                        elif self.view_mode == "presentation_mode":
-                            map_x_data, map_y_data = self.maps[2]
-                            # Apply the mapping
-                            processed_frame = cv2.remap(frame, map_x_data, map_y_data, interpolation=cv2.INTER_LINEAR)
-                            processed_frame = self.place_with_aspect_ratio(processed_frame, self.canvas_width,
-                                                                      self.canvas_height)
-                    else:
-                        fitting = self.place_with_aspect_ratio(frame, self.canvas_width, self.canvas_height)
-                        processed_frame = cv2.resize(fitting, (self.canvas_width, self.canvas_height),
-                                                     interpolation=cv2.INTER_LINEAR)
-
+                    processed_frame = self.process_frame(frame)
                     self.put_icon_by_view(processed_frame)
                     cam.send(processed_frame)
                     cam.sleep_until_next_frame()
@@ -352,6 +161,7 @@ class VirtualCameraWorker(QThread):
     def get_panorama_show_value(self):
         """Update the view Panorama dynamically and mark parameters for refresh."""
         return self.set_panorama_show
+
     def resize_maps(self, map_x, map_y, is_panorama=False):
         """Resize the remap maps to the desired output dimensions."""
         width, height = (self.pano_width, self.pano_height) if is_panorama else (self.new_width, self.new_height)
@@ -503,3 +313,196 @@ class VirtualCameraWorker(QThread):
             path = "assets/icons/original.png"
         self.add_icon_to_canvas(canvas=canvas, icon_path=path)
 
+    def process_frame(self, frame):
+        if self.view_mode is not None:
+            if self.view_mode == "global_mode":
+                # Create a blank canvas
+                canvas = np.zeros((self.canvas_height, self.canvas_width, 3), dtype=np.uint8)
+
+                # Get data panorama from self.maps
+                panorama_maps = [maps for i, maps in enumerate(self.maps) if
+                                 i == 0]  # Panorama element in first data
+
+                map_x, map_y = panorama_maps[0]
+
+                pano_view = cv2.remap(frame, map_x, map_y, interpolation=cv2.INTER_CUBIC)
+
+                # Resize the remapped panorama view to double its width
+                remapped_view = cv2.resize(pano_view,
+                                           (pano_view.shape[1] * 2, pano_view.shape[0]),
+                                           interpolation=cv2.INTER_LINEAR)
+                # Dynamically calculate the crop dimensions
+                height, width, _ = remapped_view.shape  # Get the dimensions of the remapped view
+                crop_top = int(height * 0.53)  # Crop 53%
+                crop_bottom = height - int(height * 0.1)  # Crop 10% from the bottom
+
+                # Crop the remapped view
+                remapped_view = remapped_view[crop_top:crop_bottom, :]  # Apply top and bottom cropping
+
+                # Split the remapped view vertically into two parts
+                height, width, _ = remapped_view.shape
+                split_index = width // 2  # Calculate the midpoint of the width
+
+                remapped_left = remapped_view[:, :split_index]  # Left half
+                remapped_right = remapped_view[:, split_index:]  # Right half
+
+                # Fit remapped_left into the top half of the canvas
+                top_fitted = self.place_with_aspect_ratio(remapped_left, self.canvas_width, self.frame_height)
+
+                # Fit remapped_right into the bottom half of the canvas
+                bottom_fitted = self.place_with_aspect_ratio(remapped_right, self.canvas_width,
+                                                             self.frame_height)
+
+                # Place the resized images on the canvas
+                canvas[:self.frame_height, :] = top_fitted  # Top half of the canvas
+                canvas[self.frame_height:, :] = bottom_fitted  # Bottom half of the canvas
+
+                # The `canvas` now contains the grid with top and bottom views
+                processed_frame = canvas  # Use canvas as the final processed frame
+                return processed_frame
+            elif self.view_mode == "discussion_mode":
+
+                canvas = np.zeros((self.canvas_height, self.canvas_width, 3), dtype=np.uint8)
+
+                # Split data maps by type
+                panorama_maps = [maps for i, maps in enumerate(self.maps) if
+                                 i == 0]  # Panorama element in first data
+                anypoint_maps = [maps for i, maps in enumerate(self.maps) if
+                                 i > 0]  # all element after panorama define by anypoint
+
+                # Check panorama show
+                has_panorama = self.set_panorama_show
+
+                # Main code
+                if has_panorama:
+                    # Panorama at top
+                    map_x, map_y = panorama_maps[0]
+                    pano_view = cv2.remap(frame, map_x, map_y, interpolation=cv2.INTER_CUBIC)
+                    # Resize the remapped panorama view to double its width
+                    remapped_view = cv2.resize(pano_view,
+                                               (pano_view.shape[1] * 2, pano_view.shape[0]),
+                                               interpolation=cv2.INTER_LINEAR)
+
+                    # Dynamically calculate the crop dimensions
+                    height, width, _ = remapped_view.shape  # Get the dimensions of the remapped view
+                    crop_bottom = height - int(height * 0.075)  # Crop 10% from the bottom
+                    # Crop the remapped view
+                    remapped_view = remapped_view[0:crop_bottom, :]  # Apply bottom cropping
+
+                    original_height, original_width, _ = remapped_view.shape  # Get the dimensions of the remapped view
+                    custom_y_offset = original_height - int(original_height * 0.3)
+
+                    # Resize panorama to fit 25% of canvas height
+                    panorama_height = int(self.canvas_height * 0.35)
+                    self.place_view_on_canvas(canvas, remapped_view, 0, 0, self.canvas_width, panorama_height, None,
+                                              custom_y_offset)
+
+                    # Anypoint views at bottom
+                    if len(anypoint_maps) > 0:
+                        remapped_views = [
+                            cv2.remap(frame, map_x, map_y, interpolation=cv2.INTER_CUBIC) for map_x, map_y
+                            in anypoint_maps[:self.limit_anypoint_show]
+                        ]
+
+                        # Generate grid layout for anypoint views
+                        anypoint_height = int(self.canvas_height * 0.65)
+                        self.generate_grid_layout(canvas, remapped_views, self.canvas_width, anypoint_height,
+                                                  start_y=panorama_height)
+                else:
+                    # Anypoint views fill all canvas
+                    if len(anypoint_maps) > 0:
+                        remapped_views = [
+                            cv2.remap(frame, map_x, map_y, interpolation=cv2.INTER_CUBIC) for map_x, map_y
+                            in anypoint_maps[:self.limit_anypoint_show]
+                        ]
+                        self.generate_grid_layout(canvas, remapped_views, self.canvas_width, self.canvas_height)
+
+                processed_frame = cv2.resize(canvas, (self.canvas_width, self.canvas_height),
+                                             interpolation=cv2.INTER_LINEAR)
+                return processed_frame
+            elif self.view_mode == "patrol_mode":
+
+                # Split data maps by type
+                panorama_maps = [maps for i, maps in enumerate(self.maps) if
+                                 i == 0]  # Panorama element in first data
+                anypoint_maps = [maps for i, maps in enumerate(self.maps) if
+                                 i > 0]  # All element after panorama define by anypoint
+
+                # Create a blank canvas
+                canvas = np.zeros((self.canvas_height, self.canvas_width, 3), dtype=np.uint8)
+
+                # Bagian 25% untuk anypoint_maps
+                map_x, map_y = anypoint_maps[0]
+                anypoint_view = cv2.remap(frame, map_x, map_y, interpolation=cv2.INTER_CUBIC)
+
+                # Tentukan dimensi target untuk area 25%
+                target_width = int(self.canvas_width * 0.25)
+                target_height = self.canvas_height
+
+                # Gunakan fungsi untuk menempatkan gambar di canvas dengan rasio yang terjaga
+                self.place_view_on_canvas(
+                    canvas=canvas,
+                    view=anypoint_view,
+                    x_start=0,  # Mulai dari sisi kiri canvas
+                    y_start=0,  # Mulai dari atas canvas
+                    target_width=target_width,
+                    target_height=target_height,
+                    custom_x_offset=None,  # Otomatis di tengah horizontal
+                    custom_y_offset=None,  # Otomatis di tengah vertikal
+                )
+
+                # Bagian 75% untuk panorama
+                map_x, map_y = panorama_maps[0]
+                pano_view = cv2.remap(frame, map_x, map_y, interpolation=cv2.INTER_CUBIC)
+                remapped_view = cv2.resize(pano_view, (pano_view.shape[1] * 2, pano_view.shape[0]),
+                                           interpolation=cv2.INTER_LINEAR)
+
+                height, width, _ = remapped_view.shape
+                crop_bottom = height - int(height * 0.075)
+                remapped_view = remapped_view[0:crop_bottom, :]
+
+                original_height, original_width, _ = remapped_view.shape  # Get the dimensions of the remapped view
+                custom_y_offset = original_height - int(original_height * 0.3)
+
+                # Geser panorama dari kiri ke kanan
+                display_width = int(self.canvas_width * 0.75)
+                self.current_offset += self.direction * 2  # Kecepatan geser
+                if self.current_offset + display_width >= remapped_view.shape[
+                    1] or self.current_offset <= 0:
+                    self.direction *= -1  # Ubah arah jika mencapai batas
+
+                cropped_panorama = remapped_view[:, self.current_offset:self.current_offset + display_width]
+                if cropped_panorama.shape[1] != display_width:
+                    # Tambal kekurangan jika width tidak mencukupi
+                    cropped_panorama = cv2.copyMakeBorder(
+                        cropped_panorama, 0, 0, 0, display_width - cropped_panorama.shape[1],
+                        cv2.BORDER_CONSTANT, value=0
+                    )
+
+                # Gunakan fungsi untuk menempatkan panorama di canvas
+                self.place_view_on_canvas(
+                    canvas=canvas,
+                    view=cropped_panorama,
+                    x_start=int(self.canvas_width * 0.25),  # Mulai dari batas kanan 25% area anypoint
+                    y_start=0,  # Mulai dari atas canvas
+                    target_width=display_width,
+                    target_height=self.canvas_height,
+                    custom_x_offset=None,
+                    custom_y_offset=custom_y_offset,
+                )
+
+                # Tampilkan canvas
+                processed_frame = canvas
+                return processed_frame
+            elif self.view_mode == "presentation_mode":
+                map_x_data, map_y_data = self.maps[2]
+                # Apply the mapping
+                processed_frame = cv2.remap(frame, map_x_data, map_y_data, interpolation=cv2.INTER_LINEAR)
+                processed_frame = self.place_with_aspect_ratio(processed_frame, self.canvas_width,
+                                                               self.canvas_height)
+                return processed_frame
+        else:
+            fitting = self.place_with_aspect_ratio(frame, self.canvas_width, self.canvas_height)
+            processed_frame = cv2.resize(fitting, (self.canvas_width, self.canvas_height),
+                                         interpolation=cv2.INTER_LINEAR)
+            return processed_frame
