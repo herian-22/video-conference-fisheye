@@ -75,13 +75,23 @@ class CameraSettingsForm(QDialog):
         alpha_layout = QHBoxLayout()
         alpha_layout.setSpacing(5)  # Kurangi jarak antar elemen
         alpha_label = QLabel("alpha:")
-        alpha_label.setStyleSheet("font-size: 12px; padding: 2px; margin: 0px;")
+        alpha_label.setStyleSheet("font-size: 12px; padding: 2px; margin: 0px; color: #00BFA5; font-weight: 600;")
         alpha_label.setMaximumWidth(50)
         alpha_input = QDoubleSpinBox()
+        alpha_input.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed) 
         alpha_input.setFixedWidth(90)
         alpha_input.setDecimals(2)  # Atur jumlah angka desimal
         alpha_input.setRange(-100.0, 100.0)  # Rentang nilai
         alpha_input.setSingleStep(0.1)  # Langkah kenaikan/penurunan
+        alpha_input.setStyleSheet("""
+                                    QDoubleSpinBox {
+                                        color: #00BFA5;           /* Warna font biru */
+                                        font-size: 12px;
+                                        background-color: #f0f0f0; /* Warna latar belakang */
+                                        border: 1px solid #ccc;    /* Warna border */
+                                        border-radius: 4px;        /* Border melengkung */
+                                    }
+                                """)
         alpha_layout.addWidget(alpha_label)
         alpha_layout.addWidget(alpha_input)
         control_layout.addLayout(alpha_layout)
@@ -90,30 +100,50 @@ class CameraSettingsForm(QDialog):
         beta_layout = QHBoxLayout()
         beta_layout.setSpacing(5)
         beta_label = QLabel("beta:")
-        beta_label.setStyleSheet("font-size: 12px; padding: 2px; margin: 0px;")
+        beta_label.setStyleSheet("font-size: 12px; padding: 2px; margin: 0px; color: #00BFA5; font-weight: 600;")
         beta_label.setMaximumWidth(50)
         beta_input = QDoubleSpinBox()
+        alpha_input.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed) 
         beta_input.setFixedWidth(90)
         beta_input.setDecimals(2)
         beta_input.setRange(-100.0, 100.0)
         beta_input.setSingleStep(0.1)
         beta_layout.addWidget(beta_label)
         beta_layout.addWidget(beta_input)
+        beta_input.setStyleSheet("""
+                                    QDoubleSpinBox {
+                                        color: #00BFA5;           /* Warna font biru */
+                                        font-size: 12px;
+                                        background-color: #f0f0f0; /* Warna latar belakang */
+                                        border: 1px solid #ccc;    /* Warna border */
+                                        border-radius: 4px;        /* Border melengkung */
+                                    }
+                                """)
         control_layout.addLayout(beta_layout)
 
         # Zoom
         zoom_layout = QHBoxLayout()
         zoom_layout.setSpacing(5)
         zoom_label = QLabel("zoom:")
-        zoom_label.setStyleSheet("font-size: 12px; padding: 2px; margin: 0px;")
+        zoom_label.setStyleSheet("font-size: 12px; padding: 2px; margin: 0px; color: #00BFA5; font-weight: 600;")
         zoom_label.setMaximumWidth(50)
         zoom_input = QDoubleSpinBox()
+        alpha_input.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed) 
         zoom_input.setFixedWidth(90)
         zoom_input.setDecimals(2)
         zoom_input.setRange(0.0, 10.0)
         zoom_input.setSingleStep(0.1)
         zoom_layout.addWidget(zoom_label)
         zoom_layout.addWidget(zoom_input)
+        zoom_input.setStyleSheet("""
+                                    QDoubleSpinBox {
+                                        color: #00BFA5;           /* Warna font biru */
+                                        font-size: 12px;
+                                        background-color: #f0f0f0; /* Warna latar belakang */
+                                        border: 1px solid #ccc;    /* Warna border */
+                                        border-radius: 4px;        /* Border melengkung */
+                                    }
+                                """)
         control_layout.addLayout(zoom_layout)
 
         bottom_layout.addLayout(control_layout)

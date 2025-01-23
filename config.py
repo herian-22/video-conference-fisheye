@@ -9,6 +9,7 @@ ICONS = {
     "open": os.path.join(ICON_DIR, "plus.svg"),
     "camera": os.path.join(ICON_DIR, "camera.png"),
     "settings": os.path.join(ICON_DIR, "settings.png"),
+    "moil" : os.path.join(ICON_DIR,"moil.svg"),
     
     # bottom bar icon
     "discussion1": os.path.join(ICON_DIR, "discussion1.svg"),

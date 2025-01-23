@@ -419,6 +419,7 @@ class Ui_MainWindow2(QMainWindow):
         main_area_layout = QVBoxLayout(self.main_area)
 
         self.video_label = QLabel("Waiting for video...")
+        self.video_label.setPixmap(get_icon("moil").pixmap(200, 200))
         self.video_label.setStyleSheet("color: white; font-size: 18px;")
         self.video_label.setAlignment(Qt.AlignCenter)
         main_area_layout.addWidget(self.video_label)
