@@ -11,7 +11,6 @@ from models.util.moildev import Moildev
 
 
 class VirtualCameraWorker(QThread):
-    frame_available = Signal(object)  # Signal untuk mengirim frame terbaru
     frame_processed = Signal(QPixmap)  # Signal to update the main window with frames
     error_signal = Signal(str)  # Signal to handle errors
 
@@ -63,7 +62,6 @@ class VirtualCameraWorker(QThread):
 
         self.current_offset = 0
         self.direction = 1  # 1 untuk ke kanan, -1 untuk ke kiri
-        self.capture = None
 
     def run(self):
         try:
@@ -109,8 +107,6 @@ class VirtualCameraWorker(QThread):
                         self.error_signal.emit("End of video file or error reading the frame.")
                         break
 
-                    self.capture = frame
-                    self.frame_available.emit(frame)  # Emit frame terbaru
                     processed_frame = self.process_frame(frame)
                     self.put_icon_by_view(processed_frame)
                     cam.send(processed_frame)

@@ -28,7 +28,7 @@ class DeviceCard(QFrame):
             border-radius: 8px; 
             padding: 8px;
         """)
-        self.setFixedHeight(200)  # Tinggi card yang lebih besar
+        self.setFixedHeight(75)  # Tinggi card yang lebih besar
 
         # Layout utama
         layout = QVBoxLayout(self)
@@ -68,20 +68,6 @@ class DeviceCard(QFrame):
         # Tambahkan baris atas ke layout utama
         layout.addLayout(top_layout)
 
-        # Placeholder untuk video kamera
-        self.video_widget = QLabel("Video Placeholder", self)
-        self.video_widget.setStyleSheet("""
-            background-color: #ffffff; 
-            border: 1px solid #cccccc; 
-            border-radius: 5px;
-        """)
-        self.video_widget.setAlignment(Qt.AlignCenter)
-        self.video_widget.setFixedHeight(120)
-        self.video_widget.setFixedWidth(240)
-
-        # Tambahkan video widget ke layout utama
-        layout.addWidget(self.video_widget, alignment=Qt.AlignCenter)
-
     def mousePressEvent(self, event):
         """Memulai drag ketika mouse ditekan."""
         if event.button() == Qt.LeftButton:
@@ -100,24 +86,6 @@ class DeviceCard(QFrame):
     def set_associated_map(self, map_data):
         """Set map data associated with this card."""
         self.associated_map = map_data
-
-    def update_video_preview(self, frame):
-        """Update the video preview in the video_widget."""
-        rgb_frame = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
-        height, width, channel = rgb_frame.shape
-        bytes_per_line = channel * width
-        qimage = QImage(rgb_frame.data, width, height, bytes_per_line, QImage.Format_RGB888)
-        pixmap = QPixmap.fromImage(qimage)
-        # Sesuaikan ukuran video dengan dimensi video_widget
-        scaled_pixmap = pixmap.scaled(
-            self.video_widget.width(),
-            self.video_widget.height(),
-            Qt.KeepAspectRatio,  # Menjaga rasio aspek
-            Qt.SmoothTransformation  # Transformasi yang lebih halus
-        )
-
-        # Perbarui video_widget dengan pixmap yang diubah ukurannya
-        self.video_widget.setPixmap(scaled_pixmap)
 
 class DeviceListWidget(QWidget):
     """Widget untuk mengelola daftar perangkat."""
@@ -156,18 +124,9 @@ class DeviceListWidget(QWidget):
     def set_worker(self, worker):
         """Set the worker to access video frames."""
         self.worker = worker
-        self.worker.frame_available.connect(self.update_all_video_previews)
         for i, card in enumerate(self.cards):
             if i < len(worker.maps):
                 card.set_associated_map(worker.maps[i])
-
-    def update_all_video_previews(self, frame):
-        """Update all video previews with the latest frame."""
-        for card in self.cards:
-            if card.associated_map:
-                map_x, map_y = card.associated_map
-                remapped_frame = cv2.remap(frame, map_x, map_y, interpolation=cv2.INTER_LINEAR)
-                card.update_video_preview(remapped_frame)
 
     def move_card_up(self, card_name):
         self._move_card(card_name, direction=-1)
@@ -303,15 +262,40 @@ class Ui_MainWindow2(QMainWindow):
         self.device_list_pages.setStyleSheet("background-color: #1F2A3C;")
         top_layout.addWidget(self.device_list_pages)
 
-        # Page 1: Device List
         self.page_device_list = QWidget()
         device_list_layout = QVBoxLayout(self.page_device_list)
         device_list_layout.setContentsMargins(10, 10, 10, 10)
 
+        # Layout untuk label dan tombol di baris yang sama
+        row_layout = QHBoxLayout()
+
         # Label untuk Camera List
         device_label = QLabel("Camera List")
         device_label.setStyleSheet("color: white; font-size: 18px;")
-        device_list_layout.addWidget(device_label)
+        row_layout.addWidget(device_label)
+
+        # Tombol Identify Camera
+        self.identify_button = QPushButton("Identify Camera")
+        self.identify_button.setStyleSheet("""
+            QPushButton {
+                background-color: #00BFA5; 
+                color: white; 
+                font-size: 16px; 
+                padding: 10px; 
+                border-radius: 10px;
+            }
+            QPushButton:hover {
+                background-color: #008E76;  /* Warna ketika hover */
+                color: white; /* Warna teks saat hover (opsional) */
+            }
+            QPushButton:pressed {
+                background-color: #00735C; /* Warna ketika tombol ditekan */
+            }
+        """)
+        row_layout.addWidget(self.identify_button)
+
+        # Tambahkan row_layout ke device_list_layout
+        device_list_layout.addLayout(row_layout)
 
         # Tambahkan QScrollArea
         scroll_area = QScrollArea()
