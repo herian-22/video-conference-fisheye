@@ -9,16 +9,20 @@ from view.dialog_media import MediaSourceDialog
 from controller.virtual_camera_controller import VirtualCameraWorker
 from view.loader import CircularLoader
 from PySide6.QtGui import QDrag, QPixmap
-from PySide6.QtCore import QMimeData
+from PySide6.QtCore import QMimeData, Signal
 from PySide6.QtWidgets import QFrame, QVBoxLayout, QLabel, QPushButton, QHBoxLayout, QWidget
-
+import cv2
 
 
 class DeviceCard(QFrame):
     """Widget untuk setiap perangkat (Card)."""
+
+    moved_up = Signal(str)
+    moved_down = Signal(str)
     def __init__(self, name, parent=None):
         super().__init__(parent)
         self.setObjectName(name)
+        self.associated_map = None
         self.setStyleSheet("""
             background-color: #00BFA5; 
             border-radius: 8px; 
@@ -59,6 +63,8 @@ class DeviceCard(QFrame):
             """)
             top_layout.addWidget(button, alignment=Qt.AlignRight)
 
+        self.up_button.clicked.connect(lambda: self.moved_up.emit(self.objectName()))
+        self.down_button.clicked.connect(lambda: self.moved_down.emit(self.objectName()))
         # Tambahkan baris atas ke layout utama
         layout.addLayout(top_layout)
 
@@ -91,11 +97,33 @@ class DeviceCard(QFrame):
 
             drag.exec(Qt.MoveAction)
 
+    def set_associated_map(self, map_data):
+        """Set map data associated with this card."""
+        self.associated_map = map_data
+
+    def update_video_preview(self, frame):
+        """Update the video preview in the video_widget."""
+        rgb_frame = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+        height, width, channel = rgb_frame.shape
+        bytes_per_line = channel * width
+        qimage = QImage(rgb_frame.data, width, height, bytes_per_line, QImage.Format_RGB888)
+        pixmap = QPixmap.fromImage(qimage)
+        # Sesuaikan ukuran video dengan dimensi video_widget
+        scaled_pixmap = pixmap.scaled(
+            self.video_widget.width(),
+            self.video_widget.height(),
+            Qt.KeepAspectRatio,  # Menjaga rasio aspek
+            Qt.SmoothTransformation  # Transformasi yang lebih halus
+        )
+
+        # Perbarui video_widget dengan pixmap yang diubah ukurannya
+        self.video_widget.setPixmap(scaled_pixmap)
 
 class DeviceListWidget(QWidget):
     """Widget untuk mengelola daftar perangkat."""
     def __init__(self, parent=None):
         super().__init__(parent)
+        self.worker = None
         self.setAcceptDrops(True)
 
         # Layout utama
@@ -105,12 +133,61 @@ class DeviceListWidget(QWidget):
 
         # Tambahkan beberapa card sebagai contoh
         self.cards = []
-        for i in range(1, 6):
-            card = DeviceCard(f"CAM {i}", self)
+        for i in range(0, 12):
+            card = DeviceCard(f"CAM {i+1}", self)
+            card.moved_up.connect(self.move_card_up)
+            card.moved_down.connect(self.move_card_down)
             self.cards.append(card)
             self.main_layout.addWidget(card)
 
         self.main_layout.addStretch()  # Tambahkan stretch di akhir
+
+    def reset_device_list(self):
+        """Reset the device list to its original order."""
+        self.cards.sort(key=lambda card: int(card.objectName().split()[-1]))  # Urutkan berdasarkan nama 'CAM X'
+        for card in self.cards:
+            self.main_layout.removeWidget(card)
+            self.main_layout.insertWidget(self.cards.index(card), card)
+
+        # Sinkronkan ulang `worker.maps` jika worker tersedia
+        if self.worker and self.worker.maps:
+            original_maps = self.worker.maps[:len(self.cards)]
+            self.worker.maps = original_maps
+    def set_worker(self, worker):
+        """Set the worker to access video frames."""
+        self.worker = worker
+        self.worker.frame_available.connect(self.update_all_video_previews)
+        for i, card in enumerate(self.cards):
+            if i < len(worker.maps):
+                card.set_associated_map(worker.maps[i])
+
+    def update_all_video_previews(self, frame):
+        """Update all video previews with the latest frame."""
+        for card in self.cards:
+            if card.associated_map:
+                map_x, map_y = card.associated_map
+                remapped_frame = cv2.remap(frame, map_x, map_y, interpolation=cv2.INTER_LINEAR)
+                card.update_video_preview(remapped_frame)
+
+    def move_card_up(self, card_name):
+        self._move_card(card_name, direction=-1)
+
+    def move_card_down(self, card_name):
+        self._move_card(card_name, direction=1)
+
+    def _move_card(self, card_name, direction):
+        current_index = next((i for i, card in enumerate(self.cards) if card.objectName() == card_name), None)
+        if current_index is None:
+            return
+
+        new_index = current_index + direction
+        if 0 <= new_index < len(self.cards):
+            self.cards[current_index], self.cards[new_index] = self.cards[new_index], self.cards[current_index]
+            self.main_layout.insertWidget(new_index, self.cards[new_index])
+
+            if self.worker:
+                self.worker.maps[current_index], self.worker.maps[new_index] = \
+                    self.worker.maps[new_index], self.worker.maps[current_index]
 
     def dragEnterEvent(self, event):
         """Handle ketika drag memasuki widget."""
@@ -122,18 +199,36 @@ class DeviceListWidget(QWidget):
         source_widget = self.findChild(QFrame, source_name)
 
         if source_widget:
-            # Hapus dan tambahkan widget pada posisi baru
+            # Hapus widget dari layout sementara
             self.main_layout.removeWidget(source_widget)
             pos = event.position().toPoint()
 
-            # Tentukan indeks untuk posisi baru
+            # Tentukan indeks baru berdasarkan posisi drop
+            new_index = None
             for i in range(self.main_layout.count() - 1):  # Jangan hitung stretch
                 widget = self.main_layout.itemAt(i).widget()
                 if widget and widget.geometry().contains(pos):
-                    self.main_layout.insertWidget(i, source_widget)
+                    new_index = i
                     break
-            else:
-                self.main_layout.addWidget(source_widget)
+
+            # Jika tidak ada posisi ditemukan, tambahkan di akhir
+            if new_index is None:
+                new_index = self.main_layout.count() - 1  # Posisi sebelum stretch
+
+            # Cari indeks lama widget yang di-drag
+            old_index = self.cards.index(source_widget)
+
+            # Perbarui urutan `cards`
+            self.cards.pop(old_index)
+            self.cards.insert(new_index, source_widget)
+
+            # Tambahkan kembali widget pada posisi baru
+            self.main_layout.insertWidget(new_index, source_widget)
+
+            # Sinkronkan urutan dengan `worker.maps`
+            if self.worker:
+                map_data = self.worker.maps.pop(old_index)
+                self.worker.maps.insert(new_index, map_data)
 
             event.accept()
 
@@ -141,7 +236,7 @@ class DeviceListWidget(QWidget):
 class Ui_MainWindow2(QMainWindow):
     def setupUi(self, MainWindow, controller):
         self.controller = controller
-        
+
         # Inisialisasi loader
         self.loader = CircularLoader(self)
         self.loader.hide()  # Sembunyikan loader awalnya
@@ -506,6 +601,10 @@ class Ui_MainWindow2(QMainWindow):
     def start_virtual_camera(self, device):
         """Start the virtual camera worker."""
         self.worker = VirtualCameraWorker(device, None)
+
+        self.device_list_widget.set_worker(self.worker)
+        # Reset device list to default order
+        self.device_list_widget.reset_device_list()
         # self.worker = VirtualCameraWorker(camera_parameter, device, None)
         self.worker.frame_processed.connect(self.update_video_label)
         self.worker.error_signal.connect(self.handle_error)
