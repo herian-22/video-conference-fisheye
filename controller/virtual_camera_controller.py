@@ -28,6 +28,7 @@ class VirtualCameraWorker(QThread):
         self.view_parameters_dirty = True
 
         self.maps = None
+        self.maps_pano = None
         # Set the output frame dimensions
         self.pano_width, self.pano_height = 640 * 2, 480 * 2
         self.new_width, self.new_height = 640, 480
@@ -105,6 +106,7 @@ class VirtualCameraWorker(QThread):
                     if not ret:
                         self.error_signal.emit("End of video file or error reading the frame.")
                         break
+
                     processed_frame = self.process_frame(frame)
                     self.put_icon_by_view(processed_frame)
                     cam.send(processed_frame)
@@ -129,6 +131,8 @@ class VirtualCameraWorker(QThread):
 
     def stop(self):
         self.running = False
+        if self.capture:
+            self.capture.release()
         self.quit()
         self.wait()
 
@@ -175,11 +179,15 @@ class VirtualCameraWorker(QThread):
     def generate_maps(self):
         """Generate and resize maps dynamically."""
         self.maps = []
+        self.maps_pano = []
         for i, view in enumerate(self.views_config):
             ori_map_x, ori_map_y = view["method"](*view["args"])
             is_panorama = view["type"] == "panorama"
             self.map_x, self.map_y = self.resize_maps(ori_map_x, ori_map_y, is_panorama)
-            self.maps.append((self.map_x, self.map_y))
+            if is_panorama:
+                self.maps_pano.append((self.map_x, self.map_y))
+            else:
+                self.maps.append((self.map_x, self.map_y))
 
     def place_with_aspect_ratio(self, source, target_width, target_height):
         """Fit an image within the target size, maintaining aspect ratio with padding."""
@@ -320,8 +328,7 @@ class VirtualCameraWorker(QThread):
                 canvas = np.zeros((self.canvas_height, self.canvas_width, 3), dtype=np.uint8)
 
                 # Get data panorama from self.maps
-                panorama_maps = [maps for i, maps in enumerate(self.maps) if
-                                 i == 0]  # Panorama element in first data
+                panorama_maps = [maps_pano for i, maps_pano in enumerate(self.maps_pano)]  # Panorama element
 
                 map_x, map_y = panorama_maps[0]
 
@@ -365,10 +372,8 @@ class VirtualCameraWorker(QThread):
                 canvas = np.zeros((self.canvas_height, self.canvas_width, 3), dtype=np.uint8)
 
                 # Split data maps by type
-                panorama_maps = [maps for i, maps in enumerate(self.maps) if
-                                 i == 0]  # Panorama element in first data
-                anypoint_maps = [maps for i, maps in enumerate(self.maps) if
-                                 i > 0]  # all element after panorama define by anypoint
+                panorama_maps = [maps_pano for i, maps_pano in enumerate(self.maps_pano)]  # Panorama element in first data
+                anypoint_maps = [maps for i, maps in enumerate(self.maps)]  # all element define by anypoint
 
                 # Check panorama show
                 has_panorama = self.set_panorama_show
@@ -423,10 +428,8 @@ class VirtualCameraWorker(QThread):
             elif self.view_mode == "patrol_mode":
 
                 # Split data maps by type
-                panorama_maps = [maps for i, maps in enumerate(self.maps) if
-                                 i == 0]  # Panorama element in first data
-                anypoint_maps = [maps for i, maps in enumerate(self.maps) if
-                                 i > 0]  # All element after panorama define by anypoint
+                panorama_maps = [maps_pano for i, maps_pano in enumerate(self.maps_pano)]  # Panorama element in first data
+                anypoint_maps = [maps for i, maps in enumerate(self.maps)]  # All element after panorama define by anypoint
 
                 # Create a blank canvas
                 canvas = np.zeros((self.canvas_height, self.canvas_width, 3), dtype=np.uint8)
@@ -495,7 +498,7 @@ class VirtualCameraWorker(QThread):
                 processed_frame = canvas
                 return processed_frame
             elif self.view_mode == "presentation_mode":
-                map_x_data, map_y_data = self.maps[2]
+                map_x_data, map_y_data = self.maps[1]
                 # Apply the mapping
                 processed_frame = cv2.remap(frame, map_x_data, map_y_data, interpolation=cv2.INTER_LINEAR)
                 processed_frame = self.place_with_aspect_ratio(processed_frame, self.canvas_width,
