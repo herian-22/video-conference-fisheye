@@ -1,3 +1,4 @@
+import os
 import time
 import json
 import numpy as np
@@ -164,9 +165,26 @@ class VirtualCameraWorker(QThread):
 
     def generate_maps(self):
         """Generate and resize maps dynamically."""
-        # Load JSON configuration
-        with open("cache/views_config.json", "r") as file:
-            config_data = json.load(file)
+        # Path file
+        cache_path = "cache/views_config.json"
+        model_path = "model/views_config.json"
+
+        # Cek apakah file di cache ada
+        if os.path.exists(cache_path):
+            # Load dari cache
+            with open(cache_path, "r") as file:
+                config_data = json.load(file)
+        else:
+            # Load dari model jika cache tidak ada
+            with open(model_path, "r") as file:
+                config_data = json.load(file)
+
+            # Pastikan folder cache ada sebelum menyimpan file
+            os.makedirs(os.path.dirname(cache_path), exist_ok=True)
+
+            # Simpan ke cache untuk penggunaan berikutnya
+            with open(cache_path, "w") as file:
+                json.dump(config_data, file, indent=4)
 
         # Mapping method names to actual functions
         method_mapping = {
