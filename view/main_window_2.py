@@ -351,7 +351,7 @@ class Ui_MainWindow2(QMainWindow):
         # Tambahkan QScrollArea
         scroll_area = QScrollArea()
         scroll_area.setWidgetResizable(True)
-        scroll_area.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)  # Nonaktifkan slider horizontal
+        # scroll_area.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)  # Nonaktifkan slider horizontal
         scroll_area.setStyleSheet("background-color: #1F2A3C; border: none;")
 
         # Buat DeviceListWidget dan tambahkan ke QScrollArea
