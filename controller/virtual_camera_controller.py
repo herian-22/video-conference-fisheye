@@ -167,7 +167,7 @@ class VirtualCameraWorker(QThread):
         """Generate and resize maps dynamically."""
         # Path file
         cache_path = "cache/views_config.json"
-        model_path = "model/views_config.json"
+        model_path = "models/views_config.json"
 
         # Cek apakah file di cache ada
         if os.path.exists(cache_path):
