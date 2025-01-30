@@ -1,5 +1,5 @@
 import time
-
+import json
 import numpy as np
 from PySide6.QtCore import QThread, Signal
 import cv2
@@ -43,21 +43,7 @@ class VirtualCameraWorker(QThread):
 
         self.limit_anypoint_show = 2
         # View configurations
-        self.views_config = [
-            {"type": "panorama", "method": self.moildev.maps_panorama_car, "args": (110, 0, 160)},
-            {"type": "anypoint", "method": self.moildev.maps_anypoint_mode1, "args": (83, 30, 10)},
-            {"type": "anypoint", "method": self.moildev.maps_anypoint_mode1, "args": (83, 0, 10)},
-            {"type": "anypoint", "method": self.moildev.maps_anypoint_mode1, "args": (83, -30, 10)},
-            {"type": "anypoint", "method": self.moildev.maps_anypoint_mode1, "args": (83, 60, 10)},
-            {"type": "anypoint", "method": self.moildev.maps_anypoint_mode1, "args": (83, 90, 10)},
-            {"type": "anypoint", "method": self.moildev.maps_anypoint_mode1, "args": (83, 120, 10)},
-            {"type": "anypoint", "method": self.moildev.maps_anypoint_mode1, "args": (83, 160, 10)},
-            {"type": "anypoint", "method": self.moildev.maps_anypoint_mode1, "args": (83, 180, 10)},
-            {"type": "anypoint", "method": self.moildev.maps_anypoint_mode1, "args": (83, -60, 10)},
-            {"type": "anypoint", "method": self.moildev.maps_anypoint_mode1, "args": (83, -90, 10)},
-            {"type": "anypoint", "method": self.moildev.maps_anypoint_mode1, "args": (83, -120, 10)},
-            {"type": "anypoint", "method": self.moildev.maps_anypoint_mode1, "args": (83, -160, 10)},
-        ]
+        self.views_config = None
         self.generate_maps()
 
         self.current_offset = 0
@@ -178,6 +164,26 @@ class VirtualCameraWorker(QThread):
 
     def generate_maps(self):
         """Generate and resize maps dynamically."""
+        # Load JSON configuration
+        with open("cache/views_config.json", "r") as file:
+            config_data = json.load(file)
+
+        # Mapping method names to actual functions
+        method_mapping = {
+            "maps_panorama_car": self.moildev.maps_panorama_car,
+            "maps_anypoint_mode1": self.moildev.maps_anypoint_mode1
+        }
+
+        # Konversi views_config dari JSON ke objek yang bisa digunakan
+        self.views_config = [
+            {
+                "type": view["type"],
+                "method": method_mapping[view["method"]],
+                "args": tuple(view["args"])
+            }
+            for view in config_data["views_config"]
+        ]
+
         self.maps = []
         self.maps_pano = []
         for i, view in enumerate(self.views_config):

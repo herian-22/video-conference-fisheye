@@ -1,3 +1,5 @@
+import json
+
 from PySide6.QtGui import QImage, QPixmap
 from PySide6.QtWidgets import (
     QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, QPushButton, QLabel, QStackedWidget, QListWidget,
@@ -199,8 +201,31 @@ class DeviceListWidget(QWidget):
                 map_data = self.worker.maps.pop(old_index)
                 self.worker.maps.insert(new_index, map_data)
 
+                # Perbarui urutan JSON
+                self.update_json_order(old_index+1, new_index+1)
+
             event.accept()
 
+    def update_json_order(self, old_index, new_index):
+        """Perbarui urutan dalam JSON setelah drop."""
+        json_file = "cache/views_config.json"
+
+        try:
+            # Load JSON dari file
+            with open(json_file, "r") as file:
+                config_data = json.load(file)
+
+            # Perbarui urutan dalam views_config
+            views_config = config_data["views_config"]
+            moved_item = views_config.pop(old_index)
+            views_config.insert(new_index, moved_item)
+
+            # Simpan kembali ke file JSON
+            with open(json_file, "w") as file:
+                json.dump(config_data, file, indent=4)
+
+        except Exception as e:
+            print(f"Error updating JSON: {e}")
 
 class Ui_MainWindow2(QMainWindow):
     def setupUi(self, MainWindow, controller):
