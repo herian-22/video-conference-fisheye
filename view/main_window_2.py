@@ -1,5 +1,7 @@
 import json
 
+import cv2
+import numpy as np
 from PySide6.QtGui import QImage, QPixmap
 from PySide6.QtWidgets import (
     QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, QPushButton, QLabel, QStackedWidget, QListWidget,
@@ -22,8 +24,10 @@ class DeviceCard(QFrame):
 
     moved_up = Signal(str)
     moved_down = Signal(str)
-    def __init__(self, name, parent=None):
+    def __init__(self, name, parent=None, worker=None):
         super().__init__(parent)
+
+        self.worker = worker  # Simpan worker
         self.setObjectName(name)
         self.associated_map = None
         self.setStyleSheet("""
@@ -88,17 +92,25 @@ class DeviceCard(QFrame):
             drag.exec(Qt.MoveAction)
     
     def show_camera_setting(self):
-        """Tampilkan dialog pengaturan kamera."""
-        dialog = CameraSettingsForm(self)  # Buat instance dialog
-        if dialog.exec():  # Tampilkan dialog
-            print("Dialog closed with OK")
-        else:
-            print("Dialog canceled")
+        """Tampilkan dialog pengaturan kamera dengan nomor card."""
+        parent_layout = self.parent().layout()  # Dapatkan layout parent
+        if parent_layout:
+            index = parent_layout.indexOf(self)  # Dapatkan indeks card ini
+            print(f"Card ke-{index + 1} dipilih")  # Debugging
+
+            # Kirim indeks ke CameraSettingsForm
+            dialog = CameraSettingsForm(self, (index + 1), self.worker)
+            if dialog.exec():
+                print("Dialog closed with OK")
+            else:
+                print("Dialog canceled")
 
     def set_associated_map(self, map_data):
         """Set map data associated with this card."""
         self.associated_map = map_data
-
+    def set_worker(self, worker):
+        """Set map data associated with this card."""
+        self.worker = worker
 class DeviceListWidget(QWidget):
     """Widget untuk mengelola daftar perangkat."""
     def __init__(self, parent=None):
@@ -114,7 +126,7 @@ class DeviceListWidget(QWidget):
         # Tambahkan beberapa card sebagai contoh
         self.cards = []
         for i in range(0, 12):
-            card = DeviceCard(f"CAM {i+1}", self)
+            card = DeviceCard(f"CAM {i+1}", self, worker=self.worker)
             card.moved_up.connect(self.move_card_up)
             card.moved_down.connect(self.move_card_down)
             self.cards.append(card)
@@ -139,6 +151,7 @@ class DeviceListWidget(QWidget):
         for i, card in enumerate(self.cards):
             if i < len(worker.maps):
                 card.set_associated_map(worker.maps[i])
+            card.set_worker(worker)
 
     def move_card_up(self, card_name):
         self._move_card(card_name, direction=-1)
@@ -691,3 +704,83 @@ class Ui_MainWindow2(QMainWindow):
     def set_limit_anypoint_view(self):
         self.worker.change_limit_anypoint_show(int(self.limit_dropdown.currentText()))
         print(f"Limit changed to: {self.limit_dropdown.currentText()}")
+    def draw_polygon(image, mapX, mapY, is_fov=False):
+        """
+        Return image with a drawn polygon indicating the remapped area given an anypoint map pair.
+
+        Args:
+            image: input image
+            map_x: anypoint mapX
+            map_y: anypoint mapY
+
+        Returns:
+            image with a polygon
+
+        - Example:
+
+        .. code-block:: python
+
+            img = mutils.read_image('sample_image.jpg')
+            c_type = mutils.select_type_camera()
+            m_instance = mutils.connect_to_moildev(type_camera=c_type)
+            mx, my = m_instance.maps_anypoint(0, -90, 4)
+            img = mutils.draw_polygon(img, mx, my)
+
+        """
+        hi, wi = image.shape[:2]
+        x1, y1, x2, y2, x3, y3, x4, y4 = [], [], [], [], [], [], [], []
+
+        for x in range(wi):
+            if x < len(mapX[0]) and mapX[0, x] != 0 and mapY[0, x] != 0:
+                x1.append(mapX[0, x])
+                y1.append(mapY[0, x])
+
+            if x < len(mapX[0]) and mapY[-1, x] != 0 and mapX[-1, x] != 0:
+                x3.append(mapX[-1, x])
+                y3.append(mapY[-1, x])
+
+        for y in range(hi):
+            if y < len(mapX[:, 0]) and mapY[y, 0] != 0 and mapX[y, 0] != 0:
+                x2.append(mapX[y, 0])
+                y2.append(mapY[y, 0])
+
+            if y < len(mapX[:, 0]) and mapX[y, -1] != 0 and mapY[y, -1] != 0:
+                x4.append(mapX[y, -1])
+                y4.append(mapY[y, -1])
+
+        if is_fov:
+            r = np.array([x3, y3])
+            points3 = r.T.reshape((-1, 1, 2))
+
+            # Draw polyline on original image
+            cv2.polylines(image, np.int32([points3]), False, (0, 255, 0), 10)
+            return image
+
+        else:
+            p = np.array([x1, y1])
+            q = np.array([x2, y2])
+            r = np.array([x3, y3])
+            s = np.array([x4, y4])
+            points = p.T.reshape((-1, 1, 2))
+            points2 = q.T.reshape((-1, 1, 2))
+            points3 = r.T.reshape((-1, 1, 2))
+            points4 = s.T.reshape((-1, 1, 2))
+
+            # Draw polyline on original image
+            if wi > 1944:
+                line = 10
+
+            elif 1300 <= wi <= 1944:
+                line = 6
+
+            elif 800 <= wi < 1300:
+                line = 3
+
+            else:
+                line = 5
+
+            cv2.polylines(image, np.int32([points]), False, (0, 0, 255), line)
+            cv2.polylines(image, np.int32([points2]), False, (255, 0, 0), line)
+            cv2.polylines(image, np.int32([points3]), False, (0, 255, 0), line)
+            cv2.polylines(image, np.int32([points4]), False, (0, 255, 0), line)
+            return image

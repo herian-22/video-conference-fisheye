@@ -1,3 +1,6 @@
+import json
+import os
+
 from PySide6.QtWidgets import (
     QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
     QLabel, QDoubleSpinBox, QPushButton, QGridLayout, QSpacerItem, QSizePolicy, QDialog
@@ -6,11 +9,13 @@ from PySide6.QtCore import Qt
 
 
 class CameraSettingsForm(QDialog):
-    def __init__(self, parent=None):
+    def __init__(self, parent=None, index=None, worker=None):
         super().__init__(parent)
+        self.worker = worker  # Simpan worker
+        self.index = index  # Simpan index dari DeviceCard
 
         self.setStyleSheet("background-color: #ffffff;")
-        
+
         # Layout utama
         main_layout = QVBoxLayout(self)
         main_layout.setContentsMargins(20, 20, 20, 20)
@@ -78,7 +83,7 @@ class CameraSettingsForm(QDialog):
         alpha_label.setStyleSheet("font-size: 12px; padding: 2px; margin: 0px; color: #00BFA5; font-weight: 600;")
         alpha_label.setMaximumWidth(50)
         alpha_input = QDoubleSpinBox()
-        alpha_input.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed) 
+        alpha_input.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
         alpha_input.setFixedWidth(90)
         alpha_input.setDecimals(2)  # Atur jumlah angka desimal
         alpha_input.setRange(-100.0, 100.0)  # Rentang nilai
@@ -103,7 +108,7 @@ class CameraSettingsForm(QDialog):
         beta_label.setStyleSheet("font-size: 12px; padding: 2px; margin: 0px; color: #00BFA5; font-weight: 600;")
         beta_label.setMaximumWidth(50)
         beta_input = QDoubleSpinBox()
-        alpha_input.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed) 
+        alpha_input.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
         beta_input.setFixedWidth(90)
         beta_input.setDecimals(2)
         beta_input.setRange(-100.0, 100.0)
@@ -128,7 +133,7 @@ class CameraSettingsForm(QDialog):
         zoom_label.setStyleSheet("font-size: 12px; padding: 2px; margin: 0px; color: #00BFA5; font-weight: 600;")
         zoom_label.setMaximumWidth(50)
         zoom_input = QDoubleSpinBox()
-        alpha_input.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed) 
+        alpha_input.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
         zoom_input.setFixedWidth(90)
         zoom_input.setDecimals(2)
         zoom_input.setRange(0.0, 10.0)
@@ -171,6 +176,17 @@ class CameraSettingsForm(QDialog):
         for button in [up_button, down_button, left_button, right_button, center_button]:
             button.setFixedSize(35, 35)
 
+        center_button.setObjectName("center_button")
+        center_button.clicked.connect(self.onclick_anypoint_navigator)
+        up_button.setObjectName("up_button")
+        up_button.clicked.connect(self.onclick_anypoint_navigator)
+        down_button.setObjectName("down_button")
+        down_button.clicked.connect(self.onclick_anypoint_navigator)
+        left_button.setObjectName("left_button")
+        left_button.clicked.connect(self.onclick_anypoint_navigator)
+        right_button.setObjectName("right_button")
+        right_button.clicked.connect(self.onclick_anypoint_navigator)
+
         nav_layout.addWidget(up_button, 0, 1)
         nav_layout.addWidget(left_button, 1, 0)
         nav_layout.addWidget(center_button, 1, 1)
@@ -185,3 +201,40 @@ class CameraSettingsForm(QDialog):
         # Tambahkan layout bawah ke layout utama
         main_layout.addLayout(bottom_layout)
 
+    def onclick_anypoint_navigator(self):
+        sender_button = self.sender()  # Ambil tombol yang memicu event
+        if sender_button:
+            button_name = sender_button.objectName()  # Dapatkan nama objek
+            alpha, beta = self.get_alpha_beta_for_radio_mode(button_name)  # Ambil nilai alpha & beta
+            # Perbarui JSON dan generate ulang map hanya untuk indeks tersebut
+            self.worker.update_json_and_generate_map(self.index, alpha, beta)
+
+
+
+    def get_alpha_beta_for_radio_mode(self, button_name):
+        """
+        Get alpha and beta angles for Anypoint View in radio mode.
+
+        This method returns the alpha and beta angles based on the button name in radio mode of Anypoint View.
+
+        Arg:
+            button_name (str): The name of the button clicked in radio mode.
+
+        Return:
+            tuple: A tuple containing the alpha and beta angles.
+        """
+        alpha, beta = 0, 0
+        if button_name == "up_button":
+            alpha = 90
+        elif button_name == "down_button":
+            alpha = 90
+            beta = 180
+        elif button_name == "center_button":
+            beta = 0
+        elif button_name == "left_button":
+            alpha = 90
+            beta = -90
+        elif button_name == "right_button":
+            alpha = 90
+            beta = 90
+        return alpha, beta

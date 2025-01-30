@@ -53,18 +53,18 @@ class VirtualCameraWorker(QThread):
     def run(self):
         try:
             # UNCOMMENT THIS IF USING IMAGE
-            # image_path = "assets/syue_7.png"
-            # frame = cv2.imread(image_path)
-            # if frame is None:
-            #     self.error_signal.emit(f"Error: Unable to read image file '{image_path}'.")
-            #     return
+            image_path = "assets/syue_7.png"
+            frame = cv2.imread(image_path)
+            if frame is None:
+                self.error_signal.emit(f"Error: Unable to read image file '{image_path}'.")
+                return
 
             # UNCOMMENT THIS IF USING VIDEO
-            video_path = "assets/syue_7.avi"
-            cap = cv2.VideoCapture(video_path)
-            if not cap.isOpened():
-                self.error_signal.emit(f"Error: Unable to open video device '{video_path}'.")
-                return
+            # video_path = "assets/syue_7.avi"
+            # cap = cv2.VideoCapture(video_path)
+            # if not cap.isOpened():
+            #     self.error_signal.emit(f"Error: Unable to open video device '{video_path}'.")
+            #     return
 
             # UNCOMMENT THIS IF USING CAMERA
             # video_path = int(self.device)
@@ -74,11 +74,11 @@ class VirtualCameraWorker(QThread):
             #     return
 
             # UNCOMMENT THIS IF YOU'RE USING VIDEO OR CAMERA
-            imageWidth, imageHeight = self.moildev.image_width, self.moildev.image_height
-            cap.set(cv2.CAP_PROP_FRAME_WIDTH, imageWidth)
-            cap.set(cv2.CAP_PROP_FRAME_HEIGHT, imageHeight)
-            fourcc = cv2.VideoWriter_fourcc(*'MJPG')
-            cap.set(cv2.CAP_PROP_FOURCC, fourcc)
+            # imageWidth, imageHeight = self.moildev.image_width, self.moildev.image_height
+            # cap.set(cv2.CAP_PROP_FRAME_WIDTH, imageWidth)
+            # cap.set(cv2.CAP_PROP_FRAME_HEIGHT, imageHeight)
+            # fourcc = cv2.VideoWriter_fourcc(*'MJPG')
+            # cap.set(cv2.CAP_PROP_FOURCC, fourcc)
 
             with pyvirtualcam.Camera(width=self.canvas_width, height=self.canvas_height, fps=30,
                                      fmt=PixelFormat.BGR) as cam:
@@ -89,10 +89,10 @@ class VirtualCameraWorker(QThread):
                         self.refresh_view_parameters()
 
                     # UNCOMMENT THIS IF USING VIDEO OR CAMERA
-                    ret, frame = cap.read()
-                    if not ret:
-                        self.error_signal.emit("End of video file or error reading the frame.")
-                        break
+                    # ret, frame = cap.read()
+                    # if not ret:
+                    #     self.error_signal.emit("End of video file or error reading the frame.")
+                    #     break
 
                     processed_frame = self.process_frame(frame)
                     self.put_icon_by_view(processed_frame)
@@ -165,6 +165,58 @@ class VirtualCameraWorker(QThread):
 
     def generate_maps(self):
         """Generate and resize maps dynamically."""
+        # Reload views_config dari file agar nilai terbaru terpakai
+        self.reload_views_config()
+
+        self.maps = []
+        self.maps_pano = []
+        for i, view in enumerate(self.views_config):
+            ori_map_x, ori_map_y = view["method"](*view["args"])
+            is_panorama = view["type"] == "panorama"
+            self.map_x, self.map_y = self.resize_maps(ori_map_x, ori_map_y, is_panorama)
+            if is_panorama:
+                self.maps_pano.append((self.map_x, self.map_y))
+            else:
+                self.maps.append((self.map_x, self.map_y))
+
+    def update_json_and_generate_map(self, index, alpha, beta):
+        """Update JSON data untuk index tertentu lalu regenerasi maps."""
+        cache_file = "cache/views_config.json"
+
+        # Cek apakah file cache ada
+        if not os.path.exists(cache_file):
+            print("Error: File cache/views_config.json tidak ditemukan.")
+            return
+
+        try:
+            # Baca JSON dari file
+            with open(cache_file, "r") as file:
+                config_data = json.load(file)
+
+            # Pastikan indeks yang diberikan valid
+            if 0 <= index < len(config_data["views_config"]):
+                # Ubah nilai `alpha` (args[0]) dan `beta` (args[1]) di indeks tertentu
+                config_data["views_config"][index]["args"][0] = alpha
+                config_data["views_config"][index]["args"][1] = beta
+
+                # Simpan perubahan kembali ke file JSON
+                with open(cache_file, "w") as file:
+                    json.dump(config_data, file, indent=4)
+
+                print(f"Updated index {index} with alpha={alpha}, beta={beta}")
+                # Reload views_config dari file agar nilai terbaru terpakai
+                self.reload_views_config()
+                # Generate ulang map hanya untuk indeks yang diperbarui
+                self.generate_specific_map(index)
+
+            else:
+                print(f"Error: Index {index} out of range.")
+
+        except json.JSONDecodeError:
+            print("Error: File cache/views_config.json tidak valid.")
+
+    def reload_views_config(self):
+        """Muat ulang konfigurasi views_config dari cache/views_config.json."""
         # Path file
         cache_path = "cache/views_config.json"
         model_path = "models/views_config.json"
@@ -202,16 +254,28 @@ class VirtualCameraWorker(QThread):
             for view in config_data["views_config"]
         ]
 
-        self.maps = []
-        self.maps_pano = []
-        for i, view in enumerate(self.views_config):
-            ori_map_x, ori_map_y = view["method"](*view["args"])
-            is_panorama = view["type"] == "panorama"
-            self.map_x, self.map_y = self.resize_maps(ori_map_x, ori_map_y, is_panorama)
-            if is_panorama:
-                self.maps_pano.append((self.map_x, self.map_y))
-            else:
-                self.maps.append((self.map_x, self.map_y))
+    def generate_specific_map(self, index):
+        """Generate ulang maps hanya untuk indeks tertentu."""
+        if self.views_config is None or index >= len(self.views_config):
+            print(f"Error: Index {index} tidak valid atau views_config belum dimuat.")
+            return
+
+        view = self.views_config[index]
+
+        # Generate ulang hanya untuk indeks yang diperbarui
+        ori_map_x, ori_map_y = view["method"](*view["args"])
+        is_panorama = view["type"] == "panorama"
+        self.map_x, self.map_y = self.resize_maps(ori_map_x, ori_map_y, is_panorama)
+
+        # Update maps berdasarkan indeksnya
+        if is_panorama:
+            self.maps_pano[index] = (self.map_x, self.map_y)
+        else:
+            index = index - 1
+            self.maps[index] = (self.map_x, self.map_y)
+
+        print(f"Regenerated map for index {index}.")
+
 
     def place_with_aspect_ratio(self, source, target_width, target_height):
         """Fit an image within the target size, maintaining aspect ratio with padding."""
