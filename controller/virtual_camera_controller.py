@@ -14,7 +14,7 @@ from models.util.moildev import Moildev
 class VirtualCameraWorker(QThread):
     frame_processed = Signal(QPixmap)  # Signal to update the main window with frames
     error_signal = Signal(str)  # Signal to handle errors
-
+    frame_original = Signal(object)
     # def __init__(self, camera_parameter, device, view, parent=None):
     def __init__(self, device, view, parent=None):
         super().__init__(parent)
@@ -93,7 +93,7 @@ class VirtualCameraWorker(QThread):
                     # if not ret:
                     #     self.error_signal.emit("End of video file or error reading the frame.")
                     #     break
-
+                    self.frame_original.emit(frame)
                     processed_frame = self.process_frame(frame)
                     self.put_icon_by_view(processed_frame)
                     cam.send(processed_frame)
