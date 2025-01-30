@@ -173,6 +173,9 @@ class DeviceListWidget(QWidget):
                 self.worker.maps[current_index], self.worker.maps[new_index] = \
                     self.worker.maps[new_index], self.worker.maps[current_index]
 
+                # Perbarui urutan JSON
+                self.update_json_order(current_index + 1, new_index + 1)
+
     def dragEnterEvent(self, event):
         """Handle ketika drag memasuki widget."""
         event.accept()
