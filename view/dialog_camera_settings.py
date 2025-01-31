@@ -12,20 +12,23 @@ from PySide6.QtCore import Qt
 
 
 class CameraSettingsForm(QDialog):
-    def __init__(self, parent=None, index=None, worker=None):
+    def __init__(self, parent=None, index=None, worker=None,):
         super().__init__(parent)
         self.worker = worker  # Simpan worker
         self.index = index  # Simpan index dari DeviceCard
+        self.maps = None
+        self.worker.maps_anypoint.connect(self.update_maps_anypoint)
         self.current_frame = None
         self.setStyleSheet("background-color: #ffffff;")
-        self.worker.frame_original.connect(self.update_frame)  # Hubungkan signal ke fungsi
+        self.worker.frame_original.connect(self.update_frame)
+        self.worker.frame_original.connect(self.update_frame_anypoint)
         # Layout utama
         main_layout = QVBoxLayout(self)
         main_layout.setContentsMargins(20, 20, 20, 20)
         main_layout.setSpacing(10)
 
         # Judul
-        title_label = QLabel("Camera Settings")
+        title_label = QLabel(f"Camera {index} Settings")
         title_label.setStyleSheet("font-size: 18px; font-weight: bold; text-align: center;")
         title_label.setAlignment(Qt.AlignCenter)
         main_layout.addWidget(title_label)
@@ -38,33 +41,32 @@ class CameraSettingsForm(QDialog):
         anypoint_layout = QVBoxLayout()
         anypoint_layout.setSpacing(5)
 
-        anypoint_label = QLabel("anypoint view")
+        anypoint_label = QLabel("Anypoint View")
         anypoint_label.setStyleSheet("font-size: 14px; font-weight: bold;")
         anypoint_label.setAlignment(Qt.AlignCenter)
 
-        anypoint_video = QLabel("Anypoint View Placeholder")
-        anypoint_video.setStyleSheet("background-color: #d3d3d3; border: 1px solid #000;")
-        anypoint_video.setFixedSize(300, 200)
-        anypoint_video.setAlignment(Qt.AlignCenter)
+        self.anypoint_video = QLabel("Anypoint View Placeholder")
+        self.anypoint_video.setStyleSheet("background-color: #d3d3d3; border: 1px solid #000;")
+        self.anypoint_video.setFixedSize(640, 480)
+        self.anypoint_video.setAlignment(Qt.AlignCenter)
 
         anypoint_layout.addWidget(anypoint_label)
-        anypoint_layout.addWidget(anypoint_video)
+        anypoint_layout.addWidget(self.anypoint_video)
         video_layout.addLayout(anypoint_layout)
 
         # Original View
         original_layout = QVBoxLayout()
         original_layout.setSpacing(5)
 
-        original_label = QLabel("original view")
+        original_label = QLabel("Original View")
         original_label.setStyleSheet("font-size: 14px; font-weight: bold;")
         original_label.setAlignment(Qt.AlignCenter)
 
         self.original_video = QLabel("Original View Placeholder")
-        self.original_video.setStyleSheet("background-color: #d3d3d3; border: 1px solid #000;")
-        self.original_video.setFixedSize(300, 200)
-        self.original_video.setAlignment(Qt.AlignCenter)
         self.original_video = ClickableLabel()  # Menggunakan QLabel yang bisa diklik
-        # self.original_video.setFixedSize(640, 480)  # Ukuran tampilan
+        self.original_video.setStyleSheet("background-color: #d3d3d3; border: 1px solid #000;")
+        self.original_video.setFixedSize(640, 480)
+        self.original_video.setAlignment(Qt.AlignCenter)
         # Hubungkan klik ke fungsi
         self.original_video.clicked.connect(self.handle_click_on_video)
 
@@ -209,44 +211,105 @@ class CameraSettingsForm(QDialog):
         main_layout.addLayout(bottom_layout)
 
     def handle_click_on_video(self, x, y):
-        """Mengonversi koordinat klik dari QLabel ke resolusi asli video."""
+        """Mengonversi koordinat klik dari QLabel ke resolusi asli frame sebelum resize, hanya jika klik berada dalam gambar."""
         if self.current_frame is None:
+            print("Frame belum tersedia!")
             return
 
-        # Ukuran asli frame sebelum resize
-        frame_width = self.original_frame_width
-        frame_height = self.original_frame_height
+        # Pastikan ukuran asli frame tersedia
+        if self.original_frame_width == 0 or self.original_frame_height == 0:
+            print("Ukuran asli frame tidak diketahui!")
+            return
 
-        # Ukuran tampilan yang telah di-resize agar fit dalam QLabel
-        displayed_width = self.displayed_width
-        displayed_height = self.displayed_height
-        x_offset = self.displayed_x_offset
-        y_offset = self.displayed_y_offset
-
-        # Pastikan klik berada dalam area gambar (bukan padding)
-        if x < x_offset or x > x_offset + displayed_width or y < y_offset or y > y_offset + displayed_height:
-            print("Klik berada di luar area gambar yang ditampilkan (padding hitam).")
+        # Pastikan klik berada dalam area gambar (bukan padding atau desain lainnya)
+        if x < self.x_offset or x > self.x_offset + self.displayed_width or \
+                y < self.y_offset or y > self.y_offset + self.displayed_height:
+            print("Klik berada di luar area gambar!")
             return
 
         # Hitung rasio skala antara ukuran tampilan dan ukuran asli frame
-        scale_x = frame_width / displayed_width
-        scale_y = frame_height / displayed_height
+        scale_x = self.original_frame_width / self.displayed_width
+        scale_y = self.original_frame_height / self.displayed_height
 
         # Konversi koordinat klik ke pixel asli dalam video
-        real_x = int((x - x_offset) * scale_x)
-        real_y = int((y - y_offset) * scale_y)
+        real_x = int((x - self.x_offset) * scale_x)
+        real_y = int((y - self.y_offset) * scale_y)
 
         print(f"Klik pada QLabel: X={x}, Y={y} -> Koordinat asli: X={real_x}, Y={real_y}")
 
+    def update_maps_anypoint(self, maps_data):
+        """Menyimpan data mapping (map_x, map_y) dari worker ke dalam self.maps secara real-time."""
+        self.maps = maps_data  # Simpan nilai terbaru dari worker
+
+    def update_frame_anypoint(self, frame):
+        """Menampilkan frame di QLabel (`anypoint_video`) agar tampil seragam dengan `original_video`."""
+
+        if self.maps is None or len(self.maps) <= self.index - 1:
+            print("Maps belum tersedia atau index di luar batas")
+            return
+
+        map_x_data, map_y_data = self.maps[self.index - 1]
+
+        # Terapkan transformasi peta (remap)
+        processed_frame = cv2.remap(frame, map_x_data, map_y_data, interpolation=cv2.INTER_LINEAR)
+
+        # Dapatkan ukuran asli frame hasil transformasi
+        original_height, original_width = processed_frame.shape[:2]
+
+        # Ukuran QLabel yang sudah didesain
+        target_width, target_height = 640, 480
+
+        # Hitung rasio aspek asli dari frame video
+        aspect_ratio = original_width / original_height
+        target_aspect_ratio = target_width / target_height
+
+        if aspect_ratio > target_aspect_ratio:
+            # Jika frame lebih lebar, sesuaikan tinggi
+            new_width = target_width
+            new_height = int(target_width / aspect_ratio)
+        else:
+            # Jika frame lebih tinggi, sesuaikan lebar
+            new_height = target_height
+            new_width = int(target_height * aspect_ratio)
+
+        # Resize frame agar sesuai dengan ukuran QLabel
+        resized_frame = cv2.resize(processed_frame, (new_width, new_height), interpolation=cv2.INTER_LINEAR)
+
+        # Simpan informasi tampilan untuk perhitungan koordinat klik
+        self.displayed_width = new_width
+        self.displayed_height = new_height
+
+        # Konversi frame ke format QImage (RGB)
+        rgb_frame = cv2.cvtColor(resized_frame, cv2.COLOR_BGR2RGB)
+        bytes_per_line = 3 * new_width
+        qimage = QImage(rgb_frame.data, new_width, new_height, bytes_per_line, QImage.Format_RGB888)
+
+        # Konversi ke QPixmap
+        pixmap = QPixmap.fromImage(qimage)
+
+        # **Pastikan QLabel tetap menggunakan ukuran 640x480**
+        self.anypoint_video.setFixedSize(target_width, target_height)
+
+        # **Tampilkan gambar dalam QLabel dengan scaling agar pas**
+        scaled_pixmap = pixmap.scaled(target_width, target_height, Qt.KeepAspectRatio, Qt.SmoothTransformation)
+
+        # Set gambar ke QLabel
+        self.anypoint_video.setPixmap(scaled_pixmap)
+
     def update_frame(self, frame):
-        """Menampilkan frame di QLabel dengan ukuran tetap 640x480, tetapi tetap mempertahankan resolusi asli."""
-        self.current_frame = frame  # Simpan frame asli untuk konversi koordinat
+        """Menampilkan frame di QLabel dengan ukuran tetap 640x480 sesuai desain, dengan klik hanya pada area gambar."""
 
-        # Simpan ukuran asli frame
-        self.original_frame_width = frame.shape[1]  # Lebar asli frame
-        self.original_frame_height = frame.shape[0]  # Tinggi asli frame
+        if frame is None:
+            print("Frame belum tersedia, menunggu data...")
+            return
 
-        # Target ukuran QLabel (640x480)
+        self.current_frame = frame  # Simpan frame asli untuk referensi
+
+        # Simpan ukuran asli frame sebelum resize
+        self.original_frame_width = frame.shape[1]
+        self.original_frame_height = frame.shape[0]
+
+        # Ukuran QLabel yang sudah didesain
         target_width, target_height = 640, 480
 
         # Hitung rasio aspek asli dari frame video
@@ -254,41 +317,41 @@ class CameraSettingsForm(QDialog):
         target_aspect_ratio = target_width / target_height
 
         if aspect_ratio > target_aspect_ratio:
-            # Lebar lebih besar, maka sesuaikan tinggi
+            # Jika frame lebih lebar, sesuaikan tinggi
             new_width = target_width
             new_height = int(target_width / aspect_ratio)
         else:
-            # Tinggi lebih besar, maka sesuaikan lebar
+            # Jika frame lebih tinggi, sesuaikan lebar
             new_height = target_height
             new_width = int(target_height * aspect_ratio)
 
-        # Resize frame agar sesuai dengan area yang akan ditampilkan
+        # Resize frame agar sesuai dengan QLabel
         resized_frame = cv2.resize(frame, (new_width, new_height), interpolation=cv2.INTER_LINEAR)
 
-        # Buat canvas dengan ukuran 640x480 (warna hitam untuk padding)
-        final_frame = np.zeros((target_height, target_width, 3), dtype=np.uint8)
-
-        # Hitung posisi tengah untuk menempatkan frame
-        x_offset = (target_width - new_width) // 2
-        y_offset = (target_height - new_height) // 2
-
-        # Tempelkan frame yang telah diresize ke tengah canvas
-        final_frame[y_offset:y_offset + new_height, x_offset:x_offset + new_width] = resized_frame
-
-        # Simpan posisi gambar yang ditampilkan untuk hitungan klik
-        self.displayed_x_offset = x_offset
-        self.displayed_y_offset = y_offset
+        # Simpan informasi tampilan untuk perhitungan koordinat klik
         self.displayed_width = new_width
         self.displayed_height = new_height
 
+        # Hitung offset gambar dalam QLabel
+        self.x_offset = (target_width - new_width) // 2
+        self.y_offset = (target_height - new_height) // 2
+
         # Konversi frame ke format QImage (RGB)
-        rgb_frame = cv2.cvtColor(final_frame, cv2.COLOR_BGR2RGB)
-        height, width, channel = rgb_frame.shape
-        bytes_per_line = channel * width
-        qimage = QImage(rgb_frame.data, width, height, bytes_per_line, QImage.Format_RGB888)
+        rgb_frame = cv2.cvtColor(resized_frame, cv2.COLOR_BGR2RGB)
+        bytes_per_line = 3 * new_width
+        qimage = QImage(rgb_frame.data, new_width, new_height, bytes_per_line, QImage.Format_RGB888)
+
+        # Konversi ke QPixmap
+        pixmap = QPixmap.fromImage(qimage)
+
+        # **Pastikan QLabel tetap menggunakan ukuran 640x480**
+        self.original_video.setFixedSize(target_width, target_height)
+
+        # **Tampilkan gambar dalam QLabel dengan scaling agar pas**
+        scaled_pixmap = pixmap.scaled(target_width, target_height, Qt.KeepAspectRatio, Qt.SmoothTransformation)
 
         # Set gambar ke QLabel
-        self.original_video.setPixmap(QPixmap.fromImage(qimage))
+        self.original_video.setPixmap(scaled_pixmap)
 
     def onclick_anypoint_navigator(self):
         sender_button = self.sender()  # Ambil tombol yang memicu event
@@ -335,13 +398,5 @@ from PySide6.QtCore import Qt, Signal
 class ClickableLabel(QLabel):
     clicked = Signal(int, int)  # Signal untuk mengirim koordinat (x, y)
 
-    def __init__(self, parent=None):
-        super().__init__(parent)
-        self.setAlignment(Qt.AlignCenter)
-        self.setStyleSheet("background-color: #d3d3d3; border: 1px solid #000;")
-
-    def mousePressEvent(self, event: QMouseEvent):
-        """Menangkap klik pada gambar dan mengirim koordinat x, y."""
-        if event.button() == Qt.LeftButton:
-            x, y = event.position().toPoint().x(), event.position().toPoint().y()
-            self.clicked.emit(x, y)  # Emit sinyal dengan koordinat
+    def mousePressEvent(self, event):
+        self.clicked.emit(event.x(), event.y())  # Mengirim koordinat klik
