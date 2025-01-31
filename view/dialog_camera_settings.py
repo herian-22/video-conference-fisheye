@@ -9,6 +9,8 @@ from PySide6.QtWidgets import (
     QLabel, QDoubleSpinBox, QPushButton, QGridLayout, QSpacerItem, QSizePolicy, QDialog
 )
 from PySide6.QtCore import Qt
+from controller.virtual_camera_controller import VirtualCameraWorker
+from models.util.moilutils import MoilUtils
 
 
 class CameraSettingsForm(QDialog):
@@ -22,6 +24,8 @@ class CameraSettingsForm(QDialog):
         self.setStyleSheet("background-color: #ffffff;")
         self.worker.frame_original.connect(self.update_frame)
         self.worker.frame_original.connect(self.update_frame_anypoint)
+        self.moildev = VirtualCameraWorker.moildev
+        
         # Layout utama
         main_layout = QVBoxLayout(self)
         main_layout.setContentsMargins(20, 20, 20, 20)
@@ -236,6 +240,15 @@ class CameraSettingsForm(QDialog):
         real_y = int((y - self.y_offset) * scale_y)
 
         print(f"Klik pada QLabel: X={x}, Y={y} -> Koordinat asli: X={real_x}, Y={real_y}")
+        
+        alpha, beta = self.moildev.get_alpha_beta(real_x, real_y)
+        
+        print(f"Klik pada QLabel: Alpha={alpha}, Beta={beta}")
+        
+        # Perbarui JSON dan generate ulang map hanya untuk indeks tersebut
+        self.worker.update_json_and_generate_map(self.index, alpha, beta)
+        # Panggil update_frame untuk menggambar ulang
+        self.update_frame(self.current_frame)
 
     def update_maps_anypoint(self, maps_data):
         """Menyimpan data mapping (map_x, map_y) dari worker ke dalam self.maps secara real-time."""
@@ -303,11 +316,22 @@ class CameraSettingsForm(QDialog):
             print("Frame belum tersedia, menunggu data...")
             return
 
-        self.current_frame = frame  # Simpan frame asli untuk referensi
+        self.current_frame = frame.copy()  # Simpan frame asli untuk referensi
+        
+        map_x_data, map_y_data = self.maps[self.index - 1]
+        
+        # Pastikan map_x_draw dan map_y sudah tersedia sebelum menggambar polygon
+        if map_x_data is not None and map_y_data is not None:
+            # Gunakan salinan frame asli untuk menggambar polygon baru
+            frame_with_polygon = self.current_frame.copy()
+            frame_with_polygon = MoilUtils.draw_polygon(frame_with_polygon, map_x_data, map_y_data, is_fov=False)
+        else:
+            print("Maps belum tersedia atau index di luar batas")
+            return
 
         # Simpan ukuran asli frame sebelum resize
-        self.original_frame_width = frame.shape[1]
-        self.original_frame_height = frame.shape[0]
+        self.original_frame_width = frame_with_polygon.shape[1]
+        self.original_frame_height = frame_with_polygon.shape[0]
 
         # Ukuran QLabel yang sudah didesain
         target_width, target_height = 640, 480
@@ -326,7 +350,7 @@ class CameraSettingsForm(QDialog):
             new_width = int(target_height * aspect_ratio)
 
         # Resize frame agar sesuai dengan QLabel
-        resized_frame = cv2.resize(frame, (new_width, new_height), interpolation=cv2.INTER_LINEAR)
+        resized_frame = cv2.resize(frame_with_polygon, (new_width, new_height), interpolation=cv2.INTER_LINEAR)
 
         # Simpan informasi tampilan untuk perhitungan koordinat klik
         self.displayed_width = new_width
