@@ -25,6 +25,7 @@ class CameraSettingsForm(QDialog):
         self.worker.frame_original.connect(self.update_frame)
         self.worker.frame_original.connect(self.update_frame_anypoint)
         self.moildev = VirtualCameraWorker.moildev
+        self.setStyleSheet("background-color : #121212")
         
         # Layout utama
         main_layout = QVBoxLayout(self)
