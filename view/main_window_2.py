@@ -305,12 +305,13 @@ class Ui_MainWindow2(QMainWindow):
 
         # Device List Area
         self.device_list_pages = QStackedWidget()
-        self.device_list_pages.setStyleSheet("background-color: #1F2A3C;")
+        # self.device_list_pages.setStyleSheet("background-color: #1F2A3C;")
         top_layout.addWidget(self.device_list_pages)
 
         # Device List Area
         self.device_list_pages = QStackedWidget()
-        self.device_list_pages.setStyleSheet("background-color: #1F2A3C;")
+
+        # self.device_list_pages.setStyleSheet("background-color: #1F2A3C;")
         top_layout.addWidget(self.device_list_pages)
 
         self.page_device_list = QWidget()
@@ -569,6 +570,7 @@ class Ui_MainWindow2(QMainWindow):
         bottom_bar_layout.addLayout(limit_layout)
         
         # config button
+        self.device_list_pages.hide()
         self.config_button = QPushButton("Config")
         self.config_button.setIcon(get_icon("configuration"))
         self.config_button.setStyleSheet( "background-color: #00BFA5; color: white; font-size: 12px; padding: 10px; border-radius: 10px;")
@@ -599,10 +601,8 @@ class Ui_MainWindow2(QMainWindow):
     def toggle_device_list(self):
         if self.device_list_pages.isVisible():
             self.device_list_pages.hide()
-            self.toggle_button.setText("Show Panel")
         else:
             self.device_list_pages.show()
-            self.toggle_button.setText("Hide Panel")
 
     def show_add_device_dialog(self):
         # Stop the worker thread if it is running
