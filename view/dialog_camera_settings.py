@@ -11,6 +11,7 @@ from PySide6.QtWidgets import (
 from PySide6.QtCore import Qt
 from controller.virtual_camera_controller import VirtualCameraWorker
 from models.util.moilutils import MoilUtils
+from config import get_icon
 
 
 class CameraSettingsForm(QDialog):
@@ -21,7 +22,6 @@ class CameraSettingsForm(QDialog):
         self.maps = None
         self.worker.maps_anypoint.connect(self.update_maps_anypoint)
         self.current_frame = None
-        self.setStyleSheet("background-color: #ffffff;")
         self.worker.frame_original.connect(self.update_frame)
         self.worker.frame_original.connect(self.update_frame_anypoint)
         self.moildev = VirtualCameraWorker.moildev
@@ -33,7 +33,7 @@ class CameraSettingsForm(QDialog):
 
         # Judul
         title_label = QLabel(f"Camera {index} Settings")
-        title_label.setStyleSheet("font-size: 18px; font-weight: bold; text-align: center;")
+        title_label.setStyleSheet("color: white; font-size: 18px; font-weight: bold; text-align: center;")
         title_label.setAlignment(Qt.AlignCenter)
         main_layout.addWidget(title_label)
 
@@ -46,7 +46,7 @@ class CameraSettingsForm(QDialog):
         anypoint_layout.setSpacing(5)
 
         anypoint_label = QLabel("Anypoint View")
-        anypoint_label.setStyleSheet("font-size: 14px; font-weight: bold;")
+        anypoint_label.setStyleSheet("color: white; font-size: 14px; font-weight: bold;")
         anypoint_label.setAlignment(Qt.AlignCenter)
 
         self.anypoint_video = QLabel("Anypoint View Placeholder")
@@ -63,7 +63,7 @@ class CameraSettingsForm(QDialog):
         original_layout.setSpacing(5)
 
         original_label = QLabel("Original View")
-        original_label.setStyleSheet("font-size: 14px; font-weight: bold;")
+        original_label.setStyleSheet("color: white; font-size: 14px; font-weight: bold;")
         original_label.setAlignment(Qt.AlignCenter)
 
         self.original_video = QLabel("Original View Placeholder")
@@ -98,16 +98,16 @@ class CameraSettingsForm(QDialog):
         alpha_input = QDoubleSpinBox()
         alpha_input.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
         alpha_input.setFixedWidth(90)
+        alpha_input.setFixedHeight(30)
         alpha_input.setDecimals(2)  # Atur jumlah angka desimal
         alpha_input.setRange(-100.0, 100.0)  # Rentang nilai
         alpha_input.setSingleStep(0.1)  # Langkah kenaikan/penurunan
         alpha_input.setStyleSheet("""
                                     QDoubleSpinBox {
-                                        color: #00BFA5;           /* Warna font biru */
+                                        color: white;
                                         font-size: 12px;
-                                        background-color: #f0f0f0; /* Warna latar belakang */
                                         border: 1px solid #ccc;    /* Warna border */
-                                        border-radius: 4px;        /* Border melengkung */
+                                        border-radius: 4px;        /* Border melengkung *
                                     }
                                 """)
         alpha_layout.addWidget(alpha_label)
@@ -123,6 +123,7 @@ class CameraSettingsForm(QDialog):
         beta_input = QDoubleSpinBox()
         alpha_input.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
         beta_input.setFixedWidth(90)
+        beta_input.setFixedHeight(30)
         beta_input.setDecimals(2)
         beta_input.setRange(-100.0, 100.0)
         beta_input.setSingleStep(0.1)
@@ -130,9 +131,8 @@ class CameraSettingsForm(QDialog):
         beta_layout.addWidget(beta_input)
         beta_input.setStyleSheet("""
                                     QDoubleSpinBox {
-                                        color: #00BFA5;           /* Warna font biru */
+                                        color: white;
                                         font-size: 12px;
-                                        background-color: #f0f0f0; /* Warna latar belakang */
                                         border: 1px solid #ccc;    /* Warna border */
                                         border-radius: 4px;        /* Border melengkung */
                                     }
@@ -148,6 +148,7 @@ class CameraSettingsForm(QDialog):
         zoom_input = QDoubleSpinBox()
         alpha_input.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
         zoom_input.setFixedWidth(90)
+        zoom_input.setFixedHeight(30)
         zoom_input.setDecimals(2)
         zoom_input.setRange(0.0, 10.0)
         zoom_input.setSingleStep(0.1)
@@ -155,9 +156,8 @@ class CameraSettingsForm(QDialog):
         zoom_layout.addWidget(zoom_input)
         zoom_input.setStyleSheet("""
                                     QDoubleSpinBox {
-                                        color: #00BFA5;           /* Warna font biru */
+                                        color: white;
                                         font-size: 12px;
-                                        background-color: #f0f0f0; /* Warna latar belakang */
                                         border: 1px solid #ccc;    /* Warna border */
                                         border-radius: 4px;        /* Border melengkung */
                                     }
@@ -170,19 +170,24 @@ class CameraSettingsForm(QDialog):
         nav_layout = QGridLayout()
         nav_layout.setHorizontalSpacing(2)
         nav_layout.setVerticalSpacing(2)
-        up_button = QPushButton("↑")
+        up_button = QPushButton()
+        up_button.setIcon(get_icon("up"))
         up_button.setStyleSheet(
             "background-color: #00BFA5; color: white; font-size: 16px; padding: 10px; border-radius: 4px;")
-        down_button = QPushButton("↓")
+        down_button = QPushButton()
+        down_button.setIcon(get_icon("down"))
         down_button.setStyleSheet(
             "background-color: #00BFA5; color: white; font-size: 16px; padding: 10px; border-radius: 4px;")
-        left_button = QPushButton("←")
+        left_button = QPushButton()
+        left_button.setIcon(get_icon("left"))
         left_button.setStyleSheet(
             "background-color: #00BFA5; color: white; font-size: 16px; padding: 10px; border-radius: 4px;")
-        right_button = QPushButton("→")
+        right_button = QPushButton()
+        right_button.setIcon(get_icon("right"))
         right_button.setStyleSheet(
             "background-color: #00BFA5; color: white; font-size: 16px; padding: 10px; border-radius: 4px;")
-        center_button = QPushButton("⏺")
+        center_button = QPushButton()
+        center_button.setIcon(get_icon("center"))
         center_button.setStyleSheet(
             "background-color: #00BFA5; color: white; font-size: 16px; padding: 10px; border-radius: 4px;")
 

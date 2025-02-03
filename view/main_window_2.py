@@ -31,7 +31,6 @@ class DeviceCard(QFrame):
         self.setObjectName(name)
         self.associated_map = None
         self.setStyleSheet("""
-            background-color: #00BFA5; 
             border-radius: 8px; 
             padding: 8px;
         """)
