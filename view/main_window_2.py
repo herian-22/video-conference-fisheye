@@ -260,7 +260,7 @@ class Ui_MainWindow2(QMainWindow):
         
         MainWindow.setObjectName("MainWindow")
         MainWindow.resize(1440, 768)
-        MainWindow.setWindowIcon(get_icon("logo"))
+        MainWindow.setWindowIcon(get_icon("moil"))
         MainWindow.setWindowTitle("Fisheye Video Conference System")
         # MainWindow.setStyleSheet("background-color:#2E3B4E")
 

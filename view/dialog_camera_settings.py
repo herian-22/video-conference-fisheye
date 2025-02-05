@@ -37,6 +37,8 @@ class CameraSettingsForm(QDialog):
         title_label.setStyleSheet("color: white; font-size: 18px; font-weight: bold; text-align: center;")
         title_label.setAlignment(Qt.AlignCenter)
         main_layout.addWidget(title_label)
+        self.setWindowIcon(get_icon("moil"))
+        self.setWindowTitle("View Settings")
 
         # Layout untuk tampilan video
         video_layout = QHBoxLayout()
