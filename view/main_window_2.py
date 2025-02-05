@@ -32,10 +32,10 @@ class DeviceCard(QFrame):
         self.associated_map = None
         self.setStyleSheet("""
             background-color: #00BFA5;
-            border-radius: 8px; 
-            padding: 8px;
+            border-radius: 4px; 
+            padding: 2px;
         """)
-        self.setFixedHeight(75)  # Tinggi card yang lebih besar
+        self.setFixedHeight(50)  # Tinggi card yang lebih besar
 
         # Layout utama
         layout = QVBoxLayout(self)
@@ -48,7 +48,7 @@ class DeviceCard(QFrame):
 
         # Label perangkat
         self.label = QLabel(name, self)
-        self.label.setStyleSheet("color: white; font-size: 16px; font-weight: bold;")
+        self.label.setStyleSheet("font-size: 16px; font-weight: bold;")
         top_layout.addWidget(self.label, alignment=Qt.AlignLeft)
 
         # Tombol atas, bawah, dan pengaturan
@@ -256,6 +256,7 @@ class Ui_MainWindow2(QMainWindow):
         MainWindow.resize(1440, 768)
         MainWindow.setWindowIcon(get_icon("logo"))
         MainWindow.setWindowTitle("Fisheye Video Conference System")
+        # MainWindow.setStyleSheet("background-color:#2E3B4E")
 
         # Central Widget
         central_widget = QWidget()
@@ -315,6 +316,7 @@ class Ui_MainWindow2(QMainWindow):
         top_layout.addWidget(self.device_list_pages)
 
         self.page_device_list = QWidget()
+        self.page_device_list.setFixedWidth(300)
         device_list_layout = QVBoxLayout(self.page_device_list)
         device_list_layout.setContentsMargins(10, 10, 10, 10)
 
@@ -322,8 +324,8 @@ class Ui_MainWindow2(QMainWindow):
         row_layout = QHBoxLayout()
 
         # Label untuk Camera List
-        device_label = QLabel("Camera List")
-        device_label.setStyleSheet("color: white; font-size: 18px;")
+        device_label = QLabel("View List")
+        device_label.setStyleSheet("font-size: 18px;")
         row_layout.addWidget(device_label)
 
         # Tombol Identify Camera
@@ -351,9 +353,9 @@ class Ui_MainWindow2(QMainWindow):
 
         # Tambahkan QScrollArea
         scroll_area = QScrollArea()
-        scroll_area.setWidgetResizable(True)
-        # scroll_area.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)  # Nonaktifkan slider horizontal
-        scroll_area.setStyleSheet("background-color: #1F2A3C; border: none;")
+        # scroll_area.setWidgetResizable(True)
+        scroll_area.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)  # Nonaktifkan slider horizontal
+        scroll_area.setStyleSheet("border: none;")
 
         # Buat DeviceListWidget dan tambahkan ke QScrollArea
         self.device_list_widget = DeviceListWidget()
@@ -472,7 +474,7 @@ class Ui_MainWindow2(QMainWindow):
         # Bottom Bar
         self.bottom_bar = QWidget()
         self.bottom_bar.setFixedHeight(50)
-        self.bottom_bar.setStyleSheet("background-color: #2E3B4E;")
+        # self.bottom_bar.setStyleSheet("background-color: #2E3B4E;")
         bottom_bar_layout = QHBoxLayout(self.bottom_bar)
         bottom_bar_layout.setContentsMargins(10, 0, 10, 0)
 
