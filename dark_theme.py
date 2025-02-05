@@ -44,21 +44,25 @@ def apply_dark_theme(app):
             font-size: 14px;
         }
         QComboBox {
+            background: #2A3240;
             color: white;
-            background-color: #2E3B4E; /* Tambahkan warna latar belakang */
-            padding: 5px;
-            border-radius: 3px;
+            font-size: 12px;
+            padding: 6px;
+            border-radius: 5px;
+            border-color: white;
         }
 
         QComboBox QAbstractItemView {
-            selection-background-color: #008E76;
+            selection-background-color: ;
         }
 
         QDoubleSpinBox {
+            background: #2A3240;
             color: white;
-            background-color: #2E3B4E; /* Tambahkan warna latar belakang */
-            padding: 5px;
-            border-radius: 3px;
+            font-size: 12px;
+            padding: 6px;
+            border-radius: 5px;
+            border-color: white;
         }
 
         QCheckBox {

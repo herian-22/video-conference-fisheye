@@ -103,14 +103,19 @@ class CameraSettingsForm(QDialog):
         alpha_input.setDecimals(2)  # Atur jumlah angka desimal
         alpha_input.setRange(-100.0, 100.0)  # Rentang nilai
         alpha_input.setSingleStep(0.1)  # Langkah kenaikan/penurunan
-        # alpha_input.setStyleSheet("""
-        #                             QDoubleSpinBox {
-        #                                 color: white;
-        #                                 font-size: 12px;
-        #                                 border: 1px solid #ccc;    /* Warna border */
-        #                                 border-radius: 4px;        /* Border melengkung *
-        #                             }
-        #                         """)
+        alpha_input.setStyleSheet("""
+                QDoubleSpinBox {
+                    background: #2A3240;
+                    color: white;
+                    font-size: 12px;
+                    padding: 6px;
+                    border-radius: 5px;
+                    border-color: white;
+                    }
+                QDoubleSpinBox QAbstractItemView {
+                    selection-background-color: ;
+                    }
+                    """)
         alpha_layout.addWidget(alpha_label)
         alpha_layout.addWidget(alpha_input)
         control_layout.addLayout(alpha_layout)
@@ -130,14 +135,19 @@ class CameraSettingsForm(QDialog):
         beta_input.setSingleStep(0.1)
         beta_layout.addWidget(beta_label)
         beta_layout.addWidget(beta_input)
-        # beta_input.setStyleSheet("""
-        #                             QDoubleSpinBox {
-        #                                 color: white;
-        #                                 font-size: 12px;
-        #                                 border: 1px solid #ccc;    /* Warna border */
-        #                                 border-radius: 4px;        /* Border melengkung */
-        #                             }
-        #                         """)
+        beta_input.setStyleSheet("""
+                QDoubleSpinBox {
+                    background: #2A3240;
+                    color: white;
+                    font-size: 12px;
+                    padding: 6px;
+                    border-radius: 5px;
+                    border-color: white;
+                    }
+                QDoubleSpinBox QAbstractItemView {
+                    selection-background-color: ;
+                    }
+                    """)
         control_layout.addLayout(beta_layout)
 
         # Zoom
@@ -155,14 +165,19 @@ class CameraSettingsForm(QDialog):
         zoom_input.setSingleStep(0.1)
         zoom_layout.addWidget(zoom_label)
         zoom_layout.addWidget(zoom_input)
-        # zoom_input.setStyleSheet("""
-        #                             QDoubleSpinBox {
-        #                                 color: white;
-        #                                 font-size: 12px;
-        #                                 border: 1px solid #ccc;    /* Warna border */
-        #                                 border-radius: 4px;        /* Border melengkung */
-        #                             }
-        #                         """)
+        zoom_input.setStyleSheet("""
+                QDoubleSpinBox {
+                    background: #2A3240;
+                    color: white;
+                    font-size: 12px;
+                    padding: 6px;
+                    border-radius: 5px;
+                    border-color: white;
+                    }
+                QDoubleSpinBox QAbstractItemView {
+                    selection-background-color: ;
+                    }
+                    """)
         control_layout.addLayout(zoom_layout)
 
         bottom_layout.addLayout(control_layout)
