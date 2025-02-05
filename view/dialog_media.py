@@ -65,6 +65,7 @@ class MediaSourceDialog(QDialog):
         device_layout.addWidget(device_label)
         device_layout.addWidget(self.device_input)
         device_layout.addWidget(refresh_button)
+        device_layout.setSpacing(10)
 
         # Tambahkan ke input_layout
         input_layout.addLayout(device_layout, 0, 0, 1, 2)

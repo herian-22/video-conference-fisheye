@@ -31,7 +31,13 @@ ICONS = {
     "right" : os.path.join(ICON_DIR, "arrow_right.svg"),
     "left" : os.path.join(ICON_DIR, "arrow_left.svg"),
     "center" : os.path.join(ICON_DIR, "center.svg"),
-    
+
+    # dark icon
+    "up_dark" : os.path.join(ICON_DIR, "arrow_drop_up.svg"),
+    "down_dark" : os.path.join(ICON_DIR, "arrow_drop_down.svg"),
+    "right_dark" : os.path.join(ICON_DIR, "arrow_right_dark.svg"),
+    "left_dark" : os.path.join(ICON_DIR, "arrow_left_dark.svg"),
+    "configuration_dark" : os.path.join(ICON_DIR, "configuration_dark.svg"),
 }
 
 def get_icon(name):

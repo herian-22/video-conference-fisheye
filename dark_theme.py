@@ -44,16 +44,23 @@ def apply_dark_theme(app):
             font-size: 14px;
         }
         QComboBox {
-            background-color: #3A4A5E;
             color: white;
-            border: 1px solid #5A6A7E;
+            background-color: #2E3B4E; /* Tambahkan warna latar belakang */
             padding: 5px;
             border-radius: 3px;
         }
+
         QComboBox QAbstractItemView {
-            background-color: #3A4A5E;
             selection-background-color: #008E76;
         }
+
+        QDoubleSpinBox {
+            color: white;
+            background-color: #2E3B4E; /* Tambahkan warna latar belakang */
+            padding: 5px;
+            border-radius: 3px;
+        }
+
         QCheckBox {
             color: white;
         }
@@ -61,19 +68,31 @@ def apply_dark_theme(app):
             color: white;
         }
 
+
         QScrollBar:vertical {
             border: none;
             width: 10px;
             margin: 0px 0px 0px 0px;
         }
         QScrollBar::handle:vertical {
-            background: #00BFA5;
+            background: black;
             min-height: 20px;
-            border-radius: 5px;
+        }
+
+        QScrollBar::track:vertical {
+            background: none;
+            border: none;
         }
         QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {
             border: none;
             background: none;
+        }
+
+        QDoubleSpinBox {
+            color: white;
+            font-size: 12px;
+            border: 2px solid #cccccc;    /* Warna border */
+            border-radius: 4px;        /* Border melengkung */
         }
     """
     app.setStyleSheet(dark_stylesheet)

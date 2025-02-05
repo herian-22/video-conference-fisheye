@@ -8,7 +8,7 @@ from PySide6.QtWidgets import (
     QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
     QLabel, QDoubleSpinBox, QPushButton, QGridLayout, QSpacerItem, QSizePolicy, QDialog
 )
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt,QSize
 from controller.virtual_camera_controller import VirtualCameraWorker
 from models.util.moilutils import MoilUtils
 from config import get_icon
@@ -25,7 +25,7 @@ class CameraSettingsForm(QDialog):
         self.worker.frame_original.connect(self.update_frame)
         self.worker.frame_original.connect(self.update_frame_anypoint)
         self.moildev = VirtualCameraWorker.moildev
-        self.setStyleSheet("background-color : #222831")
+        self.setStyleSheet("background-color: #222831")
         
         # Layout utama
         main_layout = QVBoxLayout(self)
@@ -33,7 +33,7 @@ class CameraSettingsForm(QDialog):
         main_layout.setSpacing(10)
 
         # Judul
-        title_label = QLabel(f"Camera {index} Settings")
+        title_label = QLabel(f"View {index} Settings")
         title_label.setStyleSheet("color: white; font-size: 18px; font-weight: bold; text-align: center;")
         title_label.setAlignment(Qt.AlignCenter)
         main_layout.addWidget(title_label)
@@ -173,22 +173,27 @@ class CameraSettingsForm(QDialog):
         nav_layout.setVerticalSpacing(2)
         up_button = QPushButton()
         up_button.setIcon(get_icon("up"))
+        up_button.setIconSize(QSize(30, 30)) 
         up_button.setStyleSheet(
             "background-color: #00BFA5; color: white; font-size: 24px; padding: 10px; border-radius: 4px;")
         down_button = QPushButton()
         down_button.setIcon(get_icon("down"))
+        down_button.setIconSize(QSize(30, 30)) 
         down_button.setStyleSheet(
             "background-color: #00BFA5; color: white; font-size: 24px; padding: 4px; border-radius: 4px;")
         left_button = QPushButton()
         left_button.setIcon(get_icon("left"))
+        left_button.setIconSize(QSize(30, 30)) 
         left_button.setStyleSheet(
             "background-color: #00BFA5; color: white; font-size: 16px; padding: 10px; border-radius: 4px;")
         right_button = QPushButton()
         right_button.setIcon(get_icon("right"))
+        right_button.setIconSize(QSize(30, 30)) 
         right_button.setStyleSheet(
             "background-color: #00BFA5; color: white; font-size: 16px; padding: 10px; border-radius: 4px;")
         center_button = QPushButton()
         center_button.setIcon(get_icon("center"))
+        center_button.setIconSize(QSize(20,20))
         center_button.setStyleSheet(
             "background-color: #00BFA5; color: white; font-size: 16px; padding: 10px; border-radius: 4px;")
 

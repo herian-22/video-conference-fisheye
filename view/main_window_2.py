@@ -52,9 +52,15 @@ class DeviceCard(QFrame):
         top_layout.addWidget(self.label, alignment=Qt.AlignLeft)
 
         # Tombol atas, bawah, dan pengaturan
-        self.up_button = QPushButton("↑")
-        self.down_button = QPushButton("↓")
-        self.setting_button = QPushButton("Set")
+        self.up_button = QPushButton()
+        self.up_button.setIcon(get_icon("up_dark"))
+        self.up_button.setIconSize(QSize(30, 30)) 
+        self.down_button = QPushButton()
+        self.down_button.setIconSize(QSize(30, 30)) 
+        self.down_button.setIcon(get_icon("down_dark"))
+        self.setting_button = QPushButton()
+        self.setting_button.setIcon(get_icon("configuration_dark"))
+
         self.setting_button.clicked.connect(self.show_camera_setting)
         for button in [self.up_button, self.down_button, self.setting_button]:
             button.setFixedSize(40, 30)
@@ -126,7 +132,7 @@ class DeviceListWidget(QWidget):
         # Tambahkan beberapa card sebagai contoh
         self.cards = []
         for i in range(0, 12):
-            card = DeviceCard(f"CAM {i+1}", self, worker=self.worker)
+            card = DeviceCard(f"VIEW {i+1}", self, worker=self.worker)
             card.moved_up.connect(self.move_card_up)
             card.moved_down.connect(self.move_card_down)
             self.cards.append(card)
@@ -258,6 +264,8 @@ class Ui_MainWindow2(QMainWindow):
         MainWindow.setWindowTitle("Fisheye Video Conference System")
         # MainWindow.setStyleSheet("background-color:#2E3B4E")
 
+        MainWindow.showMaximized()
+
         # Central Widget
         central_widget = QWidget()
         MainWindow.setCentralWidget(central_widget)
@@ -335,8 +343,9 @@ class Ui_MainWindow2(QMainWindow):
                 background-color: #00BFA5; 
                 color: white; 
                 font-size: 16px; 
-                padding: 10px; 
-                border-radius: 10px;
+                padding: 8px; 
+                border-radius: 8px;
+                font-weight : 600;
             }
             QPushButton:hover {
                 background-color: #008E76;  /* Warna ketika hover */
@@ -480,6 +489,7 @@ class Ui_MainWindow2(QMainWindow):
 
         self.add_device_button = QPushButton()
         self.add_device_button.setIcon(get_icon("open"))
+        self.add_device_button.setIconSize(QSize(20,20))
         self.add_device_button.setStyleSheet(
             "background-color: #00BFA5; color: white; font-size: 16px; padding: 10px; border-radius: 10px;")
         self.add_device_button.clicked.connect(self.show_add_device_dialog)
@@ -488,6 +498,7 @@ class Ui_MainWindow2(QMainWindow):
         # Play Button
         play_button = QPushButton()
         play_button.setIcon(get_icon("start"))
+        play_button.setIconSize(QSize(20,20))
         play_button.setStyleSheet("background-color: #00BFA5; color: white; font-size: 12px; padding: 10px; border-radius: 10px;")
         bottom_bar_layout.addWidget(play_button)
 
@@ -550,21 +561,20 @@ class Ui_MainWindow2(QMainWindow):
         limit_layout.addWidget(limit_label)
 
         self.limit_dropdown = QComboBox()
-        self.limit_dropdown.setStyleSheet(
-            """
-            QComboBox {
-                color: white;
-                font-size: 12px;
-                padding: 5px;
-                border-radius: 5px;
-                border: 1px;
-                border-color: white;
-            }
-            QComboBox QAbstractItemView {
-                color: white;
-            }
-            """
-        )
+        # self.limit_dropdown.setStyleSheet(
+        #     """
+        #     QComboBox {
+        #         color: white;
+        #         font-size: 12px;
+        #         padding: 5px;
+        #         border: 1px solid #ffffff;
+        #         border-color: white;
+        #     }
+        #     QComboBox QAbstractItemView {
+        #         color: white;
+        #     }
+        #     """
+        # )
         self.limit_dropdown.addItems([str(i) for i in range(2, 13)])  # Add values 2-8
         self.limit_dropdown.setFixedWidth(50)
         limit_layout.addWidget(self.limit_dropdown)
