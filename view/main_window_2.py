@@ -541,7 +541,7 @@ class Ui_MainWindow2(QMainWindow):
             "background-color: #00BFA5; color: white; font-size: 12px; padding: 10px; border-radius: 10px;")
         bottom_bar_layout.addWidget(presentation_view_button)
         presentation_view_button.clicked.connect(lambda: self.set_view_mode("presentation_mode"))
-        
+
         # remove panorama button
         self.remove_panorama_button = QPushButton(" Show Panorama")
         self.remove_panorama_button.setIcon(get_icon("invisible"))
@@ -549,6 +549,9 @@ class Ui_MainWindow2(QMainWindow):
             "background-color: green; color: white; font-size: 12px; padding: 10px; border-radius: 10px;")
         bottom_bar_layout.addWidget(self.remove_panorama_button)
         self.remove_panorama_button.clicked.connect(lambda: self.set_panorama_show())
+
+        # Inisialisasi tombol panorama untuk menyembunyikannya pada awalnya
+        self.remove_panorama_button.hide()
 
 
         bottom_bar_layout.addStretch()
@@ -690,7 +693,17 @@ class Ui_MainWindow2(QMainWindow):
         if hasattr(self, 'worker') and self.worker.isRunning():
             self.worker.set_view_mode(view_mode)
 
-    # Sembunyikan loader setelah proses selesai
+        # Sembunyikan atau tampilkan tombol panorama sesuai mode
+        if view_mode == "discussion_mode":
+            self.remove_panorama_button.show()  # Tampilkan tombol
+        else:
+            self.remove_panorama_button.hide()  # Sembunyikan tombol
+
+        # Sembunyikan loader setelah proses selesai
+        self.loader.hide()
+
+
+        # Sembunyikan loader setelah proses selesai
         self.loader.hide()
 
     def set_panorama_show(self):
