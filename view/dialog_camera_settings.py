@@ -25,6 +25,7 @@ class CameraSettingsForm(QDialog):
         self.worker.frame_original.connect(self.update_frame)
         self.worker.frame_original.connect(self.update_frame_anypoint)
         self.worker.update_alpha_beta_signal.connect(self.update_input_fields_from_controller)
+        self.is_handling_click = False
         self.moildev = VirtualCameraWorker.moildev
         self.setStyleSheet("background-color: #222831")
         
@@ -235,12 +236,10 @@ class CameraSettingsForm(QDialog):
 
         # Tambahkan layout bawah ke layout utama
         main_layout.addLayout(bottom_layout)
-        # Memuat nilai alpha dan beta dari JSON saat form dimuat
-        # Menambahkan event handler untuk mendeteksi perubahan input field
+        self.load_initial_values()
         self.alpha_input.valueChanged.connect(self.on_input_changed)
         self.beta_input.valueChanged.connect(self.on_input_changed)
         self.zoom_input.valueChanged.connect(self.on_input_changed)
-        self.load_initial_values()
         
     def load_initial_values(self):
         """Memuat nilai alpha dan beta dari JSON dan mengatur input field"""
@@ -274,6 +273,10 @@ class CameraSettingsForm(QDialog):
             
     def on_input_changed(self):
         """Menangani perubahan nilai input field dan memanggil fungsi untuk memperbarui data."""
+        if self.is_handling_click:
+            # Jangan jalankan update jika sedang menangani klik
+            return
+        
         alpha = self.alpha_input.value()
         beta = self.beta_input.value()
         zoom = self.zoom_input.value()
@@ -292,7 +295,7 @@ class CameraSettingsForm(QDialog):
 
         # Pastikan ukuran asli frame tersedia
         if self.original_frame_width == 0 or self.original_frame_height == 0:
-            print("Ukuran asli frame tidak diketahui!")
+            # print("Ukuran asli frame tidak diketahui!")
             return
         
         # Ambil nilai zoom dari input field
@@ -301,7 +304,7 @@ class CameraSettingsForm(QDialog):
         # Pastikan klik berada dalam area gambar (bukan padding atau desain lainnya)
         if x < self.x_offset or x > self.x_offset + self.displayed_width or \
                 y < self.y_offset or y > self.y_offset + self.displayed_height:
-            print("Klik berada di luar area gambar!")
+            # print("Klik berada di luar area gambar!")
             return
 
         # Hitung rasio skala antara ukuran tampilan dan ukuran asli frame
@@ -312,16 +315,19 @@ class CameraSettingsForm(QDialog):
         real_x = int((x - self.x_offset) * scale_x)
         real_y = int((y - self.y_offset) * scale_y)
 
-        print(f"Klik pada QLabel: X={x}, Y={y} -> Koordinat asli: X={real_x}, Y={real_y}")
+        # print(f"Klik pada QLabel: X={x}, Y={y} -> Koordinat asli: X={real_x}, Y={real_y}")
         
         alpha, beta = self.moildev.get_alpha_beta(real_x, real_y)
         
-        print(f"Klik pada QLabel: Alpha={alpha}, Beta={beta}")
+        # print(f"Klik pada QLabel: Alpha={alpha}, Beta={beta}")
+        
+        self.is_handling_click = True
         
         # Perbarui JSON dan generate ulang map hanya untuk indeks tersebut
         self.worker.update_json_and_generate_map(self.index, alpha, beta, zoom)
         # Panggil update_frame untuk menggambar ulang
         self.update_frame(self.current_frame)
+        self.is_handling_click = False
 
     def update_maps_anypoint(self, maps_data):
         """Menyimpan data mapping (map_x, map_y) dari worker ke dalam self.maps secara real-time."""
@@ -457,8 +463,9 @@ class CameraSettingsForm(QDialog):
         if sender_button:
             button_name = sender_button.objectName()  # Dapatkan nama objek
             alpha, beta = self.get_alpha_beta_for_radio_mode(button_name)  # Ambil nilai alpha & beta
-            # Perbarui JSON dan generate ulang map hanya untuk indeks tersebut
-            self.worker.update_json_and_generate_map(self.index, alpha, beta, zoom)
+            self.is_handling_click = True
+            self.worker.update_json_and_generate_map(self.index, alpha, beta, zoom) # Perbarui JSON dan generate ulang map hanya untuk indeks tersebut
+            self.is_handling_click = False
 
     def update_input_fields_from_controller(self, alpha, beta, zoom):
         """Memperbarui nilai input field alpha dan beta di UI."""

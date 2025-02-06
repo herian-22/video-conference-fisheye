@@ -54,11 +54,11 @@ class VirtualCameraWorker(QThread):
     def run(self):
         try:
             # UNCOMMENT THIS IF USING IMAGE
-            # image_path = "assets/syue_7.png"
-            # frame = cv2.imread(image_path)
-            # if frame is None:
-            #     self.error_signal.emit(f"Error: Unable to read image file '{image_path}'.")
-            #     return
+            image_path = "assets/syue_7.png"
+            frame = cv2.imread(image_path)
+            if frame is None:
+                self.error_signal.emit(f"Error: Unable to read image file '{image_path}'.")
+                return
 
             # UNCOMMENT THIS IF USING VIDEO
             # video_path = "assets/syue_7.avi"
@@ -68,18 +68,18 @@ class VirtualCameraWorker(QThread):
             #     return
 
             # UNCOMMENT THIS IF USING CAMERA
-            video_path = int(self.device)
-            cap = cv2.VideoCapture(video_path, cv2.CAP_DSHOW)
-            if not cap.isOpened():
-                self.error_signal.emit(f"Error: Unable to open video device '{video_path}'.")
-                return
+            # video_path = int(self.device)
+            # cap = cv2.VideoCapture(video_path, cv2.CAP_DSHOW)
+            # if not cap.isOpened():
+            #     self.error_signal.emit(f"Error: Unable to open video device '{video_path}'.")
+            #     return
 
             # UNCOMMENT THIS IF YOU'RE USING VIDEO OR CAMERA
-            imageWidth, imageHeight = self.moildev.image_width, self.moildev.image_height
-            cap.set(cv2.CAP_PROP_FRAME_WIDTH, imageWidth)
-            cap.set(cv2.CAP_PROP_FRAME_HEIGHT, imageHeight)
-            fourcc = cv2.VideoWriter_fourcc(*'MJPG')
-            cap.set(cv2.CAP_PROP_FOURCC, fourcc)
+            # imageWidth, imageHeight = self.moildev.image_width, self.moildev.image_height
+            # cap.set(cv2.CAP_PROP_FRAME_WIDTH, imageWidth)
+            # cap.set(cv2.CAP_PROP_FRAME_HEIGHT, imageHeight)
+            # fourcc = cv2.VideoWriter_fourcc(*'MJPG')
+            # cap.set(cv2.CAP_PROP_FOURCC, fourcc)
 
             with pyvirtualcam.Camera(width=self.canvas_width, height=self.canvas_height, fps=30,
                                      fmt=PixelFormat.BGR) as cam:
@@ -90,10 +90,10 @@ class VirtualCameraWorker(QThread):
                         self.refresh_view_parameters()
 
                     # UNCOMMENT THIS IF USING VIDEO OR CAMERA
-                    ret, frame = cap.read()
-                    if not ret:
-                        self.error_signal.emit("End of video file or error reading the frame.")
-                        break
+                    # ret, frame = cap.read()
+                    # if not ret:
+                    #     self.error_signal.emit("End of video file or error reading the frame.")
+                    #     break
                     self.frame_original.emit(frame)
                     self.maps_anypoint.emit(self.maps)
                     processed_frame = self.process_frame(frame)
