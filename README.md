@@ -35,11 +35,10 @@ $ pip install -r requirements.txt
 
 Once everything is ready, run the main program in the src directory. In your terminal, you can type the following command:
 ```
-$ python src/main.py
+$ python main.py
 ```
 or
 ```
-$ cd src
 $ python3 main.py
 ```
 Ensure that you are in the correct directory (usually the root directory of the project) and that all dependencies and plugins are properly set up before executing this command.
