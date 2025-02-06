@@ -24,6 +24,7 @@ class CameraSettingsForm(QDialog):
         self.current_frame = None
         self.worker.frame_original.connect(self.update_frame)
         self.worker.frame_original.connect(self.update_frame_anypoint)
+        self.worker.update_alpha_beta_signal.connect(self.update_input_fields_from_controller)
         self.moildev = VirtualCameraWorker.moildev
         self.setStyleSheet("background-color: #222831")
         
@@ -93,81 +94,71 @@ class CameraSettingsForm(QDialog):
         control_layout.setSpacing(5)
 
         # Alpha
+        self.alpha_input = QDoubleSpinBox()  # Menyimpan referensi ke alpha_input
         alpha_layout = QHBoxLayout()
         alpha_layout.setSpacing(5)  # Kurangi jarak antar elemen
         alpha_label = QLabel("alpha:")
         alpha_label.setStyleSheet("font-size: 12px; padding: 2px; margin: 0px; font-weight: 800;")
         alpha_label.setMaximumWidth(50)
-        alpha_input = QDoubleSpinBox()
-        alpha_input.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
-        alpha_input.setFixedWidth(90)
-        alpha_input.setFixedHeight(30)
-        alpha_input.setDecimals(2)  # Atur jumlah angka desimal
-        alpha_input.setRange(-100.0, 100.0)  # Rentang nilai
-        alpha_input.setSingleStep(0.1)  # Langkah kenaikan/penurunan
-        alpha_input.setStyleSheet("""
-                QDoubleSpinBox {
-                    background: #2A3240;
-                    color: white;
-                    font-size: 12px;
-                    padding: 6px;
-                    border-radius: 5px;
-                    border-color: white;
-                    }
-                QDoubleSpinBox QAbstractItemView {
-                    selection-background-color: ;
-                    }
-                    """)
+        self.alpha_input.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+        self.alpha_input.setFixedWidth(90)
+        self.alpha_input.setFixedHeight(30)
+        self.alpha_input.setDecimals(2)  # Atur jumlah angka desimal
+        self.alpha_input.setRange(-100.0, 100.0)  # Rentang nilai
+        self.alpha_input.setSingleStep(0.1)  # Langkah kenaikan/penurunan
+        self.alpha_input.setStyleSheet("""QDoubleSpinBox {
+                                             background: #2A3240;
+                                             color: white;
+                                             font-size: 12px;
+                                             padding: 6px;
+                                             border-radius: 5px;
+                                             border-color: white;
+                                          }""")
         alpha_layout.addWidget(alpha_label)
-        alpha_layout.addWidget(alpha_input)
+        alpha_layout.addWidget(self.alpha_input)
         control_layout.addLayout(alpha_layout)
 
         # Beta
+        self.beta_input = QDoubleSpinBox()  # Menyimpan referensi ke beta_input
         beta_layout = QHBoxLayout()
         beta_layout.setSpacing(5)
         beta_label = QLabel("beta:")
         beta_label.setStyleSheet("font-size: 12px; padding: 2px; margin: 0px; font-weight: 800;")
         beta_label.setMaximumWidth(50)
-        beta_input = QDoubleSpinBox()
-        alpha_input.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
-        beta_input.setFixedWidth(90)
-        beta_input.setFixedHeight(30)
-        beta_input.setDecimals(2)
-        beta_input.setRange(-100.0, 100.0)
-        beta_input.setSingleStep(0.1)
+        self.beta_input.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+        self.beta_input.setFixedWidth(90)
+        self.beta_input.setFixedHeight(30)
+        self.beta_input.setDecimals(2)
+        self.beta_input.setRange(-100.0, 100.0)
+        self.beta_input.setSingleStep(0.1)
+        self.beta_input.setStyleSheet("""QDoubleSpinBox {
+                                             background: #2A3240;
+                                             color: white;
+                                             font-size: 12px;
+                                             padding: 6px;
+                                             border-radius: 5px;
+                                             border-color: white;
+                                          }""")
         beta_layout.addWidget(beta_label)
-        beta_layout.addWidget(beta_input)
-        beta_input.setStyleSheet("""
-                QDoubleSpinBox {
-                    background: #2A3240;
-                    color: white;
-                    font-size: 12px;
-                    padding: 6px;
-                    border-radius: 5px;
-                    border-color: white;
-                    }
-                QDoubleSpinBox QAbstractItemView {
-                    selection-background-color: ;
-                    }
-                    """)
+        beta_layout.addWidget(self.beta_input)
         control_layout.addLayout(beta_layout)
 
+        bottom_layout.addLayout(control_layout)
+
         # Zoom
+        self.zoom_input = QDoubleSpinBox()
         zoom_layout = QHBoxLayout()
         zoom_layout.setSpacing(5)
         zoom_label = QLabel("zoom:")
         zoom_label.setStyleSheet("font-size: 12px; padding: 2px; margin: 0px; font-weight: 800;")
         zoom_label.setMaximumWidth(50)
-        zoom_input = QDoubleSpinBox()
-        alpha_input.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
-        zoom_input.setFixedWidth(90)
-        zoom_input.setFixedHeight(30)
-        zoom_input.setDecimals(2)
-        zoom_input.setRange(0.0, 10.0)
-        zoom_input.setSingleStep(0.1)
-        zoom_layout.addWidget(zoom_label)
-        zoom_layout.addWidget(zoom_input)
-        zoom_input.setStyleSheet("""
+        self.alpha_input.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+        self.zoom_input.setFixedWidth(90)
+        self.zoom_input.setFixedHeight(30)
+        self.zoom_input.setDecimals(2)
+        self.zoom_input.setRange(0.0, 100.0)
+        self.zoom_input.setSingleStep(0.1)
+        self.zoom_input.setStyleSheet("""
                 QDoubleSpinBox {
                     background: #2A3240;
                     color: white;
@@ -180,6 +171,9 @@ class CameraSettingsForm(QDialog):
                     selection-background-color: ;
                     }
                     """)
+        
+        zoom_layout.addWidget(zoom_label)
+        zoom_layout.addWidget(self.zoom_input)
         control_layout.addLayout(zoom_layout)
 
         bottom_layout.addLayout(control_layout)
@@ -241,6 +235,54 @@ class CameraSettingsForm(QDialog):
 
         # Tambahkan layout bawah ke layout utama
         main_layout.addLayout(bottom_layout)
+        # Memuat nilai alpha dan beta dari JSON saat form dimuat
+        # Menambahkan event handler untuk mendeteksi perubahan input field
+        self.alpha_input.valueChanged.connect(self.on_input_changed)
+        self.beta_input.valueChanged.connect(self.on_input_changed)
+        self.zoom_input.valueChanged.connect(self.on_input_changed)
+        self.load_initial_values()
+        
+    def load_initial_values(self):
+        """Memuat nilai alpha dan beta dari JSON dan mengatur input field"""
+        cache_file = "cache/views_config.json"
+        
+        # Cek apakah file cache ada
+        if not os.path.exists(cache_file):
+            print("Error: File cache/views_config.json tidak ditemukan.")
+            return
+        
+        try:
+            # Baca JSON dari file
+            with open(cache_file, "r") as file:
+                config_data = json.load(file)
+            
+            if 0 <= self.index < len(config_data["views_config"]):
+                # Ambil nilai alpha dan beta dari JSON
+                alpha = config_data["views_config"][self.index]["args"][0]
+                beta = config_data["views_config"][self.index]["args"][1]
+                zoom = config_data["views_config"][self.index]["args"][2]
+                
+                # Perbarui input fields
+                self.alpha_input.setValue(alpha)
+                self.beta_input.setValue(beta)
+                self.zoom_input.setValue(zoom)
+            else:
+                print(f"Error: Index {self.index} out of range.")
+
+        except json.JSONDecodeError:
+            print("Error: File cache/views_config.json tidak valid.")
+            
+    def on_input_changed(self):
+        """Menangani perubahan nilai input field dan memanggil fungsi untuk memperbarui data."""
+        alpha = self.alpha_input.value()
+        beta = self.beta_input.value()
+        zoom = self.zoom_input.value()
+
+        print(f"Alpha: {alpha}, Beta: {beta}, Zoom: {zoom}")
+
+        # Memanggil fungsi untuk memperbarui JSON dan generate map
+        self.worker.update_json_and_generate_map(self.index, alpha, beta, zoom)
+        print(f"Updated JSON with alpha={alpha}, beta={beta}, and zoom={zoom}")
 
     def handle_click_on_video(self, x, y):
         """Mengonversi koordinat klik dari QLabel ke resolusi asli frame sebelum resize, hanya jika klik berada dalam gambar."""
@@ -252,6 +294,9 @@ class CameraSettingsForm(QDialog):
         if self.original_frame_width == 0 or self.original_frame_height == 0:
             print("Ukuran asli frame tidak diketahui!")
             return
+        
+        # Ambil nilai zoom dari input field
+        zoom = self.zoom_input.value()  # Mengambil nilai zoom dari input field
 
         # Pastikan klik berada dalam area gambar (bukan padding atau desain lainnya)
         if x < self.x_offset or x > self.x_offset + self.displayed_width or \
@@ -274,7 +319,7 @@ class CameraSettingsForm(QDialog):
         print(f"Klik pada QLabel: Alpha={alpha}, Beta={beta}")
         
         # Perbarui JSON dan generate ulang map hanya untuk indeks tersebut
-        self.worker.update_json_and_generate_map(self.index, alpha, beta)
+        self.worker.update_json_and_generate_map(self.index, alpha, beta, zoom)
         # Panggil update_frame untuk menggambar ulang
         self.update_frame(self.current_frame)
 
@@ -407,12 +452,20 @@ class CameraSettingsForm(QDialog):
 
     def onclick_anypoint_navigator(self):
         sender_button = self.sender()  # Ambil tombol yang memicu event
+        # Ambil nilai zoom dari input field
+        zoom = self.zoom_input.value()  # Mengambil nilai zoom dari input field
         if sender_button:
             button_name = sender_button.objectName()  # Dapatkan nama objek
             alpha, beta = self.get_alpha_beta_for_radio_mode(button_name)  # Ambil nilai alpha & beta
             # Perbarui JSON dan generate ulang map hanya untuk indeks tersebut
-            self.worker.update_json_and_generate_map(self.index, alpha, beta)
+            self.worker.update_json_and_generate_map(self.index, alpha, beta, zoom)
 
+    def update_input_fields_from_controller(self, alpha, beta, zoom):
+        """Memperbarui nilai input field alpha dan beta di UI."""
+        self.alpha_input.setValue(alpha)
+        self.beta_input.setValue(beta)
+        self.zoom_input.setValue(zoom)
+        print(f"UI updated with alpha={alpha} and beta={beta}")
 
 
     def get_alpha_beta_for_radio_mode(self, button_name):

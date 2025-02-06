@@ -16,6 +16,7 @@ class VirtualCameraWorker(QThread):
     error_signal = Signal(str)  # Signal to handle errors
     frame_original = Signal(object)
     maps_anypoint = Signal(object)
+    update_alpha_beta_signal = Signal(float, float, float) # Sinyal untuk memperbarui nilai alpha dan beta di UI
     moildev = Moildev.Moildev("models/camera_parameters.json")
     
     def __init__(self, device, view, parent=None):
@@ -53,11 +54,11 @@ class VirtualCameraWorker(QThread):
     def run(self):
         try:
             # UNCOMMENT THIS IF USING IMAGE
-            image_path = "assets/syue_7.png"
-            frame = cv2.imread(image_path)
-            if frame is None:
-                self.error_signal.emit(f"Error: Unable to read image file '{image_path}'.")
-                return
+            # image_path = "assets/syue_7.png"
+            # frame = cv2.imread(image_path)
+            # if frame is None:
+            #     self.error_signal.emit(f"Error: Unable to read image file '{image_path}'.")
+            #     return
 
             # UNCOMMENT THIS IF USING VIDEO
             # video_path = "assets/syue_7.avi"
@@ -67,18 +68,18 @@ class VirtualCameraWorker(QThread):
             #     return
 
             # UNCOMMENT THIS IF USING CAMERA
-            # video_path = int(self.device)
-            # cap = cv2.VideoCapture(video_path, cv2.CAP_DSHOW)
-            # if not cap.isOpened():
-            #     self.error_signal.emit(f"Error: Unable to open video device '{video_path}'.")
-            #     return
+            video_path = int(self.device)
+            cap = cv2.VideoCapture(video_path, cv2.CAP_DSHOW)
+            if not cap.isOpened():
+                self.error_signal.emit(f"Error: Unable to open video device '{video_path}'.")
+                return
 
             # UNCOMMENT THIS IF YOU'RE USING VIDEO OR CAMERA
-            # imageWidth, imageHeight = self.moildev.image_width, self.moildev.image_height
-            # cap.set(cv2.CAP_PROP_FRAME_WIDTH, imageWidth)
-            # cap.set(cv2.CAP_PROP_FRAME_HEIGHT, imageHeight)
-            # fourcc = cv2.VideoWriter_fourcc(*'MJPG')
-            # cap.set(cv2.CAP_PROP_FOURCC, fourcc)
+            imageWidth, imageHeight = self.moildev.image_width, self.moildev.image_height
+            cap.set(cv2.CAP_PROP_FRAME_WIDTH, imageWidth)
+            cap.set(cv2.CAP_PROP_FRAME_HEIGHT, imageHeight)
+            fourcc = cv2.VideoWriter_fourcc(*'MJPG')
+            cap.set(cv2.CAP_PROP_FOURCC, fourcc)
 
             with pyvirtualcam.Camera(width=self.canvas_width, height=self.canvas_height, fps=30,
                                      fmt=PixelFormat.BGR) as cam:
@@ -89,10 +90,10 @@ class VirtualCameraWorker(QThread):
                         self.refresh_view_parameters()
 
                     # UNCOMMENT THIS IF USING VIDEO OR CAMERA
-                    # ret, frame = cap.read()
-                    # if not ret:
-                    #     self.error_signal.emit("End of video file or error reading the frame.")
-                    #     break
+                    ret, frame = cap.read()
+                    if not ret:
+                        self.error_signal.emit("End of video file or error reading the frame.")
+                        break
                     self.frame_original.emit(frame)
                     self.maps_anypoint.emit(self.maps)
                     processed_frame = self.process_frame(frame)
@@ -180,7 +181,7 @@ class VirtualCameraWorker(QThread):
             else:
                 self.maps.append((self.map_x, self.map_y))
 
-    def update_json_and_generate_map(self, index, alpha, beta):
+    def update_json_and_generate_map(self, index, alpha, beta, zoom):
         """Update JSON data untuk index tertentu lalu regenerasi maps."""
         cache_file = "cache/views_config.json"
 
@@ -199,12 +200,15 @@ class VirtualCameraWorker(QThread):
                 # Ubah nilai `alpha` (args[0]) dan `beta` (args[1]) di indeks tertentu
                 config_data["views_config"][index]["args"][0] = alpha
                 config_data["views_config"][index]["args"][1] = beta
+                config_data["views_config"][index]["args"][2] = zoom
 
                 # Simpan perubahan kembali ke file JSON
                 with open(cache_file, "w") as file:
                     json.dump(config_data, file, indent=4)
 
-                print(f"Updated index {index} with alpha={alpha}, beta={beta}")
+                print(f"Updated index {index} with alpha={alpha}, beta={beta}, zoom={zoom}")
+                # Emit signal untuk memperbarui UI
+                self.update_alpha_beta_signal.emit(alpha, beta, zoom)
                 # Reload views_config dari file agar nilai terbaru terpakai
                 self.reload_views_config()
                 # Generate ulang map hanya untuk indeks yang diperbarui
