@@ -624,7 +624,7 @@ class Ui_MainWindow2(QMainWindow):
         if hasattr(self, 'worker') and self.worker.isRunning():
             self.worker.stop()
             self.worker.wait()  # Ensure the thread is fully stopped before proceeding
-        print("Opening MediaSourceDialog...")  # Debug log
+        # print("Opening MediaSourceDialog...")  # Debug log
         dialog = MediaSourceDialog(self.controller, self)
         if dialog.exec():  # If dialog is accepted
             # values = dialog.get_values()

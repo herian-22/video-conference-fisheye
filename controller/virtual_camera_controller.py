@@ -206,7 +206,7 @@ class VirtualCameraWorker(QThread):
                 with open(cache_file, "w") as file:
                     json.dump(config_data, file, indent=4)
 
-                print(f"Updated index {index} with alpha={alpha}, beta={beta}, zoom={zoom}")
+                # print(f"Updated index {index} with alpha={alpha}, beta={beta}, zoom={zoom}")
                 # Emit signal untuk memperbarui UI
                 self.update_alpha_beta_signal.emit(alpha, beta, zoom)
                 # Reload views_config dari file agar nilai terbaru terpakai
@@ -279,7 +279,7 @@ class VirtualCameraWorker(QThread):
             index = index - 1
             self.maps[index] = (self.map_x, self.map_y)
 
-        print(f"Regenerated map for index {index}.")
+        # print(f"Regenerated map for index {index}.")
 
 
     def place_with_aspect_ratio(self, source, target_width, target_height):

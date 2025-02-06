@@ -281,11 +281,11 @@ class CameraSettingsForm(QDialog):
         beta = self.beta_input.value()
         zoom = self.zoom_input.value()
 
-        print(f"Alpha: {alpha}, Beta: {beta}, Zoom: {zoom}")
+        # print(f"Alpha: {alpha}, Beta: {beta}, Zoom: {zoom}")
 
         # Memanggil fungsi untuk memperbarui JSON dan generate map
         self.worker.update_json_and_generate_map(self.index, alpha, beta, zoom)
-        print(f"Updated JSON with alpha={alpha}, beta={beta}, and zoom={zoom}")
+        # print(f"Updated JSON with alpha={alpha}, beta={beta}, and zoom={zoom}")
 
     def handle_click_on_video(self, x, y):
         """Mengonversi koordinat klik dari QLabel ke resolusi asli frame sebelum resize, hanya jika klik berada dalam gambar."""
@@ -397,9 +397,11 @@ class CameraSettingsForm(QDialog):
 
         self.current_frame = frame.copy()  # Simpan frame asli untuk referensi
         
+        if self.maps is None or len(self.maps) <= self.index - 1:
+            print("Maps belum tersedia atau index di luar batas")
+            return
         map_x_data, map_y_data = self.maps[self.index - 1]
         
-        # Pastikan map_x_draw dan map_y sudah tersedia sebelum menggambar polygon
         if map_x_data is not None and map_y_data is not None:
             # Gunakan salinan frame asli untuk menggambar polygon baru
             frame_with_polygon = self.current_frame.copy()
@@ -472,7 +474,7 @@ class CameraSettingsForm(QDialog):
         self.alpha_input.setValue(alpha)
         self.beta_input.setValue(beta)
         self.zoom_input.setValue(zoom)
-        print(f"UI updated with alpha={alpha} and beta={beta}")
+        # print(f"UI updated with alpha={alpha} and beta={beta}")
 
 
     def get_alpha_beta_for_radio_mode(self, button_name):

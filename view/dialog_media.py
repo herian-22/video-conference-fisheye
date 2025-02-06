@@ -100,7 +100,7 @@ class MediaSourceDialog(QDialog):
     def populate_device_list(self):
         """Populate device list with available cameras."""
         available_devices = self.controller.get_available_cameras()
-        print(f"Available Devices: {available_devices}")  # Debugging line
+        # print(f"Available Devices: {available_devices}")  # Debugging line
         self.device_input.clear()  # Bersihkan item sebelumnya
 
         if available_devices:
@@ -119,7 +119,7 @@ class MediaSourceDialog(QDialog):
         selected_index = self.device_input.currentData()  # Ambil data terkait
         if selected_index is not None and selected_index != -1:
             self.selected_device_index = selected_index
-            print(f"Selected Device Index: {self.selected_device_index}")  # Debug log
+            # print(f"Selected Device Index: {self.selected_device_index}")  # Debug log
             self.accept()
         else:
             print("No valid device selected.")

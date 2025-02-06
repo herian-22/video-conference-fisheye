@@ -49,5 +49,5 @@ class MediaDialogController:
         """Set selected values from dialog."""
         # self.selected_camera_parameter = camera_parameter
         self.selected_device_index = device_index
-        print(
-            f"Controller: Device Index: {self.selected_device_index}")
+        # print(
+        #     f"Controller: Device Index: {self.selected_device_index}")
