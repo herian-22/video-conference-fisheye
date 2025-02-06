@@ -9,15 +9,15 @@ class MainWindow(QMainWindow):
         super().__init__()
         self.ui = Ui_MainWindow2()
         
-        # Initialize Firebase Model and Controller
-        print("Initializing DialogMediaModel...")
+        # Initialize Model and Controller
+        # print("Initializing DialogMediaModel...")
         self.dialog_media_model = DialogMediaModel()
         
-        print("Initializing MediaDialogController...")
+        # print("Initializing MediaDialogController...")
         self.media_dialog_controller = MediaDialogController(self.dialog_media_model)
         
         # Pass controller to UI
-        print("Setting up UI...")
+        # print("Setting up UI...")
         self.ui.setupUi(self, self.media_dialog_controller)
         # self.init_connections()
 

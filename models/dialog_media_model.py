@@ -51,7 +51,7 @@ class DialogMediaModel:
 
     def detect_cameras(self):
         """Detect available cameras on the system and their indices."""
-        print("Detecting available cameras...")
+        # print("Detecting available cameras...")
         
         # Initialize the FilterGraph
         graph = FilterGraph()
@@ -64,19 +64,20 @@ class DialogMediaModel:
                 ret, _ = cap.read()  # Attempt to read a frame
                 if ret:  # Camera is valid if a frame is successfully read
                     self.available_cameras.append((index, camera_name))
-                    print(f"{camera_name} - {index}")
+                    # print(f"{camera_name} - {index}")
                 else:
                     print(f"Invalid camera detected at index {index} ({camera_name})")
                 cap.release()
             else:
                 print(f"Failed to open camera at index {index} ({camera_name})")
         
-        if self.available_cameras:
-            print("Available cameras:")
-            for index, name in self.available_cameras:
-                print(f"  Index {index}: {name}")
-        else:
-            print("No cameras detected.")
+        # if self.available_cameras:
+        #     print("Available cameras:")
+        #     for index, name in self.available_cameras:
+        #         print(f"  Index {index}: {name}")
+        # else:
+        #     print("No cameras detected.")
+            
     # def load_camera_parameters(self):
     #     """Load camera parameters from camera_parameters.json."""
     #     json_file = os.path.join(os.path.dirname(os.path.realpath(__file__)), "camera_parameters.json")
