@@ -31,11 +31,11 @@ class DeviceCard(QFrame):
         self.setObjectName(name)
         self.associated_map = None
         self.setStyleSheet("""
-            background-color: #00BFA5; 
-            border-radius: 8px; 
-            padding: 8px;
+            background-color: #00BFA5;
+            border-radius: 4px; 
+            padding: 2px;
         """)
-        self.setFixedHeight(75)  # Tinggi card yang lebih besar
+        self.setFixedHeight(50)  # Tinggi card yang lebih besar
 
         # Layout utama
         layout = QVBoxLayout(self)
@@ -48,13 +48,19 @@ class DeviceCard(QFrame):
 
         # Label perangkat
         self.label = QLabel(name, self)
-        self.label.setStyleSheet("color: white; font-size: 16px; font-weight: bold;")
+        self.label.setStyleSheet("font-size: 16px; font-weight: bold;")
         top_layout.addWidget(self.label, alignment=Qt.AlignLeft)
 
         # Tombol atas, bawah, dan pengaturan
-        self.up_button = QPushButton("↑")
-        self.down_button = QPushButton("↓")
-        self.setting_button = QPushButton("Set")
+        self.up_button = QPushButton()
+        self.up_button.setIcon(get_icon("up_dark"))
+        self.up_button.setIconSize(QSize(30, 30)) 
+        self.down_button = QPushButton()
+        self.down_button.setIconSize(QSize(30, 30)) 
+        self.down_button.setIcon(get_icon("down_dark"))
+        self.setting_button = QPushButton()
+        self.setting_button.setIcon(get_icon("configuration_dark"))
+
         self.setting_button.clicked.connect(self.show_camera_setting)
         for button in [self.up_button, self.down_button, self.setting_button]:
             button.setFixedSize(40, 30)
@@ -126,7 +132,7 @@ class DeviceListWidget(QWidget):
         # Tambahkan beberapa card sebagai contoh
         self.cards = []
         for i in range(0, 12):
-            card = DeviceCard(f"CAM {i+1}", self, worker=self.worker)
+            card = DeviceCard(f"VIEW {i+1}", self, worker=self.worker)
             card.moved_up.connect(self.move_card_up)
             card.moved_down.connect(self.move_card_down)
             self.cards.append(card)
@@ -254,8 +260,11 @@ class Ui_MainWindow2(QMainWindow):
         
         MainWindow.setObjectName("MainWindow")
         MainWindow.resize(1440, 768)
-        MainWindow.setWindowIcon(get_icon("logo"))
+        MainWindow.setWindowIcon(get_icon("moil"))
         MainWindow.setWindowTitle("Fisheye Video Conference System")
+        # MainWindow.setStyleSheet("background-color:#2E3B4E")
+
+        MainWindow.showMaximized()
 
         # Central Widget
         central_widget = QWidget()
@@ -305,15 +314,17 @@ class Ui_MainWindow2(QMainWindow):
 
         # Device List Area
         self.device_list_pages = QStackedWidget()
-        self.device_list_pages.setStyleSheet("background-color: #1F2A3C;")
+        # self.device_list_pages.setStyleSheet("background-color: #1F2A3C;")
         top_layout.addWidget(self.device_list_pages)
 
         # Device List Area
         self.device_list_pages = QStackedWidget()
-        self.device_list_pages.setStyleSheet("background-color: #1F2A3C;")
+
+        # self.device_list_pages.setStyleSheet("background-color: #1F2A3C;")
         top_layout.addWidget(self.device_list_pages)
 
         self.page_device_list = QWidget()
+        self.page_device_list.setFixedWidth(300)
         device_list_layout = QVBoxLayout(self.page_device_list)
         device_list_layout.setContentsMargins(10, 10, 10, 10)
 
@@ -321,8 +332,8 @@ class Ui_MainWindow2(QMainWindow):
         row_layout = QHBoxLayout()
 
         # Label untuk Camera List
-        device_label = QLabel("Camera List")
-        device_label.setStyleSheet("color: white; font-size: 18px;")
+        device_label = QLabel("View List")
+        device_label.setStyleSheet("font-size: 18px;")
         row_layout.addWidget(device_label)
 
         # Tombol Identify Camera
@@ -332,8 +343,9 @@ class Ui_MainWindow2(QMainWindow):
                 background-color: #00BFA5; 
                 color: white; 
                 font-size: 16px; 
-                padding: 10px; 
-                border-radius: 10px;
+                padding: 8px; 
+                border-radius: 8px;
+                font-weight : 600;
             }
             QPushButton:hover {
                 background-color: #008E76;  /* Warna ketika hover */
@@ -350,9 +362,9 @@ class Ui_MainWindow2(QMainWindow):
 
         # Tambahkan QScrollArea
         scroll_area = QScrollArea()
-        scroll_area.setWidgetResizable(True)
-        # scroll_area.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)  # Nonaktifkan slider horizontal
-        scroll_area.setStyleSheet("background-color: #1F2A3C; border: none;")
+        # scroll_area.setWidgetResizable(True)
+        scroll_area.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)  # Nonaktifkan slider horizontal
+        scroll_area.setStyleSheet("border: none;")
 
         # Buat DeviceListWidget dan tambahkan ke QScrollArea
         self.device_list_widget = DeviceListWidget()
@@ -471,12 +483,13 @@ class Ui_MainWindow2(QMainWindow):
         # Bottom Bar
         self.bottom_bar = QWidget()
         self.bottom_bar.setFixedHeight(50)
-        self.bottom_bar.setStyleSheet("background-color: #2E3B4E;")
+        # self.bottom_bar.setStyleSheet("background-color: #2E3B4E;")
         bottom_bar_layout = QHBoxLayout(self.bottom_bar)
         bottom_bar_layout.setContentsMargins(10, 0, 10, 0)
 
         self.add_device_button = QPushButton()
         self.add_device_button.setIcon(get_icon("open"))
+        self.add_device_button.setIconSize(QSize(20,20))
         self.add_device_button.setStyleSheet(
             "background-color: #00BFA5; color: white; font-size: 16px; padding: 10px; border-radius: 10px;")
         self.add_device_button.clicked.connect(self.show_add_device_dialog)
@@ -485,6 +498,7 @@ class Ui_MainWindow2(QMainWindow):
         # Play Button
         play_button = QPushButton()
         play_button.setIcon(get_icon("start"))
+        play_button.setIconSize(QSize(20,20))
         play_button.setStyleSheet("background-color: #00BFA5; color: white; font-size: 12px; padding: 10px; border-radius: 10px;")
         bottom_bar_layout.addWidget(play_button)
 
@@ -527,7 +541,7 @@ class Ui_MainWindow2(QMainWindow):
             "background-color: #00BFA5; color: white; font-size: 12px; padding: 10px; border-radius: 10px;")
         bottom_bar_layout.addWidget(presentation_view_button)
         presentation_view_button.clicked.connect(lambda: self.set_view_mode("presentation_mode"))
-        
+
         # remove panorama button
         self.remove_panorama_button = QPushButton(" Show Panorama")
         self.remove_panorama_button.setIcon(get_icon("invisible"))
@@ -535,6 +549,9 @@ class Ui_MainWindow2(QMainWindow):
             "background-color: green; color: white; font-size: 12px; padding: 10px; border-radius: 10px;")
         bottom_bar_layout.addWidget(self.remove_panorama_button)
         self.remove_panorama_button.clicked.connect(lambda: self.set_panorama_show())
+
+        # Inisialisasi tombol panorama untuk menyembunyikannya pada awalnya
+        self.remove_panorama_button.hide()
 
 
         bottom_bar_layout.addStretch()
@@ -547,21 +564,20 @@ class Ui_MainWindow2(QMainWindow):
         limit_layout.addWidget(limit_label)
 
         self.limit_dropdown = QComboBox()
-        self.limit_dropdown.setStyleSheet(
-            """
-            QComboBox {
-                color: white;
-                font-size: 12px;
-                padding: 5px;
-                border-radius: 5px;
-                border: 1px;
-                border-color: white;
-            }
-            QComboBox QAbstractItemView {
-                color: white;
-            }
-            """
-        )
+        # self.limit_dropdown.setStyleSheet(
+        #     """
+        #     QComboBox {
+        #         color: white;
+        #         font-size: 12px;
+        #         padding: 5px;
+        #         border: 1px solid #ffffff;
+        #         border-color: white;
+        #     }
+        #     QComboBox QAbstractItemView {
+        #         color: white;
+        #     }
+        #     """
+        # )
         self.limit_dropdown.addItems([str(i) for i in range(2, 13)])  # Add values 2-8
         self.limit_dropdown.setFixedWidth(50)
         limit_layout.addWidget(self.limit_dropdown)
@@ -569,6 +585,7 @@ class Ui_MainWindow2(QMainWindow):
         bottom_bar_layout.addLayout(limit_layout)
         
         # config button
+        self.device_list_pages.hide()
         self.config_button = QPushButton("Config")
         self.config_button.setIcon(get_icon("configuration"))
         self.config_button.setStyleSheet( "background-color: #00BFA5; color: white; font-size: 12px; padding: 10px; border-radius: 10px;")
@@ -599,10 +616,8 @@ class Ui_MainWindow2(QMainWindow):
     def toggle_device_list(self):
         if self.device_list_pages.isVisible():
             self.device_list_pages.hide()
-            self.toggle_button.setText("Show Panel")
         else:
             self.device_list_pages.show()
-            self.toggle_button.setText("Hide Panel")
 
     def show_add_device_dialog(self):
         # Stop the worker thread if it is running
@@ -678,7 +693,17 @@ class Ui_MainWindow2(QMainWindow):
         if hasattr(self, 'worker') and self.worker.isRunning():
             self.worker.set_view_mode(view_mode)
 
-    # Sembunyikan loader setelah proses selesai
+        # Sembunyikan atau tampilkan tombol panorama sesuai mode
+        if view_mode == "discussion_mode":
+            self.remove_panorama_button.show()  # Tampilkan tombol
+        else:
+            self.remove_panorama_button.hide()  # Sembunyikan tombol
+
+        # Sembunyikan loader setelah proses selesai
+        self.loader.hide()
+
+
+        # Sembunyikan loader setelah proses selesai
         self.loader.hide()
 
     def set_panorama_show(self):

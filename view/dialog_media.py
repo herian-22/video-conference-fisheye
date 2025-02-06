@@ -3,7 +3,7 @@ from PySide6.QtWidgets import (
     QDialog, QVBoxLayout, QLabel, QPushButton, QHBoxLayout, QGridLayout, QComboBox
 )
 from PySide6.QtGui import QFont
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, QSize
 from config import get_icon
 
 
@@ -12,7 +12,7 @@ class MediaSourceDialog(QDialog):
         super().__init__(parent)
         self.controller = controller
         self.setWindowTitle("Select Camera")
-        self.setWindowIcon(get_icon("open"))
+        self.setWindowIcon(get_icon("moil"))
         self.setFixedSize(300, 200)
 
         # Inisialisasi variabel
@@ -58,6 +58,7 @@ class MediaSourceDialog(QDialog):
         # Tombol Refresh
         refresh_button = QPushButton(self)
         refresh_button.setIcon(get_icon("refresh"))
+        refresh_button.setIconSize(QSize(20,20))
         refresh_button.clicked.connect(self.on_refresh_clicked)
 
         # Susun dalam HBoxLayout
@@ -65,6 +66,7 @@ class MediaSourceDialog(QDialog):
         device_layout.addWidget(device_label)
         device_layout.addWidget(self.device_input)
         device_layout.addWidget(refresh_button)
+        device_layout.setSpacing(10)
 
         # Tambahkan ke input_layout
         input_layout.addLayout(device_layout, 0, 0, 1, 2)
