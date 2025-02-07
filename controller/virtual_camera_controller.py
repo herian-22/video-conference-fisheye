@@ -54,11 +54,13 @@ class VirtualCameraWorker(QThread):
 
         # Initialize MediaPipe Face Mesh
         self.mp_face_mesh = mp.solutions.face_mesh
-        self.face_mesh = self.mp_face_mesh.FaceMesh(min_detection_confidence=0.3, min_tracking_confidence=0.5)
+        self.face_mesh = self.mp_face_mesh.FaceMesh(min_detection_confidence=0.8, min_tracking_confidence=0.8)
 
         # Define lip landmarks (upper and lower lip center)
         self.UPPER_LIP = 13
         self.LOWER_LIP = 14
+
+        self.last_detection_time = {}
 
     def run(self):
         try:
@@ -70,18 +72,18 @@ class VirtualCameraWorker(QThread):
             #     return
 
             # UNCOMMENT THIS IF USING VIDEO
-            video_path = "assets/syue_7.avi"
-            cap = cv2.VideoCapture(video_path)
-            if not cap.isOpened():
-                self.error_signal.emit(f"Error: Unable to open video device '{video_path}'.")
-                return
-
-            # UNCOMMENT THIS IF USING CAMERA
-            # video_path = int(self.device)
-            # cap = cv2.VideoCapture(video_path, cv2.CAP_DSHOW)
+            # video_path = "assets/syue_7.avi"
+            # cap = cv2.VideoCapture(video_path)
             # if not cap.isOpened():
             #     self.error_signal.emit(f"Error: Unable to open video device '{video_path}'.")
             #     return
+
+            # UNCOMMENT THIS IF USING CAMERA
+            video_path = int(self.device)
+            cap = cv2.VideoCapture(video_path, cv2.CAP_DSHOW)
+            if not cap.isOpened():
+                self.error_signal.emit(f"Error: Unable to open video device '{video_path}'.")
+                return
 
             # UNCOMMENT THIS IF YOU'RE USING VIDEO OR CAMERA
             imageWidth, imageHeight = self.moildev.image_width, self.moildev.image_height
@@ -364,12 +366,14 @@ class VirtualCameraWorker(QThread):
 
     def generate_grid_layout(self, canvas, views, grid_width, grid_height, start_x=0, start_y=0):
         """
-        Generate a grid layout for multiple views on the canvas.
+        Generate a grid layout for multiple views on the canvas with detection and padding for mouth openness.
         """
         rows = int(len(views) ** 0.5)
         cols = (len(views) + rows - 1) // rows
         each_width = grid_width // cols
         each_height = grid_height // rows
+
+        current_time = time.time()  # Get the current time in seconds
 
         for idx, view in enumerate(views):
             mouth_open_detected = False
@@ -377,6 +381,11 @@ class VirtualCameraWorker(QThread):
             col = idx % cols
             x_start = start_x + each_width * col
             y_start = start_y + each_height * row
+
+            # Skip detection if it was detected in the last 1 seconds
+            if idx in self.last_detection_time and current_time - self.last_detection_time[idx] < 1:
+                self.place_view_on_canvas(canvas, view, x_start, y_start, each_width, each_height, padding_color=(0, 255, 0))
+                continue  # Skip detection if under the 1-second threshold
 
             frame_height, frame_width = view.shape[:2]
 
@@ -400,12 +409,13 @@ class VirtualCameraWorker(QThread):
                     mouth_open_distance = abs(lower_lip_y - upper_lip_y)
 
                     # Define threshold for mouth openness (adjustable)
-                    if mouth_open_distance > 3:  # Adjust this threshold if needed
+                    if mouth_open_distance > 5:  # Adjust this threshold if needed
                         mouth_open_detected = True
                         break  # Stop checking after detecting one open mouth
 
-            # Place the view on the canvas with color indication
+            # If mouth is detected, set the last detection time for that index
             if mouth_open_detected:
+                self.last_detection_time[idx] = current_time
                 self.place_view_on_canvas(canvas, view, x_start, y_start, each_width, each_height,
                                           padding_color=(0, 255, 0))  # Green for open mouth
             else:
