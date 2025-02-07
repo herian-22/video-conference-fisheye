@@ -4,3 +4,4 @@ pyvirtualcam
 ultralytics
 firebase_admin
 pygrabber
+mediapipe
