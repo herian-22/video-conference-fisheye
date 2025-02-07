@@ -591,11 +591,30 @@ class VirtualCameraWorker(QThread):
                 processed_frame = canvas
                 return processed_frame
             elif self.view_mode == "presentation_mode":
-                map_x_data, map_y_data = self.maps[1]
-                # Apply the mapping
-                processed_frame = cv2.remap(frame, map_x_data, map_y_data, interpolation=cv2.INTER_LINEAR)
-                processed_frame = self.place_with_aspect_ratio(processed_frame, self.canvas_width,
-                                                               self.canvas_height)
+                # Create a blank canvas
+                canvas = np.zeros((self.canvas_height, self.canvas_width, 3), dtype=np.uint8)
+                anypoint_maps = [maps for i, maps in enumerate(self.maps)]
+                map_x, map_y = anypoint_maps[0]
+                anypoint_view = cv2.remap(frame, map_x, map_y, interpolation=cv2.INTER_CUBIC)
+
+                # Tentukan dimensi target untuk area 25%
+                target_width = self.canvas_width
+                target_height = self.canvas_height
+
+                # Gunakan fungsi untuk menempatkan gambar di canvas dengan rasio yang terjaga
+                self.place_view_on_canvas(
+                    canvas=canvas,
+                    view=anypoint_view,
+                    x_start=0,  # Mulai dari sisi kiri canvas
+                    y_start=0,  # Mulai dari atas canvas
+                    target_width=target_width,
+                    target_height=target_height,
+                    custom_x_offset=None,  # Otomatis di tengah horizontal
+                    custom_y_offset=None,  # Otomatis di tengah vertikal
+                )
+
+                # Tampilkan canvas
+                processed_frame = canvas
                 return processed_frame
         else:
             fitting = self.place_with_aspect_ratio(frame, self.canvas_width, self.canvas_height)
