@@ -9,6 +9,7 @@ from PySide6.QtGui import QPixmap, QImage
 from pyvirtualcam import PixelFormat
 # from ultralytics import YOLO
 from models.util.moildev import Moildev
+import mediapipe as mp
 
 
 class VirtualCameraWorker(QThread):
@@ -51,14 +52,24 @@ class VirtualCameraWorker(QThread):
         self.current_offset = 0
         self.direction = 1  # 1 untuk ke kanan, -1 untuk ke kiri
 
+        # Initialize MediaPipe Face Mesh
+        self.mp_face_mesh = mp.solutions.face_mesh
+        self.face_mesh = self.mp_face_mesh.FaceMesh(min_detection_confidence=0.8, min_tracking_confidence=0.8)
+
+        # Define lip landmarks (upper and lower lip center)
+        self.UPPER_LIP = 13
+        self.LOWER_LIP = 14
+
+        self.last_detection_time = {}
+
     def run(self):
         try:
             # UNCOMMENT THIS IF USING IMAGE
-            image_path = "assets/syue_7.png"
-            frame = cv2.imread(image_path)
-            if frame is None:
-                self.error_signal.emit(f"Error: Unable to read image file '{image_path}'.")
-                return
+            # image_path = "assets/syue_7.png"
+            # frame = cv2.imread(image_path)
+            # if frame is None:
+            #     self.error_signal.emit(f"Error: Unable to read image file '{image_path}'.")
+            #     return
 
             # UNCOMMENT THIS IF USING VIDEO
             # video_path = "assets/syue_7.avi"
@@ -68,18 +79,18 @@ class VirtualCameraWorker(QThread):
             #     return
 
             # UNCOMMENT THIS IF USING CAMERA
-            # video_path = int(self.device)
-            # cap = cv2.VideoCapture(video_path, cv2.CAP_DSHOW)
-            # if not cap.isOpened():
-            #     self.error_signal.emit(f"Error: Unable to open video device '{video_path}'.")
-            #     return
+            video_path = int(self.device)
+            cap = cv2.VideoCapture(video_path, cv2.CAP_DSHOW)
+            if not cap.isOpened():
+                self.error_signal.emit(f"Error: Unable to open video device '{video_path}'.")
+                return
 
             # UNCOMMENT THIS IF YOU'RE USING VIDEO OR CAMERA
-            # imageWidth, imageHeight = self.moildev.image_width, self.moildev.image_height
-            # cap.set(cv2.CAP_PROP_FRAME_WIDTH, imageWidth)
-            # cap.set(cv2.CAP_PROP_FRAME_HEIGHT, imageHeight)
-            # fourcc = cv2.VideoWriter_fourcc(*'MJPG')
-            # cap.set(cv2.CAP_PROP_FOURCC, fourcc)
+            imageWidth, imageHeight = self.moildev.image_width, self.moildev.image_height
+            cap.set(cv2.CAP_PROP_FRAME_WIDTH, imageWidth)
+            cap.set(cv2.CAP_PROP_FRAME_HEIGHT, imageHeight)
+            fourcc = cv2.VideoWriter_fourcc(*'MJPG')
+            cap.set(cv2.CAP_PROP_FOURCC, fourcc)
 
             with pyvirtualcam.Camera(width=self.canvas_width, height=self.canvas_height, fps=30,
                                      fmt=PixelFormat.BGR) as cam:
@@ -90,10 +101,10 @@ class VirtualCameraWorker(QThread):
                         self.refresh_view_parameters()
 
                     # UNCOMMENT THIS IF USING VIDEO OR CAMERA
-                    # ret, frame = cap.read()
-                    # if not ret:
-                    #     self.error_signal.emit("End of video file or error reading the frame.")
-                    #     break
+                    ret, frame = cap.read()
+                    if not ret:
+                        self.error_signal.emit("End of video file or error reading the frame.")
+                        break
                     self.frame_original.emit(frame)
                     self.maps_anypoint.emit(self.maps)
                     processed_frame = self.process_frame(frame)
@@ -303,10 +314,13 @@ class VirtualCameraWorker(QThread):
         fitted[y_offset:y_offset + new_height, x_offset:x_offset + new_width] = resized
         return fitted
 
-    def place_view_on_canvas(self, canvas, view, x_start, y_start, target_width, target_height, custom_x_offset=None,
-                             custom_y_offset=None, padding=1):
+    import cv2
+    import numpy as np
+
+    def place_view_on_canvas(self, canvas, view, x_start, y_start, target_width, target_height,
+                             custom_x_offset=None, custom_y_offset=None, padding=1, padding_color=(0, 0, 0)):
         """
-        Crop, resize, and place a view on the canvas with optional custom offsets and padding.
+        Crop, resize, and place a view on the canvas with optional custom offsets and padding color.
 
         Args:
             canvas: Target canvas where the view will be placed.
@@ -318,6 +332,7 @@ class VirtualCameraWorker(QThread):
             custom_x_offset: Custom x offset for cropping the view. Defaults to centering.
             custom_y_offset: Custom y offset for cropping the view. Defaults to centering.
             padding: Padding size in pixels around the view.
+            padding_color: Color of the padding (default: black).
         """
         original_height, original_width = view.shape[:2]
 
@@ -340,25 +355,71 @@ class VirtualCameraWorker(QThread):
         cropped_view = view[y_offset:y_offset + crop_height, x_offset:x_offset + crop_width]
         resized_view = cv2.resize(cropped_view, (effective_width, effective_height), interpolation=cv2.INTER_LINEAR)
 
-        # Add padding and place the view on the canvas
-        canvas[y_start + padding:y_start + target_height - padding,
-        x_start + padding:x_start + target_width - padding] = resized_view
+        # Create a blank image with the padding color
+        padded_view = np.full((target_height, target_width, 3), padding_color, dtype=np.uint8)
+
+        # Place the resized view onto the padded background
+        padded_view[padding:target_height - padding, padding:target_width - padding] = resized_view
+
+        # Place the padded view on the canvas
+        canvas[y_start:y_start + target_height, x_start:x_start + target_width] = padded_view
 
     def generate_grid_layout(self, canvas, views, grid_width, grid_height, start_x=0, start_y=0):
         """
-        Generate a grid layout for multiple views on the canvas.
+        Generate a grid layout for multiple views on the canvas with detection and padding for mouth openness.
         """
         rows = int(len(views) ** 0.5)
         cols = (len(views) + rows - 1) // rows
         each_width = grid_width // cols
         each_height = grid_height // rows
 
+        current_time = time.time()  # Get the current time in seconds
+
         for idx, view in enumerate(views):
+            mouth_open_detected = False
             row = idx // cols
             col = idx % cols
             x_start = start_x + each_width * col
             y_start = start_y + each_height * row
-            self.place_view_on_canvas(canvas, view, x_start, y_start, each_width, each_height)
+
+            # Skip detection if it was detected in the last 1 seconds
+            if idx in self.last_detection_time and current_time - self.last_detection_time[idx] < 1:
+                self.place_view_on_canvas(canvas, view, x_start, y_start, each_width, each_height, padding_color=(0, 255, 0))
+                continue  # Skip detection if under the 1-second threshold
+
+            frame_height, frame_width = view.shape[:2]
+
+            # Convert frame to RGB for MediaPipe
+            rgb_frame = cv2.cvtColor(view, cv2.COLOR_BGR2RGB)
+
+            # Process frame with MediaPipe Face Mesh
+            results = self.face_mesh.process(rgb_frame)
+
+            if results.multi_face_landmarks:
+                for face_landmarks in results.multi_face_landmarks:
+                    # Extract lip landmark positions
+                    upper_lip = face_landmarks.landmark[self.UPPER_LIP]
+                    lower_lip = face_landmarks.landmark[self.LOWER_LIP]
+
+                    # Convert normalized coordinates to pixel values
+                    upper_lip_y = int(upper_lip.y * frame_height)
+                    lower_lip_y = int(lower_lip.y * frame_height)
+
+                    # Compute mouth opening distance
+                    mouth_open_distance = abs(lower_lip_y - upper_lip_y)
+
+                    # Define threshold for mouth openness (adjustable)
+                    if mouth_open_distance > 5:  # Adjust this threshold if needed
+                        mouth_open_detected = True
+                        break  # Stop checking after detecting one open mouth
+
+            # If mouth is detected, set the last detection time for that index
+            if mouth_open_detected:
+                self.last_detection_time[idx] = current_time
+                self.place_view_on_canvas(canvas, view, x_start, y_start, each_width, each_height,
+                                          padding_color=(0, 255, 0))  # Green for open mouth
+            else:
+                self.place_view_on_canvas(canvas, view, x_start, y_start, each_width, each_height)  # Default padding
 
     def add_icon_to_canvas(self, canvas, icon_path, x_offset=20, y_offset=20, icon_width=25, icon_height=25):
         """
