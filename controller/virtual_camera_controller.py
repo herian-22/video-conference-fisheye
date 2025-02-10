@@ -7,9 +7,12 @@ import cv2
 import pyvirtualcam
 from PySide6.QtGui import QPixmap, QImage
 from pyvirtualcam import PixelFormat
+
+from models.face_tracker import FaceTracker
 # from ultralytics import YOLO
 from models.util.moildev import Moildev
 import mediapipe as mp
+from ultralytics import YOLO
 
 
 class VirtualCameraWorker(QThread):
@@ -62,6 +65,7 @@ class VirtualCameraWorker(QThread):
 
         self.last_detection_time = {}
 
+        self.model_path = "models/util/yolo-custom.pt"
     def run(self):
         try:
             # UNCOMMENT THIS IF USING IMAGE
@@ -522,6 +526,8 @@ class VirtualCameraWorker(QThread):
                 processed_frame = canvas  # Use canvas as the final processed frame
                 return processed_frame
             elif self.view_mode == "discussion_mode":
+                face_tracker = FaceTracker(self.model_path, self.moildev, self)
+                face_tracker.process_frame(frame)
 
                 canvas = np.zeros((self.canvas_height, self.canvas_width, 3), dtype=np.uint8)
 
