@@ -460,7 +460,50 @@ class Ui_MainWindow2(QMainWindow):
         bottom_bar_layout.addWidget(self.config_button)
         self.config_button.clicked.connect(self.toggle_device_list)
 
+        # config button
+        self.ai_tracking = QPushButton("AI Tracking (OFF)")
+        self.ai_tracking.setStyleSheet(
+            "background-color: red; color: white; font-size: 12px; padding: 10px; border-radius: 10px;")
+        bottom_bar_layout.addWidget(self.ai_tracking)
+        self.ai_tracking.clicked.connect(self.set_status_ai_tracking)
+
+        # record_button = QPushButton("Record")
+        # record_button.setStyleSheet(
+        #     "background-color: #00BFA5; color: white; font-size: 16px; padding: 10px; border-radius: 10px;"
+        # )
+        # bottom_bar_layout.addWidget(record_button)
+
+        # bottom_bar_layout.addStretch()
+
+        # ai_tracking_button = QPushButton("AI Tracking")
+        # ai_tracking_button.setStyleSheet("color: white; background: none;")
+        # bottom_bar_layout.addWidget(ai_tracking_button)
+
+        # lock_and_zoom_button = QPushButton("Lock and Zoom")
+        # lock_and_zoom_button.setStyleSheet("color: white; background: none;")
+        # bottom_bar_layout.addWidget(lock_and_zoom_button)
+
         main_layout.addWidget(self.bottom_bar)
+
+    def set_status_ai_tracking(self):
+        """Set the view mode dynamically."""
+        if not hasattr(self, 'worker') or not self.worker.isRunning():
+            print("Worker is not running. Start the worker before changing the mode.")
+            return
+
+        check = self.worker.get_status_face_tracker()
+        # Perbarui teks tombol sesuai status get_status_face_tracker
+        if check:
+            self.ai_tracking.setText("AI Tracking (OFF)")
+
+            self.ai_tracking.setStyleSheet(
+                "background-color: red; color: white; font-size: 12px; padding: 10px; border-radius: 10px;")
+            self.worker.switch_status_face_tracker(False)
+        else:
+            self.ai_tracking.setText("AI Tracking (ON)")
+            self.ai_tracking.setStyleSheet(
+                "background-color: green; color: white; font-size: 12px; padding: 10px; border-radius: 10px;")
+            self.worker.switch_status_face_tracker(True)
 
     def switch_page(self, index):
         self.device_list_pages.setCurrentIndex(index)

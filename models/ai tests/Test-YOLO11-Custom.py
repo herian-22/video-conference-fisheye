@@ -26,7 +26,7 @@ while True:
         break
 
     # Perform inference
-    results = model(frame)
+    results = model(frame, max_det=2,)
 
     # Initialize face index
     face_index = 1
