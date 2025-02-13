@@ -38,7 +38,7 @@ class FaceTrackerDataProcessor(QThread):
         self.quit()  # Quit the QThread
         self.wait()  # Wait for the thread to finish
 
-    def is_duplicate(self, x, y, threshold_min=-200, threshold_max=200):
+    def is_duplicate(self, x, y, threshold_min=-100, threshold_max=100):
         """
         Check if coordinates already exist within the threshold range.
         """
@@ -48,7 +48,7 @@ class FaceTrackerDataProcessor(QThread):
                 return index
         return None
 
-    def cleanup_old_data(self, timeout=5):
+    def cleanup_old_data(self, timeout=2):
         """
         Remove data that hasn't been updated for a specific timeout.
         """
@@ -170,6 +170,7 @@ class FaceTrackerDataProcessor(QThread):
         """
         Stop the thread.
         """
+        self.coords_with_index = {}
         self.running = False
         self.quit()
         self.wait()
