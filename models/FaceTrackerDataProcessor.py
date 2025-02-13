@@ -1,0 +1,183 @@
+import time
+from PySide6.QtCore import QThread, Signal
+import cv2
+from ultralytics import YOLO
+
+class FaceTrackerDataProcessor(QThread):
+    data_updated = Signal(object)  # Signal to send results back to main thread
+
+    def __init__(self, moildev, worker):
+        super().__init__()
+        self.moildev = moildev
+        self.coords_with_index = {}
+        self.last_check_time = time.time()
+        self.limit = None
+        self.frame = None
+        self.running = False  # Initially, set the thread to not running
+        self.model = YOLO("models/util/yolo-custom.pt")
+        self.worker = worker  # Store the worker (VirtualCameraWorker) instance
+
+    def receive_frame_from_virtualcam(self, value):
+        """Slot to receive data from VirtualCameraWorker thread"""
+        self.frame = value  # Save the frame from VirtualCameraWorker
+
+    def receive_limit_anypoint_from_virtualcam(self, value):
+        """Slot to receive limit value from VirtualCameraWorker thread"""
+        self.limit = value  # Save the limit from VirtualCameraWorker
+
+    def start_processing(self):
+        """Start processing the data"""
+        if not self.running:
+            self.running = True
+            self.start()  # Start the QThread
+            print("thread start face")
+
+    def stop_processing(self):
+        """Stop processing and terminate the thread"""
+        self.running = False
+        self.quit()  # Quit the QThread
+        self.wait()  # Wait for the thread to finish
+
+    def is_duplicate(self, x, y, threshold_min=-200, threshold_max=200):
+        """
+        Check if coordinates already exist within the threshold range.
+        """
+        for index, (prev_x, prev_y, _) in self.coords_with_index.items():
+            if (threshold_min <= (x - prev_x) <= threshold_max) and (threshold_min <= (y - prev_y) <= threshold_max):
+                print(f"(x - prev_x) = {(x - prev_x)} | (y - prev_y) = {(y - prev_y)}")
+                return index
+        return None
+
+    def cleanup_old_data(self, timeout=5):
+        """
+        Remove data that hasn't been updated for a specific timeout.
+        """
+        current_time = time.time()
+        keys_to_remove = []
+
+        for index, (_, _, timestamp) in self.coords_with_index.items():
+            if current_time - timestamp > timeout:
+                keys_to_remove.append(index)
+
+        # Remove old data
+        for key in keys_to_remove:
+            del self.coords_with_index[key]
+
+        updated_coords = {}
+        for new_index, (old_index, (x, y, timestamp)) in enumerate(self.coords_with_index.items(), start=1):
+            updated_coords[new_index] = (x, y, timestamp)
+
+        self.coords_with_index = updated_coords
+
+        # Limit number of coordinates based on self.limit
+        print(f"Limit={self.limit}")
+        if len(self.coords_with_index) > self.limit:
+            excess_keys = sorted(self.coords_with_index.keys())[:len(self.coords_with_index) - self.limit]
+            for key in excess_keys:
+                del self.coords_with_index[key]
+
+        # Re-sort after limiting
+        updated_coords = {}
+        for new_index, (old_index, (x, y, timestamp)) in enumerate(self.coords_with_index.items(), start=1):
+            updated_coords[new_index] = (x, y, timestamp)
+
+        self.coords_with_index = updated_coords
+
+    def process_data(self, frame, original_width, original_height):
+        """
+        Process data in the background.
+        """
+        resized_width, resized_height = 640, 640
+        resized_frame = cv2.resize(frame, (resized_width, resized_height))
+
+        # Calculate scaling factor
+        scale_x = original_width / resized_width
+        scale_y = original_height / resized_height
+
+        # Detect objects using YOLO
+        results = self.model(resized_frame, conf=0.4, max_det=self.limit)
+
+        processed_data = []
+        for result in results[0].boxes:
+            x1, y1, x2, y2 = map(int, result.xyxy[0])
+            # Convert to original coordinates
+            x1_original = int(x1 * scale_x)
+            y1_original = int(y1 * scale_y)
+            x2_original = int(x2 * scale_x)
+            y2_original = int(y2 * scale_y)
+
+            midpoint_x = (x1_original + x2_original) // 2
+            midpoint_y = (y1_original + y2_original) // 2
+            box_width = x2_original - x1_original
+            box_height = y2_original - y1_original
+
+            processed_data.append({
+                'midpoint_x': midpoint_x,
+                'midpoint_y': midpoint_y,
+                'box_width': box_width,
+                'box_height': box_height,
+            })
+
+        return processed_data
+
+    def update_coordinates(self, processed_data):
+        """
+        Update coordinates after background processing.
+        """
+        current_time = time.time()
+        for data in processed_data:
+            midpoint_x = data['midpoint_x']
+            midpoint_y = data['midpoint_y']
+            box_width = data['box_width']
+            box_height = data['box_height']
+
+            # Check if coordinates are duplicates
+            duplicate_index = self.is_duplicate(midpoint_x, midpoint_y)
+            if duplicate_index is None:
+                new_index = len(self.coords_with_index) + 1
+                self.coords_with_index[new_index] = (midpoint_x, midpoint_y, current_time)
+                alpha, beta = self.moildev.get_alpha_beta(midpoint_x, midpoint_y)
+                zoom = self.calculate_zoom(box_width, box_height)
+                self.worker.update_json_and_generate_map(new_index, alpha, beta, zoom)
+                print(f"New Coordinates: Index={new_index}, ({midpoint_x}, {midpoint_y}) -> Alpha: {alpha}, Beta: {beta}, Zoom: {zoom}")
+            else:
+                x, y, _ = self.coords_with_index[duplicate_index]
+                self.coords_with_index[duplicate_index] = (x, y, current_time)
+                print(f"Duplicate Coordinates Found at Index={duplicate_index} -> Timestamp Updated.")
+
+        self.cleanup_old_data()
+
+    def calculate_zoom(self, box_width, box_height, min_zoom=6, max_zoom=15):
+        """
+        Calculate zoom value based on bounding box size.
+        """
+        box_area = box_width * box_height
+        max_area = 10000  # Maximum area (large box)
+        min_area = 2000   # Minimum area (small box)
+
+        # Calculate zoom scale (larger box, smaller zoom)
+        zoom = min_zoom + ((box_area - min_area) / (max_area - min_area)) * (max_zoom - min_zoom)
+        return max(min_zoom, min(max_zoom, zoom))
+
+    def run(self):
+        """
+        Loop to process data in the background.
+        """
+        while self.running:
+            self.process_frame(self.frame)
+
+    def stop(self):
+        """
+        Stop the thread.
+        """
+        self.running = False
+        self.quit()
+        self.wait()
+
+    def process_frame(self, frame):
+        """
+        Call from the main thread to process a frame.
+        """
+        original_height, original_width = frame.shape[:2]
+        processed_data = self.process_data(frame, original_width, original_height)
+        self.update_coordinates(processed_data)

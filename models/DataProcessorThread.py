@@ -8,17 +8,18 @@ from ultralytics import YOLO
 class DataProcessorThread(QThread):
     data_updated = Signal(object)  # Signal untuk mengirim hasil data kembali ke thread utama
 
-    def __init__(self, model_path, moildev):
+    def __init__(self, model_path, moildev, face_tracker):
         super().__init__()
         self.model = YOLO(model_path)
         self.moildev = moildev
+        self.face_tracker = face_tracker  # Store reference to FaceTracker instance
         self.running = True
 
     def process_data(self, frame, original_width, original_height):
         """
         Proses data di latar belakang.
         """
-        resized_width, resized_height = 640, 360
+        resized_width, resized_height = 640, 640
         resized_frame = cv2.resize(frame, (resized_width, resized_height))
 
         # Hitung scaling factor
@@ -26,7 +27,7 @@ class DataProcessorThread(QThread):
         scale_y = original_height / resized_height
 
         # Deteksi wajah menggunakan YOLO
-        results = self.model(resized_frame, conf=0.4)
+        results = self.model(resized_frame, conf=0.7, max_det=self.face_tracker.limit)
 
         processed_data = []
         for result in results[0].boxes:
@@ -42,34 +43,15 @@ class DataProcessorThread(QThread):
             box_width = x2_original - x1_original
             box_height = y2_original - y1_original
 
-            alpha, beta = self.moildev.get_alpha_beta(midpoint_x, midpoint_y)
-            zoom = self.calculate_zoom(box_width, box_height)
-
             processed_data.append({
                 'midpoint_x': midpoint_x,
                 'midpoint_y': midpoint_y,
-                'alpha': alpha,
-                'beta': beta,
-                'zoom': zoom
+                'box_width': box_width,
+                'box_height': box_height,
             })
 
         return processed_data
 
-    def calculate_zoom(self, box_width, box_height, min_zoom=6, max_zoom=15):
-        """
-        Menghitung nilai zoom berdasarkan ukuran bounding box.
-        """
-        box_area = box_width * box_height
-
-        # Area threshold untuk ukuran box
-        max_area = 10000  # Area maksimum (ukuran box besar)
-        min_area = 2000  # Area minimum (ukuran box kecil)
-
-        # Perhitungan skala (semakin besar box, semakin kecil zoom)
-        zoom = min_zoom + ((box_area - min_area) / (max_area - min_area)) * (max_zoom - min_zoom)
-
-        # Pastikan nilai zoom berada dalam rentang yang valid
-        return max(min_zoom, min(max_zoom, zoom))
 
     def run(self):
         """
