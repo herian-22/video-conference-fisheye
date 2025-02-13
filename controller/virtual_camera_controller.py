@@ -2,7 +2,7 @@ import os
 import time
 import json
 import numpy as np
-from PySide6.QtCore import QThread, Signal
+from PySide6.QtCore import QThread, Signal, QTimer
 import cv2
 import pyvirtualcam
 from PySide6.QtGui import QPixmap, QImage
@@ -62,6 +62,7 @@ class VirtualCameraWorker(QThread):
 
         self.last_detection_time = {}
 
+        self.set_identify_show = False  # Flag to control text visibility
     def run(self):
         try:
             # UNCOMMENT THIS IF USING IMAGE
@@ -156,6 +157,12 @@ class VirtualCameraWorker(QThread):
         self.view_parameters_dirty = True  # Mark parameters for refresh
         print(f"Panorama Show set to: {self.set_panorama_show}")
 
+    def change_identify_show(self, value):
+        """Update the view Identify dynamically and mark parameters for refresh."""
+        self.set_identify_show = value
+        self.view_parameters_dirty = True  # Mark parameters for refresh
+        print(f"Identify Show set to: {self.set_identify_show}")
+
     def change_limit_anypoint_show(self, value):
         """Update the view Panorama dynamically and mark parameters for refresh."""
         self.limit_anypoint_show = value
@@ -165,6 +172,10 @@ class VirtualCameraWorker(QThread):
     def get_panorama_show_value(self):
         """Update the view Panorama dynamically and mark parameters for refresh."""
         return self.set_panorama_show
+    
+    def get_identify_show_value(self):
+        """Update the view Panorama dynamically and mark parameters for refresh."""
+        return self.set_identify_show
 
     def resize_maps(self, map_x, map_y, is_panorama=False):
         """Resize the remap maps to the desired output dimensions."""
@@ -563,6 +574,20 @@ class VirtualCameraWorker(QThread):
                             in anypoint_maps[:self.limit_anypoint_show]
                         ]
 
+                        # Add text to each remapped view
+                        for idx, view in enumerate(remapped_views):
+                            label = f"View {idx + 1}"  # Example label, you can customize the text
+                            if self.set_identify_show == True:
+                                # Get the size of the text box to adjust positioning
+                                (text_width, text_height), baseline = cv2.getTextSize(label, cv2.FONT_HERSHEY_SIMPLEX, 1, 2)
+
+                                # Calculate the position for centering the text
+                                x_position = (view.shape[1] - text_width) // 2  # Center horizontally
+                                y_position = (view.shape[0] + text_height) // 2  # Center vertically
+
+                                # Add label to the center of the view
+                                cv2.putText(view, label, (x_position, y_position), cv2.FONT_HERSHEY_SIMPLEX, 1, (255, 0, 0), 2)
+
                         # Generate grid layout for anypoint views
                         anypoint_height = int(self.canvas_height * 0.65)
                         self.generate_grid_layout(canvas, remapped_views, self.canvas_width, anypoint_height,
@@ -574,6 +599,21 @@ class VirtualCameraWorker(QThread):
                             cv2.remap(frame, map_x, map_y, interpolation=cv2.INTER_CUBIC) for map_x, map_y
                             in anypoint_maps[:self.limit_anypoint_show]
                         ]
+
+                        # Add text to each remapped view
+                        for idx, view in enumerate(remapped_views):
+                            label = f"View {idx + 1}"  # Example label, you can customize the text
+                            if self.set_identify_show == True:
+                                # Get the size of the text box to adjust positioning
+                                (text_width, text_height), baseline = cv2.getTextSize(label, cv2.FONT_HERSHEY_SIMPLEX, 1, 2)
+
+                                # Calculate the position for centering the text
+                                x_position = (view.shape[1] - text_width) // 2  # Center horizontally
+                                y_position = (view.shape[0] + text_height) // 2  # Center vertically
+
+                                # Add label to the center of the view
+                                cv2.putText(view, label, (x_position, y_position), cv2.FONT_HERSHEY_SIMPLEX, 1, (255, 0, 0), 2)
+                        
                         self.generate_grid_layout(canvas, remapped_views, self.canvas_width, self.canvas_height)
 
                 processed_frame = cv2.resize(canvas, (self.canvas_width, self.canvas_height),
