@@ -7,7 +7,8 @@ import cv2
 import pyvirtualcam
 from PySide6.QtGui import QPixmap, QImage
 from pyvirtualcam import PixelFormat
-# from ultralytics import YOLO
+
+from models.FaceTrackerDataProcessor import FaceTrackerDataProcessor
 from models.util.moildev import Moildev
 import mediapipe as mp
 
@@ -17,6 +18,7 @@ class VirtualCameraWorker(QThread):
     error_signal = Signal(str)  # Signal to handle errors
     frame_original = Signal(object)
     maps_anypoint = Signal(object)
+    limit_anypoint = Signal(object)
     update_alpha_beta_signal = Signal(float, float, float) # Sinyal untuk memperbarui nilai alpha dan beta di UI
     moildev = Moildev.Moildev("models/camera_parameters.json")
     
@@ -62,6 +64,10 @@ class VirtualCameraWorker(QThread):
 
         self.last_detection_time = {}
 
+        self.face_tracker = FaceTrackerDataProcessor(moildev=self.moildev, worker=self)
+        self.status_face_tracker = False  # Default to AI Tracking OFF
+        self.face_tracker.start_processing()  # Start the processing when initialized
+        self.face_tracker.stop_processing()  # Ensure it's stopped initially
     def run(self):
         try:
             # UNCOMMENT THIS IF USING IMAGE
@@ -107,6 +113,9 @@ class VirtualCameraWorker(QThread):
                         break
                     self.frame_original.emit(frame)
                     self.maps_anypoint.emit(self.maps)
+                    self.limit_anypoint.emit(self.limit_anypoint_show)
+                    self.face_tracker.receive_frame_from_virtualcam(frame)
+                    self.face_tracker.receive_limit_anypoint_from_virtualcam(self.limit_anypoint_show)
                     processed_frame = self.process_frame(frame)
                     self.put_icon_by_view(processed_frame)
                     cam.send(processed_frame)
@@ -135,6 +144,17 @@ class VirtualCameraWorker(QThread):
             self.capture.release()
         self.quit()
         self.wait()
+
+    def switch_status_face_tracker(self, status):
+        self.status_face_tracker = status
+        if self.status_face_tracker:
+            self.face_tracker.start_processing()
+        else:
+            self.face_tracker.stop_processing()
+
+    def get_status_face_tracker(self):
+        """Update the view Panorama dynamically and mark parameters for refresh."""
+        return self.status_face_tracker
 
     def refresh_view_parameters(self):
         """Refresh mapping and dimensions based on the current view mode."""
@@ -522,7 +542,6 @@ class VirtualCameraWorker(QThread):
                 processed_frame = canvas  # Use canvas as the final processed frame
                 return processed_frame
             elif self.view_mode == "discussion_mode":
-
                 canvas = np.zeros((self.canvas_height, self.canvas_width, 3), dtype=np.uint8)
 
                 # Split data maps by type
