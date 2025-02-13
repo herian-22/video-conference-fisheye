@@ -2,7 +2,7 @@ import os
 import time
 import json
 import numpy as np
-from PySide6.QtCore import QThread, Signal
+from PySide6.QtCore import QThread, Signal, QTimer
 import cv2
 import pyvirtualcam
 from PySide6.QtGui import QPixmap, QImage
@@ -64,10 +64,13 @@ class VirtualCameraWorker(QThread):
 
         self.last_detection_time = {}
 
+        self.set_identify_show = False  # Flag to control text visibility
+
         self.face_tracker = FaceTrackerDataProcessor(moildev=self.moildev, worker=self)
         self.status_face_tracker = False  # Default to AI Tracking OFF
         self.face_tracker.start_processing()  # Start the processing when initialized
         self.face_tracker.stop_processing()  # Ensure it's stopped initially
+
     def run(self):
         try:
             # UNCOMMENT THIS IF USING IMAGE
@@ -176,6 +179,12 @@ class VirtualCameraWorker(QThread):
         self.view_parameters_dirty = True  # Mark parameters for refresh
         print(f"Panorama Show set to: {self.set_panorama_show}")
 
+    def change_identify_show(self, value):
+        """Update the view Identify dynamically and mark parameters for refresh."""
+        self.set_identify_show = value
+        self.view_parameters_dirty = True  # Mark parameters for refresh
+        print(f"Identify Show set to: {self.set_identify_show}")
+
     def change_limit_anypoint_show(self, value):
         """Update the view Panorama dynamically and mark parameters for refresh."""
         self.limit_anypoint_show = value
@@ -185,6 +194,10 @@ class VirtualCameraWorker(QThread):
     def get_panorama_show_value(self):
         """Update the view Panorama dynamically and mark parameters for refresh."""
         return self.set_panorama_show
+    
+    def get_identify_show_value(self):
+        """Update the view Panorama dynamically and mark parameters for refresh."""
+        return self.set_identify_show
 
     def resize_maps(self, map_x, map_y, is_panorama=False):
         """Resize the remap maps to the desired output dimensions."""
@@ -582,6 +595,59 @@ class VirtualCameraWorker(QThread):
                             in anypoint_maps[:self.limit_anypoint_show]
                         ]
 
+                        # Add text to each remapped view
+                        for idx, view in enumerate(remapped_views):
+                            label = f"V I E W   {idx + 1}"  # Example label, you can customize the text
+                            if self.set_identify_show == True:
+                                # Define text properties
+                                font = cv2.FONT_HERSHEY_SIMPLEX
+                                font_scale = 0.6  # Approximate to 16px
+                                font_thickness = 2
+                                text_color = (255, 255, 255)  # White
+                                card_color = (181, 191, 0)  # #00BFA5 in BGR
+                                border_radius = 10  # Border radius 10px
+
+                                # Get text size
+                                (text_width, text_height), baseline = cv2.getTextSize(label, font, font_scale, font_thickness)
+
+                                # Define card size with padding
+                                padding = 10
+                                card_width = text_width + 2 * padding
+                                card_height = text_height + 2 * padding
+
+                                # Calculate center positions
+                                x_center = view.shape[1] // 2
+                                y_center = view.shape[0] // 2
+
+                                # Top-left and bottom-right corners of the card
+                                top_left = (x_center - card_width // 2, y_center - card_height // 2)
+                                bottom_right = (x_center + card_width // 2, y_center + card_height // 2)
+
+                                # Draw rounded rectangle (custom function)
+                                def draw_rounded_rectangle(img, top_left, bottom_right, radius, color, thickness):
+                                    x1, y1 = top_left
+                                    x2, y2 = bottom_right
+
+                                    # Draw four circles at corners
+                                    cv2.circle(img, (x1 + radius, y1 + radius), radius, color, -1)
+                                    cv2.circle(img, (x2 - radius, y1 + radius), radius, color, -1)
+                                    cv2.circle(img, (x1 + radius, y2 - radius), radius, color, -1)
+                                    cv2.circle(img, (x2 - radius, y2 - radius), radius, color, -1)
+
+                                    # Draw four rectangles to fill the edges
+                                    cv2.rectangle(img, (x1 + radius, y1), (x2 - radius, y2), color, -1)
+                                    cv2.rectangle(img, (x1, y1 + radius), (x2, y2 - radius), color, -1)
+
+                                # Draw rounded card background
+                                draw_rounded_rectangle(view, top_left, bottom_right, border_radius, card_color, -1)
+
+                                # Calculate text position inside the card
+                                text_x = x_center - text_width // 2
+                                text_y = y_center + text_height // 2
+
+                                # Draw text on card
+                                cv2.putText(view, label, (text_x, text_y), font, font_scale, text_color, font_thickness)
+
                         # Generate grid layout for anypoint views
                         anypoint_height = int(self.canvas_height * 0.65)
                         self.generate_grid_layout(canvas, remapped_views, self.canvas_width, anypoint_height,
@@ -593,6 +659,59 @@ class VirtualCameraWorker(QThread):
                             cv2.remap(frame, map_x, map_y, interpolation=cv2.INTER_CUBIC) for map_x, map_y
                             in anypoint_maps[:self.limit_anypoint_show]
                         ]
+
+                        # Add text to each remapped view
+                        for idx, view in enumerate(remapped_views):
+                            label = f"V I E W   {idx + 1}"  # Example label, you can customize the text
+                            if self.set_identify_show == True:
+                                # Define text properties
+                                font = cv2.FONT_HERSHEY_SIMPLEX
+                                font_scale = 0.6  # Approximate to 16px
+                                font_thickness = 2
+                                text_color = (255, 255, 255)  # White
+                                card_color = (181, 191, 0)  # #00BFA5 in BGR
+                                border_radius = 10  # Border radius 10px
+
+                                # Get text size
+                                (text_width, text_height), baseline = cv2.getTextSize(label, font, font_scale, font_thickness)
+
+                                # Define card size with padding
+                                padding = 10
+                                card_width = text_width + 2 * padding
+                                card_height = text_height + 2 * padding
+
+                                # Calculate center positions
+                                x_center = view.shape[1] // 2
+                                y_center = view.shape[0] // 2
+
+                                # Top-left and bottom-right corners of the card
+                                top_left = (x_center - card_width // 2, y_center - card_height // 2)
+                                bottom_right = (x_center + card_width // 2, y_center + card_height // 2)
+
+                                # Draw rounded rectangle (custom function)
+                                def draw_rounded_rectangle(img, top_left, bottom_right, radius, color, thickness):
+                                    x1, y1 = top_left
+                                    x2, y2 = bottom_right
+
+                                    # Draw four circles at corners
+                                    cv2.circle(img, (x1 + radius, y1 + radius), radius, color, -1)
+                                    cv2.circle(img, (x2 - radius, y1 + radius), radius, color, -1)
+                                    cv2.circle(img, (x1 + radius, y2 - radius), radius, color, -1)
+                                    cv2.circle(img, (x2 - radius, y2 - radius), radius, color, -1)
+
+                                    # Draw four rectangles to fill the edges
+                                    cv2.rectangle(img, (x1 + radius, y1), (x2 - radius, y2), color, -1)
+                                    cv2.rectangle(img, (x1, y1 + radius), (x2, y2 - radius), color, -1)
+
+                                # Draw rounded card background
+                                draw_rounded_rectangle(view, top_left, bottom_right, border_radius, card_color, -1)
+
+                                # Calculate text position inside the card
+                                text_x = x_center - text_width // 2
+                                text_y = y_center + text_height // 2
+
+                                # Draw text on card
+                                cv2.putText(view, label, (text_x, text_y), font, font_scale, text_color, font_thickness)
                         self.generate_grid_layout(canvas, remapped_views, self.canvas_width, self.canvas_height)
 
                 processed_frame = cv2.resize(canvas, (self.canvas_width, self.canvas_height),
