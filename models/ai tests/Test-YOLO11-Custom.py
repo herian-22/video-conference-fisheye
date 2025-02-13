@@ -2,8 +2,8 @@ import os
 import cv2
 from ultralytics import YOLO
 
-model_path = "../util/yolov11n-face.pt"
-confidence_threshold = 0.7  # Set the confidence threshold
+model_path = "models/util/yolo-sgd-200-epoch.pt"
+confidence_threshold = 0.5  # Set the confidence threshold
 
 # Ensure the model file exists
 if not os.path.exists(model_path):
