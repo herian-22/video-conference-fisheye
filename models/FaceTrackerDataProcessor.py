@@ -95,7 +95,7 @@ class FaceTrackerDataProcessor(QThread):
         scale_y = original_height / resized_height
 
         # Detect objects using YOLO
-        results = self.model(resized_frame, conf=0.4, max_det=self.limit)
+        results = self.model(resized_frame, conf=0.7, max_det=self.limit)
 
         processed_data = []
         for result in results[0].boxes:
