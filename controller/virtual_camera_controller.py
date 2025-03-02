@@ -49,6 +49,7 @@ class VirtualCameraWorker(QThread):
         self.limit_anypoint_show = 2
         # View configurations
         self.views_config = None
+        self.placement_camera = None
         self.generate_maps()
 
         self.current_offset = 0
@@ -81,18 +82,18 @@ class VirtualCameraWorker(QThread):
             #     return
 
             # UNCOMMENT THIS IF USING VIDEO
-            # video_path = "assets/syue_7.avi"
-            # cap = cv2.VideoCapture(video_path)
-            # if not cap.isOpened():
-            #     self.error_signal.emit(f"Error: Unable to open video device '{video_path}'.")
-            #     return
-
-            # UNCOMMENT THIS IF USING CAMERA
-            video_path = int(self.device)
-            cap = cv2.VideoCapture(video_path, cv2.CAP_DSHOW)
+            video_path = "assets/syue_7.avi"
+            cap = cv2.VideoCapture(video_path)
             if not cap.isOpened():
                 self.error_signal.emit(f"Error: Unable to open video device '{video_path}'.")
                 return
+
+            # UNCOMMENT THIS IF USING CAMERA
+            # video_path = int(self.device)
+            # cap = cv2.VideoCapture(video_path, cv2.CAP_DSHOW)
+            # if not cap.isOpened():
+            #     self.error_signal.emit(f"Error: Unable to open video device '{video_path}'.")
+            #     return
 
             # UNCOMMENT THIS IF YOU'RE USING VIDEO OR CAMERA
             imageWidth, imageHeight = self.moildev.image_width, self.moildev.image_height
@@ -155,6 +156,30 @@ class VirtualCameraWorker(QThread):
         else:
             self.face_tracker.stop_processing()
 
+    def switch_status_placement_camera(self, status):
+        cache_path = "cache/views_config.json"
+
+        # Baca file JSON
+        try:
+            with open(cache_path, "r") as file:
+                data = json.load(file)  # Load data JSON
+        except FileNotFoundError:
+            print("File cache tidak ditemukan!")
+            return
+        except json.JSONDecodeError:
+            print("File cache memiliki format JSON yang tidak valid!")
+            return
+
+        # Ubah nilai placement_camera
+        data["placement_camera"] = status
+
+        # Simpan kembali file JSON yang sudah diperbarui
+        with open(cache_path, "w") as file:
+            json.dump(data, file, indent=4)
+
+        self.placement_camera = status
+        self.generate_maps()
+
     def get_status_face_tracker(self):
         """Update the view Panorama dynamically and mark parameters for refresh."""
         return self.status_face_tracker
@@ -205,8 +230,9 @@ class VirtualCameraWorker(QThread):
         map_x = cv2.resize(map_x, (width, height), interpolation=cv2.INTER_LINEAR).astype(np.float32)
         map_y = cv2.resize(map_y, (width, height), interpolation=cv2.INTER_LINEAR)
         if not is_panorama:  # Rotate maps for anypoint views
-            map_x = cv2.rotate(map_x, cv2.ROTATE_180)
-            map_y = cv2.rotate(map_y, cv2.ROTATE_180)
+            if self.placement_camera == "UP":
+                map_x = cv2.rotate(map_x, cv2.ROTATE_180)
+                map_y = cv2.rotate(map_y, cv2.ROTATE_180)
         return map_x, map_y
 
     def generate_maps(self):
@@ -302,6 +328,7 @@ class VirtualCameraWorker(QThread):
             }
             for view in config_data["views_config"]
         ]
+        self.placement_camera = config_data["placement_camera"]
 
     def generate_specific_map(self, index):
         """Generate ulang maps hanya untuk indeks tertentu."""
