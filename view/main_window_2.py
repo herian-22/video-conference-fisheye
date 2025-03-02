@@ -324,6 +324,34 @@ class Ui_MainWindow2(QMainWindow):
         # Tambahkan row_layout ke device_list_layout
         device_list_layout.addLayout(row_layout)
 
+        # Layout baru untuk Placement Camera
+        placement_layout = QHBoxLayout()
+
+        # Label Placement Camera
+        placement_label = QLabel("Placement Camera")
+        placement_label.setStyleSheet("font-size: 18px;")
+        placement_layout.addWidget(placement_label)
+
+        # Tombol UP
+        self.button_up = QPushButton("UP")
+        self.button_up.setCheckable(True)
+        self.button_up.clicked.connect(lambda: self.toggle_buttons_placement("UP"))
+
+        # Tombol DOWN
+        self.button_down = QPushButton("DOWN")
+        self.button_down.setCheckable(True)
+        self.button_down.clicked.connect(lambda: self.toggle_buttons_placement("DOWN"))
+
+        # Tambahkan tombol ke layout
+        placement_layout.addWidget(self.button_up)
+        placement_layout.addWidget(self.button_down)
+
+        # Set gaya awal tombol
+        self.default_toggle_buttons_placement()
+
+        # Tambahkan Placement_layout ke device_list_layout
+        device_list_layout.addLayout(placement_layout)
+
         # Tambahkan QScrollArea
         scroll_area = QScrollArea()
         # scroll_area.setWidgetResizable(True)
@@ -484,6 +512,50 @@ class Ui_MainWindow2(QMainWindow):
         # bottom_bar_layout.addWidget(lock_and_zoom_button)
 
         main_layout.addWidget(self.bottom_bar)
+
+    def toggle_buttons_placement(self, selected):
+        if selected == "UP":
+            self.button_up.setEnabled(False)
+            self.button_up.setStyleSheet(
+                "background-color: #00BFA5; color: white; font-size: 16px; padding: 8px; border-radius: 8px; font-weight: 600;")
+            self.button_down.setEnabled(True)
+            self.button_down.setStyleSheet(
+                "background-color: #6b6b6b; color: black; font-size: 16px; padding: 8px; border-radius: 8px; font-weight: 600;")
+        else:
+            self.button_up.setEnabled(True)
+            self.button_up.setStyleSheet(
+                "background-color: #6b6b6b; color: black; font-size: 16px; padding: 8px; border-radius: 8px; font-weight: 600;")
+            self.button_down.setEnabled(False)
+            self.button_down.setStyleSheet(
+                "background-color: #00BFA5; color: white; font-size: 16px; padding: 8px; border-radius: 8px; font-weight: 600;")
+
+        if not hasattr(self, 'worker') or not self.worker.isRunning():
+            print("Worker is not running. Start the worker before changing the mode.")
+            return
+        self.worker.switch_status_placement_camera(selected)
+
+    def default_toggle_buttons_placement(self):
+        cache_path = "cache/views_config.json"
+        # Baca file JSON
+        try:
+            with open(cache_path, "r") as file:
+                data = json.load(file)  # Load data JSON
+        except FileNotFoundError:
+            print("❌ File cache tidak ditemukan!")
+            return None
+        except json.JSONDecodeError:
+            print("❌ File cache memiliki format JSON yang tidak valid!")
+            return None
+
+        # Ambil nilai placement_camera jika tersedia
+        placement_camera = data.get("placement_camera")
+
+        if placement_camera is None:
+            print("⚠️ Tidak ada nilai 'placement_camera' dalam file cache!")
+            return None
+
+        # Panggil fungsi toggle_buttons_placement dengan nilai yang ditemukan
+        self.toggle_buttons_placement(placement_camera)
 
     def set_status_ai_tracking(self):
         """Set the view mode dynamically."""
