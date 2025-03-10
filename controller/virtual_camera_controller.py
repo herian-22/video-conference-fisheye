@@ -20,7 +20,7 @@ class VirtualCameraWorker(QThread):
     maps_anypoint = Signal(object)
     limit_anypoint = Signal(object)
     update_alpha_beta_signal = Signal(float, float, float) # Sinyal untuk memperbarui nilai alpha dan beta di UI
-    moildev = Moildev.Moildev("models/camera_parameters.json")
+    moildev = Moildev.Moildev("models/camera_parameters.json", "twarm_usb210_c")
     
     def __init__(self, device, view, parent=None):
         super().__init__(parent)
@@ -82,18 +82,18 @@ class VirtualCameraWorker(QThread):
             #     return
 
             # UNCOMMENT THIS IF USING VIDEO
-            video_path = "assets/syue_7.avi"
-            cap = cv2.VideoCapture(video_path)
-            if not cap.isOpened():
-                self.error_signal.emit(f"Error: Unable to open video device '{video_path}'.")
-                return
-
-            # UNCOMMENT THIS IF USING CAMERA
-            # video_path = int(self.device)
-            # cap = cv2.VideoCapture(video_path, cv2.CAP_DSHOW)
+            # video_path = "assets/syue_7.avi"
+            # cap = cv2.VideoCapture(video_path)
             # if not cap.isOpened():
             #     self.error_signal.emit(f"Error: Unable to open video device '{video_path}'.")
             #     return
+
+            # UNCOMMENT THIS IF USING CAMERA
+            video_path = int(self.device)
+            cap = cv2.VideoCapture(video_path, cv2.CAP_DSHOW)
+            if not cap.isOpened():
+                self.error_signal.emit(f"Error: Unable to open video device '{video_path}'.")
+                return
 
             # UNCOMMENT THIS IF YOU'RE USING VIDEO OR CAMERA
             imageWidth, imageHeight = self.moildev.image_width, self.moildev.image_height
