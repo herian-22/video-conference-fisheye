@@ -16,6 +16,7 @@ from PySide6.QtGui import QDrag, QPixmap
 from PySide6.QtCore import QMimeData, Signal
 from PySide6.QtWidgets import QFrame, QVBoxLayout, QLabel, QPushButton, QHBoxLayout, QWidget
 from view.dialog_camera_settings import CameraSettingsForm 
+from view.dialog_panorama_config import PanoramaConfiguration
 
 
 
@@ -352,6 +353,12 @@ class Ui_MainWindow2(QMainWindow):
         # Tambahkan Placement_layout ke device_list_layout
         device_list_layout.addLayout(placement_layout)
 
+        # Button Panorama Configuration
+        self.panorama_button = QPushButton("Panorama Configuration")
+        self.panorama_button.clicked.connect(self.show_panorama_config)
+        device_list_layout.addWidget(self.panorama_button)  
+
+
         # Tambahkan QScrollArea
         scroll_area = QScrollArea()
         # scroll_area.setWidgetResizable(True)
@@ -556,6 +563,24 @@ class Ui_MainWindow2(QMainWindow):
 
         # Panggil fungsi toggle_buttons_placement dengan nilai yang ditemukan
         self.toggle_buttons_placement(placement_camera)
+
+    def show_panorama_config(self):
+        """Show the panorama configuration dialog"""
+        dialog = PanoramaConfiguration(self)
+        if dialog.exec():
+            values = dialog.get_values()
+            print("Panorama configuration values:", values)
+            # Di sini Anda bisa menambahkan logika untuk memproses nilai-nilai yang diinput
+            if hasattr(self, 'worker') and self.worker.isRunning():
+                # Contoh: mengirim nilai ke worker
+                self.worker.update_panorama_config(
+                    alpha=values['alpha'],
+                    beta=values['beta'],
+                    top=values['top'],
+                    bottom=values['btm'],
+                    left=values['left'],
+                    right=values['right']
+                )
 
     def set_status_ai_tracking(self):
         """Set the view mode dynamically."""
