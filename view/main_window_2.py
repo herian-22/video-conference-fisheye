@@ -292,69 +292,58 @@ class Ui_MainWindow2(QMainWindow):
         device_list_layout = QVBoxLayout(self.page_device_list)
         device_list_layout.setContentsMargins(10, 10, 10, 10)
 
-        # Layout untuk label dan tombol di baris yang sama
-        row_layout = QHBoxLayout()
+        sidebar_layout = QVBoxLayout()
+        sidebar_layout.setSpacing(15)
 
-        # Label untuk Camera List
-        device_label = QLabel("View List")
-        device_label.setStyleSheet("font-size: 18px;")
-        row_layout.addWidget(device_label)
+        # Section 1: Feature label
+        feature_label = QLabel("Feature")
+        feature_label.setStyleSheet("font-size: 18px; font-weight: bold;")
+        sidebar_layout.addWidget(feature_label)
 
-        # Tombol Identify Camera
-        self.identify_button = QPushButton("Identify Camera")
-        self.identify_button.setStyleSheet("""
+        # Section 2: Identify Camera (Toggle ON/OFF)
+        self.identify_camera_button = QPushButton("Identify Camera (OFF)")
+        self.identify_camera_button.setStyleSheet("""
             QPushButton {
                 background-color: #00BFA5; 
                 color: white; 
                 font-size: 16px; 
                 padding: 8px; 
                 border-radius: 8px;
-                font-weight : 600;
+                font-weight: 600;
             }
             QPushButton:hover {
-                background-color: #008E76;  /* Warna ketika hover */
-                color: white; /* Warna teks saat hover (opsional) */
+                background-color: #008E76;
             }
             QPushButton:pressed {
-                background-color: #00735C; /* Warna ketika tombol ditekan */
+                background-color: #00735C;
             }
         """)
-        row_layout.addWidget(self.identify_button)
-        self.identify_button.clicked.connect(lambda: self.set_identify_show())
+        self.identify_camera_button.clicked.connect(self.toggle_identify_camera)
+        sidebar_layout.addWidget(self.identify_camera_button)
 
-        # Tambahkan row_layout ke device_list_layout
-        device_list_layout.addLayout(row_layout)
+        # Section 3: Camera Upside/Downside (Toggle)
+        self.camera_orientation_button = QPushButton("Camera Upside")
+        self.camera_orientation_button.setStyleSheet("""
+            QPushButton {
+                background-color: #00BFA5; 
+                color: white; 
+                font-size: 16px; 
+                padding: 8px; 
+                border-radius: 8px;
+                font-weight: 600;
+            }
+            QPushButton:hover {
+                background-color: #008E76;
+            }
+            QPushButton:pressed {
+                background-color: #00735C;
+            }
+        """)
+        self.camera_orientation_button.clicked.connect(self.toggle_buttons_placement)
+        sidebar_layout.addWidget(self.camera_orientation_button)
 
-        # Layout baru untuk Placement Camera
-        placement_layout = QHBoxLayout()
-
-        # Label Placement Camera
-        placement_label = QLabel("Placement Camera")
-        placement_label.setStyleSheet("font-size: 18px;")
-        placement_layout.addWidget(placement_label)
-
-        # Tombol UP
-        self.button_up = QPushButton("UP")
-        self.button_up.setCheckable(True)
-        self.button_up.clicked.connect(lambda: self.toggle_buttons_placement("UP"))
-
-        # Tombol DOWN
-        self.button_down = QPushButton("DOWN")
-        self.button_down.setCheckable(True)
-        self.button_down.clicked.connect(lambda: self.toggle_buttons_placement("DOWN"))
-
-        # Tambahkan tombol ke layout
-        placement_layout.addWidget(self.button_up)
-        placement_layout.addWidget(self.button_down)
-
-        # Set gaya awal tombol
-        self.default_toggle_buttons_placement()
-
-        # Tambahkan Placement_layout ke device_list_layout
-        device_list_layout.addLayout(placement_layout)
-
-        # Button Panorama Configuration
-        self.panorama_button = QPushButton("Panorama Configuration")
+        # Section 4: Panorama Config button
+        self.panorama_button = QPushButton("Panorama Config")
         self.panorama_button.setStyleSheet("""
             QPushButton {
                 background-color: #00BFA5; 
@@ -362,18 +351,29 @@ class Ui_MainWindow2(QMainWindow):
                 font-size: 16px; 
                 padding: 8px; 
                 border-radius: 8px;
-                font-weight : 600;
+                font-weight: 600;
             }
             QPushButton:hover {
-                background-color: #008E76;  /* Warna ketika hover */
-                color: white; /* Warna teks saat hover (opsional) */
+                background-color: #008E76;
             }
             QPushButton:pressed {
-                background-color: #00735C; /* Warna ketika tombol ditekan */
+                background-color: #00735C;
             }
         """)
         self.panorama_button.clicked.connect(self.show_panorama_config)
-        device_list_layout.addWidget(self.panorama_button)  
+        sidebar_layout.addWidget(self.panorama_button)
+
+        # Section 5: view list label
+        view_list_label = QLabel("View List")
+        view_list_label.setStyleSheet("font-size: 18px; font-weight: bold;")
+        sidebar_layout.addWidget(view_list_label)
+
+        # Tambahkan sidebar layout ke device_list_layout
+        device_list_layout.addLayout(sidebar_layout)
+
+        # Tambahkan Placement_layout ke device_list_layout
+        # device_list_layout.addLayout(placement_layout)
+
 
 
         # Tambahkan QScrollArea
@@ -538,25 +538,41 @@ class Ui_MainWindow2(QMainWindow):
         main_layout.addWidget(self.bottom_bar)
 
     def toggle_buttons_placement(self, selected):
-        if selected == "UP":
-            self.button_up.setEnabled(False)
-            self.button_up.setStyleSheet(
-                "background-color: #00BFA5; color: white; font-size: 16px; padding: 8px; border-radius: 8px; font-weight: 600;")
-            self.button_down.setEnabled(True)
-            self.button_down.setStyleSheet(
-                "background-color: #6b6b6b; color: black; font-size: 16px; padding: 8px; border-radius: 8px; font-weight: 600;")
-        else:
-            self.button_up.setEnabled(True)
-            self.button_up.setStyleSheet(
-                "background-color: #6b6b6b; color: black; font-size: 16px; padding: 8px; border-radius: 8px; font-weight: 600;")
-            self.button_down.setEnabled(False)
-            self.button_down.setStyleSheet(
-                "background-color: #00BFA5; color: white; font-size: 16px; padding: 8px; border-radius: 8px; font-weight: 600;")
-
         if not hasattr(self, 'worker') or not self.worker.isRunning():
             print("Worker is not running. Start the worker before changing the mode.")
             return
-        self.worker.switch_status_placement_camera(selected)
+
+        check = self.worker.get_status_face_tracker()
+        # Perbarui teks tombol sesuai status get_status_face_tracker
+        if check:
+            self.camera_orientation_button.setText("Camera Upside")
+            # self.camera_orientation_button.setStyleSheet(
+            #     "background-color: red; color: white; font-size: 12px; padding: 10px; border-radius: 10px;")
+            self.worker.switch_status_face_tracker(False)
+        else:
+            self.camera_orientation_button.setText("Camera Downside")
+            # self.camera_orientation_button.setStyleSheet(
+            #     "background-color: green; color: white; font-size: 12px; padding: 10px; border-radius: 10px;")
+            self.worker.switch_status_face_tracker(True)
+
+    def toggle_identify_camera(self, state):
+        if not hasattr(self, 'worker') or not self.worker.isRunning():
+            print("Worker is not running. Start the worker before changing the mode.")
+            return
+
+        check = self.worker.get_status_face_tracker()
+        # Perbarui teks tombol sesuai status get_status_face_tracker
+        if check:
+            self.identify_camera_button.setText("Identify Camera (OFF)")
+            # self.identify_camera_button.setStyleSheet(
+            #     "background-color: red; color: white; font-size: 12px; padding: 10px; border-radius: 10px;")
+            self.worker.switch_status_face_tracker(False)
+        else:
+            self.identify_camera_button.setText("Identify Camera (ON)")
+            # self.identify_camera_button.setStyleSheet(
+            #     "background-color: green; color: white; font-size: 12px; padding: 10px; border-radius: 10px;")
+            self.worker.switch_status_face_tracker(True)
+
 
     def default_toggle_buttons_placement(self):
         cache_path = "cache/views_config.json"
