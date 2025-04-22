@@ -2,6 +2,5 @@ PySide6
 opencv-python
 pyvirtualcam
 ultralytics
-firebase_admin
 pygrabber
 mediapipe
