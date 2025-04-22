@@ -318,11 +318,11 @@ class Ui_MainWindow2(QMainWindow):
                 background-color: #00735C;
             }
         """)
-        self.identify_camera_button.clicked.connect(self.toggle_identify_camera)
+        self.identify_camera_button.clicked.connect(lambda: self.toggle_identify_camera())
         sidebar_layout.addWidget(self.identify_camera_button)
 
         # Section 3: Camera Upside/Downside (Toggle)
-        self.camera_orientation_button = QPushButton("Camera Upside")
+        self.camera_orientation_button = QPushButton()
         self.camera_orientation_button.setStyleSheet("""
             QPushButton {
                 background-color: #00BFA5; 
@@ -339,7 +339,8 @@ class Ui_MainWindow2(QMainWindow):
                 background-color: #00735C;
             }
         """)
-        self.camera_orientation_button.clicked.connect(self.toggle_buttons_placement)
+        # Call default_toggle_buttons_placement to set the initial state from cache
+        self.default_toggle_buttons_placement()
         sidebar_layout.addWidget(self.camera_orientation_button)
 
         # Section 4: Panorama Config button
@@ -537,42 +538,22 @@ class Ui_MainWindow2(QMainWindow):
 
         main_layout.addWidget(self.bottom_bar)
 
-    def toggle_buttons_placement(self, selected):
+    def toggle_identify_camera(self):
         if not hasattr(self, 'worker') or not self.worker.isRunning():
             print("Worker is not running. Start the worker before changing the mode.")
             return
 
-        check = self.worker.get_status_face_tracker()
-        # Perbarui teks tombol sesuai status get_status_face_tracker
+        check = self.worker.get_identify_show_value()
         if check:
-            self.camera_orientation_button.setText("Camera Upside")
-            # self.camera_orientation_button.setStyleSheet(
-            #     "background-color: red; color: white; font-size: 12px; padding: 10px; border-radius: 10px;")
-            self.worker.switch_status_face_tracker(False)
-        else:
-            self.camera_orientation_button.setText("Camera Downside")
-            # self.camera_orientation_button.setStyleSheet(
-            #     "background-color: green; color: white; font-size: 12px; padding: 10px; border-radius: 10px;")
-            self.worker.switch_status_face_tracker(True)
-
-    def toggle_identify_camera(self, state):
-        if not hasattr(self, 'worker') or not self.worker.isRunning():
-            print("Worker is not running. Start the worker before changing the mode.")
-            return
-
-        check = self.worker.get_status_face_tracker()
-        # Perbarui teks tombol sesuai status get_status_face_tracker
-        if check:
-            self.identify_camera_button.setText("Identify Camera (OFF)")
-            # self.identify_camera_button.setStyleSheet(
-            #     "background-color: red; color: white; font-size: 12px; padding: 10px; border-radius: 10px;")
-            self.worker.switch_status_face_tracker(False)
-        else:
             self.identify_camera_button.setText("Identify Camera (ON)")
-            # self.identify_camera_button.setStyleSheet(
-            #     "background-color: green; color: white; font-size: 12px; padding: 10px; border-radius: 10px;")
-            self.worker.switch_status_face_tracker(True)
-
+            self.identify_camera_button.setStyleSheet(
+                "background-color: #00BFA5; color: white; font-size: 16px; padding: 8px; border-radius: 8px; font-weight : 600;")
+            self.worker.change_identify_show(False)
+        else:
+            self.identify_camera_button.setText("Identify Camera (OFF)")
+            self.identify_camera_button.setStyleSheet(
+                "background-color: red; color: white; font-size: 16px; padding: 8px; border-radius: 8px; font-weight : 600;")
+            self.worker.change_identify_show(True)
 
     def default_toggle_buttons_placement(self):
         cache_path = "cache/views_config.json"
@@ -596,6 +577,22 @@ class Ui_MainWindow2(QMainWindow):
 
         # Panggil fungsi toggle_buttons_placement dengan nilai yang ditemukan
         self.toggle_buttons_placement(placement_camera)
+
+    def toggle_buttons_placement(self, selected):
+        if selected == "UP":
+            self.camera_orientation_button.setText("Camera Downside")
+            self.camera_orientation_button.clicked.connect(lambda: self.toggle_buttons_placement("DOWN"))
+        elif selected == "DOWN":
+            self.camera_orientation_button.setText("Camera Upside")
+            self.camera_orientation_button.clicked.connect(lambda: self.toggle_buttons_placement("UP"))
+
+        # Connect to the worker action as well
+        if not hasattr(self, 'worker') or not self.worker.isRunning():
+            print("Worker is not running. Start the worker before changing the mode.")
+            return
+
+        # Pass the selected value to the worker
+        self.worker.switch_status_placement_camera(selected)
 
     def show_panorama_config(self):
         """Show the panorama configuration dialog"""
@@ -827,21 +824,3 @@ class Ui_MainWindow2(QMainWindow):
             cv2.polylines(image, np.int32([points3]), False, (0, 255, 0), line)
             cv2.polylines(image, np.int32([points4]), False, (0, 255, 0), line)
             return image
-        
-    def set_identify_show(self):
-        """Set the view mode dynamically."""
-        if not hasattr(self, 'worker') or not self.worker.isRunning():
-            print("Worker is not running. Start the worker before changing the mode.")
-            return
-
-        check = self.worker.get_identify_show_value()
-        if check:
-            self.identify_button.setText("Identify View")
-            self.identify_button.setStyleSheet(
-                "background-color: #00BFA5; color: white; font-size: 16px; padding: 8px; border-radius: 8px; font-weight : 600;")
-            self.worker.change_identify_show(False)
-        else:
-            self.identify_button.setText("Close Identify View")
-            self.identify_button.setStyleSheet(
-                "background-color: red; color: white; font-size: 16px; padding: 8px; border-radius: 8px; font-weight : 600;")
-            self.worker.change_identify_show(True)
