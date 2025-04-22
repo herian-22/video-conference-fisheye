@@ -1,80 +1,106 @@
 from PySide6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QLabel, 
-                              QDoubleSpinBox, QSpinBox, QPushButton, QWidget)
+                              QDoubleSpinBox, QSpinBox, QPushButton, QWidget, QGridLayout)
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QFont, QPixmap 
+from view.dialog_camera_settings import ClickableLabel
 
 class PanoramaConfiguration(QDialog):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setWindowTitle("PANORAMA CONFIGURATION")
-        self.setFixedSize(400, 300)
+        self.setFixedSize(700, 600)
         
         # Main layout
         main_layout = QVBoxLayout(self)
+        main_layout.setContentsMargins(20, 15, 20, 20)  # Add margins around the main layout
+        main_layout.setSpacing(15)  # Increased spacing between elements
         
         # Title label
         title_label = QLabel("PANORAMA CONFIGURATION")
         title_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        title_label.setStyleSheet("font-size: 16px; font-weight: bold; margin-bottom: 20px;")
+        title_label.setStyleSheet("""
+            font-size: 18px; 
+            font-weight: bold; 
+            margin-bottom: 10px;
+            padding-top: 10px;
+        """)
         main_layout.addWidget(title_label)
+        main_layout.addSpacing(5)  # Add extra space after title
 
-        # image label
-        image_label = QLabel()
-        image_pixmap = QPixmap('/mnt/data/b0c492c2-a484-44d6-a40d-31f6ba231374.png')
-        image_label.setPixmap(image_pixmap.scaled(400, 300, Qt.AspectRatioMode.KeepAspectRatio))
+        pixmap = QPixmap("assets/syue_7.png")
+        if pixmap.isNull():
+            print("Error: Image not found or could not be loaded.")
+
+        image_label = ClickableLabel()
+        image_label.setPixmap(pixmap.scaled(400, 400,
+                            Qt.AspectRatioMode.KeepAspectRatio,
+                            Qt.TransformationMode.SmoothTransformation))
         image_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        image_label.setStyleSheet("margin-bottom: 15px;")
         main_layout.addWidget(image_label)
         
-        # Configuration grid layout
-        grid_layout = QHBoxLayout()
-        grid_layout.setSpacing(20)
+        # Alpha Max section
+        alpha_max_layout = QHBoxLayout()
+        alpha_max_layout.setSpacing(10)  # Space between label and spinbox
+        alpha_max_layout.addWidget(QLabel("Alpha Max:"))
+        self.alphamax_spin = QDoubleSpinBox()
+        self.alphamax_spin.setRange(0.0, 360.0)
+        self.alphamax_spin.setSingleStep(0.5)
+        alpha_max_layout.addWidget(self.alphamax_spin)
+        alpha_max_layout.addStretch()
+        main_layout.addLayout(alpha_max_layout)
+        main_layout.addSpacing(10)  # Space before grid
         
-        # Left column
-        left_column = QVBoxLayout()
-        left_column.setSpacing(10)
+        # Configuration grid layout - 3 columns x 2 rows
+        grid_layout = QGridLayout()
+        # grid_layout.setHorizontalSpacing(15)  # Increased horizontal spacing
+        grid_layout.setVerticalSpacing(15)    # Increased vertical spacing
+        grid_layout.setContentsMargins(10, 10, 10, 10)  # Margins inside grid
         
-        left_column.addWidget(QLabel("ALPHA:"))
+        # First row
+        grid_layout.addWidget(QLabel("Alpha:"), 0, 0)
         self.alpha_spin = QDoubleSpinBox()
-        self.alpha_spin.setRange(0.0, 360.0)
+        self.alpha_spin.setRange(0.0, 1000.0)
         self.alpha_spin.setSingleStep(0.5)
-        left_column.addWidget(self.alpha_spin)
+        grid_layout.addWidget(self.alpha_spin, 0, 1)
         
-        left_column.addWidget(QLabel("TOP:"))
-        self.top_spin = QSpinBox()
-        self.top_spin.setRange(0, 1000)
-        left_column.addWidget(self.top_spin)
+        grid_layout.addWidget(QLabel("Crop Top:"), 0, 2)
+        self.crop_top_spin = QDoubleSpinBox()
+        self.crop_top_spin.setRange(0.0, 1000.0)
+        self.crop_top_spin.setSingleStep(0.5)
+        grid_layout.addWidget(self.crop_top_spin, 0, 3)
         
-        left_column.addWidget(QLabel("LEFT:"))
-        self.left_spin = QSpinBox()
-        self.left_spin.setRange(0, 1000)
-        left_column.addWidget(self.left_spin)
+        grid_layout.addWidget(QLabel("Crop Right:"), 0, 4)
+        self.crop_right_spin = QDoubleSpinBox()
+        self.crop_right_spin.setRange(0.0, 1000.0)
+        self.crop_right_spin.setSingleStep(0.5)
+        grid_layout.addWidget(self.crop_right_spin, 0, 5)
         
-        # Right column
-        right_column = QVBoxLayout()
-        right_column.setSpacing(10)
-        
-        right_column.addWidget(QLabel("BETA:"))
+        # Second row
+        grid_layout.addWidget(QLabel("Beta:"), 1, 0)
         self.beta_spin = QDoubleSpinBox()
-        self.beta_spin.setRange(0.0, 360.0)
+        self.beta_spin.setRange(0.0, 1000.0)
         self.beta_spin.setSingleStep(0.5)
-        right_column.addWidget(self.beta_spin)
+        grid_layout.addWidget(self.beta_spin, 1, 1)
         
-        right_column.addWidget(QLabel("BTM:"))
-        self.btm_spin = QSpinBox()
-        self.btm_spin.setRange(0, 1000)
-        right_column.addWidget(self.btm_spin)
+        grid_layout.addWidget(QLabel("Crop Btm:"), 1, 2)
+        self.crop_btm_spin = QDoubleSpinBox()
+        self.crop_btm_spin.setRange(0.0, 1000.0)
+        self.crop_btm_spin.setSingleStep(0.5)
+        grid_layout.addWidget(self.crop_btm_spin, 1, 3)
         
-        right_column.addWidget(QLabel("RIGHT:"))
-        self.right_spin = QSpinBox()
-        self.right_spin.setRange(0, 1000)
-        right_column.addWidget(self.right_spin)
+        grid_layout.addWidget(QLabel("Crop Left:"), 1, 4)
+        self.crop_left_spin = QDoubleSpinBox()
+        self.crop_left_spin.setRange(0.0, 1000.0)
+        self.crop_left_spin.setSingleStep(0.5)
+        grid_layout.addWidget(self.crop_left_spin, 1, 5)
         
-        grid_layout.addLayout(left_column)
-        grid_layout.addLayout(right_column)
         main_layout.addLayout(grid_layout)
+        main_layout.addStretch()  # Push everything up
         
         # Button layout
         button_layout = QHBoxLayout()
+        button_layout.setSpacing(15)  # Space between buttons
         button_layout.addStretch()
         
         # OK button
@@ -96,16 +122,23 @@ class PanoramaConfiguration(QDialog):
                 background-color: white;
                 color: black;
                 border-radius: 4px;
-                padding: 2px;
+                padding: 6px;
+                min-width: 100px; 
+                min-height: 20px;
+                font-size: 12px;
             }
             QPushButton {
                 background-color: #00BFA5;
                 color: white;
                 border-radius: 5px;
-                padding: 5px;
+                padding: 8px;
+                min-width: 80px;
             }
             QPushButton:hover {
                 background-color: #008E76;
+            }
+            QLabel {
+                font-size: 13px;
             }
         """)
 
@@ -117,5 +150,6 @@ class PanoramaConfiguration(QDialog):
             'left': self.left_spin.value(),
             'beta': self.beta_spin.value(),
             'btm': self.btm_spin.value(),
-            'right': self.right_spin.value()
+            'right': self.right_spin.value(),
+            'alphamax': self.alphamax_spin.value()
         }

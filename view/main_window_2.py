@@ -355,6 +355,23 @@ class Ui_MainWindow2(QMainWindow):
 
         # Button Panorama Configuration
         self.panorama_button = QPushButton("Panorama Configuration")
+        self.panorama_button.setStyleSheet("""
+            QPushButton {
+                background-color: #00BFA5; 
+                color: white; 
+                font-size: 16px; 
+                padding: 8px; 
+                border-radius: 8px;
+                font-weight : 600;
+            }
+            QPushButton:hover {
+                background-color: #008E76;  /* Warna ketika hover */
+                color: white; /* Warna teks saat hover (opsional) */
+            }
+            QPushButton:pressed {
+                background-color: #00735C; /* Warna ketika tombol ditekan */
+            }
+        """)
         self.panorama_button.clicked.connect(self.show_panorama_config)
         device_list_layout.addWidget(self.panorama_button)  
 
