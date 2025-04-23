@@ -121,26 +121,42 @@ class DeviceCard(QFrame):
 
 class DeviceListWidget(QWidget):
     """Widget untuk mengelola daftar perangkat."""
-    def __init__(self, parent=None):
+    def __init__(self, parent=None, limit=8):
         super().__init__(parent)
         self.worker = None
         self.setAcceptDrops(True)
+        self.cards = []
+        self.limit = limit
 
         # Layout utama
         self.main_layout = QVBoxLayout(self)
         self.main_layout.setContentsMargins(10, 10, 30, 10)
         self.main_layout.setSpacing(15)
 
-        # Tambahkan beberapa card sebagai contoh
-        self.cards = []
-        for i in range(0, 12):
-            card = DeviceCard(f"VIEW {i+1}", self, worker=self.worker)
-            card.moved_up.connect(self.move_card_up)
-            card.moved_down.connect(self.move_card_down)
-            self.cards.append(card)
-            self.main_layout.addWidget(card)
+        # Initially, create the device cards based on the initial limit
+        self.update_device_list(limit)
 
         self.main_layout.addStretch()  # Tambahkan stretch di akhir
+
+    def update_device_list(self, limit):
+        """Update the number of device cards displayed based on the limit."""
+
+        # First, remove excess cards if the new limit is smaller
+        if limit < len(self.cards):
+            for card in self.cards[limit:]:
+                card.setParent(None)  # Disconnect card from layout
+            self.cards = self.cards[:limit]  # Keep only the cards up to the new limit
+
+        # If the new limit is greater than the current number of cards, add more cards
+        for i in range(len(self.cards), limit):
+            card = DeviceCard(f"VIEW {i + 1}", self, worker=self.worker)
+            card.moved_up.connect(self.move_card_up)
+            card.moved_down.connect(self.move_card_down)
+            self.main_layout.insertWidget(i, card)  # Insert at the correct position
+            self.cards.append(card)  # Keep track of the card
+
+        # The layout structure (stretch) should remain unaffected
+        self.main_layout.addStretch()
 
     def reset_device_list(self):
         """Reset the device list to its original order."""
@@ -743,8 +759,11 @@ class Ui_MainWindow2(QMainWindow):
         
 
     def set_limit_anypoint_view(self):
-        self.worker.change_limit_anypoint_show(int(self.limit_dropdown.currentText()))
+        new_limit = int(self.limit_dropdown.currentText())
+        self.device_list_widget.update_device_list(new_limit)
+        self.worker.change_limit_anypoint_show(new_limit)
         print(f"Limit changed to: {self.limit_dropdown.currentText()}")
+
     def draw_polygon(image, mapX, mapY, is_fov=False):
         """
         Return image with a drawn polygon indicating the remapped area given an anypoint map pair.
