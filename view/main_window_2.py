@@ -148,11 +148,10 @@ class DeviceListWidget(QWidget):
         for card in self.cards:
             self.main_layout.removeWidget(card)
             self.main_layout.insertWidget(self.cards.index(card), card)
-
-        # Sinkronkan ulang `worker.maps` jika worker tersedia
         if self.worker and self.worker.maps:
             original_maps = self.worker.maps[:len(self.cards)]
             self.worker.maps = original_maps
+
     def set_worker(self, worker):
         """Set the worker to access video frames."""
         self.worker = worker
@@ -163,26 +162,25 @@ class DeviceListWidget(QWidget):
 
     def move_card_up(self, card_name):
         self._move_card(card_name, direction=-1)
+        self.reset_device_list()
 
     def move_card_down(self, card_name):
         self._move_card(card_name, direction=1)
+        self.reset_device_list()
 
     def _move_card(self, card_name, direction):
         current_index = next((i for i, card in enumerate(self.cards) if card.objectName() == card_name), None)
         if current_index is None:
             return
-
         new_index = current_index + direction
         if 0 <= new_index < len(self.cards):
             self.cards[current_index], self.cards[new_index] = self.cards[new_index], self.cards[current_index]
             self.main_layout.insertWidget(new_index, self.cards[new_index])
-
             if self.worker:
                 self.worker.maps[current_index], self.worker.maps[new_index] = \
                     self.worker.maps[new_index], self.worker.maps[current_index]
-
-                # Perbarui urutan JSON
                 self.update_json_order(current_index + 1, new_index + 1)
+        self.reset_device_list()
 
     def dragEnterEvent(self, event):
         """Handle ketika drag memasuki widget."""
