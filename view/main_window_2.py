@@ -243,6 +243,7 @@ class DeviceListWidget(QWidget):
                 self.update_json_order(old_index+1, new_index+1)
 
             event.accept()
+        self.reset_device_list()
 
     def update_json_order(self, old_index, new_index):
         """Perbarui urutan dalam JSON setelah drop."""
@@ -513,7 +514,7 @@ class Ui_MainWindow2(QMainWindow):
         limit_layout.addWidget(limit_label)
 
         self.limit_dropdown = QComboBox()
-        self.limit_dropdown.addItems([str(i) for i in range(2, 13)])  # Add values 2-8
+        self.limit_dropdown.addItems([str(i) for i in range(2, 9)])  # Add values 2-8
         self.limit_dropdown.setFixedWidth(50)
         limit_layout.addWidget(self.limit_dropdown)
         self.limit_dropdown.currentTextChanged.connect(lambda: self.set_limit_anypoint_view())
