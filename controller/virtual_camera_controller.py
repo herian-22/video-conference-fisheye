@@ -245,8 +245,12 @@ class VirtualCameraWorker(QThread):
         # Reload views_config dari file agar nilai terbaru terpakai
         self.reload_views_config()
 
-        self.maps = []
-        self.maps_pano = []
+        # Check if self.maps and self.maps_pano have data, if not, initialize them
+        if not hasattr(self, 'maps') or self.maps is None:
+            self.maps = []
+        if not hasattr(self, 'maps_pano') or self.maps_pano is None:
+            self.maps_pano = []
+
         for i, view in enumerate(self.views_config):
             ori_map_x, ori_map_y = view["method"](*view["args"])
             is_panorama = view["type"] == "panorama"
