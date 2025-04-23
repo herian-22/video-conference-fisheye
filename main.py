@@ -6,5 +6,7 @@ if __name__ == "__main__":
     app = QApplication([])
     apply_dark_theme(app)
     window = MainWindow()
+    # event handler for close event
+    window.closeEvent = lambda event: app.quit()
     window.show()
     app.exec()

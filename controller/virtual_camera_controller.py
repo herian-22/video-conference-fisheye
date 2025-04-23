@@ -20,7 +20,8 @@ class VirtualCameraWorker(QThread):
     maps_anypoint = Signal(object)
     limit_anypoint = Signal(object)
     update_alpha_beta_signal = Signal(float, float, float) # Sinyal untuk memperbarui nilai alpha dan beta di UI
-    moildev = Moildev.Moildev("models/camera_parameters.json", "twarm_usb210_c")
+    # moildev = Moildev.Moildev("models/camera_parameters.json", "twarm_usb210_c")
+    moildev = Moildev.Moildev("models/camera_parameters.json", "syue_7730v1_7")
     
     def __init__(self, device, view, parent=None):
         super().__init__(parent)
@@ -229,8 +230,12 @@ class VirtualCameraWorker(QThread):
         width, height = (self.pano_width, self.pano_height) if is_panorama else (self.new_width, self.new_height)
         map_x = cv2.resize(map_x, (width, height), interpolation=cv2.INTER_LINEAR).astype(np.float32)
         map_y = cv2.resize(map_y, (width, height), interpolation=cv2.INTER_LINEAR)
-        if not is_panorama:  # Rotate maps for anypoint views
-            if self.placement_camera == "UP":
+        if self.placement_camera == "UP":
+            if not is_panorama:
+                map_x = cv2.rotate(map_x, cv2.ROTATE_180)
+                map_y = cv2.rotate(map_y, cv2.ROTATE_180)
+        else:
+            if is_panorama:
                 map_x = cv2.rotate(map_x, cv2.ROTATE_180)
                 map_y = cv2.rotate(map_y, cv2.ROTATE_180)
         return map_x, map_y
