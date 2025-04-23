@@ -20,7 +20,8 @@ class VirtualCameraWorker(QThread):
     maps_anypoint = Signal(object)
     limit_anypoint = Signal(object)
     update_alpha_beta_signal = Signal(float, float, float) # Sinyal untuk memperbarui nilai alpha dan beta di UI
-    moildev = Moildev.Moildev("models/camera_parameters.json", "twarm_usb210_c")
+    # moildev = Moildev.Moildev("models/camera_parameters.json", "twarm_usb210_c")
+    moildev = Moildev.Moildev("models/camera_parameters.json", "syue_7730v1_7")
     
     def __init__(self, device, view, parent=None):
         super().__init__(parent)
@@ -229,27 +230,44 @@ class VirtualCameraWorker(QThread):
         width, height = (self.pano_width, self.pano_height) if is_panorama else (self.new_width, self.new_height)
         map_x = cv2.resize(map_x, (width, height), interpolation=cv2.INTER_LINEAR).astype(np.float32)
         map_y = cv2.resize(map_y, (width, height), interpolation=cv2.INTER_LINEAR)
-        if not is_panorama:  # Rotate maps for anypoint views
-            if self.placement_camera == "UP":
+        if self.placement_camera == "UP":
+            if not is_panorama:
+                map_x = cv2.rotate(map_x, cv2.ROTATE_180)
+                map_y = cv2.rotate(map_y, cv2.ROTATE_180)
+        else:
+            if is_panorama:
                 map_x = cv2.rotate(map_x, cv2.ROTATE_180)
                 map_y = cv2.rotate(map_y, cv2.ROTATE_180)
         return map_x, map_y
 
     def generate_maps(self):
         """Generate and resize maps dynamically."""
-        # Reload views_config dari file agar nilai terbaru terpakai
+        # Reload views_config from file to apply the latest values
         self.reload_views_config()
+        # Check if self.maps and self.maps_pano have data, if not, initialize them
+        if not hasattr(self, 'maps') or self.maps is None:
+            self.maps = []
+        if not hasattr(self, 'maps_pano') or self.maps_pano is None:
+            self.maps_pano = []
 
-        self.maps = []
-        self.maps_pano = []
+        # Loop through the views_config and process each view
         for i, view in enumerate(self.views_config):
             ori_map_x, ori_map_y = view["method"](*view["args"])
             is_panorama = view["type"] == "panorama"
+            print(i)
+            # Resize the map for the current view
             self.map_x, self.map_y = self.resize_maps(ori_map_x, ori_map_y, is_panorama)
+            # If it's a panorama, replace or append data in maps_pano at index i
             if is_panorama:
-                self.maps_pano.append((self.map_x, self.map_y))
-            else:
-                self.maps.append((self.map_x, self.map_y))
+                if i < len(self.maps_pano):  # If the index exists, overwrite the data
+                    self.maps_pano[i] = (self.map_x, self.map_y)
+                else:  # If the index doesn't exist, append the new data
+                    self.maps_pano.append((self.map_x, self.map_y))
+            else:  # If it's not a panorama, replace or append data in maps at index i
+                if i < len(self.maps):  # If the index exists, overwrite the data
+                    self.maps[i - 1] = (self.map_x, self.map_y)
+                else:  # If the index doesn't exist, append the new data
+                    self.maps.append((self.map_x, self.map_y))
 
     def update_json_and_generate_map(self, index, alpha, beta, zoom):
         """Update JSON data untuk index tertentu lalu regenerasi maps."""
@@ -319,7 +337,6 @@ class VirtualCameraWorker(QThread):
             "maps_anypoint_mode1": self.moildev.maps_anypoint_mode1
         }
 
-        # Konversi views_config dari JSON ke objek yang bisa digunakan
         self.views_config = [
             {
                 "type": view["type"],
