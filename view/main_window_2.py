@@ -579,20 +579,23 @@ class Ui_MainWindow2(QMainWindow):
         self.toggle_buttons_placement(placement_camera)
 
     def toggle_buttons_placement(self, selected):
+        # Remove the previous connection to avoid multiple signals being connected
+        self.camera_orientation_button.clicked.disconnect()
+
+        # Update the button text and connect to the appropriate handler
         if selected == "UP":
-            self.camera_orientation_button.setText("Camera Downside")
+            self.camera_orientation_button.setText("Flip Camera Downside")
             self.camera_orientation_button.clicked.connect(lambda: self.toggle_buttons_placement("DOWN"))
         elif selected == "DOWN":
-            self.camera_orientation_button.setText("Camera Upside")
+            self.camera_orientation_button.setText("Flip Camera Upside")
             self.camera_orientation_button.clicked.connect(lambda: self.toggle_buttons_placement("UP"))
 
-        # Connect to the worker action as well
-        if not hasattr(self, 'worker') or not self.worker.isRunning():
+        # Ensure the worker is running before changing the mode
+        if hasattr(self, 'worker') and self.worker.isRunning():
+            # Pass the selected value to the worker
+            self.worker.switch_status_placement_camera(selected)
+        else:
             print("Worker is not running. Start the worker before changing the mode.")
-            return
-
-        # Pass the selected value to the worker
-        self.worker.switch_status_placement_camera(selected)
 
     def show_panorama_config(self):
         """Show the panorama configuration dialog"""
