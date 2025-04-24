@@ -82,18 +82,18 @@ class VirtualCameraWorker(QThread):
             #     return
 
             # UNCOMMENT THIS IF USING VIDEO
-            video_path = "assets/syue_7.avi"
-            cap = cv2.VideoCapture(video_path)
-            if not cap.isOpened():
-                self.error_signal.emit(f"Error: Unable to open video device '{video_path}'.")
-                return
-
-            # UNCOMMENT THIS IF USING CAMERA
-            # video_path = int(self.device)
-            # cap = cv2.VideoCapture(video_path, cv2.CAP_DSHOW)
+            # video_path = "assets/syue_7.avi"
+            # cap = cv2.VideoCapture(video_path)
             # if not cap.isOpened():
             #     self.error_signal.emit(f"Error: Unable to open video device '{video_path}'.")
             #     return
+
+            # UNCOMMENT THIS IF USING CAMERA
+            video_path = int(self.device)
+            cap = cv2.VideoCapture(video_path, cv2.CAP_DSHOW)
+            if not cap.isOpened():
+                self.error_signal.emit(f"Error: Unable to open video device '{video_path}'.")
+                return
 
             # UNCOMMENT THIS IF YOU'RE USING VIDEO OR CAMERA
             imageWidth, imageHeight = self.moildev.image_width, self.moildev.image_height
