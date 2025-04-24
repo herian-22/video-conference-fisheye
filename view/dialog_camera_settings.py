@@ -53,6 +53,7 @@ class CameraSettingsForm(QDialog):
         anypoint_label = QLabel("Anypoint View")
         anypoint_label.setStyleSheet("color: white; font-size: 14px; font-weight: bold;")
         anypoint_label.setAlignment(Qt.AlignCenter)
+        anypoint_label.setFixedHeight(30)
 
         self.anypoint_video = QLabel("Anypoint View Placeholder")
         self.anypoint_video.setStyleSheet("background-color: #d3d3d3; border: 1px solid #000;")
@@ -65,16 +66,18 @@ class CameraSettingsForm(QDialog):
 
         # Original View
         original_layout = QVBoxLayout()
-        original_layout.setSpacing(5)
+        original_layout.setSpacing(10)
 
         original_label = QLabel("Original View")
         original_label.setStyleSheet("color: white; font-size: 14px; font-weight: bold;")
-        original_label.setAlignment(Qt.AlignCenter)
+        original_label.setAlignment(Qt.AlignCenter)  
+        original_label.setContentsMargins(0, 0, 0, 0)
+        original_label.setFixedHeight(20)  
 
         self.original_video = QLabel("Original View Placeholder")
         self.original_video = ClickableLabel()  # Menggunakan QLabel yang bisa diklik
         self.original_video.setStyleSheet("background-color: #d3d3d3; border: 1px solid #000;")
-        self.original_video.setFixedSize(640, 480)
+        self.original_video.setFixedSize(320, 240)
         self.original_video.setAlignment(Qt.AlignCenter)
         # Hubungkan klik ke fungsi
         self.original_video.clicked.connect(self.handle_click_on_video)
@@ -177,6 +180,37 @@ class CameraSettingsForm(QDialog):
         zoom_layout.addWidget(self.zoom_input)
         control_layout.addLayout(zoom_layout)
 
+        # Rotate
+        self.rotate_input = QDoubleSpinBox()
+        rotate_layout = QHBoxLayout()
+        rotate_layout.setSpacing(5)
+        rotate_label = QLabel("rotate:")
+        rotate_label.setStyleSheet("font-size: 12px; padding: 2px; margin: 0px; font-weight: 800;")
+        rotate_label.setMaximumWidth(50)
+        self.rotate_input.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+        self.rotate_input.setFixedWidth(90)
+        self.rotate_input.setFixedHeight(30)
+        self.rotate_input.setDecimals(2)
+        self.rotate_input.setRange(0.0, 100.0)
+        self.rotate_input.setSingleStep(0.1)
+        self.rotate_input.setStyleSheet("""
+                QDoubleSpinBox {
+                    background: #2A3240;
+                    color: white;
+                    font-size: 12px;
+                    padding: 6px;
+                    border-radius: 5px;
+                    border-color: white;
+                    }
+                QDoubleSpinBox QAbstractItemView {
+                    selection-background-color: ;
+                    }
+                    """)
+        
+        rotate_layout.addWidget(rotate_label)
+        rotate_layout.addWidget(self.rotate_input)
+        control_layout.addLayout(rotate_layout)
+
         bottom_layout.addLayout(control_layout)
 
         # Navigasi
@@ -235,11 +269,17 @@ class CameraSettingsForm(QDialog):
         bottom_layout.addSpacerItem(QSpacerItem(40, 20, QSizePolicy.Expanding, QSizePolicy.Minimum))
 
         # Tambahkan layout bawah ke layout utama
-        main_layout.addLayout(bottom_layout)
+        original_layout.addLayout(bottom_layout)
         self.load_initial_values()
         self.alpha_input.valueChanged.connect(self.on_input_changed)
         self.beta_input.valueChanged.connect(self.on_input_changed)
         self.zoom_input.valueChanged.connect(self.on_input_changed)
+
+        # Tambahkan original container (yang sekarang berisi video dan controls) ke video_layout
+        video_layout.addLayout(original_layout)
+
+        # Tambahkan video_layout ke main_layout
+        main_layout.addLayout(video_layout)
         
     def load_initial_values(self):
         """Memuat nilai alpha dan beta dari JSON dan mengatur input field"""
