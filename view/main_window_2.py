@@ -4,8 +4,8 @@ import cv2
 import numpy as np
 from PySide6.QtGui import QImage, QPixmap
 from PySide6.QtWidgets import (
-    QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, QPushButton, QLabel, QStackedWidget, QListWidget,
-    QRadioButton, QCheckBox, QComboBox,QScrollArea
+    QApplication, QMainWindow, QWidget, QVBoxLayout,QGridLayout, QHBoxLayout, QPushButton, QLabel, QStackedWidget, QListWidget,
+    QRadioButton, QCheckBox, QComboBox,QScrollArea, QSizePolicy
 )
 from PySide6.QtCore import Qt, QMetaObject, QSize, QTimer
 from config import get_icon
@@ -17,6 +17,7 @@ from PySide6.QtCore import QMimeData, Signal
 from PySide6.QtWidgets import QFrame, QVBoxLayout, QLabel, QPushButton, QHBoxLayout, QWidget
 from view.dialog_camera_settings import CameraSettingsForm 
 from view.dialog_panorama_config import PanoramaConfiguration
+from view.dialog_resolution_config import ResolutionConfigDialog
 
 
 
@@ -310,74 +311,80 @@ class Ui_MainWindow2(QMainWindow):
         sidebar_layout = QVBoxLayout()
         sidebar_layout.setSpacing(15)
 
+        # buttons layout
+        buttons_layout = QGridLayout()
+        buttons_layout.setContentsMargins(0, 0, 0, 0)
+        buttons_layout.setSpacing(10)
+        buttons_layout.setColumnStretch(0, 1)
+        buttons_layout.setColumnStretch(1, 1)
+        buttons_layout.setColumnMinimumWidth(0, 100)
+        buttons_layout.setColumnMinimumWidth(1, 100)
+
+        button_size_policy = QSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+        button_size_policy.setHorizontalStretch(1)
+        button_size_policy.setVerticalStretch(0)
+
+        button_style = """
+            QPushButton {
+                background-color: #00BFA5; 
+                color: white; 
+                font-size: 13px; 
+                padding: 8px; 
+                border-radius: 8px;
+                font-weight: 600;
+            }
+            QPushButton:hover {
+                background-color: #008E76;
+            }
+            QPushButton:pressed {
+                background-color: #00735C;
+            }
+        """
+
+        # create button function
+        # def create_button(text):
+        #     btn = QPushButton(text)
+        #     btn.setSizePolicy(QSizePolicy.Policy.MinimumExpanding, QSizePolicy.Policy.Fixed)
+        #     btn.setStyleSheet(button_style)
+        #     btn.setMinimumSize(180, 40)
+        #     return btn
+
+
         # Section 1: Feature label
         feature_label = QLabel("Feature")
         feature_label.setStyleSheet("font-size: 18px; font-weight: bold;")
         sidebar_layout.addWidget(feature_label)
+        sidebar_layout.addLayout(buttons_layout)
 
         # Section 2: Identify Camera (Toggle ON/OFF)
-        self.identify_camera_button = QPushButton("Identify Camera (OFF)")
-        self.identify_camera_button.setStyleSheet("""
-            QPushButton {
-                background-color: #00BFA5; 
-                color: white; 
-                font-size: 16px; 
-                padding: 8px; 
-                border-radius: 8px;
-                font-weight: 600;
-            }
-            QPushButton:hover {
-                background-color: #008E76;
-            }
-            QPushButton:pressed {
-                background-color: #00735C;
-            }
-        """)
+        self.identify_camera_button = QPushButton("Identify Camera OFF")
+        self.identify_camera_button.setSizePolicy(button_size_policy)
+        self.identify_camera_button.setStyleSheet(button_style)
+        self.identify_camera_button.setMinimumSize(110, 30)
         self.identify_camera_button.clicked.connect(lambda: self.toggle_identify_camera())
-        sidebar_layout.addWidget(self.identify_camera_button)
+        buttons_layout.addWidget(self.identify_camera_button, 0, 0, alignment=Qt.AlignmentFlag.AlignLeft)
 
         # Section 3: Camera Upside/Downside (Toggle)
         self.camera_orientation_button = QPushButton()
-        self.camera_orientation_button.setStyleSheet("""
-            QPushButton {
-                background-color: #00BFA5; 
-                color: white; 
-                font-size: 16px; 
-                padding: 8px; 
-                border-radius: 8px;
-                font-weight: 600;
-            }
-            QPushButton:hover {
-                background-color: #008E76;
-            }
-            QPushButton:pressed {
-                background-color: #00735C;
-            }
-        """)
+        self.camera_orientation_button.setSizePolicy(button_size_policy)
+        self.camera_orientation_button.setStyleSheet(button_style)
         # Call default_toggle_buttons_placement to set the initial state from cache
         self.default_toggle_buttons_placement()
-        sidebar_layout.addWidget(self.camera_orientation_button)
+        buttons_layout.addWidget(self.camera_orientation_button, 1, 0, alignment=Qt.AlignmentFlag.AlignLeft)
 
         # Section 4: Panorama Config button
         self.panorama_button = QPushButton("Panorama Config")
-        self.panorama_button.setStyleSheet("""
-            QPushButton {
-                background-color: #00BFA5; 
-                color: white; 
-                font-size: 16px; 
-                padding: 8px; 
-                border-radius: 8px;
-                font-weight: 600;
-            }
-            QPushButton:hover {
-                background-color: #008E76;
-            }
-            QPushButton:pressed {
-                background-color: #00735C;
-            }
-        """)
+        self.panorama_button.setSizePolicy(button_size_policy)
+        self.panorama_button.setStyleSheet(button_style)
         self.panorama_button.clicked.connect(self.show_panorama_config)
-        sidebar_layout.addWidget(self.panorama_button)
+        buttons_layout.addWidget(self.panorama_button, 0, 1, alignment=Qt.AlignmentFlag.AlignLeft)
+
+        # resolution button
+        self.resolution_button = QPushButton("Resolution Config")
+        self.resolution_button.setSizePolicy(button_size_policy)
+        self.resolution_button.setStyleSheet(button_style)
+        self.resolution_button.clicked.connect(self.show_resolution_config)
+        buttons_layout.addWidget(self.resolution_button, 1, 1, alignment=Qt.AlignmentFlag.AlignLeft)
 
         # Section 5: view list label
         view_list_label = QLabel("View List")
@@ -629,6 +636,13 @@ class Ui_MainWindow2(QMainWindow):
                     left=values['left'],
                     right=values['right']
                 )
+    
+    def show_resolution_config(self):
+        dialog = ResolutionConfigDialog(self)
+        selected_res = dialog.get_selected_resolution()
+        
+        if selected_res:
+            print(f"Selected resolution: {selected_res}")
 
     def set_status_ai_tracking(self):
         """Set the view mode dynamically."""
