@@ -10,6 +10,7 @@ from pyvirtualcam import PixelFormat
 
 from models.FaceTrackerDataProcessor import FaceTrackerDataProcessor
 from models.util.moildev import Moildev
+from models.resolution_model import ResolutionModel
 import mediapipe as mp
 
 
@@ -31,16 +32,14 @@ class VirtualCameraWorker(QThread):
         self.view_mode = view
         # Initialize view parameters
         self.map_x, self.map_y = None, None
+        self.canvas_width, self.canvas_height = ResolutionModel().get_resolution()
         self.view_parameters_dirty = True
 
         self.maps = None
         self.maps_pano = None
         # Set the output frame dimensions
-        self.pano_width, self.pano_height = 640 * 2, 480 * 2
-        self.new_width, self.new_height = 640, 480
-
-        self.canvas_width = 1280
-        self.canvas_height = 720
+        self.pano_width, self.pano_height = ResolutionModel().get_resolution_maps()
+        self.new_width, self.new_height = ResolutionModel().get_resolution_maps()
 
         self.frame_width = self.canvas_width  # Width for the panorama
         self.frame_height = self.canvas_height // 2  # Height for the panorama (top half)
@@ -83,18 +82,18 @@ class VirtualCameraWorker(QThread):
             #     return
 
             # UNCOMMENT THIS IF USING VIDEO
-            # video_path = "assets/syue_7.avi"
-            # cap = cv2.VideoCapture(video_path)
-            # if not cap.isOpened():
-            #     self.error_signal.emit(f"Error: Unable to open video device '{video_path}'.")
-            #     return
-
-            # UNCOMMENT THIS IF USING CAMERA
-            video_path = int(self.device)
-            cap = cv2.VideoCapture(video_path, cv2.CAP_DSHOW)
+            video_path = "assets/syue_7.avi"
+            cap = cv2.VideoCapture(video_path)
             if not cap.isOpened():
                 self.error_signal.emit(f"Error: Unable to open video device '{video_path}'.")
                 return
+
+            # UNCOMMENT THIS IF USING CAMERA
+            # video_path = int(self.device)
+            # cap = cv2.VideoCapture(video_path, cv2.CAP_DSHOW)
+            # if not cap.isOpened():
+            #     self.error_signal.emit(f"Error: Unable to open video device '{video_path}'.")
+            #     return
 
             # UNCOMMENT THIS IF YOU'RE USING VIDEO OR CAMERA
             imageWidth, imageHeight = self.moildev.image_width, self.moildev.image_height
@@ -346,6 +345,8 @@ class VirtualCameraWorker(QThread):
             for view in config_data["views_config"]
         ]
         self.placement_camera = config_data["placement_camera"]
+        self.new_width, self.new_height = config_data["resolution_maps"]["width"], config_data["resolution_maps"]["height"]
+        self.pano_width, self.pano_height = config_data["resolution_maps"]["width"], config_data["resolution_maps"]["height"]
 
     def generate_specific_map(self, index):
         """Generate ulang maps hanya untuk indeks tertentu."""
@@ -390,9 +391,6 @@ class VirtualCameraWorker(QThread):
         # Place the resized image onto the blank canvas
         fitted[y_offset:y_offset + new_height, x_offset:x_offset + new_width] = resized
         return fitted
-
-    import cv2
-    import numpy as np
 
     def place_view_on_canvas(self, canvas, view, x_start, y_start, target_width, target_height,
                              custom_x_offset=None, custom_y_offset=None, padding=1, padding_color=(0, 0, 0)):

@@ -638,7 +638,7 @@ class Ui_MainWindow2(QMainWindow):
                 )
     
     def show_resolution_config(self):
-        dialog = ResolutionConfigDialog(self)
+        dialog = ResolutionConfigDialog(self, self.worker)
         selected_res = dialog.get_selected_resolution()
         
         if selected_res:

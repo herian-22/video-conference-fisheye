@@ -46,5 +46,13 @@
       "args": [83, 180, 10]
     }
   ],
-  "placement_camera" : "UP"
+  "placement_camera" : "UP",
+  "resolution_canvas": {
+        "height": 720,
+        "width": 1280
+  },
+  "resolution_maps": {
+        "height": 960,
+        "width": 1280
+  }
 }
