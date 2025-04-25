@@ -350,8 +350,8 @@ class CameraSettingsForm(QDialog):
         zoom = self.zoom_input.value()  # Mengambil nilai zoom dari input field
 
         # Pastikan klik berada dalam area gambar (bukan padding atau desain lainnya)
-        if x < self.x_offset or x > self.x_offset + self.displayed_width or \
-                y < self.y_offset or y > self.y_offset + self.displayed_height:
+        if x < self.x_offset or x > self.x_offset + self.displayed_width_original or \
+                y < self.y_offset or y > self.y_offset + self.displayed_width_original:
             # print("Klik berada di luar area gambar!")
             return
 
@@ -383,7 +383,7 @@ class CameraSettingsForm(QDialog):
         # Perbarui JSON dan generate ulang map hanya untuk indeks tersebut
         self.worker.update_json_and_generate_map(self.index, alpha, beta, zoom, rotation_angle)
         # Panggil update_frame untuk menggambar ulang
-        self.update_frame(self.current_frame)
+        # self.update_frame(self.current_frame)
         self.is_handling_click = False
 
     def update_maps_anypoint(self, maps_data):
