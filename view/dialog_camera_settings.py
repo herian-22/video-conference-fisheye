@@ -349,8 +349,8 @@ class CameraSettingsForm(QDialog):
             return
 
         # Hitung rasio skala antara ukuran tampilan dan ukuran asli frame
-        scale_x = self.original_frame_width / self.displayed_width
-        scale_y = self.original_frame_height / self.displayed_height
+        scale_x = self.original_frame_width / self.displayed_width_original
+        scale_y = self.original_frame_height / self.displayed_height_original
 
         # Konversi koordinat klik ke pixel asli dalam video
         real_x = int((x - self.x_offset) * scale_x)
@@ -475,8 +475,8 @@ class CameraSettingsForm(QDialog):
         resized_frame = cv2.resize(frame_with_polygon, (new_width, new_height), interpolation=cv2.INTER_LINEAR)
 
         # Simpan informasi tampilan untuk perhitungan koordinat klik
-        self.displayed_width = new_width
-        self.displayed_height = new_height
+        self.displayed_width_original = new_width
+        self.displayed_height_original = new_height
 
         # Hitung offset gambar dalam QLabel
         self.x_offset = (target_width - new_width) // 2
