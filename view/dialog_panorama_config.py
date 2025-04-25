@@ -1,20 +1,29 @@
-from PySide6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QLabel, 
-                              QDoubleSpinBox, QSpinBox, QPushButton, QWidget, QGridLayout)
-from PySide6.QtCore import Qt
-from PySide6.QtGui import QFont, QPixmap 
+import json
+import os
+
+import cv2
+from PySide6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QLabel,
+                               QDoubleSpinBox, QSpinBox, QPushButton, QWidget, QGridLayout, QGroupBox)
+from PySide6.QtCore import Qt, QCoreApplication
+from PySide6.QtGui import QFont, QPixmap, QImage, QGuiApplication
 from view.dialog_camera_settings import ClickableLabel
 
 class PanoramaConfiguration(QDialog):
-    def __init__(self, parent=None):
+    def __init__(self, parent=None, worker=None):
         super().__init__(parent)
+        self.displayed_height = None
+        self.displayed_width = None
+        self.maps = None
         self.setWindowTitle("PANORAMA CONFIGURATION")
-        self.setFixedSize(700, 600)
+        self.worker = worker
+        self.worker.maps_panorama.connect(self.update_maps_panorama)
+        self.worker.frame_original.connect(self.update_frame_panorama)
         
         # Main layout
         main_layout = QVBoxLayout(self)
         main_layout.setContentsMargins(20, 15, 20, 20)  # Add margins around the main layout
         main_layout.setSpacing(15)  # Increased spacing between elements
-        
+
         # Title label
         title_label = QLabel("PANORAMA CONFIGURATION")
         title_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -27,75 +36,84 @@ class PanoramaConfiguration(QDialog):
         main_layout.addWidget(title_label)
         main_layout.addSpacing(5)  # Add extra space after title
 
-        pixmap = QPixmap("assets/syue_7.png")
-        if pixmap.isNull():
-            print("Error: Image not found or could not be loaded.")
+        # Create the QLabel and set its alignment and style
+        self.image_label = QLabel("Panorama View")
+        self.image_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.image_label.setStyleSheet("margin-bottom: 15px;")
+        # Add the image label to the layout
+        main_layout.addWidget(self.image_label)
 
-        image_label = ClickableLabel()
-        image_label.setPixmap(pixmap.scaled(400, 400,
-                            Qt.AspectRatioMode.KeepAspectRatio,
-                            Qt.TransformationMode.SmoothTransformation))
-        image_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        image_label.setStyleSheet("margin-bottom: 15px;")
-        main_layout.addWidget(image_label)
-        
-        # Alpha Max section
+        # Main configuration group box that includes Alpha Max
+        config_groupbox = QGroupBox("Configuration Settings")
+
+        # Creating the main layout for this section
+        config_layout = QVBoxLayout()
+
+        # Alpha Max section within the configuration settings
         alpha_max_layout = QHBoxLayout()
-        alpha_max_layout.setSpacing(10)  # Space between label and spinbox
+        alpha_max_layout.setSpacing(20)
+        alpha_max_layout.setContentsMargins(20, 10, 20, 10)  # Increased margins
+
+
         alpha_max_layout.addWidget(QLabel("Alpha Max:"))
         self.alphamax_spin = QDoubleSpinBox()
         self.alphamax_spin.setRange(0.0, 360.0)
         self.alphamax_spin.setSingleStep(0.5)
         alpha_max_layout.addWidget(self.alphamax_spin)
-        alpha_max_layout.addStretch()
-        main_layout.addLayout(alpha_max_layout)
-        main_layout.addSpacing(10)  # Space before grid
-        
+        config_layout.addLayout(alpha_max_layout)
+
         # Configuration grid layout - 3 columns x 2 rows
         grid_layout = QGridLayout()
-        # grid_layout.setHorizontalSpacing(15)  # Increased horizontal spacing
-        grid_layout.setVerticalSpacing(15)    # Increased vertical spacing
-        grid_layout.setContentsMargins(10, 10, 10, 10)  # Margins inside grid
-        
-        # First row
+        grid_layout.setHorizontalSpacing(20)  # Increased horizontal spacing
+        grid_layout.setVerticalSpacing(20)  # Increased vertical spacing
+        grid_layout.setContentsMargins(20, 10, 20, 10)  # Increased margins
+
+        # First row - Alpha, Crop settings
         grid_layout.addWidget(QLabel("Alpha:"), 0, 0)
         self.alpha_spin = QDoubleSpinBox()
         self.alpha_spin.setRange(0.0, 1000.0)
         self.alpha_spin.setSingleStep(0.5)
         grid_layout.addWidget(self.alpha_spin, 0, 1)
-        
+
         grid_layout.addWidget(QLabel("Crop Top:"), 0, 2)
         self.crop_top_spin = QDoubleSpinBox()
         self.crop_top_spin.setRange(0.0, 1000.0)
         self.crop_top_spin.setSingleStep(0.5)
         grid_layout.addWidget(self.crop_top_spin, 0, 3)
-        
+
         grid_layout.addWidget(QLabel("Crop Right:"), 0, 4)
         self.crop_right_spin = QDoubleSpinBox()
         self.crop_right_spin.setRange(0.0, 1000.0)
         self.crop_right_spin.setSingleStep(0.5)
         grid_layout.addWidget(self.crop_right_spin, 0, 5)
-        
-        # Second row
+
+        # Second row - Beta, Crop settings
         grid_layout.addWidget(QLabel("Beta:"), 1, 0)
         self.beta_spin = QDoubleSpinBox()
         self.beta_spin.setRange(0.0, 1000.0)
         self.beta_spin.setSingleStep(0.5)
         grid_layout.addWidget(self.beta_spin, 1, 1)
-        
+
         grid_layout.addWidget(QLabel("Crop Btm:"), 1, 2)
         self.crop_btm_spin = QDoubleSpinBox()
         self.crop_btm_spin.setRange(0.0, 1000.0)
         self.crop_btm_spin.setSingleStep(0.5)
         grid_layout.addWidget(self.crop_btm_spin, 1, 3)
-        
+
         grid_layout.addWidget(QLabel("Crop Left:"), 1, 4)
         self.crop_left_spin = QDoubleSpinBox()
         self.crop_left_spin.setRange(0.0, 1000.0)
         self.crop_left_spin.setSingleStep(0.5)
         grid_layout.addWidget(self.crop_left_spin, 1, 5)
-        
-        main_layout.addLayout(grid_layout)
+
+        # Add the grid layout inside the group box
+        config_layout.addLayout(grid_layout)
+
+        # Final adjustments to the group box layout
+        config_groupbox.setLayout(config_layout)
+
+        # Add the group box to the main layout
+        main_layout.addWidget(config_groupbox)
         main_layout.addStretch()  # Push everything up
         
         # Button layout
@@ -141,6 +159,86 @@ class PanoramaConfiguration(QDialog):
                 font-size: 13px;
             }
         """)
+        self.load_initial_values()
+
+    def load_initial_values(self):
+        """Memuat nilai alpha dan beta dari JSON dan mengatur input field"""
+        cache_file = "cache/views_config.json"
+
+        # Cek apakah file cache ada
+        if not os.path.exists(cache_file):
+            print("Error: File cache/views_config.json tidak ditemukan.")
+            return
+
+        try:
+            # Baca JSON dari file
+            with open(cache_file, "r") as file:
+                config_data = json.load(file)
+
+                # Ambil nilai alpha dan beta dari JSON
+                alpha_max = config_data["views_config"][0]["args"][0]
+                alpha = config_data["views_config"][0]["args"][1]
+                beta = config_data["views_config"][0]["args"][2]
+
+                # Perbarui input fields
+                self.alphamax_spin.setValue(alpha_max)
+                self.alpha_spin.setValue(alpha)
+                self.beta_spin.setValue(beta)
+
+        except json.JSONDecodeError:
+            print("Error: File cache/views_config.json tidak valid.")
+            
+    def update_maps_panorama(self, maps_data):
+        """Menyimpan data mapping (map_x, map_y) dari worker ke dalam self.maps secara real-time."""
+        self.maps = maps_data  # Simpan nilai terbaru dari worker
+
+    def update_frame_panorama(self, frame):
+        """Menampilkan frame yang sudah di-remap di QLabel (`image_label`) agar tampil seragam dengan `original_video`."""
+
+        if self.maps is None:
+            print("Maps belum tersedia atau index di luar batas")
+            return
+
+        map_x_data, map_y_data = self.maps[0]
+
+        # Terapkan transformasi peta (remap)
+        processed_frame = cv2.remap(frame, map_x_data, map_y_data, interpolation=cv2.INTER_LINEAR)
+        processed_frame = cv2.resize(processed_frame,
+                                   (processed_frame.shape[1] * 2, processed_frame.shape[0]),
+                                   interpolation=cv2.INTER_LINEAR)
+        # Dapatkan ukuran asli frame hasil transformasi
+        original_height, original_width = processed_frame.shape[:2]
+
+        # Hitung rasio aspek asli dari frame video
+        aspect_ratio = original_width / original_height
+        target_width, target_height = 1280, 480
+        target_aspect_ratio = target_width / target_height
+
+        if aspect_ratio > target_aspect_ratio:
+            # Jika frame lebih lebar, sesuaikan tinggi
+            new_width = target_width
+            new_height = int(target_width / aspect_ratio)
+        else:
+            # Jika frame lebih tinggi, sesuaikan lebar
+            new_height = target_height
+            new_width = int(target_height * aspect_ratio)
+
+        # Resize frame agar sesuai dengan ukuran maksimal 1280x480
+        resized_frame = cv2.resize(processed_frame, (new_width, new_height), interpolation=cv2.INTER_LINEAR)
+
+        # Konversi frame yang sudah di-resize ke format QImage (RGB)
+        rgb_frame = cv2.cvtColor(resized_frame, cv2.COLOR_BGR2RGB)
+        bytes_per_line = 3 * new_width
+        qimage = QImage(rgb_frame.data, new_width, new_height, bytes_per_line, QImage.Format_RGB888)
+
+        # Konversi ke QPixmap
+        pixmap = QPixmap.fromImage(qimage)
+
+        # Set gambar ke QLabel
+        self.image_label.setPixmap(pixmap)
+
+        # Optional: Resize QLabel to match the image size (if you want it to resize dynamically)
+        self.image_label.resize(pixmap.size())
 
     def get_values(self):
         """Return the current values from the spin boxes"""

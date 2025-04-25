@@ -621,7 +621,7 @@ class Ui_MainWindow2(QMainWindow):
 
     def show_panorama_config(self):
         """Show the panorama configuration dialog"""
-        dialog = PanoramaConfiguration(self)
+        dialog = PanoramaConfiguration(self, self.worker)
         if dialog.exec():
             values = dialog.get_values()
             print("Panorama configuration values:", values)

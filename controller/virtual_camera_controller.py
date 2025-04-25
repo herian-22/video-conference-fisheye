@@ -20,6 +20,7 @@ class VirtualCameraWorker(QThread):
     frame_original = Signal(object)
     maps_anypoint = Signal(object)
     limit_anypoint = Signal(object)
+    maps_panorama = Signal(object)
     update_alpha_beta_signal = Signal(float, float, float) # Sinyal untuk memperbarui nilai alpha dan beta di UI
     # moildev = Moildev.Moildev("models/camera_parameters.json", "twarm_usb210_c")
     moildev = Moildev.Moildev("models/camera_parameters.json", "syue_7730v1_7")
@@ -117,6 +118,7 @@ class VirtualCameraWorker(QThread):
                         break
                     self.frame_original.emit(frame)
                     self.maps_anypoint.emit(self.maps)
+                    self.maps_panorama.emit(self.maps_pano)
                     self.limit_anypoint.emit(self.limit_anypoint_show)
                     self.face_tracker.receive_frame_from_virtualcam(frame)
                     self.face_tracker.receive_limit_anypoint_from_virtualcam(self.limit_anypoint_show)
