@@ -204,13 +204,26 @@ class PanoramaConfiguration(QDialog):
         # Terapkan transformasi peta (remap)
         processed_frame = cv2.remap(frame, map_x_data, map_y_data, interpolation=cv2.INTER_LINEAR)
         processed_frame = cv2.resize(processed_frame,
-                                   (processed_frame.shape[1] * 2, processed_frame.shape[0]),
-                                   interpolation=cv2.INTER_LINEAR)
+                                     (processed_frame.shape[1] * 2, processed_frame.shape[0]),
+                                     interpolation=cv2.INTER_LINEAR)
+
         # Dapatkan ukuran asli frame hasil transformasi
         original_height, original_width = processed_frame.shape[:2]
 
+        # Ambil nilai crop dari spin boxes
+        crop_top = int(self.crop_top_spin.value())
+        crop_btm = int(self.crop_btm_spin.value())
+        crop_left = int(self.crop_left_spin.value())
+        crop_right = int(self.crop_right_spin.value())
+
+        # Terapkan cropping ke frame
+        cropped_frame = processed_frame[crop_top:original_height - crop_btm, crop_left:original_width - crop_right]
+
+        # Dapatkan ukuran asli frame yang sudah dicrop
+        cropped_height, cropped_width = cropped_frame.shape[:2]
+
         # Hitung rasio aspek asli dari frame video
-        aspect_ratio = original_width / original_height
+        aspect_ratio = cropped_width / cropped_height
         target_width, target_height = 1280, 480
         target_aspect_ratio = target_width / target_height
 
@@ -224,7 +237,7 @@ class PanoramaConfiguration(QDialog):
             new_width = int(target_height * aspect_ratio)
 
         # Resize frame agar sesuai dengan ukuran maksimal 1280x480
-        resized_frame = cv2.resize(processed_frame, (new_width, new_height), interpolation=cv2.INTER_LINEAR)
+        resized_frame = cv2.resize(cropped_frame, (new_width, new_height), interpolation=cv2.INTER_LINEAR)
 
         # Konversi frame yang sudah di-resize ke format QImage (RGB)
         rgb_frame = cv2.cvtColor(resized_frame, cv2.COLOR_BGR2RGB)
