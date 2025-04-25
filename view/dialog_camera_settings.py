@@ -9,6 +9,8 @@ from PySide6.QtWidgets import (
     QLabel, QDoubleSpinBox, QPushButton, QGridLayout, QSpacerItem, QSizePolicy, QDialog
 )
 from PySide6.QtCore import Qt,QSize
+from setuptools.command.rotate import rotate
+
 from controller.virtual_camera_controller import VirtualCameraWorker
 from models.util.moilutils import MoilUtils
 from config import get_icon
@@ -20,15 +22,15 @@ class CameraSettingsForm(QDialog):
         self.worker = worker  # Simpan worker
         self.index = index  # Simpan index dari DeviceCard
         self.maps = None
-        self.worker.maps_anypoint.connect(self.update_maps_anypoint)
         self.current_frame = None
+        self.worker.maps_anypoint.connect(self.update_maps_anypoint)
         self.worker.frame_original.connect(self.update_frame)
         self.worker.frame_original.connect(self.update_frame_anypoint)
         self.worker.update_alpha_beta_signal.connect(self.update_input_fields_from_controller)
         self.is_handling_click = False
         self.moildev = VirtualCameraWorker.moildev
         self.setStyleSheet("background-color: #222831")
-        
+
         # Layout utama
         main_layout = QVBoxLayout(self)
         main_layout.setContentsMargins(20, 20, 20, 20)
@@ -70,9 +72,9 @@ class CameraSettingsForm(QDialog):
 
         original_label = QLabel("Original View")
         original_label.setStyleSheet("color: white; font-size: 14px; font-weight: bold;")
-        original_label.setAlignment(Qt.AlignCenter)  
+        original_label.setAlignment(Qt.AlignCenter)
         original_label.setContentsMargins(0, 0, 0, 0)
-        original_label.setFixedHeight(20)  
+        original_label.setFixedHeight(20)
 
         self.original_video = QLabel("Original View Placeholder")
         self.original_video = ClickableLabel()  # Menggunakan QLabel yang bisa diklik
@@ -176,7 +178,7 @@ class CameraSettingsForm(QDialog):
                     selection-background-color: ;
                     }
                     """)
-        
+
         zoom_layout.addWidget(zoom_label)
         zoom_layout.addWidget(self.zoom_input)
         control_layout.addLayout(zoom_layout)
@@ -192,7 +194,7 @@ class CameraSettingsForm(QDialog):
         self.rotate_input.setFixedWidth(90)
         self.rotate_input.setFixedHeight(30)
         self.rotate_input.setDecimals(2)
-        self.rotate_input.setRange(0.0, 100.0)
+        self.rotate_input.setRange(0.0, 360.0)
         self.rotate_input.setSingleStep(0.1)
         self.rotate_input.setStyleSheet("""
                 QDoubleSpinBox {
@@ -207,7 +209,7 @@ class CameraSettingsForm(QDialog):
                     selection-background-color: ;
                     }
                     """)
-        
+
         rotate_layout.addWidget(rotate_label)
         rotate_layout.addWidget(self.rotate_input)
         control_layout.addLayout(rotate_layout)
@@ -220,22 +222,22 @@ class CameraSettingsForm(QDialog):
         nav_layout.setVerticalSpacing(2)
         up_button = QPushButton()
         up_button.setIcon(get_icon("up"))
-        up_button.setIconSize(QSize(30, 30)) 
+        up_button.setIconSize(QSize(30, 30))
         up_button.setStyleSheet(
             "background-color: #00BFA5; color: white; font-size: 24px; padding: 10px; border-radius: 4px;")
         down_button = QPushButton()
         down_button.setIcon(get_icon("down"))
-        down_button.setIconSize(QSize(30, 30)) 
+        down_button.setIconSize(QSize(30, 30))
         down_button.setStyleSheet(
             "background-color: #00BFA5; color: white; font-size: 24px; padding: 4px; border-radius: 4px;")
         left_button = QPushButton()
         left_button.setIcon(get_icon("left"))
-        left_button.setIconSize(QSize(30, 30)) 
+        left_button.setIconSize(QSize(30, 30))
         left_button.setStyleSheet(
             "background-color: #00BFA5; color: white; font-size: 16px; padding: 10px; border-radius: 4px;")
         right_button = QPushButton()
         right_button.setIcon(get_icon("right"))
-        right_button.setIconSize(QSize(30, 30)) 
+        right_button.setIconSize(QSize(30, 30))
         right_button.setStyleSheet(
             "background-color: #00BFA5; color: white; font-size: 16px; padding: 10px; border-radius: 4px;")
         center_button = QPushButton()
@@ -275,57 +277,62 @@ class CameraSettingsForm(QDialog):
         self.alpha_input.valueChanged.connect(self.on_input_changed)
         self.beta_input.valueChanged.connect(self.on_input_changed)
         self.zoom_input.valueChanged.connect(self.on_input_changed)
+        self.rotate_input.valueChanged.connect(self.on_input_changed)
 
         # Tambahkan original container (yang sekarang berisi video dan controls) ke video_layout
         video_layout.addLayout(original_layout)
 
         # Tambahkan video_layout ke main_layout
         main_layout.addLayout(video_layout)
-        
+
     def load_initial_values(self):
         """Memuat nilai alpha dan beta dari JSON dan mengatur input field"""
         cache_file = "cache/views_config.json"
-        
+
         # Cek apakah file cache ada
         if not os.path.exists(cache_file):
             print("Error: File cache/views_config.json tidak ditemukan.")
             return
-        
+
         try:
             # Baca JSON dari file
             with open(cache_file, "r") as file:
                 config_data = json.load(file)
-            
+
+            self.views_config = config_data["views_config"]
+
             if 0 <= self.index < len(config_data["views_config"]):
                 # Ambil nilai alpha dan beta dari JSON
                 alpha = config_data["views_config"][self.index]["args"][0]
                 beta = config_data["views_config"][self.index]["args"][1]
                 zoom = config_data["views_config"][self.index]["args"][2]
-                
+                rotation_angle = config_data["views_config"][self.index]["rotation_angle"]
+
                 # Perbarui input fields
                 self.alpha_input.setValue(alpha)
                 self.beta_input.setValue(beta)
                 self.zoom_input.setValue(zoom)
+                self.rotate_input.setValue(rotation_angle)
             else:
                 print(f"Error: Index {self.index} out of range.")
 
         except json.JSONDecodeError:
             print("Error: File cache/views_config.json tidak valid.")
-            
+
     def on_input_changed(self):
         """Menangani perubahan nilai input field dan memanggil fungsi untuk memperbarui data."""
         if self.is_handling_click:
             # Jangan jalankan update jika sedang menangani klik
             return
-        
+
         alpha = self.alpha_input.value()
         beta = self.beta_input.value()
         zoom = self.zoom_input.value()
-
-        # print(f"Alpha: {alpha}, Beta: {beta}, Zoom: {zoom}")
+        rotation_angle = self.rotate_input.value()
 
         # Memanggil fungsi untuk memperbarui JSON dan generate map
-        self.worker.update_json_and_generate_map(self.index, alpha, beta, zoom)
+        self.worker.update_json_and_generate_map(self.index, alpha, beta, zoom, rotation_angle)
+        self.load_initial_values()
         # print(f"Updated JSON with alpha={alpha}, beta={beta}, and zoom={zoom}")
 
     def handle_click_on_video(self, x, y):
@@ -338,7 +345,7 @@ class CameraSettingsForm(QDialog):
         if self.original_frame_width == 0 or self.original_frame_height == 0:
             # print("Ukuran asli frame tidak diketahui!")
             return
-        
+
         # Ambil nilai zoom dari input field
         zoom = self.zoom_input.value()  # Mengambil nilai zoom dari input field
 
@@ -357,15 +364,24 @@ class CameraSettingsForm(QDialog):
         real_y = int((y - self.y_offset) * scale_y)
 
         # print(f"Klik pada QLabel: X={x}, Y={y} -> Koordinat asli: X={real_x}, Y={real_y}")
-        
+
         alpha, beta = self.moildev.get_alpha_beta(real_x, real_y)
-        
+        if self.views_config is None or not (0 <= self.index < len(self.views_config)):
+            print(f"Error: Konfigurasi view dengan index {self.index} tidak ditemukan.")
+            return
+
+        # Pilih konfigurasi berdasarkan indeks
+        view_config = self.views_config[self.index]
+
+        # Ambil rotation_angle dari konfigurasi
+        rotation_angle = view_config["rotation_angle"]
+
         # print(f"Klik pada QLabel: Alpha={alpha}, Beta={beta}")
-        
+
         self.is_handling_click = True
-        
+
         # Perbarui JSON dan generate ulang map hanya untuk indeks tersebut
-        self.worker.update_json_and_generate_map(self.index, alpha, beta, zoom)
+        self.worker.update_json_and_generate_map(self.index, alpha, beta, zoom, rotation_angle)
         # Panggil update_frame untuk menggambar ulang
         self.update_frame(self.current_frame)
         self.is_handling_click = False
@@ -374,7 +390,7 @@ class CameraSettingsForm(QDialog):
         """Menyimpan data mapping (map_x, map_y) dari worker ke dalam self.maps secara real-time."""
         self.maps = maps_data  # Simpan nilai terbaru dari worker
 
-    def update_frame_anypoint(self, frame):
+    def update_frame_anypoint(self):
         """Menampilkan frame di QLabel (`anypoint_video`) agar tampil seragam dengan `original_video`."""
 
         if self.maps is None or len(self.maps) <= self.index - 1:
@@ -383,8 +399,13 @@ class CameraSettingsForm(QDialog):
 
         map_x_data, map_y_data = self.maps[self.index - 1]
 
-        # Terapkan transformasi peta (remap)
-        processed_frame = cv2.remap(frame, map_x_data, map_y_data, interpolation=cv2.INTER_LINEAR)
+        # Terapkan transformasi peta (remap) pada current_frame
+        if self.current_frame is None:
+            print("Current frame belum tersedia")
+            return
+
+
+        processed_frame = cv2.remap(self.current_frame, map_x_data, map_y_data, interpolation=cv2.INTER_LINEAR)
 
         # Dapatkan ukuran asli frame hasil transformasi
         original_height, original_width = processed_frame.shape[:2]
@@ -408,25 +429,21 @@ class CameraSettingsForm(QDialog):
         # Resize frame agar sesuai dengan ukuran QLabel
         resized_frame = cv2.resize(processed_frame, (new_width, new_height), interpolation=cv2.INTER_LINEAR)
 
-        # Simpan informasi tampilan untuk perhitungan koordinat klik
-        self.displayed_width = new_width
-        self.displayed_height = new_height
-
-        # Konversi frame ke format QImage (RGB)
+        # Convert the frame to RGB format for displaying in QLabel
         rgb_frame = cv2.cvtColor(resized_frame, cv2.COLOR_BGR2RGB)
         bytes_per_line = 3 * new_width
         qimage = QImage(rgb_frame.data, new_width, new_height, bytes_per_line, QImage.Format_RGB888)
 
-        # Konversi ke QPixmap
+        # Convert QImage to QPixmap
         pixmap = QPixmap.fromImage(qimage)
 
-        # **Pastikan QLabel tetap menggunakan ukuran 640x480**
+        # Set the fixed size of QLabel
         self.anypoint_video.setFixedSize(target_width, target_height)
 
-        # **Tampilkan gambar dalam QLabel dengan scaling agar pas**
+        # Scale pixmap to fit QLabel size
         scaled_pixmap = pixmap.scaled(target_width, target_height, Qt.KeepAspectRatio, Qt.SmoothTransformation)
 
-        # Set gambar ke QLabel
+        # Update QLabel with the new pixmap
         self.anypoint_video.setPixmap(scaled_pixmap)
 
     def update_frame(self, frame):
@@ -436,13 +453,28 @@ class CameraSettingsForm(QDialog):
             print("Frame belum tersedia, menunggu data...")
             return
 
-        self.current_frame = frame.copy()  # Simpan frame asli untuk referensi
-        
+            # Pastikan self.maps sudah valid
         if self.maps is None or len(self.maps) <= self.index - 1:
-            print("Maps belum tersedia atau index di luar batas")
+            print(f"Error: self.maps tidak valid atau indeks {self.index - 1} di luar batas.")
             return
+
+            # Pastikan self.views_config sudah ada dan pilih konfigurasi berdasarkan indeks
+        if self.views_config is None or not (0 <= self.index < len(self.views_config)):
+            print(f"Error: Konfigurasi view dengan index {self.index} tidak ditemukan.")
+            return
+
+        # Pilih konfigurasi berdasarkan indeks
+        view_config = self.views_config[self.index]
+
+        # Ambil rotation_angle dari konfigurasi
+        rotation_angle = view_config["rotation_angle"]
+
+        self.current_frame = MoilUtils.rotate_image(frame.copy(), rotation_angle)
+
+        # self.current_frame = frame.copy()  # Simpan frame asli untuk referensi
+
         map_x_data, map_y_data = self.maps[self.index - 1]
-        
+
         if map_x_data is not None and map_y_data is not None:
             # Gunakan salinan frame asli untuk menggambar polygon baru
             frame_with_polygon = self.current_frame.copy()
@@ -507,14 +539,16 @@ class CameraSettingsForm(QDialog):
             button_name = sender_button.objectName()  # Dapatkan nama objek
             alpha, beta = self.get_alpha_beta_for_radio_mode(button_name)  # Ambil nilai alpha & beta
             self.is_handling_click = True
-            self.worker.update_json_and_generate_map(self.index, alpha, beta, zoom) # Perbarui JSON dan generate ulang map hanya untuk indeks tersebut
+            rotation_angle = self.rotate_input.value()
+            self.worker.update_json_and_generate_map(self.index, alpha, beta, zoom, rotation_angle) # Perbarui JSON dan generate ulang map hanya untuk indeks tersebut
             self.is_handling_click = False
 
-    def update_input_fields_from_controller(self, alpha, beta, zoom):
+    def update_input_fields_from_controller(self, alpha, beta, zoom, rotation_angle):
         """Memperbarui nilai input field alpha dan beta di UI."""
         self.alpha_input.setValue(alpha)
         self.beta_input.setValue(beta)
         self.zoom_input.setValue(zoom)
+        self.rotate_input.setValue(rotation_angle)
         # print(f"UI updated with alpha={alpha} and beta={beta}")
 
 
