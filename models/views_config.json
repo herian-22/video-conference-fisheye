@@ -3,47 +3,56 @@
     {
       "type": "panorama",
       "method": "maps_panorama_car",
-      "args": [110, 0, 160]
+      "args": [110, 0, 160],
+      "rotation_angle": 0
     },
     {
       "type": "anypoint",
       "method": "maps_anypoint_mode1",
-      "args": [83, 30, 10]
+      "args": [83, 30, 10],
+      "rotation_angle": 0
     },
     {
       "type": "anypoint",
       "method": "maps_anypoint_mode1",
-      "args": [83, 0, 10]
+      "args": [83, 0, 10],
+      "rotation_angle": 0
     },
     {
       "type": "anypoint",
       "method": "maps_anypoint_mode1",
-      "args": [83, -30, 10]
+      "args": [83, -30, 10],
+      "rotation_angle": 0
     },
     {
       "type": "anypoint",
       "method": "maps_anypoint_mode1",
-      "args": [83, 60, 10]
+      "args": [83, 60, 10],
+      "rotation_angle": 0
     },
     {
       "type": "anypoint",
       "method": "maps_anypoint_mode1",
-      "args": [83, 90, 10]
+      "args": [83, 90, 10],
+      "rotation_angle": 0
     },
     {
       "type": "anypoint",
       "method": "maps_anypoint_mode1",
-      "args": [83, 120, 10]
+      "args": [83, 120, 10],
+      "rotation_angle": 0
     },
     {
       "type": "anypoint",
       "method": "maps_anypoint_mode1",
-      "args": [83, 160, 10]
+      "args": [83, 160, 10],
+      "rotation_angle": 0
     },
     {
       "type": "anypoint",
       "method": "maps_anypoint_mode1",
-      "args": [83, 180, 10]
+      "args": [83, 180, 10],
+      "rotation_angle": 0
     }
   ],
   "placement_camera" : "UP"
