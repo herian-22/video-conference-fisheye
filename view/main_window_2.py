@@ -575,12 +575,12 @@ class Ui_MainWindow2(QMainWindow):
         if check:
             self.identify_camera_button.setText("Identify Camera ON")
             self.identify_camera_button.setStyleSheet(
-                "background-color: green; color: white; font-size: 10px; font-weight : 600;")
+                "background-color: green; color: white; font-size: 10px; font-weight : 600; border-radius: 8px;")
             self.worker.change_identify_show(False)
         else:
             self.identify_camera_button.setText("Identify Camera OFF")
             self.identify_camera_button.setStyleSheet(
-                "background-color: red; color: white; font-size: 10px; font-weight : 600;")
+                "background-color: red; color: white; font-size: 10px; font-weight : 600; border-radius: 8px;")
             self.worker.change_identify_show(True)
 
     def default_toggle_buttons_placement(self):
