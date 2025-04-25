@@ -210,11 +210,17 @@ class PanoramaConfiguration(QDialog):
         # Dapatkan ukuran asli frame hasil transformasi
         original_height, original_width = processed_frame.shape[:2]
 
-        # Ambil nilai crop dari spin boxes
-        crop_top = int(self.crop_top_spin.value())
-        crop_btm = int(self.crop_btm_spin.value())
-        crop_left = int(self.crop_left_spin.value())
-        crop_right = int(self.crop_right_spin.value())
+        # Ambil nilai crop dari spin boxes (as percentages)
+        crop_top_percent = self.crop_top_spin.value() / 100.0
+        crop_btm_percent = self.crop_btm_spin.value() / 100.0
+        crop_left_percent = self.crop_left_spin.value() / 100.0
+        crop_right_percent = self.crop_right_spin.value() / 100.0
+
+        # Hitung jumlah pixel untuk crop berdasarkan persentase
+        crop_top = int(original_height * crop_top_percent)
+        crop_btm = int(original_height * crop_btm_percent)
+        crop_left = int(original_width * crop_left_percent)
+        crop_right = int(original_width * crop_right_percent)
 
         # Terapkan cropping ke frame
         cropped_frame = processed_frame[crop_top:original_height - crop_btm, crop_left:original_width - crop_right]

@@ -22,8 +22,8 @@ class VirtualCameraWorker(QThread):
     limit_anypoint = Signal(object)
     maps_panorama = Signal(object)
     update_alpha_beta_signal = Signal(float, float, float) # Sinyal untuk memperbarui nilai alpha dan beta di UI
-    # moildev = Moildev.Moildev("models/camera_parameters.json", "twarm_usb210_c")
-    moildev = Moildev.Moildev("models/camera_parameters.json", "syue_7730v1_7")
+    moildev = Moildev.Moildev("models/camera_parameters.json", "twarm_usb210_c")
+    # moildev = Moildev.Moildev("models/camera_parameters.json", "syue_7730v1_7")
     
     def __init__(self, device, view, parent=None):
         super().__init__(parent)
