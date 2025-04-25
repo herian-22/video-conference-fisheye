@@ -277,9 +277,6 @@ class CameraSettingsForm(QDialog):
         self.beta_input.valueChanged.connect(self.on_input_changed)
         self.zoom_input.valueChanged.connect(self.on_input_changed)
         self.rotate_input.valueChanged.connect(self.on_input_changed)
-        self.rotate_input.valueChanged.connect(self.update_frame)
-        self.rotate_input.valueChanged.connect(self.handle_click_on_video)
-        self.rotate_input.valueChanged.connect(self.onclick_anypoint_navigator)
 
         # Tambahkan original container (yang sekarang berisi video dan controls) ke video_layout
         video_layout.addLayout(original_layout)
