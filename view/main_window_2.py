@@ -328,7 +328,7 @@ class Ui_MainWindow2(QMainWindow):
             QPushButton {
                 background-color: #00BFA5; 
                 color: white; 
-                font-size: 10px;
+                font-size: 16px;
                 border-radius: 8px;
                 font-weight: 600;
             }
@@ -362,7 +362,8 @@ class Ui_MainWindow2(QMainWindow):
         self.identify_camera_button.setIcon(get_icon("identify"))
         self.identify_camera_button.setMinimumSize(120, 30)
         self.identify_camera_button.clicked.connect(lambda: self.toggle_identify_camera())
-        buttons_layout.addWidget(self.identify_camera_button, 0, 0, alignment=Qt.AlignmentFlag.AlignLeft)
+        sidebar_layout.addWidget(self.identify_camera_button)
+        # buttons_layout.addWidget(self.identify_camera_button, 0, 0, alignment=Qt.AlignmentFlag.AlignLeft)
 
         # Section 3: Camera Upside/Downside (Toggle)
         self.camera_orientation_button = QPushButton()
@@ -372,7 +373,8 @@ class Ui_MainWindow2(QMainWindow):
         self.camera_orientation_button.setMinimumSize(120, 30)
         # Call default_toggle_buttons_placement to set the initial state from cache
         self.default_toggle_buttons_placement()
-        buttons_layout.addWidget(self.camera_orientation_button, 1, 0, alignment=Qt.AlignmentFlag.AlignLeft)
+        sidebar_layout.addWidget(self.camera_orientation_button)
+        # buttons_layout.addWidget(self.camera_orientation_button, 1, 0, alignment=Qt.AlignmentFlag.AlignLeft)
 
         # Section 4: Panorama Config button
         self.panorama_button = QPushButton("Panorama Config")
@@ -381,7 +383,8 @@ class Ui_MainWindow2(QMainWindow):
         self.panorama_button.setIcon(get_icon("panorama"))
         self.panorama_button.setMinimumSize(110, 30)
         self.panorama_button.clicked.connect(self.show_panorama_config)
-        buttons_layout.addWidget(self.panorama_button, 0, 1, alignment=Qt.AlignmentFlag.AlignLeft)
+        sidebar_layout.addWidget(self.panorama_button)
+        # buttons_layout.addWidget(self.panorama_button, 0, 1, alignment=Qt.AlignmentFlag.AlignLeft)
 
         # resolution button
         self.resolution_button = QPushButton("Resolution Config")
@@ -390,7 +393,8 @@ class Ui_MainWindow2(QMainWindow):
         self.resolution_button.setIcon(get_icon("resolution"))
         self.resolution_button.setMinimumSize(110, 30)
         self.resolution_button.clicked.connect(self.show_resolution_config)
-        buttons_layout.addWidget(self.resolution_button, 1, 1, alignment=Qt.AlignmentFlag.AlignLeft)
+        sidebar_layout.addWidget(self.resolution_button)
+        # buttons_layout.addWidget(self.resolution_button, 1, 1, alignment=Qt.AlignmentFlag.AlignLeft)
 
         # Section 5: view list label
         view_list_label = QLabel("View List")
@@ -573,14 +577,14 @@ class Ui_MainWindow2(QMainWindow):
 
         check = self.worker.get_identify_show_value()
         if check:
-            self.identify_camera_button.setText("Identify Camera ON")
-            self.identify_camera_button.setStyleSheet(
-                "background-color: green; color: white; font-size: 10px; font-weight : 600; border-radius: 8px;")
-            self.worker.change_identify_show(False)
-        else:
             self.identify_camera_button.setText("Identify Camera OFF")
             self.identify_camera_button.setStyleSheet(
-                "background-color: red; color: white; font-size: 10px; font-weight : 600; border-radius: 8px;")
+                "background-color: red; color: white; font-size: 16px; font-weight : 600; border-radius: 8px;")
+            self.worker.change_identify_show(False)
+        else:
+            self.identify_camera_button.setText("Identify Camera ON")
+            self.identify_camera_button.setStyleSheet(
+                "background-color: green; color: white; font-size: 16px; font-weight : 600; border-radius: 8px;")
             self.worker.change_identify_show(True)
 
     def default_toggle_buttons_placement(self):
