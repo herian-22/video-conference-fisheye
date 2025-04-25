@@ -79,6 +79,7 @@ class CameraSettingsForm(QDialog):
         self.original_video.setStyleSheet("background-color: #d3d3d3; border: 1px solid #000;")
         self.original_video.setFixedSize(320, 240)
         self.original_video.setAlignment(Qt.AlignCenter)
+        self.original_video.setScaledContents(True)
         # Hubungkan klik ke fungsi
         self.original_video.clicked.connect(self.handle_click_on_video)
 
@@ -455,7 +456,7 @@ class CameraSettingsForm(QDialog):
         self.original_frame_height = frame_with_polygon.shape[0]
 
         # Ukuran QLabel yang sudah didesain
-        target_width, target_height = 640, 480
+        target_width, target_height = 320, 240
 
         # Hitung rasio aspek asli dari frame video
         aspect_ratio = self.original_frame_width / self.original_frame_height
