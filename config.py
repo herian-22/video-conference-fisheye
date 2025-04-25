@@ -10,6 +10,10 @@ ICONS = {
     "camera": os.path.join(ICON_DIR, "camera.png"),
     "settings": os.path.join(ICON_DIR, "settings.png"),
     "moil" : os.path.join(ICON_DIR,"moil.svg"),
+    "panorama" : os.path.join(ICON_DIR,"panorama.svg"),
+    "resolution" : os.path.join(ICON_DIR,"resolution.svg"),
+    "fisheyecam" : os.path.join(ICON_DIR,"fisheyecam.svg"),
+    "identify" : os.path.join(ICON_DIR,"identify.svg"),
     
     # bottom bar icon
     "discussion1": os.path.join(ICON_DIR, "discussion1.svg"),
