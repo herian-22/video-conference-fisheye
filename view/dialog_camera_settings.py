@@ -15,6 +15,8 @@ from controller.virtual_camera_controller import VirtualCameraWorker
 from models.util.moilutils import MoilUtils
 from config import get_icon
 
+from models.cache_model import CacheModel
+
 
 class CameraSettingsForm(QDialog):
     def __init__(self, parent=None, index=None, worker=None,):
@@ -30,6 +32,7 @@ class CameraSettingsForm(QDialog):
         self.is_handling_click = False
         self.moildev = VirtualCameraWorker.moildev
         self.setStyleSheet("background-color: #222831")
+        self.cache_model = CacheModel()
 
         # Layout utama
         main_layout = QVBoxLayout(self)
@@ -318,6 +321,8 @@ class CameraSettingsForm(QDialog):
 
         except json.JSONDecodeError:
             print("Error: File cache/views_config.json tidak valid.")
+            self.cache_model.delete_cache()
+            self.load_initial_values()
 
     def on_input_changed(self):
         """Menangani perubahan nilai input field dan memanggil fungsi untuk memperbarui data."""
