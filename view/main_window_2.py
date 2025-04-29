@@ -18,6 +18,7 @@ from PySide6.QtWidgets import QFrame, QVBoxLayout, QLabel, QPushButton, QHBoxLay
 from view.dialog_camera_settings import CameraSettingsForm 
 from view.dialog_panorama_config import PanoramaConfiguration
 from view.dialog_resolution_config import ResolutionConfigDialog
+from models.cache_model import CacheModel
 
 
 
@@ -28,7 +29,7 @@ class DeviceCard(QFrame):
     moved_down = Signal(str)
     def __init__(self, name, parent=None, worker=None):
         super().__init__(parent)
-
+        self.cache_model = CacheModel()
         self.worker = worker  # Simpan worker
         self.setObjectName(name)
         self.associated_map = None
@@ -270,7 +271,7 @@ class DeviceListWidget(QWidget):
 class Ui_MainWindow2(QMainWindow):
     def setupUi(self, MainWindow, controller):
         self.controller = controller
-
+        self.cache_model = CacheModel()
         # Inisialisasi loader
         self.loader = CircularLoader(self)
         self.loader.hide()  # Sembunyikan loader awalnya
@@ -701,6 +702,7 @@ class Ui_MainWindow2(QMainWindow):
             try:
                 self.start_virtual_camera(device)
             except Exception as e:
+                self.cache_model.delete_cache()
                 print(f"Error starting virtual camera: {e}")
         else:
             print("Dialog cancelled")
