@@ -1,11 +1,13 @@
 import json
+from datetime import datetime
 
 import cv2
 import numpy as np
 from PySide6.QtGui import QImage, QPixmap
 from PySide6.QtWidgets import (
-    QApplication, QMainWindow, QWidget, QVBoxLayout,QGridLayout, QHBoxLayout, QPushButton, QLabel, QStackedWidget, QListWidget,
-    QRadioButton, QCheckBox, QComboBox,QScrollArea, QSizePolicy
+    QApplication, QMainWindow, QWidget, QVBoxLayout, QGridLayout, QHBoxLayout, QPushButton, QLabel, QStackedWidget,
+    QListWidget,
+    QRadioButton, QCheckBox, QComboBox, QScrollArea, QSizePolicy, QMenu, QFileDialog
 )
 from PySide6.QtCore import Qt, QMetaObject, QSize, QTimer
 from config import get_icon
@@ -443,6 +445,11 @@ class Ui_MainWindow2(QMainWindow):
         self.video_label.setPixmap(get_icon("moil").pixmap(200, 200))
         self.video_label.setStyleSheet("color: white; font-size: 18px;")
         self.video_label.setAlignment(Qt.AlignCenter)
+
+        # Add context menu to video_label
+        self.video_label.setContextMenuPolicy(Qt.CustomContextMenu)
+        self.video_label.customContextMenuRequested.connect(self.show_video_context_menu)
+
         main_area_layout.addWidget(self.video_label)
 
         top_layout.addWidget(self.main_area)
@@ -570,6 +577,34 @@ class Ui_MainWindow2(QMainWindow):
         # bottom_bar_layout.addWidget(lock_and_zoom_button)
 
         main_layout.addWidget(self.bottom_bar)
+
+    def show_video_context_menu(self, pos):
+        # Create context menu
+        context_menu = QMenu(self)
+
+        # Add "Save Image As" action to the menu
+        save_action = context_menu.addAction("Save Image As")
+        save_action.triggered.connect(self.save_video_image_as)
+
+        # Show the context menu
+        context_menu.exec_(self.video_label.mapToGlobal(pos))
+
+    def save_video_image_as(self):
+        # Get the current pixmap (image) from video_label
+        pixmap = self.video_label.pixmap()
+
+        if pixmap:
+            # Generate filename with current date, time, seconds, and milliseconds in the format: YYYY-MM-DD HH-MM-SS-SSS
+            current_time = datetime.now().strftime("%Y-%m-%d %H-%M-%S")
+            default_filename = f"video_image_{current_time}.png"  # Default filename with timestamp
+
+            # Open a file dialog to save the image
+            file_path, _ = QFileDialog.getSaveFileName(self, "Save Image As", default_filename,
+                                                       "Images (*.png *.xpm *.jpg *.jpeg)")
+
+            if file_path:
+                # Save the pixmap to the selected file path without any scaling (original resolution)
+                pixmap.save(file_path)
 
     def toggle_identify_camera(self):
         if not hasattr(self, 'worker') or not self.worker.isRunning():

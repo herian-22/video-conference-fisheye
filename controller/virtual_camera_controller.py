@@ -728,7 +728,7 @@ class VirtualCameraWorker(QThread):
                 # Create a blank canvas
                 canvas = np.zeros((self.canvas_height, self.canvas_width, 3), dtype=np.uint8)
                 anypoint_maps = [maps for i, maps in enumerate(self.maps)]
-                map_x, map_y = anypoint_maps[0]
+                map_x, map_y = anypoint_maps[1]
                 anypoint_view = cv2.remap(frame, map_x, map_y, interpolation=cv2.INTER_CUBIC)
 
                 # Tentukan dimensi target untuk area 25%

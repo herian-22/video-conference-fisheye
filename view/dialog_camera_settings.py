@@ -1,15 +1,12 @@
 import json
 import os
+from datetime import datetime
 
 import cv2
-import numpy as np
-from PySide6.QtGui import QMouseEvent
 from PySide6.QtWidgets import (
-    QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
-    QLabel, QDoubleSpinBox, QPushButton, QGridLayout, QSpacerItem, QSizePolicy, QDialog
+    QVBoxLayout, QHBoxLayout, QDoubleSpinBox, QPushButton, QGridLayout, QSpacerItem, QSizePolicy, QDialog, QMenu, QFileDialog
 )
-from PySide6.QtCore import Qt,QSize
-from setuptools.command.rotate import rotate
+from PySide6.QtCore import QSize
 
 from controller.virtual_camera_controller import VirtualCameraWorker
 from models.util.moilutils import MoilUtils
@@ -64,6 +61,13 @@ class CameraSettingsForm(QDialog):
         self.anypoint_video.setStyleSheet("background-color: #d3d3d3; border: 1px solid #000;")
         self.anypoint_video.setFixedSize(640, 480)
         self.anypoint_video.setAlignment(Qt.AlignCenter)
+
+        # Set a placeholder image (if needed)
+        self.anypoint_video.setPixmap(QPixmap("path_to_image.jpg"))  # Example of setting an image
+
+        # Connect the custom context menu event
+        self.anypoint_video.setContextMenuPolicy(Qt.CustomContextMenu)
+        self.anypoint_video.customContextMenuRequested.connect(self.show_context_menu)
 
         anypoint_layout.addWidget(anypoint_label)
         anypoint_layout.addWidget(self.anypoint_video)
@@ -287,6 +291,34 @@ class CameraSettingsForm(QDialog):
 
         # Tambahkan video_layout ke main_layout
         main_layout.addLayout(video_layout)
+
+    def show_context_menu(self, pos):
+        # Create context menu
+        context_menu = QMenu(self)
+
+        # Add "Save Image As" action to the menu
+        save_action = context_menu.addAction("Save Image As")
+        save_action.triggered.connect(self.save_image_as)
+
+        # Show the context menu
+        context_menu.exec_(self.anypoint_video.mapToGlobal(pos))
+
+    def save_image_as(self):
+        # Get the current pixmap (image)
+        pixmap = self.anypoint_video.pixmap()
+
+        if pixmap:
+            # Generate filename with current date and time in the format YYYY-MM-DD hh-mm
+            current_time = datetime.now().strftime("%Y-%m-%d %H-%M-%S")
+            default_filename = f"image_{current_time}.png"  # Default filename with timestamp
+
+            # Open a file dialog to save the image
+            file_path, _ = QFileDialog.getSaveFileName(self, "Save Image As", default_filename,
+                                                       "Images (*.png *.xpm *.jpg *.jpeg)")
+
+            if file_path:
+                # Save the pixmap to the selected file path
+                pixmap.save(file_path)
 
     def load_initial_values(self):
         """Memuat nilai alpha dan beta dari JSON dan mengatur input field"""
@@ -586,7 +618,7 @@ class CameraSettingsForm(QDialog):
         return alpha, beta
 
 from PySide6.QtWidgets import QLabel
-from PySide6.QtGui import QPixmap, QImage, QMouseEvent
+from PySide6.QtGui import QPixmap, QImage
 from PySide6.QtCore import Qt, Signal
 
 class ClickableLabel(QLabel):
