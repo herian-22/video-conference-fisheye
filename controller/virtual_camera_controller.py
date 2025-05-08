@@ -441,6 +441,45 @@ class VirtualCameraWorker(QThread):
         # Place the padded view on the canvas
         canvas[y_start:y_start + target_height, x_start:x_start + target_width] = padded_view
 
+    def place_view_on_canvas_new(self, canvas, view, x_start, y_start, target_width, target_height,
+                             custom_x_offset=None, custom_y_offset=None, padding=1, padding_color=(0, 0, 0)):
+        original_height, original_width = view.shape[:2]
+
+        # Calculate scaling factor to fit the view within the target dimensions minus padding
+        effective_width = target_width - 2 * padding
+        effective_height = target_height - 2 * padding
+        scale = max(effective_width / original_width, effective_height / original_height)
+        crop_width = int(effective_width / scale)
+        crop_height = int(effective_height / scale)
+
+        # Determine x and y offsets for cropping
+        x_offset = custom_x_offset if custom_x_offset is not None else (original_width - crop_width) // 2
+
+        # In the case of "DOWN" (panorama), crop from the bottom:
+        if custom_y_offset is None:
+            # Dynamically calculate y_offset to keep the top and crop the bottom
+            y_offset = original_height - crop_height
+        else:
+            # If custom_y_offset is provided, it overrides the default behavior
+            y_offset = custom_y_offset
+
+        # Ensure offsets stay within bounds
+        x_offset = max(0, min(x_offset, original_width - crop_width))
+        y_offset = max(0, min(y_offset, original_height - crop_height))
+
+        # Crop and resize the view
+        cropped_view = view[y_offset:y_offset + crop_height, x_offset:x_offset + crop_width]
+        resized_view = cv2.resize(cropped_view, (effective_width, effective_height), interpolation=cv2.INTER_LINEAR)
+
+        # Create a blank image with the padding color
+        padded_view = np.full((target_height, target_width, 3), padding_color, dtype=np.uint8)
+
+        # Place the resized view onto the padded background
+        padded_view[padding:target_height - padding, padding:target_width - padding] = resized_view
+
+        # Place the padded view on the canvas
+        canvas[y_start:y_start + target_height, x_start:x_start + target_width] = padded_view
+
     def generate_grid_layout(self, canvas, views, grid_width, grid_height, start_x=0, start_y=0):
         """
         Generate a grid layout for multiple views on the canvas with detection and padding for mouth openness.
@@ -611,26 +650,39 @@ class VirtualCameraWorker(QThread):
                 # Main code
                 if has_panorama:
                     # Panorama at top
-                    map_x, map_y = panorama_maps[0]
-                    pano_view = cv2.remap(frame, map_x, map_y, interpolation=cv2.INTER_CUBIC)
-                    # Resize the remapped panorama view to double its width
-                    remapped_view = cv2.resize(pano_view,
-                                               (pano_view.shape[1] * 2, pano_view.shape[0]),
-                                               interpolation=cv2.INTER_LINEAR)
+                    if self.placement_camera == "UP":
+                        map_x, map_y = panorama_maps[0]
+                        pano_view = cv2.remap(frame, map_x, map_y, interpolation=cv2.INTER_CUBIC)
+                        # Resize the remapped panorama view to double its width
+                        remapped_view = cv2.resize(pano_view,
+                                                   (pano_view.shape[1] * 2, pano_view.shape[0]),
+                                                   interpolation=cv2.INTER_LINEAR)
 
-                    # Dynamically calculate the crop dimensions
-                    height, width, _ = remapped_view.shape  # Get the dimensions of the remapped view
-                    crop_bottom = height - int(height * 0.075)  # Crop 10% from the bottom
-                    # Crop the remapped view
-                    remapped_view = remapped_view[0:crop_bottom, :]  # Apply bottom cropping
+                        # Dynamically calculate the crop dimensions
+                        height, width, _ = remapped_view.shape  # Get the dimensions of the remapped view
+                        crop_bottom = height - int(height * 0.075)  # Crop 10% from the bottom
+                        # Crop the remapped view
+                        remapped_view = remapped_view[0:crop_bottom, :]  # Apply bottom cropping
 
-                    original_height, original_width, _ = remapped_view.shape  # Get the dimensions of the remapped view
-                    custom_y_offset = original_height - int(original_height * 0.3)
+                        original_height, original_width, _ = remapped_view.shape  # Get the dimensions of the remapped view
+                        custom_y_offset = original_height - int(original_height * 0.3)
 
-                    # Resize panorama to fit 25% of canvas height
-                    panorama_height = int(self.canvas_height * 0.35)
-                    self.place_view_on_canvas(canvas, remapped_view, 0, 0, self.canvas_width, panorama_height, None,
-                                              custom_y_offset)
+                        # Resize panorama to fit 25% of canvas height
+                        panorama_height = int(self.canvas_height * 0.35)
+                        self.place_view_on_canvas(canvas, remapped_view, 0, 0, self.canvas_width, panorama_height, None,
+                                                  custom_y_offset)
+
+                    elif self.placement_camera == "DOWN":
+                        map_x, map_y = panorama_maps[0]
+                        pano_view = cv2.remap(frame, map_x, map_y, interpolation=cv2.INTER_CUBIC)
+                        # Resize the remapped panorama view to double its width
+                        remapped_view = cv2.resize(pano_view,
+                                                   (pano_view.shape[1] * 2, pano_view.shape[0]),
+                                                   interpolation=cv2.INTER_LINEAR)
+
+                        panorama_height = int(self.canvas_height * 0.35)
+                        self.place_view_on_canvas_new(canvas, remapped_view, 0, 0, self.canvas_width, panorama_height, None,
+                                                  80)
 
                     # Anypoint views at bottom
                     if len(anypoint_maps) > 0:
