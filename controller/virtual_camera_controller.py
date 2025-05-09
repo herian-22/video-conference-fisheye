@@ -22,8 +22,8 @@ class VirtualCameraWorker(QThread):
     maps_anypoint = Signal(object)
     limit_anypoint = Signal(object)
     update_alpha_beta_signal = Signal(float, float, float, float) # Sinyal untuk memperbarui nilai alpha dan beta di UI
-    moildev = Moildev.Moildev("models/camera_parameters.json", "twarm_usb210_c")
-    # moildev = Moildev.Moildev("models/camera_parameters.json", "syue_7730v1_7")
+    # moildev = Moildev.Moildev("models/camera_parameters.json", "twarm_usb210_c")
+    moildev = Moildev.Moildev("models/camera_parameters.json", "syue_7730v1_7")
     
     def __init__(self, device, view, parent=None):
         super().__init__(parent)
@@ -74,7 +74,7 @@ class VirtualCameraWorker(QThread):
         self.face_tracker.stop_processing()  # Ensure it's stopped initially
 
         self.slider_vertical = 0.65
-        self.slider_horizontal = 0.5
+        self.slider_horizontal = 0.25
 
     def run(self):
         try:
@@ -732,8 +732,15 @@ class VirtualCameraWorker(QThread):
                 map_x, map_y = anypoint_maps[0]
                 anypoint_view = cv2.remap(frame, map_x, map_y, interpolation=cv2.INTER_CUBIC)
 
+                #split ratio horizontal slider
+                ratio_anypoint_width = self.slider_horizontal
+                ratio_panorama_width = 1 - ratio_anypoint_width
+                # Round the values to 2 decimal places
+                ratio_anypoint_width = round(ratio_anypoint_width, 2)
+                ratio_panorama_width = round(ratio_panorama_width, 2)
+
                 # Tentukan dimensi target untuk area 25%
-                target_width = int(self.canvas_width * 0.25)
+                target_width = int(self.canvas_width * ratio_anypoint_width)
                 target_height = self.canvas_height
 
                 # Gunakan fungsi untuk menempatkan gambar di canvas dengan rasio yang terjaga
@@ -762,11 +769,17 @@ class VirtualCameraWorker(QThread):
                 custom_y_offset = original_height - int(original_height * 0.3)
 
                 # Geser panorama dari kiri ke kanan
-                display_width = int(self.canvas_width * 0.75)
+                display_width = int(self.canvas_width * ratio_panorama_width)
                 self.current_offset += self.direction * 2  # Kecepatan geser
-                if self.current_offset + display_width >= remapped_view.shape[
-                    1] or self.current_offset <= 0:
+                # Check if the current offset + display width goes beyond the image width or if it's below 0
+                if self.current_offset + display_width >= remapped_view.shape[1]:
+                    self.current_offset = remapped_view.shape[1] - display_width  # Keep within bounds
                     self.direction *= -1  # Ubah arah jika mencapai batas
+
+                elif self.current_offset < 0:
+                    self.current_offset = 0  # Keep within bounds
+                    self.direction *= -1  # Ubah arah jika mencapai batas
+
 
                 cropped_panorama = remapped_view[:, self.current_offset:self.current_offset + display_width]
                 if cropped_panorama.shape[1] != display_width:
@@ -780,7 +793,7 @@ class VirtualCameraWorker(QThread):
                 self.place_view_on_canvas(
                     canvas=canvas,
                     view=cropped_panorama,
-                    x_start=int(self.canvas_width * 0.25),  # Mulai dari batas kanan 25% area anypoint
+                    x_start=int(self.canvas_width * ratio_anypoint_width),  # Mulai dari batas kanan 25% area anypoint
                     y_start=0,  # Mulai dari atas canvas
                     target_width=display_width,
                     target_height=self.canvas_height,

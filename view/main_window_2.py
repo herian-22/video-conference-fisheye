@@ -429,7 +429,7 @@ class Ui_MainWindow2(QMainWindow):
         # Horizontal slider
         self.horizontal_slider = QSlider(Qt.Horizontal)
         self.horizontal_slider.setRange(1, 99)
-        self.horizontal_slider.setValue(35)
+        self.horizontal_slider.setValue(25)
         self.horizontal_slider.setFixedWidth(1280)
         self.horizontal_slider.setStyleSheet("""
             QSlider {
@@ -615,11 +615,15 @@ class Ui_MainWindow2(QMainWindow):
     def on_slider_horizontal_value_change(self):
         # This function will be called every time the value of the slider changes
         slider_value = self.horizontal_slider.value()
+        if slider_value < 25:
+            slider_value = 25
+            self.horizontal_slider.setValue(slider_value)
+
         self.worker.change_value_horizontal_vertical(slider_value)
         print(f"Slider horizontal value changed to: {slider_value}")
 
     def hide_show_qslider(self, view_mode):
-        if view_mode == "discussion_mode" or view_mode == "global_mode":
+        if view_mode == "discussion_mode":
             self.vertical_slider.show()
             self.horizontal_slider.hide()
         elif view_mode == "patrol_mode":
