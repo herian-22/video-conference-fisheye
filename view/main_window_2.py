@@ -428,7 +428,7 @@ class Ui_MainWindow2(QMainWindow):
 
         # Horizontal slider
         self.horizontal_slider = QSlider(Qt.Horizontal)
-        self.horizontal_slider.setRange(0, 100)
+        self.horizontal_slider.setRange(1, 99)
         self.horizontal_slider.setValue(35)
         self.horizontal_slider.setFixedWidth(1280)
         self.horizontal_slider.setStyleSheet("""
@@ -470,11 +470,11 @@ class Ui_MainWindow2(QMainWindow):
             }
         """)
         self.horizontal_slider.hide()
-        self.horizontal_slider.valueChanged.connect(self.on_slider_horizontal_value_change)
+        self.horizontal_slider.sliderReleased.connect(self.on_slider_horizontal_value_change)
 
         # Vertical slider
         self.vertical_slider = QSlider(Qt.Vertical)
-        self.vertical_slider.setRange(0, 100)
+        self.vertical_slider.setRange(1, 99)
         self.vertical_slider.setValue(65)
         self.vertical_slider.setFixedHeight(720)
         self.vertical_slider.setStyleSheet("""
@@ -516,7 +516,7 @@ class Ui_MainWindow2(QMainWindow):
             }
         """)
         self.vertical_slider.hide()
-        self.vertical_slider.valueChanged.connect(self.on_slider_vertical_value_change)
+        self.vertical_slider.sliderReleased.connect(self.on_slider_vertical_value_change)
 
         # Build center layout
         center_layout.addWidget(self.video_label)
@@ -609,11 +609,13 @@ class Ui_MainWindow2(QMainWindow):
     def on_slider_vertical_value_change(self):
         # This function will be called every time the value of the slider changes
         slider_value = self.vertical_slider.value()
+        self.worker.change_value_slider_vertical(slider_value)
         print(f"Slider vertical value changed to: {slider_value}")
 
     def on_slider_horizontal_value_change(self):
         # This function will be called every time the value of the slider changes
         slider_value = self.horizontal_slider.value()
+        self.worker.change_value_horizontal_vertical(slider_value)
         print(f"Slider horizontal value changed to: {slider_value}")
 
     def hide_show_qslider(self, view_mode):

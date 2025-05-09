@@ -73,6 +73,9 @@ class VirtualCameraWorker(QThread):
         self.face_tracker.start_processing()  # Start the processing when initialized
         self.face_tracker.stop_processing()  # Ensure it's stopped initially
 
+        self.slider_vertical = 0.65
+        self.slider_horizontal = 0.5
+
     def run(self):
         try:
             # UNCOMMENT THIS IF USING IMAGE
@@ -149,6 +152,14 @@ class VirtualCameraWorker(QThread):
             self.capture.release()
         self.quit()
         self.wait()
+
+    def change_value_slider_vertical(self, value):
+        value = value/100.0
+        self.slider_vertical = value
+
+    def change_value_horizontal_vertical(self, value):
+        value = value / 100.0
+        self.slider_horizontal = value
 
     def switch_status_face_tracker(self, status):
         self.status_face_tracker = status
@@ -649,6 +660,11 @@ class VirtualCameraWorker(QThread):
 
                 # Main code
                 if has_panorama:
+                    ratio_panorama_height = 1 - self.slider_vertical
+                    anypoint_height = self.slider_vertical
+                    # Round the values to 2 decimal places
+                    ratio_panorama_height = round(ratio_panorama_height, 2)
+                    anypoint_height = round(anypoint_height, 2)
                     # Panorama at top
                     if self.placement_camera == "UP":
                         map_x, map_y = panorama_maps[0]
@@ -668,7 +684,7 @@ class VirtualCameraWorker(QThread):
                         custom_y_offset = original_height - int(original_height * 0.3)
 
                         # Resize panorama to fit 25% of canvas height
-                        panorama_height = int(self.canvas_height * 0.35)
+                        panorama_height = int(self.canvas_height * ratio_panorama_height)
                         self.place_view_on_canvas(canvas, remapped_view, 0, 0, self.canvas_width, panorama_height, None,
                                                   custom_y_offset)
 
@@ -679,8 +695,7 @@ class VirtualCameraWorker(QThread):
                         remapped_view = cv2.resize(pano_view,
                                                    (pano_view.shape[1] * 2, pano_view.shape[0]),
                                                    interpolation=cv2.INTER_LINEAR)
-
-                        panorama_height = int(self.canvas_height * 0.35)
+                        panorama_height = int(self.canvas_height * ratio_panorama_height)
                         self.place_view_on_canvas_new(canvas, remapped_view, 0, 0, self.canvas_width, panorama_height, None,
                                                   80)
 
@@ -691,7 +706,7 @@ class VirtualCameraWorker(QThread):
                         self.add_text_each_remapped(remapped_views)
 
                         # Generate grid layout for anypoint views
-                        anypoint_height = int(self.canvas_height * 0.65)
+                        anypoint_height = int(self.canvas_height * anypoint_height)
                         self.generate_grid_layout(canvas, remapped_views, self.canvas_width, anypoint_height,
                                                   start_y=panorama_height)
                 else:
