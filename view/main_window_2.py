@@ -7,7 +7,7 @@ from PySide6.QtGui import QImage, QPixmap
 from PySide6.QtWidgets import (
     QApplication, QMainWindow, QWidget, QVBoxLayout, QGridLayout, QHBoxLayout, QPushButton, QLabel, QStackedWidget,
     QListWidget,
-    QRadioButton, QCheckBox, QComboBox, QScrollArea, QSizePolicy, QMenu, QFileDialog
+    QRadioButton, QCheckBox, QComboBox, QScrollArea, QSizePolicy, QMenu, QFileDialog, QSlider
 )
 from PySide6.QtCore import Qt, QMetaObject, QSize, QTimer
 from config import get_icon
@@ -392,24 +392,148 @@ class Ui_MainWindow2(QMainWindow):
         self.video_area.setStyleSheet("background-color: #1C1C1C;")
         video_area_layout = QVBoxLayout(self.video_area)
         video_area_layout.setContentsMargins(0, 0, 0, 0)
-
-        # Video container to center the video label
+        video_area_layout.addStretch(1)
+        # Main video container
         video_container = QWidget()
-        video_container_layout = QVBoxLayout(video_container)
-        video_container_layout.setContentsMargins(0, 0, 0, 0)
-        video_container_layout.setAlignment(Qt.AlignCenter)
+        main_container_layout = QHBoxLayout(video_container)
+        main_container_layout.setContentsMargins(0, 0, 0, 0)
+        main_container_layout.setSpacing(0)
 
+
+        # Create a wrapper widget for center content + vertical slider
+        center_slider_wrapper = QWidget()
+        wrapper_layout = QHBoxLayout(center_slider_wrapper)
+        wrapper_layout.setContentsMargins(0, 0, 0, 0)
+        wrapper_layout.setSpacing(0)  # No space between center and slider
+
+        # Center widget with video and horizontal slider
+        center_widget = QWidget()
+        center_layout = QVBoxLayout(center_widget)
+        center_layout.setContentsMargins(0, 0, 0, 0)
+        center_layout.setSpacing(0)
+
+        # Video label
         self.video_label = QLabel("Waiting for video...")
         self.video_label.setFixedSize(1280, 720)
         self.video_label.setPixmap(get_icon("moil").pixmap(200, 200))
-        self.video_label.setStyleSheet("color: white; font-size: 18px;")
+        self.video_label.setStyleSheet("""
+            color: white;
+            font-size: 18px;
+            margin: 0;
+            padding: 0;
+        """)
         self.video_label.setAlignment(Qt.AlignCenter)
         self.video_label.setContextMenuPolicy(Qt.CustomContextMenu)
         self.video_label.customContextMenuRequested.connect(self.show_video_context_menu)
 
-        video_container_layout.addWidget(self.video_label)
+        # Horizontal slider
+        self.horizontal_slider = QSlider(Qt.Horizontal)
+        self.horizontal_slider.setRange(1, 99)
+        self.horizontal_slider.setValue(25)
+        self.horizontal_slider.setFixedWidth(1280)
+        self.horizontal_slider.setStyleSheet("""
+            QSlider {
+                margin: 0;
+                padding: 0;
+            }
+
+            QSlider::groove:horizontal {
+                height: 8px;
+                background: #333;  /* Darker background for the groove */
+                border-radius: 4px;
+            }
+
+            QSlider::handle:horizontal {
+                width: 16px;
+                background: #00BFA5;  /* Base color for the handle */
+                border-radius: 8px;
+                border: 2px solid #006F5F;  /* Darker shade for the handle border */
+                margin: -4px 0;  /* Centers the handle */
+            }
+
+            QSlider::sub-page:horizontal {
+                background: #00BFA5;  /* Base color for the filled part of the slider */
+                border-radius: 4px;
+            }
+
+            QSlider::add-page:horizontal {
+                background: #444;  /* Dark background for the unfilled part of the slider */
+                border-radius: 4px;
+            }
+
+            QSlider::handle:hover {
+                background: #00A28F;  /* Slightly darker color for hover effect */
+            }
+
+            QSlider::handle:pressed {
+                background: #007F6F;  /* Darker color when the handle is pressed */
+            }
+        """)
+        self.horizontal_slider.hide()
+        self.horizontal_slider.sliderReleased.connect(self.on_slider_horizontal_value_change)
+
+        # Vertical slider
+        self.vertical_slider = QSlider(Qt.Vertical)
+        self.vertical_slider.setRange(1, 99)
+        self.vertical_slider.setValue(65)
+        self.vertical_slider.setFixedHeight(720)
+        self.vertical_slider.setStyleSheet("""
+            QSlider {
+                margin: 0;
+                padding: 0;
+            }
+
+            QSlider::groove:vertical {
+                width: 8px;
+                background: #333;  /* Darker background for the groove */
+                border-radius: 4px;
+            }
+
+            QSlider::handle:vertical {
+                height: 16px;
+                background: #00BFA5;  /* Base color for the handle */
+                border-radius: 8px;
+                border: 2px solid #006F5F;  /* Darker shade for the handle border */
+                margin: -4px 0;  /* Centers the handle */
+            }
+
+            QSlider::sub-page:vertical {
+                background: #00BFA5;  /* Base color for the filled part of the slider */
+                border-radius: 4px;
+            }
+
+            QSlider::add-page:vertical {
+                background: #444;  /* Dark background for the unfilled part of the slider */
+                border-radius: 4px;
+            }
+
+            QSlider::handle:hover {
+                background: #00A28F;  /* Slightly darker color for hover effect */
+            }
+
+            QSlider::handle:pressed {
+                background: #007F6F;  /* Darker color when the handle is pressed */
+            }
+        """)
+        self.vertical_slider.hide()
+        self.vertical_slider.sliderReleased.connect(self.on_slider_vertical_value_change)
+
+        # Build center layout
+        center_layout.addWidget(self.video_label)
+        center_layout.addWidget(self.horizontal_slider)
+
+        # Add to wrapper (center + vertical slider)
+        wrapper_layout.addWidget(center_widget)
+        wrapper_layout.addWidget(self.vertical_slider)
+
+        # Add wrapper to main container (centered)
+        main_container_layout.addStretch(1)  # Left stretch
+        main_container_layout.addWidget(center_slider_wrapper)  # Centered content
+        main_container_layout.addStretch(1)  # Right stretch
         video_area_layout.addWidget(video_container, stretch=1)
         content_layout.addWidget(self.video_area, stretch=1)
+
+        video_area_layout.addStretch(1)
 
         # Bottom bar
         self.bottom_bar = QWidget()
@@ -481,6 +605,35 @@ class Ui_MainWindow2(QMainWindow):
         self.ai_tracking.clicked.connect(self.set_status_ai_tracking)
 
         main_layout.addWidget(self.bottom_bar)
+
+    def on_slider_vertical_value_change(self):
+        # This function will be called every time the value of the slider changes
+        slider_value = self.vertical_slider.value()
+        self.worker.change_value_slider_vertical(slider_value)
+        print(f"Slider vertical value changed to: {slider_value}")
+
+    def on_slider_horizontal_value_change(self):
+        # This function will be called every time the value of the slider changes
+        slider_value = self.horizontal_slider.value()
+        if slider_value < 25:
+            slider_value = 25
+            self.horizontal_slider.setValue(slider_value)
+
+        self.worker.change_value_horizontal_vertical(slider_value)
+        print(f"Slider horizontal value changed to: {slider_value}")
+
+    def hide_show_qslider(self, view_mode):
+        if view_mode == "discussion_mode":
+            self.vertical_slider.show()
+            self.horizontal_slider.hide()
+        elif view_mode == "patrol_mode":
+            self.vertical_slider.hide()
+            self.horizontal_slider.show()
+        else:
+            self.vertical_slider.hide()
+            self.horizontal_slider.hide()
+
+
     def show_video_context_menu(self, pos):
         x, y = pos.x(), pos.y()
 
@@ -686,6 +839,7 @@ class Ui_MainWindow2(QMainWindow):
         # Tampilkan loader
         # self.loader.show()
         # self.loader.move(self.geometry().center() - self.loader.rect().center())  # Tempatkan di tengah
+        self.hide_show_qslider(view_mode)
         self.complete_mode_change(view_mode)
         # Simulasikan proses panjang
         # QTimer.singleShot(2000, lambda: self.complete_mode_change(view_mode))  # Simulasi proses 2 detik
