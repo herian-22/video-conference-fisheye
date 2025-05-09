@@ -274,58 +274,51 @@ class Ui_MainWindow2(QMainWindow):
     def setupUi(self, MainWindow, controller):
         self.controller = controller
         self.cache_model = CacheModel()
-        # Inisialisasi loader
+
+        # Initialize loader
         self.loader = CircularLoader(self)
-        self.loader.hide()  # Sembunyikan loader awalnya
-        
+        self.loader.hide()
+
+        # Main window setup
         MainWindow.setObjectName("MainWindow")
         MainWindow.resize(1440, 768)
         MainWindow.setWindowIcon(get_icon("moil"))
         MainWindow.setWindowTitle("Fisheye Video Conference System")
-        # MainWindow.setStyleSheet("background-color:#2E3B4E")
-
         MainWindow.showMaximized()
 
         # Central Widget
         central_widget = QWidget()
         MainWindow.setCentralWidget(central_widget)
         main_layout = QVBoxLayout(central_widget)
+        main_layout.setContentsMargins(0, 0, 0, 0)
+        main_layout.setSpacing(0)
 
-        # Top Layout
-        top_layout = QHBoxLayout()
-        main_layout.addLayout(top_layout)
+        # Main content area (sidebar + video)
+        content_widget = QWidget()
+        content_layout = QHBoxLayout(content_widget)
+        content_layout.setContentsMargins(0, 0, 0, 0)
+        content_layout.setSpacing(0)
+        main_layout.addWidget(content_widget, stretch=1)
 
-        # Device List Area
+        # Sidebar (Device List)
         self.device_list_pages = QStackedWidget()
-        # self.device_list_pages.setStyleSheet("background-color: #1F2A3C;")
-        top_layout.addWidget(self.device_list_pages)
+        self.device_list_pages.setFixedWidth(300)
 
-        # Device List Area
-        self.device_list_pages = QStackedWidget()
-
-        # self.device_list_pages.setStyleSheet("background-color: #1F2A3C;")
-        top_layout.addWidget(self.device_list_pages)
-
+        # Device List Page
         self.page_device_list = QWidget()
-        self.page_device_list.setFixedWidth(300)
         device_list_layout = QVBoxLayout(self.page_device_list)
         device_list_layout.setContentsMargins(10, 10, 10, 10)
+        device_list_layout.setSpacing(15)
 
-        sidebar_layout = QVBoxLayout()
-        sidebar_layout.setSpacing(15)
+        # Feature section
+        feature_label = QLabel("Feature")
+        feature_label.setStyleSheet("font-size: 18px; font-weight: bold;")
+        device_list_layout.addWidget(feature_label)
 
-        # buttons layout
+        # Buttons layout
         buttons_layout = QGridLayout()
         buttons_layout.setContentsMargins(0, 0, 0, 0)
         buttons_layout.setSpacing(10)
-        buttons_layout.setColumnStretch(0, 1)
-        buttons_layout.setColumnStretch(1, 1)
-        buttons_layout.setColumnMinimumWidth(0, 100)
-        buttons_layout.setColumnMinimumWidth(1, 100)
-
-        button_size_policy = QSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
-        button_size_policy.setHorizontalStretch(1)
-        button_size_policy.setVerticalStretch(0)
 
         button_style = """
             QPushButton {
@@ -343,242 +336,157 @@ class Ui_MainWindow2(QMainWindow):
             }
         """
 
-        # create button function
-        # def create_button(text):
-        #     btn = QPushButton(text)
-        #     btn.setSizePolicy(QSizePolicy.Policy.MinimumExpanding, QSizePolicy.Policy.Fixed)
-        #     btn.setStyleSheet(button_style)
-        #     btn.setMinimumSize(180, 40)
-        #     return btn
-
-
-        # Section 1: Feature label
-        feature_label = QLabel("Feature")
-        feature_label.setStyleSheet("font-size: 18px; font-weight: bold;")
-        sidebar_layout.addWidget(feature_label)
-        sidebar_layout.addLayout(buttons_layout)
-
-        # Section 2: Identify Camera (Toggle ON/OFF)
+        # Feature buttons
         self.identify_camera_button = QPushButton("Identify Camera OFF")
-        self.identify_camera_button.setSizePolicy(button_size_policy)
         self.identify_camera_button.setStyleSheet(button_style)
         self.identify_camera_button.setIcon(get_icon("identify"))
         self.identify_camera_button.setMinimumSize(120, 30)
-        self.identify_camera_button.clicked.connect(lambda: self.toggle_identify_camera())
-        sidebar_layout.addWidget(self.identify_camera_button)
-        # buttons_layout.addWidget(self.identify_camera_button, 0, 0, alignment=Qt.AlignmentFlag.AlignLeft)
+        self.identify_camera_button.clicked.connect(self.toggle_identify_camera)
+        buttons_layout.addWidget(self.identify_camera_button)
 
-        # Section 3: Camera Upside/Downside (Toggle)
         self.camera_orientation_button = QPushButton()
-        self.camera_orientation_button.setSizePolicy(button_size_policy)
         self.camera_orientation_button.setStyleSheet(button_style)
         self.camera_orientation_button.setIcon(get_icon("fisheyecam"))
         self.camera_orientation_button.setMinimumSize(120, 30)
-        # Call default_toggle_buttons_placement to set the initial state from cache
         self.default_toggle_buttons_placement()
-        sidebar_layout.addWidget(self.camera_orientation_button)
-        # buttons_layout.addWidget(self.camera_orientation_button, 1, 0, alignment=Qt.AlignmentFlag.AlignLeft)
+        buttons_layout.addWidget(self.camera_orientation_button)
 
-        # Section 4: Panorama Config button
         self.panorama_button = QPushButton("Panorama Config")
-        self.panorama_button.setSizePolicy(button_size_policy)
         self.panorama_button.setStyleSheet(button_style)
         self.panorama_button.setIcon(get_icon("panorama"))
         self.panorama_button.setMinimumSize(110, 30)
         self.panorama_button.clicked.connect(self.show_panorama_config)
-        sidebar_layout.addWidget(self.panorama_button)
-        # buttons_layout.addWidget(self.panorama_button, 0, 1, alignment=Qt.AlignmentFlag.AlignLeft)
+        buttons_layout.addWidget(self.panorama_button)
 
-        # resolution button
         self.resolution_button = QPushButton("Resolution Config")
-        self.resolution_button.setSizePolicy(button_size_policy)
         self.resolution_button.setStyleSheet(button_style)
         self.resolution_button.setIcon(get_icon("resolution"))
         self.resolution_button.setMinimumSize(110, 30)
         self.resolution_button.clicked.connect(self.show_resolution_config)
-        sidebar_layout.addWidget(self.resolution_button)
-        # buttons_layout.addWidget(self.resolution_button, 1, 1, alignment=Qt.AlignmentFlag.AlignLeft)
+        buttons_layout.addWidget(self.resolution_button)
 
-        # Section 5: view list label
+        device_list_layout.addLayout(buttons_layout)
+
+        # View List section
         view_list_label = QLabel("View List")
         view_list_label.setStyleSheet("font-size: 18px; font-weight: bold;")
-        sidebar_layout.addWidget(view_list_label)
+        device_list_layout.addWidget(view_list_label)
 
-        # Tambahkan sidebar layout ke device_list_layout
-        device_list_layout.addLayout(sidebar_layout)
-
-        # Tambahkan Placement_layout ke device_list_layout
-        # device_list_layout.addLayout(placement_layout)
-
-
-
-        # Tambahkan QScrollArea
+        # Device list scroll area
         scroll_area = QScrollArea()
-        # scroll_area.setWidgetResizable(True)
-        scroll_area.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)  # Nonaktifkan slider horizontal
+        scroll_area.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         scroll_area.setStyleSheet("border: none;")
+        scroll_area.setWidgetResizable(True)
 
-        # Buat DeviceListWidget dan tambahkan ke QScrollArea
         self.device_list_widget = DeviceListWidget()
         scroll_area.setWidget(self.device_list_widget)
+        device_list_layout.addWidget(scroll_area, stretch=1)
 
-        # Tambahkan QScrollArea ke layout
-        device_list_layout.addWidget(scroll_area)
-
-        # Tetapkan layout ke page
         self.page_device_list.setLayout(device_list_layout)
         self.device_list_pages.addWidget(self.page_device_list)
+        content_layout.addWidget(self.device_list_pages)
+        self.device_list_pages.hide()
 
-        self.add_device_button = QPushButton("Add Device")
-        self.add_device_button.setStyleSheet(
-            "background-color: #00BFA5; color: white; font-size: 16px; padding: 10px; border-radius: 10px;"
-        )
-        self.page_device_list.setLayout(device_list_layout)
-        self.device_list_pages.addWidget(self.page_device_list)
+        # Video area
+        self.video_area = QWidget()
+        self.video_area.setStyleSheet("background-color: #1C1C1C;")
+        video_area_layout = QVBoxLayout(self.video_area)
+        video_area_layout.setContentsMargins(0, 0, 0, 0)
 
-        # Main Content Area
-        self.main_area = QWidget()
-        self.main_area.setStyleSheet("background-color: #1C1C1C;")
-        main_area_layout = QVBoxLayout(self.main_area)
+        # Video container to center the video label
+        video_container = QWidget()
+        video_container_layout = QVBoxLayout(video_container)
+        video_container_layout.setContentsMargins(0, 0, 0, 0)
+        video_container_layout.setAlignment(Qt.AlignCenter)
 
         self.video_label = QLabel("Waiting for video...")
+        self.video_label.setFixedSize(1280, 720)
         self.video_label.setPixmap(get_icon("moil").pixmap(200, 200))
         self.video_label.setStyleSheet("color: white; font-size: 18px;")
         self.video_label.setAlignment(Qt.AlignCenter)
-
-        # Add context menu to video_label
         self.video_label.setContextMenuPolicy(Qt.CustomContextMenu)
         self.video_label.customContextMenuRequested.connect(self.show_video_context_menu)
 
-        main_area_layout.addWidget(self.video_label)
+        video_container_layout.addWidget(self.video_label)
+        video_area_layout.addWidget(video_container, stretch=1)
+        content_layout.addWidget(self.video_area, stretch=1)
 
-        top_layout.addWidget(self.main_area)
-        top_layout.setStretchFactor(self.main_area, 1)
-
-        # Bottom Bar
+        # Bottom bar
         self.bottom_bar = QWidget()
         self.bottom_bar.setFixedHeight(50)
-        # self.bottom_bar.setStyleSheet("background-color: #2E3B4E;")
         bottom_bar_layout = QHBoxLayout(self.bottom_bar)
         bottom_bar_layout.setContentsMargins(10, 0, 10, 0)
 
-        self.add_device_button = QPushButton()
-        self.add_device_button.setIcon(get_icon("open"))
-        self.add_device_button.setIconSize(QSize(20,20))
-        self.add_device_button.setStyleSheet(
-            "background-color: #00BFA5; color: white; font-size: 16px; padding: 10px; border-radius: 10px;")
-        self.add_device_button.clicked.connect(self.show_add_device_dialog)
-        bottom_bar_layout.addWidget(self.add_device_button)
-        
-        # Play Button
-        play_button = QPushButton()
-        play_button.setIcon(get_icon("start"))
-        play_button.setIconSize(QSize(20,20))
-        play_button.setStyleSheet("background-color: #00BFA5; color: white; font-size: 12px; padding: 10px; border-radius: 10px;")
-        bottom_bar_layout.addWidget(play_button)
+        # Bottom bar buttons
+        buttons = [
+            ("open", "", self.show_add_device_dialog),
+            ("start", "", None),
+            ("original", "ORIGINAL MODE", lambda: self.set_view_mode(None)),
+            ("discussion2", "DISCUSSION MODE", lambda: self.set_view_mode("discussion_mode")),
+            ("global", "GLOBAL MODE", lambda: self.set_view_mode("global_mode")),
+            ("patrol", "PATROL MODE", lambda: self.set_view_mode("patrol_mode")),
+            ("presentation", "PRESENTATION", lambda: self.set_view_mode("presentation_mode")),
+        ]
 
-        # Original View Button
-        original_button = QPushButton(" ORIGINAL MODE")
-        original_button.setIcon(get_icon("original"))
-        original_button.setStyleSheet(
-            "background-color: #00BFA5; color: white; font-size: 12px; padding: 10px; border-radius: 10px;")
-        bottom_bar_layout.addWidget(original_button)
-        original_button.clicked.connect(lambda: self.set_view_mode(None))
+        for icon, text, callback in buttons:
+            btn = QPushButton(f" {text}" if text else "")
+            btn.setIcon(get_icon(icon))
+            btn.setStyleSheet(
+                "background-color: #00BFA5; color: white; font-size: 12px; padding: 10px; border-radius: 10px;"
+            )
+            if callback:
+                btn.clicked.connect(callback)
+            bottom_bar_layout.addWidget(btn)
 
-        # Panorama View Button
-        panorama_button = QPushButton(" DISCUSSION MODE")
-        panorama_button.setIcon(get_icon("discussion2"))
-        panorama_button.setStyleSheet(
-            "background-color: #00BFA5; color: white; font-size: 12px; padding: 10px; border-radius: 10px;")
-        bottom_bar_layout.addWidget(panorama_button)
-        panorama_button.clicked.connect(lambda: self.set_view_mode("discussion_mode"))
-
-        # Gallery View Button
-        gallery_view_button = QPushButton(" GLOBAL MODE")
-        gallery_view_button.setIcon(get_icon("global"))
-        gallery_view_button.setStyleSheet(
-            "background-color: #00BFA5; color: white; font-size: 12px; padding: 10px; border-radius: 10px;")
-        bottom_bar_layout.addWidget(gallery_view_button)
-        gallery_view_button.clicked.connect(lambda: self.set_view_mode("global_mode"))
-
-        speaker_view_button = QPushButton(" PATROL MODE")
-        speaker_view_button.setIcon(get_icon("patrol"))
-        speaker_view_button.setStyleSheet(
-            "background-color: #00BFA5; color: white; font-size: 12px; padding: 10px; border-radius: 10px;")
-        bottom_bar_layout.addWidget(speaker_view_button)
-        speaker_view_button.clicked.connect(lambda: self.set_view_mode("patrol_mode"))
-
-        presentation_view_button = QPushButton(" PRESENTATION")
-        presentation_view_button.setIcon(get_icon("presentation"))  # Set ikon
-        
-        # presentation_view_button.setIconSize(QSize(32, 32))
-        presentation_view_button.setStyleSheet(
-            "background-color: #00BFA5; color: white; font-size: 12px; padding: 10px; border-radius: 10px;")
-        bottom_bar_layout.addWidget(presentation_view_button)
-        presentation_view_button.clicked.connect(lambda: self.set_view_mode("presentation_mode"))
-
-        # remove panorama button
-        self.remove_panorama_button = QPushButton(" Show Panorama")
+        # Panorama visibility toggle
+        self.remove_panorama_button = QPushButton("Show Panorama")
         self.remove_panorama_button.setIcon(get_icon("invisible"))
         self.remove_panorama_button.setStyleSheet(
-            "background-color: #00BFA5; color: white; font-size: 12px; padding: 10px; border-radius: 10px;")
+            "background-color: #00BFA5; color: white; font-size: 12px; padding: 10px; border-radius: 10px;"
+        )
         bottom_bar_layout.addWidget(self.remove_panorama_button)
-        self.remove_panorama_button.clicked.connect(lambda: self.set_panorama_show())
-
-        # Inisialisasi tombol panorama untuk menyembunyikannya pada awalnya
+        self.remove_panorama_button.clicked.connect(self.set_panorama_show)
         self.remove_panorama_button.hide()
 
-
+        # Spacer
         bottom_bar_layout.addStretch()
 
-        # Label and Dropdown for "Limit Person"
+        # Person limit control
         limit_layout = QHBoxLayout()
-
         limit_label = QLabel("Limit Person:")
         limit_label.setStyleSheet("color: white; font-size: 12px;")
-        limit_layout.addWidget(limit_label)
+        bottom_bar_layout.addWidget(limit_label)
 
         self.limit_dropdown = QComboBox()
-        self.limit_dropdown.addItems([str(i) for i in range(2, 9)])  # Add values 2-8
+        self.limit_dropdown.addItems([str(i) for i in range(2, 9)])
         self.limit_dropdown.setFixedWidth(50)
-        limit_layout.addWidget(self.limit_dropdown)
-        self.limit_dropdown.currentTextChanged.connect(lambda: self.set_limit_anypoint_view())
-        bottom_bar_layout.addLayout(limit_layout)
-        
-        # config button
-        self.device_list_pages.hide()
+        self.limit_dropdown.currentTextChanged.connect(self.set_limit_anypoint_view)
+        bottom_bar_layout.addWidget(self.limit_dropdown)
+
+        # Config button
         self.config_button = QPushButton("Config")
         self.config_button.setIcon(get_icon("configuration"))
-        self.config_button.setStyleSheet( "background-color: #00BFA5; color: white; font-size: 12px; padding: 10px; border-radius: 10px;")
+        self.config_button.setStyleSheet(
+            "background-color: #00BFA5; color: white; font-size: 12px; padding: 10px; border-radius: 10px;"
+        )
         bottom_bar_layout.addWidget(self.config_button)
         self.config_button.clicked.connect(self.toggle_device_list)
 
-        # config button
+        # AI Tracking button
         self.ai_tracking = QPushButton("AI Tracking (OFF)")
         self.ai_tracking.setStyleSheet(
-            "background-color: red; color: white; font-size: 12px; padding: 10px; border-radius: 10px;")
+            "background-color: red; color: white; font-size: 12px; padding: 10px; border-radius: 10px;"
+        )
         bottom_bar_layout.addWidget(self.ai_tracking)
         self.ai_tracking.clicked.connect(self.set_status_ai_tracking)
 
-        # record_button = QPushButton("Record")
-        # record_button.setStyleSheet(
-        #     "background-color: #00BFA5; color: white; font-size: 16px; padding: 10px; border-radius: 10px;"
-        # )
-        # bottom_bar_layout.addWidget(record_button)
-
-        # bottom_bar_layout.addStretch()
-
-        # ai_tracking_button = QPushButton("AI Tracking")
-        # ai_tracking_button.setStyleSheet("color: white; background: none;")
-        # bottom_bar_layout.addWidget(ai_tracking_button)
-
-        # lock_and_zoom_button = QPushButton("Lock and Zoom")
-        # lock_and_zoom_button.setStyleSheet("color: white; background: none;")
-        # bottom_bar_layout.addWidget(lock_and_zoom_button)
-
         main_layout.addWidget(self.bottom_bar)
-
     def show_video_context_menu(self, pos):
+        x, y = pos.x(), pos.y()
+
+        local_pos = self.video_label.mapFromGlobal(pos)
+        print(f"Right-clicked at position: {local_pos}")
+        print(x, y)
         # Create context menu
         context_menu = QMenu(self)
 
