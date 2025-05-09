@@ -470,6 +470,7 @@ class Ui_MainWindow2(QMainWindow):
             }
         """)
         self.horizontal_slider.hide()
+        self.horizontal_slider.valueChanged.connect(self.on_slider_horizontal_value_change)
 
         # Vertical slider
         self.vertical_slider = QSlider(Qt.Vertical)
@@ -515,6 +516,7 @@ class Ui_MainWindow2(QMainWindow):
             }
         """)
         self.vertical_slider.hide()
+        self.vertical_slider.valueChanged.connect(self.on_slider_vertical_value_change)
 
         # Build center layout
         center_layout.addWidget(self.video_label)
@@ -603,6 +605,29 @@ class Ui_MainWindow2(QMainWindow):
         self.ai_tracking.clicked.connect(self.set_status_ai_tracking)
 
         main_layout.addWidget(self.bottom_bar)
+
+    def on_slider_vertical_value_change(self):
+        # This function will be called every time the value of the slider changes
+        slider_value = self.vertical_slider.value()
+        print(f"Slider vertical value changed to: {slider_value}")
+
+    def on_slider_horizontal_value_change(self):
+        # This function will be called every time the value of the slider changes
+        slider_value = self.horizontal_slider.value()
+        print(f"Slider horizontal value changed to: {slider_value}")
+
+    def hide_show_qslider(self, view_mode):
+        if view_mode == "discussion_mode" or view_mode == "global_mode":
+            self.vertical_slider.show()
+            self.horizontal_slider.hide()
+        elif view_mode == "patrol_mode":
+            self.vertical_slider.hide()
+            self.horizontal_slider.show()
+        else:
+            self.vertical_slider.hide()
+            self.horizontal_slider.hide()
+
+
     def show_video_context_menu(self, pos):
         x, y = pos.x(), pos.y()
 
@@ -808,6 +833,7 @@ class Ui_MainWindow2(QMainWindow):
         # Tampilkan loader
         # self.loader.show()
         # self.loader.move(self.geometry().center() - self.loader.rect().center())  # Tempatkan di tengah
+        self.hide_show_qslider(view_mode)
         self.complete_mode_change(view_mode)
         # Simulasikan proses panjang
         # QTimer.singleShot(2000, lambda: self.complete_mode_change(view_mode))  # Simulasi proses 2 detik
