@@ -659,7 +659,7 @@ class Ui_MainWindow2(QMainWindow):
         if hasattr(self, 'device_list_widget') and self.device_list_widget.cards:
             card = self.device_list_widget.cards[index_view]
             if hasattr(card, 'worker') and card.worker:
-                dialog = CameraSetting(parent=self, index=index_view, worker=card.worker)
+                dialog = CameraSetting(parent=self, index=index_view, worker=self.worker)
                 dialog.exec()
             else:
                 print("Worker belum tersedia di card yang dipilih.")

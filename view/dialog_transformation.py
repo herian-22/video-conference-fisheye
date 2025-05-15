@@ -126,17 +126,17 @@ class CameraSetting(QDialog):
 
         self.current_frame = processed_frame  # Simpan frame sekarang
 
-        # Resize sesuai label_frame size
-        resized_frame = cv2.resize(processed_frame, (640, 480),interpolation=cv2.INTER_LINEAR)
+        # Panggil fungsi fitting dengan aspect ratio dan simpan hasilnya
+        fitted_frame = self.worker.place_with_aspect_ratio(processed_frame, 640, 480)
 
-        rgb_frame = cv2.cvtColor(resized_frame, cv2.COLOR_BGR2RGB)
+        rgb_frame = cv2.cvtColor(fitted_frame, cv2.COLOR_BGR2RGB)
         bytes_per_line = 3 * 640
         qimage = QImage(rgb_frame.data, 640, 480, bytes_per_line, QImage.Format_RGB888)
         pixmap = QPixmap.fromImage(qimage)
 
         self.label_frame.setPixmap(pixmap)
 
-        # Setelah update frame, jangan lupa juga update ulang garis bantu (jika ada)
+        # Update ulang garis bantu jika ada
         self.label_frame.set_points(self.temp_points)
 
     def label_frame_clicked(self, event: QMouseEvent):
@@ -153,11 +153,13 @@ class CameraSetting(QDialog):
             self.temp_points.append((x, y))
             self.label_frame.set_points(self.temp_points)
 
+
             if len(self.temp_points) == 4:
                 self.selected_points = self.temp_points.copy()
                 self.perform_perspective_transform()
-                self.temp_points = []
-                self.label_frame.set_points([])
+                # self.temp_points = []
+                # self.label_frame.set_points([])
+                self.label_frame.set_points(self.selected_points)
         else:
             self.temp_points = [(x, y)]
             self.label_frame.set_points(self.temp_points)
@@ -180,38 +182,50 @@ class CameraSetting(QDialog):
         print("Titik koordinat direset.")
 
     def perform_perspective_transform(self):
+        if not hasattr(self, 'selected_points') or len(self.selected_points) != 4:
+            print("Error: Harus memilih tepat 4 titik sebelum melakukan transformasi perspektif.")
+            return
+
         label_size = self.label_frame.size()
-        w, h = label_size.width(), label_size.height()
+        w_label, h_label = label_size.width(), label_size.height()
 
         frame_h, frame_w = self.current_frame.shape[:2]
-        scale_x = frame_w / w
-        scale_y = frame_h / h
 
-        src_points = []
-        for (x, y) in self.selected_points:
-            src_points.append([x * scale_x, y * scale_y])
-        src_points = np.array(src_points, dtype='float32')
+        # Scale selected points from label coordinates to original frame coordinates
+        scale_x = frame_w / w_label
+        scale_y = frame_h / h_label
+        src_points = np.array([[x * scale_x, y * scale_y] for x, y in self.selected_points], dtype=np.float32)
 
+        # Destination points are the corners of the output image (full frame size)
         dst_points = np.array([
             [0, 0],
             [frame_w - 1, 0],
             [frame_w - 1, frame_h - 1],
             [0, frame_h - 1]
-        ], dtype='float32')
+        ], dtype=np.float32)
 
+        # Compute perspective transform matrix from src to dst
         matrix = cv2.getPerspectiveTransform(src_points, dst_points)
-        warped = cv2.warpPerspective(self.current_frame, matrix, (frame_w, frame_h))
 
+        # Warp perspective using original frame size (no resizing)
+        warped = cv2.warpPerspective(self.current_frame, matrix, (frame_w, frame_h), borderValue=(0, 0, 0))
+
+        # Show the transformed image
         self.show_transformed_image(warped)
 
     def show_transformed_image(self, image):
-        rgb_image = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
+        label_size = self.label_transformed.size()
+        target_width = label_size.width()
+        target_height = label_size.height()
+
+        # Gunakan place_with_aspect_ratio untuk fitting image numpy ke ukuran label
+        fitted_image = self.worker.place_with_aspect_ratio(image, target_width, target_height)
+
+        # Konversi fitted_image (BGR) ke RGB dan ke QPixmap
+        rgb_image = cv2.cvtColor(fitted_image, cv2.COLOR_BGR2RGB)
         h, w, ch = rgb_image.shape
         bytes_per_line = ch * w
         qimage = QImage(rgb_image.data, w, h, bytes_per_line, QImage.Format_RGB888)
         pixmap = QPixmap.fromImage(qimage)
 
-        # Tampilkan pada label_transformed dan skalakan
-        # label_size = self.label_transformed.size()
-        scaled_pixmap = pixmap.scaled(640, 480, Qt.KeepAspectRatio, Qt.SmoothTransformation)
-        self.label_transformed.setPixmap(scaled_pixmap)
+        self.label_transformed.setPixmap(pixmap)
