@@ -21,13 +21,15 @@ class VirtualCameraWorker(QThread):
     frame_original = Signal(object)
     maps_anypoint = Signal(object)
     limit_anypoint = Signal(object)
-    update_alpha_beta_signal = Signal(float, float, float, float) # Sinyal untuk memperbarui nilai alpha dan beta di UI
+    update_alpha_beta_signal = Signal(float, float, float, float)  # Sinyal untuk memperbarui nilai alpha dan beta di UI
     # moildev = Moildev.Moildev("models/camera_parameters.json", "twarm_usb210_c")
     moildev = Moildev.Moildev("models/camera_parameters.json", "syue_7730v1_7")
-    
+
     def __init__(self, device, view, parent=None):
         super().__init__(parent)
         # self.camera_parameter = camera_parameter  #change with real value all parameters to self.moildev
+        self.current_frame = None
+        self.grid_info = None
         self.device = device
         self.running = True
         self.view_mode = view
@@ -75,6 +77,7 @@ class VirtualCameraWorker(QThread):
 
         self.slider_vertical = 0.65
         self.slider_horizontal = 0.25
+        self.default_view_presentation = 0
 
     def run(self):
         try:
@@ -119,6 +122,7 @@ class VirtualCameraWorker(QThread):
                     if not ret:
                         self.error_signal.emit("End of video file or error reading the frame.")
                         break
+                    self.current_frame = frame
                     self.frame_original.emit(frame)
                     self.maps_anypoint.emit(self.maps)
                     self.limit_anypoint.emit(self.limit_anypoint_show)
@@ -154,7 +158,7 @@ class VirtualCameraWorker(QThread):
         self.wait()
 
     def change_value_slider_vertical(self, value):
-        value = value/100.0
+        value = value / 100.0
         self.slider_vertical = value
 
     def change_value_horizontal_vertical(self, value):
@@ -231,7 +235,7 @@ class VirtualCameraWorker(QThread):
     def get_panorama_show_value(self):
         """Update the view Panorama dynamically and mark parameters for refresh."""
         return self.set_panorama_show
-    
+
     def get_identify_show_value(self):
         """Update the view Panorama dynamically and mark parameters for refresh."""
         return self.set_identify_show
@@ -358,8 +362,10 @@ class VirtualCameraWorker(QThread):
             for view in config_data["views_config"]
         ]
         self.placement_camera = config_data["placement_camera"]
-        self.new_width, self.new_height = config_data["resolution_maps"]["width"], config_data["resolution_maps"]["height"]
-        self.pano_width, self.pano_height = config_data["resolution_maps"]["width"], config_data["resolution_maps"]["height"]
+        self.new_width, self.new_height = config_data["resolution_maps"]["width"], config_data["resolution_maps"][
+            "height"]
+        self.pano_width, self.pano_height = config_data["resolution_maps"]["width"], config_data["resolution_maps"][
+            "height"]
 
     def generate_specific_map(self, index):
         """Generate ulang maps hanya untuk indeks tertentu."""
@@ -382,7 +388,6 @@ class VirtualCameraWorker(QThread):
             self.maps[index] = (self.map_x, self.map_y)
 
         # print(f"Regenerated map for index {index}.")
-
 
     def place_with_aspect_ratio(self, source, target_width, target_height):
         """Fit an image within the target size, maintaining aspect ratio with padding."""
@@ -453,7 +458,7 @@ class VirtualCameraWorker(QThread):
         canvas[y_start:y_start + target_height, x_start:x_start + target_width] = padded_view
 
     def place_view_on_canvas_new(self, canvas, view, x_start, y_start, target_width, target_height,
-                             custom_x_offset=None, custom_y_offset=None, padding=1, padding_color=(0, 0, 0)):
+                                 custom_x_offset=None, custom_y_offset=None, padding=1, padding_color=(0, 0, 0)):
         original_height, original_width = view.shape[:2]
 
         # Calculate scaling factor to fit the view within the target dimensions minus padding
@@ -502,6 +507,17 @@ class VirtualCameraWorker(QThread):
 
         current_time = time.time()  # Get the current time in seconds
 
+        # Simpan info grid untuk dipakai nanti
+        self.grid_info = {
+            "rows": rows,
+            "cols": cols,
+            "each_width": each_width,
+            "each_height": each_height,
+            "start_x": start_x,
+            "start_y": start_y,
+            "views_count": len(views)
+        }
+
         for idx, view in enumerate(views):
             mouth_open_detected = False
             row = idx // cols
@@ -511,7 +527,8 @@ class VirtualCameraWorker(QThread):
 
             # Skip detection if it was detected in the last 1 seconds
             if idx in self.last_detection_time and current_time - self.last_detection_time[idx] < 1:
-                self.place_view_on_canvas(canvas, view, x_start, y_start, each_width, each_height, padding_color=(0, 255, 0))
+                self.place_view_on_canvas(canvas, view, x_start, y_start, each_width, each_height,
+                                          padding_color=(0, 255, 0))
                 continue  # Skip detection if under the 1-second threshold
 
             frame_height, frame_width = view.shape[:2]
@@ -602,6 +619,45 @@ class VirtualCameraWorker(QThread):
             path = "assets/icons/original.png"
         self.add_icon_to_canvas(canvas=canvas, icon_path=path)
 
+    def get_view_index_by_point(self, pos_x, pos_y):
+        info = self.grid_info
+        col = (pos_x - info["start_x"]) // info["each_width"]
+        row = (pos_y - info["start_y"]) // info["each_height"]
+        index = row * info["cols"] + col
+        return index
+
+    def create_pixmap_from_map(self, view):
+        # Dapatkan map_x dan map_y
+        map_x, map_y = view["method"](*view["args"])  # map_x, map_y biasanya numpy arrays
+        is_panorama = view["type"] == "panorama"
+
+        if self.placement_camera == "UP":
+            if not is_panorama:
+                map_x = cv2.rotate(map_x, cv2.ROTATE_180)
+                map_y = cv2.rotate(map_y, cv2.ROTATE_180)
+        else:
+            if is_panorama:
+                map_x = cv2.rotate(map_x, cv2.ROTATE_180)
+                map_y = cv2.rotate(map_y, cv2.ROTATE_180)
+        # Lakukan remap dengan OpenCV
+        remapped = cv2.remap(self.current_frame, map_x, map_y, interpolation=cv2.INTER_LINEAR)
+
+        if is_panorama:
+            remapped = cv2.resize(remapped, (remapped.shape[1] * 2, remapped.shape[0]))
+
+        # Konversi BGR ke RGB
+        remapped_rgb = cv2.cvtColor(remapped, cv2.COLOR_BGR2RGB)
+
+        # Buat QImage dari numpy array
+        h, w, ch = remapped_rgb.shape
+        bytes_per_line = ch * w
+        qimg = QImage(remapped_rgb.data, w, h, bytes_per_line, QImage.Format_RGB888)
+
+        # Buat QPixmap dari QImage
+        pixmap = QPixmap.fromImage(qimg)
+
+        return pixmap
+
     def process_frame(self, frame):
         if self.view_mode is not None:
             if self.view_mode == "global_mode":
@@ -652,7 +708,8 @@ class VirtualCameraWorker(QThread):
                 canvas = np.zeros((self.canvas_height, self.canvas_width, 3), dtype=np.uint8)
 
                 # Split data maps by type
-                panorama_maps = [maps_pano for i, maps_pano in enumerate(self.maps_pano)]  # Panorama element in first data
+                panorama_maps = [maps_pano for i, maps_pano in
+                                 enumerate(self.maps_pano)]  # Panorama element in first data
                 anypoint_maps = [maps for i, maps in enumerate(self.maps)]  # all element define by anypoint
 
                 # Check panorama show
@@ -696,12 +753,12 @@ class VirtualCameraWorker(QThread):
                                                    (pano_view.shape[1] * 2, pano_view.shape[0]),
                                                    interpolation=cv2.INTER_LINEAR)
                         panorama_height = int(self.canvas_height * ratio_panorama_height)
-                        self.place_view_on_canvas_new(canvas, remapped_view, 0, 0, self.canvas_width, panorama_height, None,
-                                                  80)
+                        self.place_view_on_canvas_new(canvas, remapped_view, 0, 0, self.canvas_width, panorama_height,
+                                                      None,
+                                                      80)
 
                     # Anypoint views at bottom
                     if len(anypoint_maps) > 0:
-
                         remapped_views = self.anypoint_process_show(anypoint_maps, frame)
                         self.add_text_each_remapped(remapped_views)
 
@@ -722,8 +779,10 @@ class VirtualCameraWorker(QThread):
             elif self.view_mode == "patrol_mode":
 
                 # Split data maps by type
-                panorama_maps = [maps_pano for i, maps_pano in enumerate(self.maps_pano)]  # Panorama element in first data
-                anypoint_maps = [maps for i, maps in enumerate(self.maps)]  # All element after panorama define by anypoint
+                panorama_maps = [maps_pano for i, maps_pano in
+                                 enumerate(self.maps_pano)]  # Panorama element in first data
+                anypoint_maps = [maps for i, maps in
+                                 enumerate(self.maps)]  # All element after panorama define by anypoint
 
                 # Create a blank canvas
                 canvas = np.zeros((self.canvas_height, self.canvas_width, 3), dtype=np.uint8)
@@ -780,7 +839,6 @@ class VirtualCameraWorker(QThread):
                     self.current_offset = 0  # Keep within bounds
                     self.direction *= -1  # Ubah arah jika mencapai batas
 
-
                 cropped_panorama = remapped_view[:, self.current_offset:self.current_offset + display_width]
                 if cropped_panorama.shape[1] != display_width:
                     # Tambal kekurangan jika width tidak mencukupi
@@ -808,7 +866,7 @@ class VirtualCameraWorker(QThread):
                 # Create a blank canvas
                 canvas = np.zeros((self.canvas_height, self.canvas_width, 3), dtype=np.uint8)
                 anypoint_maps = [maps for i, maps in enumerate(self.maps)]
-                map_x, map_y = anypoint_maps[1]
+                map_x, map_y = anypoint_maps[self.default_view_presentation]
                 anypoint_view = cv2.remap(frame, map_x, map_y, interpolation=cv2.INTER_CUBIC)
 
                 # Tentukan dimensi target untuk area 25%
@@ -912,3 +970,6 @@ class VirtualCameraWorker(QThread):
 
                 # Draw text on card
                 cv2.putText(view, label, (text_x, text_y), font, font_scale, text_color, font_thickness)
+
+    def change_default_view_presentation(self, index):
+        self.default_view_presentation = index

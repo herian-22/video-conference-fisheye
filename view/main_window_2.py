@@ -11,6 +11,7 @@ from PySide6.QtWidgets import (
 )
 from PySide6.QtCore import Qt, QMetaObject, QSize, QTimer
 from config import get_icon
+from view.InteractiveVideoLabel import InteractiveVideoLabel
 from view.dialog_media import MediaSourceDialog
 from controller.virtual_camera_controller import VirtualCameraWorker
 from view.loader import CircularLoader
@@ -414,17 +415,12 @@ class Ui_MainWindow2(QMainWindow):
         center_layout.setSpacing(0)
 
         # Video label
-        self.video_label = QLabel("Waiting for video...")
-        self.video_label.setFixedSize(1280, 720)
-        self.video_label.setPixmap(get_icon("moil").pixmap(200, 200))
-        self.video_label.setStyleSheet("""
-            color: white;
-            font-size: 18px;
-            margin: 0;
-            padding: 0;
-        """)
-        self.video_label.setAlignment(Qt.AlignCenter)
-        self.video_label.setContextMenuPolicy(Qt.CustomContextMenu)
+        self.video_label = InteractiveVideoLabel("Waiting for video...")
+        self.video_label.doubleClicked.connect(self.on_double_click)
+        self.video_label.scrolledUp.connect(self.on_scroll_up)
+        self.video_label.scrolledDown.connect(self.on_scroll_down)
+        self.video_label.dragStarted.connect(self.on_drag_start)
+        self.video_label.dragDropped.connect(self.on_drag_drop)
         self.video_label.customContextMenuRequested.connect(self.show_video_context_menu)
 
         # Horizontal slider
@@ -639,15 +635,18 @@ class Ui_MainWindow2(QMainWindow):
     def show_video_context_menu(self, pos):
         x, y = pos.x(), pos.y()
 
-        local_pos = self.video_label.mapFromGlobal(pos)
-        print(f"Right-clicked at position: {local_pos}")
-        print(x, y)
+        view_mode = self.worker.view_mode
+        if view_mode == "discussion_mode":
+            index_view = self.worker.get_view_index_by_point(x, y)
+        else:
+            index_view = -1
         # Create context menu
         context_menu = QMenu(self)
 
         # Add "Save Image As" action to the menu
         save_action = context_menu.addAction("Save Image As")
-        save_action.triggered.connect(self.save_video_image_as)
+        save_action.triggered.connect(lambda checked=False, idx=index_view: self.save_video_image_as(idx))
+
 
         # Tambah action Dialog Transformation
         transform_action = context_menu.addAction("Dialog Transformation")
@@ -656,7 +655,7 @@ class Ui_MainWindow2(QMainWindow):
         # Show the context menu
         context_menu.exec_(self.video_label.mapToGlobal(pos))
 
-    def show_transformation_dialog(self):
+     def show_transformation_dialog(self):
         if hasattr(self, 'device_list_widget') and self.device_list_widget.cards:
             current_index = 0  # misal perangkat pertama
             card = self.device_list_widget.cards[current_index]
@@ -667,24 +666,62 @@ class Ui_MainWindow2(QMainWindow):
                 print("Worker belum tersedia di card yang dipilih.")
         else:
             print("Tidak ada perangkat untuk konfigurasi transformasi.")
-
-    def save_video_image_as(self):
+            
+    def save_video_image_as(self, index_view):
+        if index_view < 0:
+            index_view = 0
+            filename = "panorama_view"
+        else:
+            index_view += 1
+            filename = "anypoint_view_"+str(index_view)
         # Get the current pixmap (image) from video_label
-        pixmap = self.video_label.pixmap()
+        view_mode = self.worker.view_mode
+        if view_mode == "discussion_mode":
+            view = self.worker.views_config[index_view]
+            pixmap = self.worker.create_pixmap_from_map(view)
+        else:
+            pixmap = self.video_label.pixmap()
+            filename = str(view_mode)+"_view_"
 
         if pixmap:
             # Generate filename with current date, time, seconds, and milliseconds in the format: YYYY-MM-DD HH-MM-SS-SSS
             current_time = datetime.now().strftime("%Y-%m-%d %H-%M-%S")
-            default_filename = f"video_image_{current_time}.png"  # Default filename with timestamp
-
+            default_filename = f"_{current_time}.png"  # Default filename with timestamp
+            final_filename = filename + default_filename
             # Open a file dialog to save the image
-            file_path, _ = QFileDialog.getSaveFileName(self, "Save Image As", default_filename,
+            file_path, _ = QFileDialog.getSaveFileName(self, "Save Image As", final_filename,
                                                        "Images (*.png *.xpm *.jpg *.jpeg)")
 
             if file_path:
                 # Save the pixmap to the selected file path without any scaling (original resolution)
                 pixmap.save(file_path)
 
+    def on_double_click(self, x, y):
+        view_mode = self.worker.view_mode
+        if view_mode == "discussion_mode":
+            index_view = self.worker.get_view_index_by_point(x, y)
+            if index_view < 0:
+                return self.set_view_mode("global_mode")
+            self.worker.change_default_view_presentation(index_view)
+            self.set_view_mode("presentation_mode")
+        elif view_mode == "presentation_mode":
+            self.set_view_mode("discussion_mode")
+        elif view_mode == "global_mode":
+            self.set_view_mode("discussion_mode")
+        else:
+            return None
+
+    def on_scroll_up(self):
+        print("Scrolled up!")
+
+    def on_scroll_down(self):
+        print("Scrolled down!")
+
+    def on_drag_start(self, x, y):
+        print(f"Drag started at: ({x}, {y})")
+
+    def on_drag_drop(self, x, y):
+        print(f"Drag dropped at: ({x}, {y})")
     def toggle_identify_camera(self):
         if not hasattr(self, 'worker') or not self.worker.isRunning():
             print("Worker is not running. Start the worker before changing the mode.")
