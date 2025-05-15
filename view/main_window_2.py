@@ -636,7 +636,12 @@ class Ui_MainWindow2(QMainWindow):
 
     def show_video_context_menu(self, pos):
         x, y = pos.x(), pos.y()
-        index_view = self.worker.get_view_index_by_point(x, y)
+
+        view_mode = self.worker.view_mode
+        if view_mode == "discussion_mode":
+            index_view = self.worker.get_view_index_by_point(x, y)
+        else:
+            index_view = -1
         # Create context menu
         context_menu = QMenu(self)
 
@@ -656,8 +661,13 @@ class Ui_MainWindow2(QMainWindow):
             index_view += 1
             filename = "anypoint_view_"+str(index_view)
         # Get the current pixmap (image) from video_label
-        view = self.worker.views_config[index_view]
-        pixmap = self.worker.create_pixmap_from_map(view)
+        view_mode = self.worker.view_mode
+        if view_mode == "discussion_mode":
+            view = self.worker.views_config[index_view]
+            pixmap = self.worker.create_pixmap_from_map(view)
+        else:
+            pixmap = self.video_label.pixmap()
+            filename = str(view_mode)+"_view_"
 
         if pixmap:
             # Generate filename with current date, time, seconds, and milliseconds in the format: YYYY-MM-DD HH-MM-SS-SSS
