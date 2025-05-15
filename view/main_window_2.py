@@ -551,7 +551,7 @@ class Ui_MainWindow2(QMainWindow):
             ("global", "GLOBAL MODE", lambda: self.set_view_mode("global_mode")),
             ("patrol", "PATROL MODE", lambda: self.set_view_mode("patrol_mode")),
             ("presentation", "PRESENTATION", lambda: self.set_view_mode("presentation_mode")),
-            ("dialog transformation", "DIALOG TRANSFORMATION", self.show_transformation_dialog),
+            # ("dialog transformation", "DIALOG TRANSFORMATION", self.show_transformation_dialog),
         ]
 
         for icon, text, callback in buttons:
@@ -649,6 +649,10 @@ class Ui_MainWindow2(QMainWindow):
         save_action = context_menu.addAction("Save Image As")
         save_action.triggered.connect(self.save_video_image_as)
 
+        # Tambah action Dialog Transformation
+        transform_action = context_menu.addAction("Dialog Transformation")
+        transform_action.triggered.connect(self.show_transformation_dialog)
+
         # Show the context menu
         context_menu.exec_(self.video_label.mapToGlobal(pos))
 
@@ -718,7 +722,7 @@ class Ui_MainWindow2(QMainWindow):
             print("⚠️ Tidak ada nilai 'placement_camera' dalam file cache!")
             return None
 
-        # Panggil fungsi toggle_buttons_placement dengan nilai yang ditemukan
+        # Panggil fungsi toggle_buttons_placement dengan nilai yang ditemukanmen
         self.toggle_buttons_placement(placement_camera)
 
     def toggle_buttons_placement(self, selected):
