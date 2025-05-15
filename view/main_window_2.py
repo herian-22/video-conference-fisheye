@@ -661,6 +661,10 @@ class Ui_MainWindow2(QMainWindow):
         if view_mode == "discussion_mode":
             view = self.worker.views_config[index_view]
             pixmap = self.worker.create_pixmap_from_map(view)
+        elif view_mode == "presentation_mode":
+            view = self.worker.views_config[self.worker.default_view_presentation+1]
+            pixmap = self.worker.create_pixmap_from_map(view)
+            filename = str(view_mode) + "_view_"
         else:
             pixmap = self.video_label.pixmap()
             filename = str(view_mode) + "_view_"
