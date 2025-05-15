@@ -647,20 +647,19 @@ class Ui_MainWindow2(QMainWindow):
         save_action = context_menu.addAction("Save Image As")
         save_action.triggered.connect(lambda checked=False, idx=index_view: self.save_video_image_as(idx))
 
-
-        # Tambah action Dialog Transformation
-        transform_action = context_menu.addAction("Dialog Transformation")
-        transform_action.triggered.connect(self.show_transformation_dialog)
+        if index_view >= 0:
+            # Tambah action Dialog Transformation
+            transform_action = context_menu.addAction("Dialog Transformation")
+            transform_action.triggered.connect(lambda checked=False, idx=index_view: self.show_transformation_dialog(idx))
 
         # Show the context menu
         context_menu.exec_(self.video_label.mapToGlobal(pos))
 
-     def show_transformation_dialog(self):
+    def show_transformation_dialog(self, index_view):
         if hasattr(self, 'device_list_widget') and self.device_list_widget.cards:
-            current_index = 0  # misal perangkat pertama
-            card = self.device_list_widget.cards[current_index]
+            card = self.device_list_widget.cards[index_view]
             if hasattr(card, 'worker') and card.worker:
-                dialog = CameraSetting(parent=self, index=current_index, worker=card.worker)
+                dialog = CameraSetting(parent=self, index=index_view, worker=card.worker)
                 dialog.exec()
             else:
                 print("Worker belum tersedia di card yang dipilih.")
