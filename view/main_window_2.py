@@ -651,8 +651,10 @@ class Ui_MainWindow2(QMainWindow):
     def save_video_image_as(self, index_view):
         if index_view < 0:
             index_view = 0
+            filename = "panorama_view"
         else:
             index_view += 1
+            filename = "anypoint_view_"+str(index_view)
         # Get the current pixmap (image) from video_label
         view = self.worker.views_config[index_view]
         pixmap = self.worker.create_pixmap_from_map(view)
@@ -660,10 +662,10 @@ class Ui_MainWindow2(QMainWindow):
         if pixmap:
             # Generate filename with current date, time, seconds, and milliseconds in the format: YYYY-MM-DD HH-MM-SS-SSS
             current_time = datetime.now().strftime("%Y-%m-%d %H-%M-%S")
-            default_filename = f"video_image_{current_time}.png"  # Default filename with timestamp
-
+            default_filename = f"_{current_time}.png"  # Default filename with timestamp
+            final_filename = filename + default_filename
             # Open a file dialog to save the image
-            file_path, _ = QFileDialog.getSaveFileName(self, "Save Image As", default_filename,
+            file_path, _ = QFileDialog.getSaveFileName(self, "Save Image As", final_filename,
                                                        "Images (*.png *.xpm *.jpg *.jpeg)")
 
             if file_path:
