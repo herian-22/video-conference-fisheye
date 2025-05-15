@@ -637,30 +637,45 @@ class Ui_MainWindow2(QMainWindow):
     def show_video_context_menu(self, pos):
         x, y = pos.x(), pos.y()
 
-        local_pos = self.video_label.mapFromGlobal(pos)
-        print(f"Right-clicked at position: {local_pos}")
-        print(x, y)
+        view_mode = self.worker.view_mode
+        if view_mode == "discussion_mode":
+            index_view = self.worker.get_view_index_by_point(x, y)
+        else:
+            index_view = -1
         # Create context menu
         context_menu = QMenu(self)
 
         # Add "Save Image As" action to the menu
         save_action = context_menu.addAction("Save Image As")
-        save_action.triggered.connect(self.save_video_image_as)
+        save_action.triggered.connect(lambda checked=False, idx=index_view: self.save_video_image_as(idx))
+
 
         # Show the context menu
         context_menu.exec_(self.video_label.mapToGlobal(pos))
 
-    def save_video_image_as(self):
+    def save_video_image_as(self, index_view):
+        if index_view < 0:
+            index_view = 0
+            filename = "panorama_view"
+        else:
+            index_view += 1
+            filename = "anypoint_view_"+str(index_view)
         # Get the current pixmap (image) from video_label
-        pixmap = self.video_label.pixmap()
+        view_mode = self.worker.view_mode
+        if view_mode == "discussion_mode":
+            view = self.worker.views_config[index_view]
+            pixmap = self.worker.create_pixmap_from_map(view)
+        else:
+            pixmap = self.video_label.pixmap()
+            filename = str(view_mode)+"_view_"
 
         if pixmap:
             # Generate filename with current date, time, seconds, and milliseconds in the format: YYYY-MM-DD HH-MM-SS-SSS
             current_time = datetime.now().strftime("%Y-%m-%d %H-%M-%S")
-            default_filename = f"video_image_{current_time}.png"  # Default filename with timestamp
-
+            default_filename = f"_{current_time}.png"  # Default filename with timestamp
+            final_filename = filename + default_filename
             # Open a file dialog to save the image
-            file_path, _ = QFileDialog.getSaveFileName(self, "Save Image As", default_filename,
+            file_path, _ = QFileDialog.getSaveFileName(self, "Save Image As", final_filename,
                                                        "Images (*.png *.xpm *.jpg *.jpeg)")
 
             if file_path:
