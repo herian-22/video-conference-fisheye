@@ -7,8 +7,8 @@ from config import get_icon
 
 class InteractiveVideoLabel(QLabel):
     doubleClicked = Signal(int, int)
-    scrolledUp = Signal()
-    scrolledDown = Signal()
+    scrolledUp = Signal(int, int)
+    scrolledDown = Signal(int, int)
     dragStarted = Signal(int, int)  # x, y saat mulai drag
     dragDropped = Signal(int, int)  # x, y saat drop
 
@@ -34,11 +34,12 @@ class InteractiveVideoLabel(QLabel):
         super().mouseDoubleClickEvent(event)
 
     def wheelEvent(self, event: QWheelEvent):
+        pos = event.position().toPoint()
         delta = event.angleDelta().y()
         if delta > 0:
-            self.scrolledUp.emit()
+            self.scrolledUp.emit(pos.x(), pos.y())
         elif delta < 0:
-            self.scrolledDown.emit()
+            self.scrolledDown.emit(pos.x(), pos.y())
         super().wheelEvent(event)
 
     def mousePressEvent(self, event: QMouseEvent):
