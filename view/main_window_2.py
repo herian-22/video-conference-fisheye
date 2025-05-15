@@ -421,7 +421,6 @@ class Ui_MainWindow2(QMainWindow):
         self.video_label.doubleClicked.connect(self.on_double_click)
         self.video_label.scrolledUp.connect(self.on_scroll_up)
         self.video_label.scrolledDown.connect(self.on_scroll_down)
-        self.video_label.dragStarted.connect(self.on_drag_start)
         self.video_label.dragDropped.connect(self.on_drag_drop)
         self.video_label.customContextMenuRequested.connect(self.show_video_context_menu)
 
@@ -734,11 +733,55 @@ class Ui_MainWindow2(QMainWindow):
         zoom -= 1
         self.worker.update_json_and_generate_map(index_view, alpha, beta, zoom, rotation_angle)
 
-    def on_drag_start(self, x, y):
-        print(f"Drag started at: ({x}, {y})")
+    def on_drag_drop(self, x_press, y_press, x_release, y_release):
+        view_mode = self.worker.view_mode
+        index_drag = self.worker.get_view_index_by_point(x_press, y_press)
+        index_drop = self.worker.get_view_index_by_point(x_release, y_release)
+        def calculation_alpha_beta(alpha_old, beta_old):
+            dx = x_press - x_release
+            dy = y_press - y_release
+            sensitivity = 0.1
+            if self.worker.placement_camera == "DOWN":
+                alpha = alpha_old - (dy * sensitivity)
+                beta = beta_old + (dx * sensitivity)
+            else:
+                alpha = alpha_old + (dy * sensitivity)
+                beta = beta_old - (dx * sensitivity)
+            # Batasi nilai pitch dan yaw sesuai range
+            new_alpha = max(0, min(alpha, 90))
+            new_beta = beta
+            return new_alpha, new_beta
 
-    def on_drag_drop(self, x, y):
-        print(f"Drag dropped at: ({x}, {y})")
+        if view_mode == "discussion_mode":
+            # Return none if you get index panorama
+            if index_drag < 0 or index_drop < 0:
+                return None
+            # Logic for drag and drop same index for update alpha beda
+            if index_drag == index_drop:
+                index_anypoint = index_drag + 1
+                view = self.worker.views_config[index_anypoint]
+                alpha_old, beta_old, zoom_old = view["args"]
+                rotation_angle = view["rotation_angle"]
+                new_alpha, new_beta = calculation_alpha_beta(alpha_old, beta_old)
+                self.worker.update_json_and_generate_map(index_anypoint, new_alpha, new_beta, zoom_old, rotation_angle)
+
+            # logic for switch maps anypoint
+            else:
+                if self.worker:
+                    self.worker.maps[index_drag], self.worker.maps[index_drop] = \
+                        self.worker.maps[index_drop], self.worker.maps[index_drag]
+                    self.device_list_widget.update_json_order(index_drag + 1, index_drop + 1)
+
+        elif view_mode == "presentation_mode":
+            index_view = self.worker.default_view_presentation
+            index_view += 1
+            view = self.worker.views_config[index_view]
+            alpha_old, beta_old, zoom_old = view["args"]
+            rotation_angle = view["rotation_angle"]
+            new_alpha, new_beta = calculation_alpha_beta(alpha_old, beta_old)
+            self.worker.update_json_and_generate_map(index_view, new_alpha, new_beta, zoom_old, rotation_angle)
+        else:
+            return None
 
     def toggle_identify_camera(self):
         if not hasattr(self, 'worker') or not self.worker.isRunning():
