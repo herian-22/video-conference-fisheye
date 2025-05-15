@@ -636,23 +636,26 @@ class Ui_MainWindow2(QMainWindow):
 
     def show_video_context_menu(self, pos):
         x, y = pos.x(), pos.y()
-
-        local_pos = self.video_label.mapFromGlobal(pos)
-        print(f"Right-clicked at position: {local_pos}")
-        print(x, y)
+        index_view = self.worker.get_view_index_by_point(x, y)
         # Create context menu
         context_menu = QMenu(self)
 
         # Add "Save Image As" action to the menu
         save_action = context_menu.addAction("Save Image As")
-        save_action.triggered.connect(self.save_video_image_as)
+        save_action.triggered.connect(lambda checked=False, idx=index_view: self.save_video_image_as(idx))
+
 
         # Show the context menu
         context_menu.exec_(self.video_label.mapToGlobal(pos))
 
-    def save_video_image_as(self):
+    def save_video_image_as(self, index_view):
+        if index_view < 0:
+            index_view = 0
+        else:
+            index_view += 1
         # Get the current pixmap (image) from video_label
-        pixmap = self.video_label.pixmap()
+        view = self.worker.views_config[index_view]
+        pixmap = self.worker.create_pixmap_from_map(view)
 
         if pixmap:
             # Generate filename with current date, time, seconds, and milliseconds in the format: YYYY-MM-DD HH-MM-SS-SSS

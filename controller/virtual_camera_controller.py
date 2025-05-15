@@ -28,6 +28,8 @@ class VirtualCameraWorker(QThread):
     def __init__(self, device, view, parent=None):
         super().__init__(parent)
         # self.camera_parameter = camera_parameter  #change with real value all parameters to self.moildev
+        self.current_frame = None
+        self.grid_info = None
         self.device = device
         self.running = True
         self.view_mode = view
@@ -119,6 +121,7 @@ class VirtualCameraWorker(QThread):
                     if not ret:
                         self.error_signal.emit("End of video file or error reading the frame.")
                         break
+                    self.current_frame = frame
                     self.frame_original.emit(frame)
                     self.maps_anypoint.emit(self.maps)
                     self.limit_anypoint.emit(self.limit_anypoint_show)
@@ -502,6 +505,17 @@ class VirtualCameraWorker(QThread):
 
         current_time = time.time()  # Get the current time in seconds
 
+        # Simpan info grid untuk dipakai nanti
+        self.grid_info = {
+            "rows": rows,
+            "cols": cols,
+            "each_width": each_width,
+            "each_height": each_height,
+            "start_x": start_x,
+            "start_y": start_y,
+            "views_count": len(views)
+        }
+
         for idx, view in enumerate(views):
             mouth_open_detected = False
             row = idx // cols
@@ -601,6 +615,45 @@ class VirtualCameraWorker(QThread):
         else:
             path = "assets/icons/original.png"
         self.add_icon_to_canvas(canvas=canvas, icon_path=path)
+
+    def get_view_index_by_point(self, pos_x, pos_y):
+        info = self.grid_info
+        col = (pos_x - info["start_x"]) // info["each_width"]
+        row = (pos_y - info["start_y"]) // info["each_height"]
+        index = row * info["cols"] + col
+        return index
+
+    def create_pixmap_from_map(self, view):
+        # Dapatkan map_x dan map_y
+        map_x, map_y = view["method"](*view["args"])  # map_x, map_y biasanya numpy arrays
+        is_panorama = view["type"] == "panorama"
+
+        if self.placement_camera == "UP":
+            if not is_panorama:
+                map_x = cv2.rotate(map_x, cv2.ROTATE_180)
+                map_y = cv2.rotate(map_y, cv2.ROTATE_180)
+        else:
+            if is_panorama:
+                map_x = cv2.rotate(map_x, cv2.ROTATE_180)
+                map_y = cv2.rotate(map_y, cv2.ROTATE_180)
+        # Lakukan remap dengan OpenCV
+        remapped = cv2.remap(self.current_frame, map_x, map_y, interpolation=cv2.INTER_LINEAR)
+
+        if is_panorama:
+            remapped = cv2.resize(remapped, (remapped.shape[1] * 2, remapped.shape[0]))
+
+        # Konversi BGR ke RGB
+        remapped_rgb = cv2.cvtColor(remapped, cv2.COLOR_BGR2RGB)
+
+        # Buat QImage dari numpy array
+        h, w, ch = remapped_rgb.shape
+        bytes_per_line = ch * w
+        qimg = QImage(remapped_rgb.data, w, h, bytes_per_line, QImage.Format_RGB888)
+
+        # Buat QPixmap dari QImage
+        pixmap = QPixmap.fromImage(qimg)
+
+        return pixmap
 
     def process_frame(self, frame):
         if self.view_mode is not None:
