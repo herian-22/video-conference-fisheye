@@ -196,21 +196,30 @@ class CameraSetting(QDialog):
         scale_y = frame_h / h_label
         src_points = np.array([[x * scale_x, y * scale_y] for x, y in self.selected_points], dtype=np.float32)
 
-        # Destination points are the corners of the output image (full frame size)
+        # Hitung panjang sisi antara titik sumber untuk mempertahankan rasio aspek
+        width_top = np.linalg.norm(src_points[0] - src_points[1])
+        width_bottom = np.linalg.norm(src_points[3] - src_points[2])
+        max_width = max(int(width_top), int(width_bottom))
+
+        height_left = np.linalg.norm(src_points[0] - src_points[3])
+        height_right = np.linalg.norm(src_points[1] - src_points[2])
+        max_height = max(int(height_left), int(height_right))
+
+        # Tentukan dst_points berdasarkan ukuran output dengan rasio yang sesuai
         dst_points = np.array([
             [0, 0],
-            [frame_w - 1, 0],
-            [frame_w - 1, frame_h - 1],
-            [0, frame_h - 1]
+            [max_width - 1, 0],
+            [max_width - 1, max_height - 1],
+            [0, max_height - 1]
         ], dtype=np.float32)
 
-        # Compute perspective transform matrix from src to dst
+        # Hitung matriks transformasi perspektif
         matrix = cv2.getPerspectiveTransform(src_points, dst_points)
 
-        # Warp perspective using original frame size (no resizing)
-        warped = cv2.warpPerspective(self.current_frame, matrix, (frame_w, frame_h), borderValue=(0, 0, 0))
+        # Warp perspektif dengan ukuran output yang sudah disesuaikan
+        warped = cv2.warpPerspective(self.current_frame, matrix, (max_width, max_height), borderValue=(0, 0, 0))
 
-        # Show the transformed image
+        # Tampilkan gambar hasil transformasi
         self.show_transformed_image(warped)
 
     def show_transformed_image(self, image):
