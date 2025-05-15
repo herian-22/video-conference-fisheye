@@ -18,7 +18,8 @@ from view.loader import CircularLoader
 from PySide6.QtGui import QDrag, QPixmap
 from PySide6.QtCore import QMimeData, Signal
 from PySide6.QtWidgets import QFrame, QVBoxLayout, QLabel, QPushButton, QHBoxLayout, QWidget
-from view.dialog_camera_settings import CameraSettingsForm 
+from view.dialog_camera_settings import CameraSettingsForm
+from view.dialog_transformation import CameraSetting
 from view.dialog_panorama_config import PanoramaConfiguration
 from view.dialog_resolution_config import ResolutionConfigDialog
 from models.cache_model import CacheModel
@@ -546,6 +547,7 @@ class Ui_MainWindow2(QMainWindow):
             ("global", "GLOBAL MODE", lambda: self.set_view_mode("global_mode")),
             ("patrol", "PATROL MODE", lambda: self.set_view_mode("patrol_mode")),
             ("presentation", "PRESENTATION", lambda: self.set_view_mode("presentation_mode")),
+            # ("dialog transformation", "DIALOG TRANSFORMATION", self.show_transformation_dialog),
         ]
 
         for icon, text, callback in buttons:
@@ -646,9 +648,25 @@ class Ui_MainWindow2(QMainWindow):
         save_action.triggered.connect(lambda checked=False, idx=index_view: self.save_video_image_as(idx))
 
 
+        # Tambah action Dialog Transformation
+        transform_action = context_menu.addAction("Dialog Transformation")
+        transform_action.triggered.connect(self.show_transformation_dialog)
+
         # Show the context menu
         context_menu.exec_(self.video_label.mapToGlobal(pos))
 
+     def show_transformation_dialog(self):
+        if hasattr(self, 'device_list_widget') and self.device_list_widget.cards:
+            current_index = 0  # misal perangkat pertama
+            card = self.device_list_widget.cards[current_index]
+            if hasattr(card, 'worker') and card.worker:
+                dialog = CameraSetting(parent=self, index=current_index, worker=card.worker)
+                dialog.exec()
+            else:
+                print("Worker belum tersedia di card yang dipilih.")
+        else:
+            print("Tidak ada perangkat untuk konfigurasi transformasi.")
+            
     def save_video_image_as(self, index_view):
         if index_view < 0:
             index_view = 0
@@ -741,7 +759,7 @@ class Ui_MainWindow2(QMainWindow):
             print("⚠️ Tidak ada nilai 'placement_camera' dalam file cache!")
             return None
 
-        # Panggil fungsi toggle_buttons_placement dengan nilai yang ditemukan
+        # Panggil fungsi toggle_buttons_placement dengan nilai yang ditemukanmen
         self.toggle_buttons_placement(placement_camera)
 
     def toggle_buttons_placement(self, selected):
