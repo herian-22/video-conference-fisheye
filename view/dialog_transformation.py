@@ -47,10 +47,16 @@ class CameraSetting(QDialog):
         self.current_frame = None
 
         self.setWindowTitle(f"View {self.index + 1} Settings")
-        self.setMinimumSize(700, 550)
+        # self.setMinimumSize(700, 550)
+        self.setFixedSize(self.sizeHint())
+
 
         # Layout utama
         self.layout = QVBoxLayout(self)
+        self.layout.setSpacing(15) 
+        
+        fixed_width = 640
+        fixed_height = 480
 
         # QLabel untuk tampilkan frame, ganti dengan PaintableLabel
         self.label_frame = PaintableLabel("Anypoint View")
@@ -58,6 +64,7 @@ class CameraSetting(QDialog):
         self.label_frame.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         self.label_frame.setStyleSheet("background-color: black;")
         self.layout.addWidget(self.label_frame)
+        self.label_frame.setFixedSize(fixed_width, fixed_height)
 
         # Label judul
         self.title_label = QLabel(f"View {self.index + 1} Settings")
@@ -70,16 +77,25 @@ class CameraSetting(QDialog):
 
         # Untuk simpan titik yang di klik sementara
         self.temp_points = []
-
+        # Gantilah bagian layout frame:
+        frame_layout = QHBoxLayout()
+        self.label_transformed = QLabel("Transformed View")
+        self.label_transformed.setAlignment(Qt.AlignCenter)
+        self.label_transformed.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
+        self.label_transformed.setStyleSheet("background-color: black;")
+        self.label_transformed.setFixedSize(fixed_width, fixed_height)
+        frame_layout.addWidget(self.label_frame)
+        frame_layout.addWidget(self.label_transformed)
+        self.layout.addLayout(frame_layout)
         # Pasang event mouse click di label_frame
         self.label_frame.mousePressEvent = self.label_frame_clicked
 
         # Tambahkan layout horizontal untuk tombol
         button_layout = QHBoxLayout()
 
-        self.apply_button = QPushButton("Apply")
-        self.apply_button.clicked.connect(self.apply_points)
-        button_layout.addWidget(self.apply_button)
+        # self.apply_button = QPushButton("Apply")
+        # self.apply_button.clicked.connect(self.apply_points)
+        # button_layout.addWidget(self.apply_button)
 
         self.reset_button = QPushButton("Reset")
         self.reset_button.clicked.connect(self.reset_points)
@@ -111,13 +127,11 @@ class CameraSetting(QDialog):
         self.current_frame = processed_frame  # Simpan frame sekarang
 
         # Resize sesuai label_frame size
-        label_size = self.label_frame.size()
-        resized_frame = cv2.resize(processed_frame, (label_size.width(), label_size.height()),
-                                   interpolation=cv2.INTER_LINEAR)
+        resized_frame = cv2.resize(processed_frame, (640, 480),interpolation=cv2.INTER_LINEAR)
 
         rgb_frame = cv2.cvtColor(resized_frame, cv2.COLOR_BGR2RGB)
-        bytes_per_line = 3 * label_size.width()
-        qimage = QImage(rgb_frame.data, label_size.width(), label_size.height(), bytes_per_line, QImage.Format_RGB888)
+        bytes_per_line = 3 * 640
+        qimage = QImage(rgb_frame.data, 640, 480, bytes_per_line, QImage.Format_RGB888)
         pixmap = QPixmap.fromImage(qimage)
 
         self.label_frame.setPixmap(pixmap)
@@ -136,24 +150,29 @@ class CameraSetting(QDialog):
         print(f"Titik dipilih: {(x, y)}")
 
         if len(self.temp_points) < 4:
-            # Tambah titik kalau masih kurang dari 4
             self.temp_points.append((x, y))
+            self.label_frame.set_points(self.temp_points)
+
+            if len(self.temp_points) == 4:
+                self.selected_points = self.temp_points.copy()
+                self.perform_perspective_transform()
+                self.temp_points = []
+                self.label_frame.set_points([])
         else:
-            # Kalau sudah 4 titik, reset titik dan mulai dari titik baru ini
             self.temp_points = [(x, y)]
+            self.label_frame.set_points(self.temp_points)
 
-        self.label_frame.set_points(self.temp_points)
 
-    def apply_points(self):
-        if len(self.temp_points) != 4:
-            print("Harus memilih tepat 4 titik sebelum apply!")
-            return
+    # def apply_points(self):
+    #     if len(self.temp_points) != 4:
+    #         print("Harus memilih tepat 4 titik sebelum apply!")
+    #         return
 
-        self.selected_points = self.temp_points.copy()
-        self.perform_perspective_transform()
+    #     self.selected_points = self.temp_points.copy()
+    #     self.perform_perspective_transform()
 
-        self.temp_points = []
-        self.label_frame.set_points([])
+    #     self.temp_points = []
+    #     self.label_frame.set_points([])
 
     def reset_points(self):
         self.temp_points = []
@@ -186,20 +205,13 @@ class CameraSetting(QDialog):
         self.show_transformed_image(warped)
 
     def show_transformed_image(self, image):
-        dialog = QDialog(self)
-        dialog.setWindowTitle("Perspective Transform Result")
-        dialog.setMinimumSize(700, 550)
-
-        layout = QVBoxLayout(dialog)
-        label = QLabel()
-        label.setAlignment(Qt.AlignCenter)
-        layout.addWidget(label)
-
         rgb_image = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
         h, w, ch = rgb_image.shape
         bytes_per_line = ch * w
         qimage = QImage(rgb_image.data, w, h, bytes_per_line, QImage.Format_RGB888)
         pixmap = QPixmap.fromImage(qimage)
-        label.setPixmap(pixmap.scaled(label.size(), Qt.KeepAspectRatio))
 
-        dialog.exec()
+        # Tampilkan pada label_transformed dan skalakan
+        # label_size = self.label_transformed.size()
+        scaled_pixmap = pixmap.scaled(640, 480, Qt.KeepAspectRatio, Qt.SmoothTransformation)
+        self.label_transformed.setPixmap(scaled_pixmap)
