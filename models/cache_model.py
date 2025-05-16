@@ -1,0 +1,106 @@
+import json
+import os
+import shutil
+
+
+class CacheModel:
+
+    def load_views_config(self):
+        """Muat ulang konfigurasi views_config dari cache/views_config.json atau models/views_config.json jika cache tidak ditemukan."""
+
+        # Path file untuk cache dan model
+        cache_path = "cache/views_config.json"
+        model_path = "models/views_config.json"
+
+        # Jika file cache tidak ditemukan, salin dari model
+        if not os.path.exists(cache_path):
+            print("⚠️ File cache tidak ditemukan, menyalin dari model...")
+
+            # Pastikan folder cache ada
+            os.makedirs(os.path.dirname(cache_path), exist_ok=True)
+
+            # Salin file dari model ke cache
+            try:
+                if os.path.exists(model_path):
+                    shutil.copy(model_path, cache_path)
+                    print("✅ File cache berhasil disalin dari model.")
+                else:
+                    print("❌ File model tidak ditemukan! Tidak bisa membuat cache.")
+                    return None
+            except Exception as e:
+                print(f"❌ Terjadi kesalahan saat menyalin file: {e}")
+                return None
+        else:
+            self.check_cache_validity(cache_path)
+
+        return cache_path  # Optional: return the path or any specific data if needed
+
+    def delete_cache(self):
+        """Menghapus cache dari cache/views_config.json jika ada."""
+
+        cache_path = "cache/views_config.json"
+
+        # Periksa jika file cache ada dan hapus
+        if os.path.exists(cache_path):
+            try:
+                os.remove(cache_path)
+                print("✅ File cache berhasil dihapus.")
+            except Exception as e:
+                print(f"❌ Terjadi kesalahan saat menghapus cache: {e}")
+        else:
+            print("⚠️ Tidak ada cache yang ditemukan untuk dihapus.")
+
+        # Panggil ulang fungsi load_views_config untuk memuat ulang cache setelah dihapus
+        return self.load_views_config()  # Reload the cache after deleting
+
+    def check_cache_validity(self, cache_path):
+        def invalid_and_delete(msg):
+            print(msg)
+            self.delete_cache()
+            return False
+
+        if not os.path.exists(cache_path):
+            return invalid_and_delete(f"❌ File cache {cache_path} tidak ditemukan.")
+
+        try:
+            with open(cache_path, "r") as f:
+                data = json.load(f)
+        except Exception as e:
+            return invalid_and_delete(f"❌ Gagal membaca file cache: {e}")
+
+        # Cek views_config
+        views = data.get("views_config")
+        if not isinstance(views, list) or len(views) == 0:
+            return invalid_and_delete("⚠️ views_config tidak ditemukan atau kosong.")
+        for view in views:
+            if not all(k in view for k in ("type", "method", "args", "rotation_angle", "selected_point_transformation")):
+                return invalid_and_delete("⚠️ Ada view di views_config yang tidak lengkap.")
+
+        # Cek placement_camera
+        if "placement_camera" not in data:
+            return invalid_and_delete("⚠️ Variabel placement_camera tidak ditemukan.")
+
+        # Cek resolution_canvas
+        res_canvas = data.get("resolution_canvas")
+        if (
+            not isinstance(res_canvas, dict) or
+            "height" not in res_canvas or
+            "width" not in res_canvas or
+            not isinstance(res_canvas["height"], (int, float)) or
+            not isinstance(res_canvas["width"], (int, float))
+        ):
+            return invalid_and_delete("⚠️ resolution_canvas tidak lengkap atau tidak ditemukan.")
+
+        # Cek resolution_maps
+        res_maps = data.get("resolution_maps")
+        if (
+            not isinstance(res_maps, dict) or
+            "height" not in res_maps or
+            "width" not in res_maps or
+            not isinstance(res_maps["height"], (int, float)) or
+            not isinstance(res_maps["width"], (int, float))
+        ):
+            return invalid_and_delete("⚠️ resolution_maps tidak lengkap atau tidak ditemukan.")
+
+        print("✅ Isi file cache sudah valid semua.")
+        return True

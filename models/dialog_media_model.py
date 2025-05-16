@@ -1,9 +1,12 @@
 import os
-# import firebase_admin
-# from firebase_admin import credentials, firestore
 import cv2
-import json
-from pygrabber.dshow_graph import FilterGraph
+import platform
+
+# OS specific imports
+if platform.system() == 'Windows':
+    from pygrabber.dshow_graph import FilterGraph
+elif platform.system() == 'Darwin':  # MacOS
+    import AVFoundation
 
 
 class DialogMediaModel:
@@ -14,18 +17,53 @@ class DialogMediaModel:
 
     def detect_cameras(self):
         """Detect available cameras on the system and their indices."""
+        system_platform = platform.system()
+        self.available_cameras = []
+
+        if system_platform == 'Windows':
+            self._detect_cameras_windows()
+        elif system_platform == 'Darwin':  # MacOS
+            self._detect_cameras_mac()
+        else:
+            print(f"OS '{system_platform}' not supported for camera detection.")
+
+    def _detect_cameras_windows(self):
+        """Detect cameras on Windows using pygrabber."""
+        print("Detecting cameras on Windows...")
         graph = FilterGraph()
         camera_list = graph.get_input_devices()  # Get camera names from pygrabber
 
-        self.available_cameras = []
         for index, camera_name in enumerate(camera_list):
-            cap = cv2.VideoCapture(index, cv2.CAP_DSHOW)  # Use DirectShow as the backend
-            if cap.isOpened():  # Check if the camera is valid
-                ret, _ = cap.read()  # Attempt to read a frame
-                if ret:  # Camera is valid if a frame is successfully read
+            cap = cv2.VideoCapture(index, cv2.CAP_DSHOW)  # Use DirectShow backend
+            if cap.isOpened():
+                ret, _ = cap.read()
+                if ret:
                     self.available_cameras.append((index, camera_name))
+                    print(f"Camera {index}: {camera_name}")
                 else:
                     print(f"Invalid camera detected at index {index} ({camera_name})")
                 cap.release()
             else:
                 print(f"Failed to open camera at index {index} ({camera_name})")
+
+    def _detect_cameras_mac(self):
+        """Detect cameras on MacOS using AVFoundation."""
+        print("Detecting cameras on MacOS...")
+        devices = AVFoundation.AVCaptureDevice.devices()
+        video_index = 0  # Counter for valid video devices
+
+        for device in devices:
+            if device.hasMediaType_(AVFoundation.AVMediaTypeVideo):
+                cap = cv2.VideoCapture(video_index)
+                if cap.isOpened():
+                    ret, _ = cap.read()
+                    if ret:
+                        camera_name = device.localizedName()
+                        self.available_cameras.append((video_index, camera_name))
+                        print(f"Camera {video_index}: {camera_name}")
+                    else:
+                        print(f"Invalid camera detected at index {video_index} ({device.localizedName()})")
+                    cap.release()
+                else:
+                    print(f"Failed to open camera at index {video_index} ({device.localizedName()})")
+                video_index += 1  # Increment only for valid video devices

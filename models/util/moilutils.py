@@ -73,3 +73,30 @@ class MoilUtils:
             cv2.polylines(image, np.int32([points3]), False, (0, 255, 0), line)
             cv2.polylines(image, np.int32([points4]), False, (0, 255, 0), line)
             return image
+
+    @staticmethod
+    def rotate_image(src, angle, center=None, scale=1.0):
+        """
+        Return an image after rotation and scaling(not resizing).
+        Args:
+            src: input image
+            angle: rotation angle
+            center: coordinate of the rotation center. By default, it's the image center.
+            scale: scaling factor
+
+        Returns:
+
+            rotated image
+
+        - Example:
+
+        .. code-block:: python
+
+            image = mutils.rotate_image(image, 90, center=(20,25))
+        """
+        h, w = src.shape[:2]
+        if center is None:
+            center = (w / 2, h / 2)
+        m = cv2.getRotationMatrix2D(center, angle, scale)
+        rotated = cv2.warpAffine(src, m, (w, h))
+        return rotated

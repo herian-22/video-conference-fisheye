@@ -12,6 +12,7 @@ from models.FaceTrackerDataProcessor import FaceTrackerDataProcessor
 from models.util.moildev import Moildev
 from models.resolution_model import ResolutionModel
 import mediapipe as mp
+from models.util.moilutils import MoilUtils
 
 
 class VirtualCameraWorker(QThread):
@@ -23,13 +24,16 @@ class VirtualCameraWorker(QThread):
     maps_panorama = Signal(object)
     update_pano_value_signal = Signal(float, float, float, float, float, float, float)
     update_alpha_beta_signal = Signal(float, float, float) # Sinyal untuk memperbarui nilai alpha dan beta di UI
+
     # moildev = Moildev.Moildev("models/camera_parameters.json", "twarm_usb210_c")
     moildev = Moildev.Moildev("models/camera_parameters.json", "syue_7730v1_7")
-    
+
     def __init__(self, device, view, parent=None):
         super().__init__(parent)
         # self.camera_parameter = camera_parameter  #change with real value all parameters to self.moildev
         self.crop_value = None
+        self.current_frame = None
+        self.grid_info = None
         self.device = device
         self.running = True
         self.view_mode = view
@@ -75,35 +79,44 @@ class VirtualCameraWorker(QThread):
         self.face_tracker.start_processing()  # Start the processing when initialized
         self.face_tracker.stop_processing()  # Ensure it's stopped initially
 
+        self.slider_vertical = 0.65
+        self.slider_horizontal = 0.25
+        self.default_view_presentation = 0
+        self.choose_path_frame = "camera"
+
     def run(self):
         try:
             # UNCOMMENT THIS IF USING IMAGE
-            # image_path = "assets/syue_7.png"
-            # frame = cv2.imread(image_path)
-            # if frame is None:
-            #     self.error_signal.emit(f"Error: Unable to read image file '{image_path}'.")
-            #     return
+            if self.choose_path_frame == "image":
+                image_path = "assets/syue_1.jpg"
+                frame = cv2.imread(image_path)
+                if frame is None:
+                    self.error_signal.emit(f"Error: Unable to read image file '{image_path}'.")
+                    return
 
             # UNCOMMENT THIS IF USING VIDEO
-            # video_path = "assets/syue_7.avi"
-            # cap = cv2.VideoCapture(video_path)
-            # if not cap.isOpened():
-            #     self.error_signal.emit(f"Error: Unable to open video device '{video_path}'.")
-            #     return
+            if self.choose_path_frame == "video":
+                video_path = "assets/syue_7.avi"
+                cap = cv2.VideoCapture(video_path)
+                if not cap.isOpened():
+                    self.error_signal.emit(f"Error: Unable to open video device '{video_path}'.")
+                    return
 
             # UNCOMMENT THIS IF USING CAMERA
-            video_path = int(self.device)
-            cap = cv2.VideoCapture(video_path, cv2.CAP_DSHOW)
-            if not cap.isOpened():
-                self.error_signal.emit(f"Error: Unable to open video device '{video_path}'.")
-                return
+            if self.choose_path_frame == "camera":
+                video_path = int(self.device)
+                cap = cv2.VideoCapture(video_path, cv2.CAP_DSHOW)
+                if not cap.isOpened():
+                    self.error_signal.emit(f"Error: Unable to open video device '{video_path}'.")
+                    return
 
             # UNCOMMENT THIS IF YOU'RE USING VIDEO OR CAMERA
-            imageWidth, imageHeight = self.moildev.image_width, self.moildev.image_height
-            cap.set(cv2.CAP_PROP_FRAME_WIDTH, imageWidth)
-            cap.set(cv2.CAP_PROP_FRAME_HEIGHT, imageHeight)
-            fourcc = cv2.VideoWriter_fourcc(*'MJPG')
-            cap.set(cv2.CAP_PROP_FOURCC, fourcc)
+            if self.choose_path_frame == "video" or self.choose_path_frame == "camera":
+                imageWidth, imageHeight = self.moildev.image_width, self.moildev.image_height
+                cap.set(cv2.CAP_PROP_FRAME_WIDTH, imageWidth)
+                cap.set(cv2.CAP_PROP_FRAME_HEIGHT, imageHeight)
+                fourcc = cv2.VideoWriter_fourcc(*'MJPG')
+                cap.set(cv2.CAP_PROP_FOURCC, fourcc)
 
             with pyvirtualcam.Camera(width=self.canvas_width, height=self.canvas_height, fps=30,
                                      fmt=PixelFormat.BGR) as cam:
@@ -114,10 +127,12 @@ class VirtualCameraWorker(QThread):
                         self.refresh_view_parameters()
 
                     # UNCOMMENT THIS IF USING VIDEO OR CAMERA
-                    ret, frame = cap.read()
-                    if not ret:
-                        self.error_signal.emit("End of video file or error reading the frame.")
-                        break
+                    if self.choose_path_frame == "video" or self.choose_path_frame == "camera":
+                        ret, frame = cap.read()
+                        if not ret:
+                            self.error_signal.emit("End of video file or error reading the frame.")
+                            break
+                    self.current_frame = frame
                     self.frame_original.emit(frame)
                     self.maps_anypoint.emit(self.maps)
                     self.maps_panorama.emit(self.maps_pano)
@@ -152,6 +167,14 @@ class VirtualCameraWorker(QThread):
             self.capture.release()
         self.quit()
         self.wait()
+
+    def change_value_slider_vertical(self, value):
+        value = value / 100.0
+        self.slider_vertical = value
+
+    def change_value_horizontal_vertical(self, value):
+        value = value / 100.0
+        self.slider_horizontal = value
 
     def switch_status_face_tracker(self, status):
         self.status_face_tracker = status
@@ -223,7 +246,7 @@ class VirtualCameraWorker(QThread):
     def get_panorama_show_value(self):
         """Update the view Panorama dynamically and mark parameters for refresh."""
         return self.set_panorama_show
-    
+
     def get_identify_show_value(self):
         """Update the view Panorama dynamically and mark parameters for refresh."""
         return self.set_identify_show
@@ -272,7 +295,7 @@ class VirtualCameraWorker(QThread):
                 else:  # If the index doesn't exist, append the new data
                     self.maps.append((self.map_x, self.map_y))
 
-    def update_json_and_generate_map(self, index, alpha, beta, zoom):
+    def update_json_and_generate_map(self, index, alpha, beta, zoom, rotation_angle):
         """Update JSON data untuk index tertentu lalu regenerasi maps."""
         cache_file = "cache/views_config.json"
 
@@ -292,14 +315,14 @@ class VirtualCameraWorker(QThread):
                 config_data["views_config"][index]["args"][0] = alpha
                 config_data["views_config"][index]["args"][1] = beta
                 config_data["views_config"][index]["args"][2] = zoom
-
+                config_data["views_config"][index]["rotation_angle"] = rotation_angle
                 # Simpan perubahan kembali ke file JSON
                 with open(cache_file, "w") as file:
                     json.dump(config_data, file, indent=4)
 
                 # print(f"Updated index {index} with alpha={alpha}, beta={beta}, zoom={zoom}")
                 # Emit signal untuk memperbarui UI
-                self.update_alpha_beta_signal.emit(alpha, beta, zoom)
+                self.update_alpha_beta_signal.emit(alpha, beta, zoom, rotation_angle)
                 # Reload views_config dari file agar nilai terbaru terpakai
                 self.reload_views_config()
                 # Generate ulang map hanya untuk indeks yang diperbarui
@@ -388,7 +411,9 @@ class VirtualCameraWorker(QThread):
             {
                 "type": view["type"],
                 "method": method_mapping[view["method"]],
-                "args": tuple(view["args"])
+                "args": tuple(view["args"]),
+                "rotation_angle": view["rotation_angle"],
+                "selected_point_transformation": view["selected_point_transformation"]
             }
             for view in config_data["views_config"]
         ]
@@ -418,7 +443,6 @@ class VirtualCameraWorker(QThread):
             self.maps[index] = (self.map_x, self.map_y)
 
         # print(f"Regenerated map for index {index}.")
-
 
     def place_with_aspect_ratio(self, source, target_width, target_height):
         """Fit an image within the target size, maintaining aspect ratio with padding."""
@@ -488,6 +512,45 @@ class VirtualCameraWorker(QThread):
         # Place the padded view on the canvas
         canvas[y_start:y_start + target_height, x_start:x_start + target_width] = padded_view
 
+    def place_view_on_canvas_new(self, canvas, view, x_start, y_start, target_width, target_height,
+                                 custom_x_offset=None, custom_y_offset=None, padding=1, padding_color=(0, 0, 0)):
+        original_height, original_width = view.shape[:2]
+
+        # Calculate scaling factor to fit the view within the target dimensions minus padding
+        effective_width = target_width - 2 * padding
+        effective_height = target_height - 2 * padding
+        scale = max(effective_width / original_width, effective_height / original_height)
+        crop_width = int(effective_width / scale)
+        crop_height = int(effective_height / scale)
+
+        # Determine x and y offsets for cropping
+        x_offset = custom_x_offset if custom_x_offset is not None else (original_width - crop_width) // 2
+
+        # In the case of "DOWN" (panorama), crop from the bottom:
+        if custom_y_offset is None:
+            # Dynamically calculate y_offset to keep the top and crop the bottom
+            y_offset = original_height - crop_height
+        else:
+            # If custom_y_offset is provided, it overrides the default behavior
+            y_offset = custom_y_offset
+
+        # Ensure offsets stay within bounds
+        x_offset = max(0, min(x_offset, original_width - crop_width))
+        y_offset = max(0, min(y_offset, original_height - crop_height))
+
+        # Crop and resize the view
+        cropped_view = view[y_offset:y_offset + crop_height, x_offset:x_offset + crop_width]
+        resized_view = cv2.resize(cropped_view, (effective_width, effective_height), interpolation=cv2.INTER_LINEAR)
+
+        # Create a blank image with the padding color
+        padded_view = np.full((target_height, target_width, 3), padding_color, dtype=np.uint8)
+
+        # Place the resized view onto the padded background
+        padded_view[padding:target_height - padding, padding:target_width - padding] = resized_view
+
+        # Place the padded view on the canvas
+        canvas[y_start:y_start + target_height, x_start:x_start + target_width] = padded_view
+
     def generate_grid_layout(self, canvas, views, grid_width, grid_height, start_x=0, start_y=0):
         """
         Generate a grid layout for multiple views on the canvas with detection and padding for mouth openness.
@@ -499,6 +562,17 @@ class VirtualCameraWorker(QThread):
 
         current_time = time.time()  # Get the current time in seconds
 
+        # Simpan info grid untuk dipakai nanti
+        self.grid_info = {
+            "rows": rows,
+            "cols": cols,
+            "each_width": each_width,
+            "each_height": each_height,
+            "start_x": start_x,
+            "start_y": start_y,
+            "views_count": len(views)
+        }
+
         for idx, view in enumerate(views):
             mouth_open_detected = False
             row = idx // cols
@@ -508,7 +582,8 @@ class VirtualCameraWorker(QThread):
 
             # Skip detection if it was detected in the last 1 seconds
             if idx in self.last_detection_time and current_time - self.last_detection_time[idx] < 1:
-                self.place_view_on_canvas(canvas, view, x_start, y_start, each_width, each_height, padding_color=(0, 255, 0))
+                self.place_view_on_canvas(canvas, view, x_start, y_start, each_width, each_height,
+                                          padding_color=(0, 255, 0))
                 continue  # Skip detection if under the 1-second threshold
 
             frame_height, frame_width = view.shape[:2]
@@ -599,6 +674,49 @@ class VirtualCameraWorker(QThread):
             path = "assets/icons/original.png"
         self.add_icon_to_canvas(canvas=canvas, icon_path=path)
 
+    def get_view_index_by_point(self, pos_x, pos_y):
+        info = self.grid_info
+        col = (pos_x - info["start_x"]) // info["each_width"]
+        row = (pos_y - info["start_y"]) // info["each_height"]
+        index = row * info["cols"] + col
+        return index
+
+    def create_pixmap_from_map(self, view):
+        # Dapatkan map_x dan map_y
+        map_x, map_y = view["method"](*view["args"])  # map_x, map_y biasanya numpy arrays
+        is_panorama = view["type"] == "panorama"
+
+        if self.placement_camera == "UP":
+            if not is_panorama:
+                map_x = cv2.rotate(map_x, cv2.ROTATE_180)
+                map_y = cv2.rotate(map_y, cv2.ROTATE_180)
+        else:
+            if is_panorama:
+                map_x = cv2.rotate(map_x, cv2.ROTATE_180)
+                map_y = cv2.rotate(map_y, cv2.ROTATE_180)
+        # Lakukan remap dengan OpenCV
+        remapped = cv2.remap(self.current_frame, map_x, map_y, interpolation=cv2.INTER_LINEAR)
+
+        if is_panorama:
+            remapped = cv2.resize(remapped, (remapped.shape[1] * 2, remapped.shape[0]))
+
+        selected_point_transformation = view["selected_point_transformation"]
+        if selected_point_transformation:
+            remapped = self.perspective_transform(selected_point_transformation, remapped)
+
+        # Konversi BGR ke RGB
+        remapped_rgb = cv2.cvtColor(remapped, cv2.COLOR_BGR2RGB)
+
+        # Buat QImage dari numpy array
+        h, w, ch = remapped_rgb.shape
+        bytes_per_line = ch * w
+        qimg = QImage(remapped_rgb.data, w, h, bytes_per_line, QImage.Format_RGB888)
+
+        # Buat QPixmap dari QImage
+        pixmap = QPixmap.fromImage(qimg)
+
+        return pixmap
+
     def process_frame(self, frame):
         if self.view_mode is not None:
             if self.view_mode == "global_mode":
@@ -673,7 +791,8 @@ class VirtualCameraWorker(QThread):
                 canvas = np.zeros((self.canvas_height, self.canvas_width, 3), dtype=np.uint8)
 
                 # Split data maps by type
-                panorama_maps = [maps_pano for i, maps_pano in enumerate(self.maps_pano)]  # Panorama element in first data
+                panorama_maps = [maps_pano for i, maps_pano in
+                                 enumerate(self.maps_pano)]  # Panorama element in first data
                 anypoint_maps = [maps for i, maps in enumerate(self.maps)]  # all element define by anypoint
 
                 # Check panorama show
@@ -681,6 +800,11 @@ class VirtualCameraWorker(QThread):
 
                 # Main code
                 if has_panorama:
+                    ratio_panorama_height = 1 - self.slider_vertical
+                    anypoint_height = self.slider_vertical
+                    # Round the values to 2 decimal places
+                    ratio_panorama_height = round(ratio_panorama_height, 2)
+                    anypoint_height = round(anypoint_height, 2)
                     # Panorama at top
                     map_x, map_y = panorama_maps[0]
                     pano_view = cv2.remap(frame, map_x, map_y, interpolation=cv2.INTER_CUBIC)
@@ -709,134 +833,23 @@ class VirtualCameraWorker(QThread):
                     custom_y_offset = original_height - int(original_height * 0.3)
 
                     # Resize panorama to fit 25% of canvas height
-                    panorama_height = int(self.canvas_height * 0.35)
+                    panorama_height = int(self.canvas_height * ratio_panorama_height)
                     self.place_view_on_canvas(canvas, remapped_view, 0, 0, self.canvas_width, panorama_height, None,
                                               custom_y_offset)
-
                     # Anypoint views at bottom
                     if len(anypoint_maps) > 0:
-                        remapped_views = [
-                            cv2.remap(frame, map_x, map_y, interpolation=cv2.INTER_CUBIC) for map_x, map_y
-                            in anypoint_maps[:self.limit_anypoint_show]
-                        ]
-
-                        # Add text to each remapped view
-                        for idx, view in enumerate(remapped_views):
-                            label = f"V I E W   {idx + 1}"  # Example label, you can customize the text
-                            if self.set_identify_show == True:
-                                # Define text properties
-                                font = cv2.FONT_HERSHEY_SIMPLEX
-                                font_scale = 0.6  # Approximate to 16px
-                                font_thickness = 2
-                                text_color = (255, 255, 255)  # White
-                                card_color = (181, 191, 0)  # #00BFA5 in BGR
-                                border_radius = 10  # Border radius 10px
-
-                                # Get text size
-                                (text_width, text_height), baseline = cv2.getTextSize(label, font, font_scale, font_thickness)
-
-                                # Define card size with padding
-                                padding = 10
-                                card_width = text_width + 2 * padding
-                                card_height = text_height + 2 * padding
-
-                                # Calculate center positions
-                                x_center = view.shape[1] // 2
-                                y_center = view.shape[0] // 2
-
-                                # Top-left and bottom-right corners of the card
-                                top_left = (x_center - card_width // 2, y_center - card_height // 2)
-                                bottom_right = (x_center + card_width // 2, y_center + card_height // 2)
-
-                                # Draw rounded rectangle (custom function)
-                                def draw_rounded_rectangle(img, top_left, bottom_right, radius, color, thickness):
-                                    x1, y1 = top_left
-                                    x2, y2 = bottom_right
-
-                                    # Draw four circles at corners
-                                    cv2.circle(img, (x1 + radius, y1 + radius), radius, color, -1)
-                                    cv2.circle(img, (x2 - radius, y1 + radius), radius, color, -1)
-                                    cv2.circle(img, (x1 + radius, y2 - radius), radius, color, -1)
-                                    cv2.circle(img, (x2 - radius, y2 - radius), radius, color, -1)
-
-                                    # Draw four rectangles to fill the edges
-                                    cv2.rectangle(img, (x1 + radius, y1), (x2 - radius, y2), color, -1)
-                                    cv2.rectangle(img, (x1, y1 + radius), (x2, y2 - radius), color, -1)
-
-                                # Draw rounded card background
-                                draw_rounded_rectangle(view, top_left, bottom_right, border_radius, card_color, -1)
-
-                                # Calculate text position inside the card
-                                text_x = x_center - text_width // 2
-                                text_y = y_center + text_height // 2
-
-                                # Draw text on card
-                                cv2.putText(view, label, (text_x, text_y), font, font_scale, text_color, font_thickness)
+                        remapped_views = self.anypoint_process_show(anypoint_maps, frame)
+                        self.add_text_each_remapped(remapped_views)
 
                         # Generate grid layout for anypoint views
-                        anypoint_height = int(self.canvas_height * 0.65)
+                        anypoint_height = int(self.canvas_height * anypoint_height)
                         self.generate_grid_layout(canvas, remapped_views, self.canvas_width, anypoint_height,
                                                   start_y=panorama_height)
                 else:
                     # Anypoint views fill all canvas
                     if len(anypoint_maps) > 0:
-                        remapped_views = [
-                            cv2.remap(frame, map_x, map_y, interpolation=cv2.INTER_CUBIC) for map_x, map_y
-                            in anypoint_maps[:self.limit_anypoint_show]
-                        ]
-
-                        # Add text to each remapped view
-                        for idx, view in enumerate(remapped_views):
-                            label = f"V I E W   {idx + 1}"  # Example label, you can customize the text
-                            if self.set_identify_show == True:
-                                # Define text properties
-                                font = cv2.FONT_HERSHEY_SIMPLEX
-                                font_scale = 0.6  # Approximate to 16px
-                                font_thickness = 2
-                                text_color = (255, 255, 255)  # White
-                                card_color = (181, 191, 0)  # #00BFA5 in BGR
-                                border_radius = 10  # Border radius 10px
-
-                                # Get text size
-                                (text_width, text_height), baseline = cv2.getTextSize(label, font, font_scale, font_thickness)
-
-                                # Define card size with padding
-                                padding = 10
-                                card_width = text_width + 2 * padding
-                                card_height = text_height + 2 * padding
-
-                                # Calculate center positions
-                                x_center = view.shape[1] // 2
-                                y_center = view.shape[0] // 2
-
-                                # Top-left and bottom-right corners of the card
-                                top_left = (x_center - card_width // 2, y_center - card_height // 2)
-                                bottom_right = (x_center + card_width // 2, y_center + card_height // 2)
-
-                                # Draw rounded rectangle (custom function)
-                                def draw_rounded_rectangle(img, top_left, bottom_right, radius, color, thickness):
-                                    x1, y1 = top_left
-                                    x2, y2 = bottom_right
-
-                                    # Draw four circles at corners
-                                    cv2.circle(img, (x1 + radius, y1 + radius), radius, color, -1)
-                                    cv2.circle(img, (x2 - radius, y1 + radius), radius, color, -1)
-                                    cv2.circle(img, (x1 + radius, y2 - radius), radius, color, -1)
-                                    cv2.circle(img, (x2 - radius, y2 - radius), radius, color, -1)
-
-                                    # Draw four rectangles to fill the edges
-                                    cv2.rectangle(img, (x1 + radius, y1), (x2 - radius, y2), color, -1)
-                                    cv2.rectangle(img, (x1, y1 + radius), (x2, y2 - radius), color, -1)
-
-                                # Draw rounded card background
-                                draw_rounded_rectangle(view, top_left, bottom_right, border_radius, card_color, -1)
-
-                                # Calculate text position inside the card
-                                text_x = x_center - text_width // 2
-                                text_y = y_center + text_height // 2
-
-                                # Draw text on card
-                                cv2.putText(view, label, (text_x, text_y), font, font_scale, text_color, font_thickness)
+                        remapped_views = self.anypoint_process_show(anypoint_maps, frame)
+                        self.add_text_each_remapped(remapped_views)
                         self.generate_grid_layout(canvas, remapped_views, self.canvas_width, self.canvas_height)
 
                 processed_frame = cv2.resize(canvas, (self.canvas_width, self.canvas_height),
@@ -845,8 +858,10 @@ class VirtualCameraWorker(QThread):
             elif self.view_mode == "patrol_mode":
 
                 # Split data maps by type
-                panorama_maps = [maps_pano for i, maps_pano in enumerate(self.maps_pano)]  # Panorama element in first data
-                anypoint_maps = [maps for i, maps in enumerate(self.maps)]  # All element after panorama define by anypoint
+                panorama_maps = [maps_pano for i, maps_pano in
+                                 enumerate(self.maps_pano)]  # Panorama element in first data
+                anypoint_maps = [maps for i, maps in
+                                 enumerate(self.maps)]  # All element after panorama define by anypoint
 
                 # Create a blank canvas
                 canvas = np.zeros((self.canvas_height, self.canvas_width, 3), dtype=np.uint8)
@@ -855,8 +870,15 @@ class VirtualCameraWorker(QThread):
                 map_x, map_y = anypoint_maps[0]
                 anypoint_view = cv2.remap(frame, map_x, map_y, interpolation=cv2.INTER_CUBIC)
 
+                #split ratio horizontal slider
+                ratio_anypoint_width = self.slider_horizontal
+                ratio_panorama_width = 1 - ratio_anypoint_width
+                # Round the values to 2 decimal places
+                ratio_anypoint_width = round(ratio_anypoint_width, 2)
+                ratio_panorama_width = round(ratio_panorama_width, 2)
+
                 # Tentukan dimensi target untuk area 25%
-                target_width = int(self.canvas_width * 0.25)
+                target_width = int(self.canvas_width * ratio_anypoint_width)
                 target_height = self.canvas_height
 
                 # Gunakan fungsi untuk menempatkan gambar di canvas dengan rasio yang terjaga
@@ -896,10 +918,15 @@ class VirtualCameraWorker(QThread):
                 custom_y_offset = original_height - int(original_height * 0.3)
 
                 # Geser panorama dari kiri ke kanan
-                display_width = int(self.canvas_width * 0.75)
+                display_width = int(self.canvas_width * ratio_panorama_width)
                 self.current_offset += self.direction * 2  # Kecepatan geser
-                if self.current_offset + display_width >= remapped_view.shape[
-                    1] or self.current_offset <= 0:
+                # Check if the current offset + display width goes beyond the image width or if it's below 0
+                if self.current_offset + display_width >= remapped_view.shape[1]:
+                    self.current_offset = remapped_view.shape[1] - display_width  # Keep within bounds
+                    self.direction *= -1  # Ubah arah jika mencapai batas
+
+                elif self.current_offset < 0:
+                    self.current_offset = 0  # Keep within bounds
                     self.direction *= -1  # Ubah arah jika mencapai batas
 
                 cropped_panorama = remapped_view[:, self.current_offset:self.current_offset + display_width]
@@ -914,7 +941,7 @@ class VirtualCameraWorker(QThread):
                 self.place_view_on_canvas(
                     canvas=canvas,
                     view=cropped_panorama,
-                    x_start=int(self.canvas_width * 0.25),  # Mulai dari batas kanan 25% area anypoint
+                    x_start=int(self.canvas_width * ratio_anypoint_width),  # Mulai dari batas kanan 25% area anypoint
                     y_start=0,  # Mulai dari atas canvas
                     target_width=display_width,
                     target_height=self.canvas_height,
@@ -929,9 +956,12 @@ class VirtualCameraWorker(QThread):
                 # Create a blank canvas
                 canvas = np.zeros((self.canvas_height, self.canvas_width, 3), dtype=np.uint8)
                 anypoint_maps = [maps for i, maps in enumerate(self.maps)]
-                map_x, map_y = anypoint_maps[0]
+                map_x, map_y = anypoint_maps[self.default_view_presentation]
                 anypoint_view = cv2.remap(frame, map_x, map_y, interpolation=cv2.INTER_CUBIC)
-
+                view_config = self.views_config[self.default_view_presentation + 1]  # Menggunakan idx untuk mengambil konfigurasi terkait
+                selected_point_transformation = view_config["selected_point_transformation"]
+                if selected_point_transformation:
+                    anypoint_view = self.perspective_transform(selected_point_transformation, anypoint_view)
                 # Tentukan dimensi target untuk area 25%
                 target_width = self.canvas_width
                 target_height = self.canvas_height
@@ -956,3 +986,125 @@ class VirtualCameraWorker(QThread):
             processed_frame = cv2.resize(fitting, (self.canvas_width, self.canvas_height),
                                          interpolation=cv2.INTER_LINEAR)
             return processed_frame
+
+    def anypoint_process_show(self, anypoint_maps, frame):
+        # Proses anypoint_maps menggunakan indeks dari anypoint_maps
+        remapped_views = []
+
+        for idx, (map_x, map_y) in enumerate(anypoint_maps[:self.limit_anypoint_show]):
+            # Ambil konfigurasi view berdasarkan indeks (menggunakan idx dari anypoint_maps)
+            view_config = self.views_config[idx + 1]  # Menggunakan idx untuk mengambil konfigurasi terkait
+            rotation_angle = view_config["rotation_angle"]
+            selected_point_transformation = view_config["selected_point_transformation"]
+            # Ambil map_x_data dan map_y_data berdasarkan indeks
+            map_x_data, map_y_data = self.maps[idx]  # Menggunakan idx untuk mengambil peta terkait
+            if selected_point_transformation:
+                anypoint_frame = cv2.remap(frame, map_x_data, map_y_data,
+                                           interpolation=cv2.INTER_CUBIC)
+                remapped_view = self.perspective_transform(view_config["selected_point_transformation"], anypoint_frame)
+            else:
+                # Terapkan rotasi pada frame menggunakan konfigurasi rotation_angle
+                current_frame = MoilUtils.rotate_image(frame.copy(), rotation_angle)
+
+                # Lakukan remapping pada current_frame yang telah diputar
+                remapped_view = cv2.remap(current_frame, map_x_data, map_y_data,
+                                          interpolation=cv2.INTER_CUBIC)
+
+            # Menambahkan remapped_view ke dalam list remapped_views
+            remapped_views.append(remapped_view)
+
+        return remapped_views
+
+    def perspective_transform(self, selected_point, anypoint_frame):
+        points = selected_point
+        temp_points = [tuple(pt) for pt in points
+                       if isinstance(pt, (list, tuple)) and len(pt) == 2
+                       and all(isinstance(x, (int, float)) for x in pt)]
+
+        frame_h, frame_w = anypoint_frame.shape[:2]
+        w_label, h_label = 640, 480
+        # Scale selected points from label coordinates to original frame coordinates
+        scale_x = frame_w / w_label
+        scale_y = frame_h / h_label
+        src_points = np.array([[x * scale_x, y * scale_y] for x, y in temp_points], dtype=np.float32)
+
+        # Hitung panjang sisi antara titik sumber untuk mempertahankan rasio aspek
+        width_top = np.linalg.norm(src_points[0] - src_points[1])
+        width_bottom = np.linalg.norm(src_points[3] - src_points[2])
+        max_width = max(int(width_top), int(width_bottom))
+
+        height_left = np.linalg.norm(src_points[0] - src_points[3])
+        height_right = np.linalg.norm(src_points[1] - src_points[2])
+        max_height = max(int(height_left), int(height_right))
+
+        # Tentukan dst_points berdasarkan ukuran output dengan rasio yang sesuai
+        dst_points = np.array([
+            [0, 0],
+            [max_width - 1, 0],
+            [max_width - 1, max_height - 1],
+            [0, max_height - 1]
+        ], dtype=np.float32)
+
+        # Hitung matriks transformasi perspektif
+        matrix = cv2.getPerspectiveTransform(src_points, dst_points)
+
+        # Warp perspektif dengan ukuran output yang sudah disesuaikan
+        warped = cv2.warpPerspective(anypoint_frame, matrix, (max_width, max_height), borderValue=(0, 0, 0))
+        return warped
+
+    def add_text_each_remapped(self, remapped_views):
+        # Add text to each remapped view
+        for idx, view in enumerate(remapped_views):
+            label = f"V I E W   {idx + 1}"  # Example label, you can customize the text
+            if self.set_identify_show == True:
+                # Define text properties
+                font = cv2.FONT_HERSHEY_SIMPLEX
+                font_scale = 0.6  # Approximate to 16px
+                font_thickness = 2
+                text_color = (255, 255, 255)  # White
+                card_color = (181, 191, 0)  # #00BFA5 in BGR
+                border_radius = 10  # Border radius 10px
+
+                # Get text size
+                (text_width, text_height), baseline = cv2.getTextSize(label, font, font_scale, font_thickness)
+
+                # Define card size with padding
+                padding = 10
+                card_width = text_width + 2 * padding
+                card_height = text_height + 2 * padding
+
+                # Calculate center positions
+                x_center = view.shape[1] // 2
+                y_center = view.shape[0] // 2
+
+                # Top-left and bottom-right corners of the card
+                top_left = (x_center - card_width // 2, y_center - card_height // 2)
+                bottom_right = (x_center + card_width // 2, y_center + card_height // 2)
+
+                # Draw rounded rectangle (custom function)
+                def draw_rounded_rectangle(img, top_left, bottom_right, radius, color, thickness):
+                    x1, y1 = top_left
+                    x2, y2 = bottom_right
+
+                    # Draw four circles at corners
+                    cv2.circle(img, (x1 + radius, y1 + radius), radius, color, -1)
+                    cv2.circle(img, (x2 - radius, y1 + radius), radius, color, -1)
+                    cv2.circle(img, (x1 + radius, y2 - radius), radius, color, -1)
+                    cv2.circle(img, (x2 - radius, y2 - radius), radius, color, -1)
+
+                    # Draw four rectangles to fill the edges
+                    cv2.rectangle(img, (x1 + radius, y1), (x2 - radius, y2), color, -1)
+                    cv2.rectangle(img, (x1, y1 + radius), (x2, y2 - radius), color, -1)
+
+                # Draw rounded card background
+                draw_rounded_rectangle(view, top_left, bottom_right, border_radius, card_color, -1)
+
+                # Calculate text position inside the card
+                text_x = x_center - text_width // 2
+                text_y = y_center + text_height // 2
+
+                # Draw text on card
+                cv2.putText(view, label, (text_x, text_y), font, font_scale, text_color, font_thickness)
+
+    def change_default_view_presentation(self, index):
+        self.default_view_presentation = index

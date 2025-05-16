@@ -1,24 +1,28 @@
 import json
+from datetime import datetime
 
 import cv2
 import numpy as np
 from PySide6.QtGui import QImage, QPixmap
 from PySide6.QtWidgets import (
-    QApplication, QMainWindow, QWidget, QVBoxLayout,QGridLayout, QHBoxLayout, QPushButton, QLabel, QStackedWidget, QListWidget,
-    QRadioButton, QCheckBox, QComboBox,QScrollArea, QSizePolicy
+    QApplication, QMainWindow, QWidget, QVBoxLayout, QGridLayout, QHBoxLayout, QPushButton, QLabel, QStackedWidget,
+    QListWidget,
+    QRadioButton, QCheckBox, QComboBox, QScrollArea, QSizePolicy, QMenu, QFileDialog, QSlider
 )
 from PySide6.QtCore import Qt, QMetaObject, QSize, QTimer
 from config import get_icon
+from view.InteractiveVideoLabel import InteractiveVideoLabel
 from view.dialog_media import MediaSourceDialog
 from controller.virtual_camera_controller import VirtualCameraWorker
 from view.loader import CircularLoader
 from PySide6.QtGui import QDrag, QPixmap
 from PySide6.QtCore import QMimeData, Signal
 from PySide6.QtWidgets import QFrame, QVBoxLayout, QLabel, QPushButton, QHBoxLayout, QWidget
-from view.dialog_camera_settings import CameraSettingsForm 
+from view.dialog_camera_settings import CameraSettingsForm
+from view.dialog_transformation import DialogTransformation
 from view.dialog_panorama_config import PanoramaConfiguration
 from view.dialog_resolution_config import ResolutionConfigDialog
-
+from models.cache_model import CacheModel
 
 
 class DeviceCard(QFrame):
@@ -26,9 +30,10 @@ class DeviceCard(QFrame):
 
     moved_up = Signal(str)
     moved_down = Signal(str)
+
     def __init__(self, name, parent=None, worker=None):
         super().__init__(parent)
-
+        self.cache_model = CacheModel()
         self.worker = worker  # Simpan worker
         self.setObjectName(name)
         self.associated_map = None
@@ -56,9 +61,9 @@ class DeviceCard(QFrame):
         # Tombol atas, bawah, dan pengaturan
         self.up_button = QPushButton()
         self.up_button.setIcon(get_icon("up_dark"))
-        self.up_button.setIconSize(QSize(30, 30)) 
+        self.up_button.setIconSize(QSize(30, 30))
         self.down_button = QPushButton()
-        self.down_button.setIconSize(QSize(30, 30)) 
+        self.down_button.setIconSize(QSize(30, 30))
         self.down_button.setIcon(get_icon("down_dark"))
         self.setting_button = QPushButton()
         self.setting_button.setIcon(get_icon("configuration_dark"))
@@ -98,7 +103,7 @@ class DeviceCard(QFrame):
             drag.setPixmap(pixmap)
 
             drag.exec(Qt.MoveAction)
-    
+
     def show_camera_setting(self):
         """Tampilkan dialog pengaturan kamera dengan nomor card."""
         parent_layout = self.parent().layout()  # Dapatkan layout parent
@@ -116,12 +121,15 @@ class DeviceCard(QFrame):
     def set_associated_map(self, map_data):
         """Set map data associated with this card."""
         self.associated_map = map_data
+
     def set_worker(self, worker):
         """Set map data associated with this card."""
         self.worker = worker
 
+
 class DeviceListWidget(QWidget):
     """Widget untuk mengelola daftar perangkat."""
+
     def __init__(self, parent=None, limit=8):
         super().__init__(parent)
         self.worker = None
@@ -241,7 +249,7 @@ class DeviceListWidget(QWidget):
                 self.worker.maps.insert(new_index, map_data)
 
                 # Perbarui urutan JSON
-                self.update_json_order(old_index+1, new_index+1)
+                self.update_json_order(old_index + 1, new_index + 1)
 
             event.accept()
         self.reset_device_list()
@@ -267,69 +275,62 @@ class DeviceListWidget(QWidget):
         except Exception as e:
             print(f"Error updating JSON: {e}")
 
+
 class Ui_MainWindow2(QMainWindow):
     def setupUi(self, MainWindow, controller):
         self.controller = controller
+        self.cache_model = CacheModel()
 
-        # Inisialisasi loader
+        # Initialize loader
         self.loader = CircularLoader(self)
-        self.loader.hide()  # Sembunyikan loader awalnya
-        
+        self.loader.hide()
+
+        # Main window setup
         MainWindow.setObjectName("MainWindow")
         MainWindow.resize(1440, 768)
         MainWindow.setWindowIcon(get_icon("moil"))
         MainWindow.setWindowTitle("Fisheye Video Conference System")
-        # MainWindow.setStyleSheet("background-color:#2E3B4E")
-
         MainWindow.showMaximized()
 
         # Central Widget
         central_widget = QWidget()
         MainWindow.setCentralWidget(central_widget)
         main_layout = QVBoxLayout(central_widget)
+        main_layout.setContentsMargins(0, 0, 0, 0)
+        main_layout.setSpacing(0)
 
-        # Top Layout
-        top_layout = QHBoxLayout()
-        main_layout.addLayout(top_layout)
+        # Main content area (sidebar + video)
+        content_widget = QWidget()
+        content_layout = QHBoxLayout(content_widget)
+        content_layout.setContentsMargins(0, 0, 0, 0)
+        content_layout.setSpacing(0)
+        main_layout.addWidget(content_widget, stretch=1)
 
-        # Device List Area
+        # Sidebar (Device List)
         self.device_list_pages = QStackedWidget()
-        # self.device_list_pages.setStyleSheet("background-color: #1F2A3C;")
-        top_layout.addWidget(self.device_list_pages)
+        self.device_list_pages.setFixedWidth(300)
 
-        # Device List Area
-        self.device_list_pages = QStackedWidget()
-
-        # self.device_list_pages.setStyleSheet("background-color: #1F2A3C;")
-        top_layout.addWidget(self.device_list_pages)
-
+        # Device List Page
         self.page_device_list = QWidget()
-        self.page_device_list.setFixedWidth(300)
         device_list_layout = QVBoxLayout(self.page_device_list)
         device_list_layout.setContentsMargins(10, 10, 10, 10)
+        device_list_layout.setSpacing(15)
 
-        sidebar_layout = QVBoxLayout()
-        sidebar_layout.setSpacing(15)
+        # Feature section
+        feature_label = QLabel("Feature")
+        feature_label.setStyleSheet("font-size: 18px; font-weight: bold;")
+        device_list_layout.addWidget(feature_label)
 
-        # buttons layout
+        # Buttons layout
         buttons_layout = QGridLayout()
         buttons_layout.setContentsMargins(0, 0, 0, 0)
         buttons_layout.setSpacing(10)
-        buttons_layout.setColumnStretch(0, 1)
-        buttons_layout.setColumnStretch(1, 1)
-        buttons_layout.setColumnMinimumWidth(0, 100)
-        buttons_layout.setColumnMinimumWidth(1, 100)
-
-        button_size_policy = QSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
-        button_size_policy.setHorizontalStretch(1)
-        button_size_policy.setVerticalStretch(0)
 
         button_style = """
             QPushButton {
                 background-color: #00BFA5; 
                 color: white; 
-                font-size: 13px; 
-                padding: 8px; 
+                font-size: 16px;
                 border-radius: 8px;
                 font-weight: 600;
             }
@@ -341,224 +342,509 @@ class Ui_MainWindow2(QMainWindow):
             }
         """
 
-        # create button function
-        # def create_button(text):
-        #     btn = QPushButton(text)
-        #     btn.setSizePolicy(QSizePolicy.Policy.MinimumExpanding, QSizePolicy.Policy.Fixed)
-        #     btn.setStyleSheet(button_style)
-        #     btn.setMinimumSize(180, 40)
-        #     return btn
-
-
-        # Section 1: Feature label
-        feature_label = QLabel("Feature")
-        feature_label.setStyleSheet("font-size: 18px; font-weight: bold;")
-        sidebar_layout.addWidget(feature_label)
-        sidebar_layout.addLayout(buttons_layout)
-
-        # Section 2: Identify Camera (Toggle ON/OFF)
+        # Feature buttons
         self.identify_camera_button = QPushButton("Identify Camera OFF")
-        self.identify_camera_button.setSizePolicy(button_size_policy)
         self.identify_camera_button.setStyleSheet(button_style)
-        self.identify_camera_button.setMinimumSize(110, 30)
-        self.identify_camera_button.clicked.connect(lambda: self.toggle_identify_camera())
-        buttons_layout.addWidget(self.identify_camera_button, 0, 0, alignment=Qt.AlignmentFlag.AlignLeft)
+        self.identify_camera_button.setIcon(get_icon("identify"))
+        self.identify_camera_button.setMinimumSize(120, 30)
+        self.identify_camera_button.clicked.connect(self.toggle_identify_camera)
+        buttons_layout.addWidget(self.identify_camera_button)
 
-        # Section 3: Camera Upside/Downside (Toggle)
         self.camera_orientation_button = QPushButton()
-        self.camera_orientation_button.setSizePolicy(button_size_policy)
         self.camera_orientation_button.setStyleSheet(button_style)
-        # Call default_toggle_buttons_placement to set the initial state from cache
+        self.camera_orientation_button.setIcon(get_icon("fisheyecam"))
+        self.camera_orientation_button.setMinimumSize(120, 30)
         self.default_toggle_buttons_placement()
-        buttons_layout.addWidget(self.camera_orientation_button, 1, 0, alignment=Qt.AlignmentFlag.AlignLeft)
+        buttons_layout.addWidget(self.camera_orientation_button)
 
-        # Section 4: Panorama Config button
         self.panorama_button = QPushButton("Panorama Config")
-        self.panorama_button.setSizePolicy(button_size_policy)
         self.panorama_button.setStyleSheet(button_style)
+        self.panorama_button.setIcon(get_icon("panorama"))
+        self.panorama_button.setMinimumSize(110, 30)
         self.panorama_button.clicked.connect(self.show_panorama_config)
-        buttons_layout.addWidget(self.panorama_button, 0, 1, alignment=Qt.AlignmentFlag.AlignLeft)
+        buttons_layout.addWidget(self.panorama_button)
 
-        # resolution button
         self.resolution_button = QPushButton("Resolution Config")
-        self.resolution_button.setSizePolicy(button_size_policy)
         self.resolution_button.setStyleSheet(button_style)
+        self.resolution_button.setIcon(get_icon("resolution"))
+        self.resolution_button.setMinimumSize(110, 30)
         self.resolution_button.clicked.connect(self.show_resolution_config)
-        buttons_layout.addWidget(self.resolution_button, 1, 1, alignment=Qt.AlignmentFlag.AlignLeft)
+        buttons_layout.addWidget(self.resolution_button)
 
-        # Section 5: view list label
+        device_list_layout.addLayout(buttons_layout)
+
+        # View List section
         view_list_label = QLabel("View List")
         view_list_label.setStyleSheet("font-size: 18px; font-weight: bold;")
-        sidebar_layout.addWidget(view_list_label)
+        device_list_layout.addWidget(view_list_label)
 
-        # Tambahkan sidebar layout ke device_list_layout
-        device_list_layout.addLayout(sidebar_layout)
-
-        # Tambahkan Placement_layout ke device_list_layout
-        # device_list_layout.addLayout(placement_layout)
-
-
-
-        # Tambahkan QScrollArea
+        # Device list scroll area
         scroll_area = QScrollArea()
-        # scroll_area.setWidgetResizable(True)
-        scroll_area.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)  # Nonaktifkan slider horizontal
+        scroll_area.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         scroll_area.setStyleSheet("border: none;")
+        scroll_area.setWidgetResizable(True)
 
-        # Buat DeviceListWidget dan tambahkan ke QScrollArea
         self.device_list_widget = DeviceListWidget()
         scroll_area.setWidget(self.device_list_widget)
+        device_list_layout.addWidget(scroll_area, stretch=1)
 
-        # Tambahkan QScrollArea ke layout
-        device_list_layout.addWidget(scroll_area)
-
-        # Tetapkan layout ke page
         self.page_device_list.setLayout(device_list_layout)
         self.device_list_pages.addWidget(self.page_device_list)
+        content_layout.addWidget(self.device_list_pages)
+        self.device_list_pages.hide()
 
-        self.add_device_button = QPushButton("Add Device")
-        self.add_device_button.setStyleSheet(
-            "background-color: #00BFA5; color: white; font-size: 16px; padding: 10px; border-radius: 10px;"
-        )
-        self.page_device_list.setLayout(device_list_layout)
-        self.device_list_pages.addWidget(self.page_device_list)
+        # Video area
+        self.video_area = QWidget()
+        self.video_area.setStyleSheet("background-color: #1C1C1C;")
+        video_area_layout = QVBoxLayout(self.video_area)
+        video_area_layout.setContentsMargins(0, 0, 0, 0)
+        video_area_layout.addStretch(1)
+        # Main video container
+        video_container = QWidget()
+        main_container_layout = QHBoxLayout(video_container)
+        main_container_layout.setContentsMargins(0, 0, 0, 0)
+        main_container_layout.setSpacing(0)
 
-        # Main Content Area
-        self.main_area = QWidget()
-        self.main_area.setStyleSheet("background-color: #1C1C1C;")
-        main_area_layout = QVBoxLayout(self.main_area)
+        # Create a wrapper widget for center content + vertical slider
+        center_slider_wrapper = QWidget()
+        wrapper_layout = QHBoxLayout(center_slider_wrapper)
+        wrapper_layout.setContentsMargins(0, 0, 0, 0)
+        wrapper_layout.setSpacing(0)  # No space between center and slider
 
-        self.video_label = QLabel("Waiting for video...")
-        self.video_label.setPixmap(get_icon("moil").pixmap(200, 200))
-        self.video_label.setStyleSheet("color: white; font-size: 18px;")
-        self.video_label.setAlignment(Qt.AlignCenter)
-        main_area_layout.addWidget(self.video_label)
+        # Center widget with video and horizontal slider
+        center_widget = QWidget()
+        center_layout = QVBoxLayout(center_widget)
+        center_layout.setContentsMargins(0, 0, 0, 0)
+        center_layout.setSpacing(0)
 
-        top_layout.addWidget(self.main_area)
-        top_layout.setStretchFactor(self.main_area, 1)
+        # Video label
+        self.video_label = InteractiveVideoLabel("Waiting for video...")
+        self.video_label.doubleClicked.connect(self.on_double_click)
+        self.video_label.scrolledUp.connect(self.on_scroll_up)
+        self.video_label.scrolledDown.connect(self.on_scroll_down)
+        self.video_label.dragDropped.connect(self.on_drag_drop)
+        self.video_label.customContextMenuRequested.connect(self.show_video_context_menu)
 
-        # Bottom Bar
+        # Horizontal slider
+        self.horizontal_slider = QSlider(Qt.Horizontal)
+        self.horizontal_slider.setRange(1, 99)
+        self.horizontal_slider.setValue(25)
+        self.horizontal_slider.setFixedWidth(1280)
+        self.horizontal_slider.setStyleSheet("""
+            QSlider {
+                margin: 0;
+                padding: 0;
+            }
+
+            QSlider::groove:horizontal {
+                height: 8px;
+                background: #333;  /* Darker background for the groove */
+                border-radius: 4px;
+            }
+
+            QSlider::handle:horizontal {
+                width: 16px;
+                background: #00BFA5;  /* Base color for the handle */
+                border-radius: 8px;
+                border: 2px solid #006F5F;  /* Darker shade for the handle border */
+                margin: -4px 0;  /* Centers the handle */
+            }
+
+            QSlider::sub-page:horizontal {
+                background: #00BFA5;  /* Base color for the filled part of the slider */
+                border-radius: 4px;
+            }
+
+            QSlider::add-page:horizontal {
+                background: #444;  /* Dark background for the unfilled part of the slider */
+                border-radius: 4px;
+            }
+
+            QSlider::handle:hover {
+                background: #00A28F;  /* Slightly darker color for hover effect */
+            }
+
+            QSlider::handle:pressed {
+                background: #007F6F;  /* Darker color when the handle is pressed */
+            }
+        """)
+        self.horizontal_slider.hide()
+        self.horizontal_slider.sliderReleased.connect(self.on_slider_horizontal_value_change)
+
+        # Vertical slider
+        self.vertical_slider = QSlider(Qt.Vertical)
+        self.vertical_slider.setRange(1, 99)
+        self.vertical_slider.setValue(65)
+        self.vertical_slider.setFixedHeight(720)
+        self.vertical_slider.setStyleSheet("""
+            QSlider {
+                margin: 0;
+                padding: 0;
+            }
+
+            QSlider::groove:vertical {
+                width: 8px;
+                background: #333;  /* Darker background for the groove */
+                border-radius: 4px;
+            }
+
+            QSlider::handle:vertical {
+                height: 16px;
+                background: #00BFA5;  /* Base color for the handle */
+                border-radius: 8px;
+                border: 2px solid #006F5F;  /* Darker shade for the handle border */
+                margin: -4px 0;  /* Centers the handle */
+            }
+
+            QSlider::sub-page:vertical {
+                background: #00BFA5;  /* Base color for the filled part of the slider */
+                border-radius: 4px;
+            }
+
+            QSlider::add-page:vertical {
+                background: #444;  /* Dark background for the unfilled part of the slider */
+                border-radius: 4px;
+            }
+
+            QSlider::handle:hover {
+                background: #00A28F;  /* Slightly darker color for hover effect */
+            }
+
+            QSlider::handle:pressed {
+                background: #007F6F;  /* Darker color when the handle is pressed */
+            }
+        """)
+        self.vertical_slider.hide()
+        self.vertical_slider.sliderReleased.connect(self.on_slider_vertical_value_change)
+
+        # Build center layout
+        center_layout.addWidget(self.video_label)
+        center_layout.addWidget(self.horizontal_slider)
+
+        # Add to wrapper (center + vertical slider)
+        wrapper_layout.addWidget(center_widget)
+        wrapper_layout.addWidget(self.vertical_slider)
+
+        # Add wrapper to main container (centered)
+        main_container_layout.addStretch(1)  # Left stretch
+        main_container_layout.addWidget(center_slider_wrapper)  # Centered content
+        main_container_layout.addStretch(1)  # Right stretch
+        video_area_layout.addWidget(video_container, stretch=1)
+        content_layout.addWidget(self.video_area, stretch=1)
+
+        video_area_layout.addStretch(1)
+
+        # Bottom bar
         self.bottom_bar = QWidget()
         self.bottom_bar.setFixedHeight(50)
-        # self.bottom_bar.setStyleSheet("background-color: #2E3B4E;")
         bottom_bar_layout = QHBoxLayout(self.bottom_bar)
         bottom_bar_layout.setContentsMargins(10, 0, 10, 0)
 
-        self.add_device_button = QPushButton()
-        self.add_device_button.setIcon(get_icon("open"))
-        self.add_device_button.setIconSize(QSize(20,20))
-        self.add_device_button.setStyleSheet(
-            "background-color: #00BFA5; color: white; font-size: 16px; padding: 10px; border-radius: 10px;")
-        self.add_device_button.clicked.connect(self.show_add_device_dialog)
-        bottom_bar_layout.addWidget(self.add_device_button)
-        
-        # Play Button
-        play_button = QPushButton()
-        play_button.setIcon(get_icon("start"))
-        play_button.setIconSize(QSize(20,20))
-        play_button.setStyleSheet("background-color: #00BFA5; color: white; font-size: 12px; padding: 10px; border-radius: 10px;")
-        bottom_bar_layout.addWidget(play_button)
+        # Bottom bar buttons
+        buttons = [
+            ("open", "", self.show_add_device_dialog),
+            ("start", "", None),
+            ("original", "ORIGINAL MODE", lambda: self.set_view_mode(None)),
+            ("discussion2", "DISCUSSION MODE", lambda: self.set_view_mode("discussion_mode")),
+            ("global", "GLOBAL MODE", lambda: self.set_view_mode("global_mode")),
+            ("patrol", "PATROL MODE", lambda: self.set_view_mode("patrol_mode")),
+            ("presentation", "PRESENTATION", lambda: self.set_view_mode("presentation_mode")),
+            # ("dialog transformation", "DIALOG TRANSFORMATION", self.show_transformation_dialog),
+        ]
 
-        # Original View Button
-        original_button = QPushButton(" ORIGINAL MODE")
-        original_button.setIcon(get_icon("original"))
-        original_button.setStyleSheet(
-            "background-color: #00BFA5; color: white; font-size: 12px; padding: 10px; border-radius: 10px;")
-        bottom_bar_layout.addWidget(original_button)
-        original_button.clicked.connect(lambda: self.set_view_mode(None))
+        for icon, text, callback in buttons:
+            btn = QPushButton(f" {text}" if text else "")
+            btn.setIcon(get_icon(icon))
+            btn.setStyleSheet(
+                "background-color: #00BFA5; color: white; font-size: 12px; padding: 10px; border-radius: 10px;"
+            )
+            if callback:
+                btn.clicked.connect(callback)
+            bottom_bar_layout.addWidget(btn)
 
-        # Panorama View Button
-        panorama_button = QPushButton(" DISCUSSION MODE")
-        panorama_button.setIcon(get_icon("discussion2"))
-        panorama_button.setStyleSheet(
-            "background-color: #00BFA5; color: white; font-size: 12px; padding: 10px; border-radius: 10px;")
-        bottom_bar_layout.addWidget(panorama_button)
-        panorama_button.clicked.connect(lambda: self.set_view_mode("discussion_mode"))
-
-        # Gallery View Button
-        gallery_view_button = QPushButton(" GLOBAL MODE")
-        gallery_view_button.setIcon(get_icon("global"))
-        gallery_view_button.setStyleSheet(
-            "background-color: #00BFA5; color: white; font-size: 12px; padding: 10px; border-radius: 10px;")
-        bottom_bar_layout.addWidget(gallery_view_button)
-        gallery_view_button.clicked.connect(lambda: self.set_view_mode("global_mode"))
-
-        speaker_view_button = QPushButton(" PATROL MODE")
-        speaker_view_button.setIcon(get_icon("patrol"))
-        speaker_view_button.setStyleSheet(
-            "background-color: #00BFA5; color: white; font-size: 12px; padding: 10px; border-radius: 10px;")
-        bottom_bar_layout.addWidget(speaker_view_button)
-        speaker_view_button.clicked.connect(lambda: self.set_view_mode("patrol_mode"))
-
-        presentation_view_button = QPushButton(" PRESENTATION")
-        presentation_view_button.setIcon(get_icon("presentation"))  # Set ikon
-        
-        # presentation_view_button.setIconSize(QSize(32, 32))
-        presentation_view_button.setStyleSheet(
-            "background-color: #00BFA5; color: white; font-size: 12px; padding: 10px; border-radius: 10px;")
-        bottom_bar_layout.addWidget(presentation_view_button)
-        presentation_view_button.clicked.connect(lambda: self.set_view_mode("presentation_mode"))
-
-        # remove panorama button
-        self.remove_panorama_button = QPushButton(" Show Panorama")
+        # Panorama visibility toggle
+        self.remove_panorama_button = QPushButton("Show Panorama")
         self.remove_panorama_button.setIcon(get_icon("invisible"))
         self.remove_panorama_button.setStyleSheet(
-            "background-color: #00BFA5; color: white; font-size: 12px; padding: 10px; border-radius: 10px;")
+            "background-color: #00BFA5; color: white; font-size: 12px; padding: 10px; border-radius: 10px;"
+        )
         bottom_bar_layout.addWidget(self.remove_panorama_button)
-        self.remove_panorama_button.clicked.connect(lambda: self.set_panorama_show())
-
-        # Inisialisasi tombol panorama untuk menyembunyikannya pada awalnya
+        self.remove_panorama_button.clicked.connect(self.set_panorama_show)
         self.remove_panorama_button.hide()
 
-
+        # Spacer
         bottom_bar_layout.addStretch()
 
-        # Label and Dropdown for "Limit Person"
+        # Person limit control
         limit_layout = QHBoxLayout()
-
         limit_label = QLabel("Limit Person:")
         limit_label.setStyleSheet("color: white; font-size: 12px;")
-        limit_layout.addWidget(limit_label)
+        bottom_bar_layout.addWidget(limit_label)
 
         self.limit_dropdown = QComboBox()
-        self.limit_dropdown.addItems([str(i) for i in range(2, 9)])  # Add values 2-8
+        self.limit_dropdown.addItems([str(i) for i in range(2, 9)])
         self.limit_dropdown.setFixedWidth(50)
-        limit_layout.addWidget(self.limit_dropdown)
-        self.limit_dropdown.currentTextChanged.connect(lambda: self.set_limit_anypoint_view())
-        bottom_bar_layout.addLayout(limit_layout)
-        
-        # config button
-        self.device_list_pages.hide()
+        self.limit_dropdown.currentTextChanged.connect(self.set_limit_anypoint_view)
+        bottom_bar_layout.addWidget(self.limit_dropdown)
+
+        # Config button
         self.config_button = QPushButton("Config")
         self.config_button.setIcon(get_icon("configuration"))
-        self.config_button.setStyleSheet( "background-color: #00BFA5; color: white; font-size: 12px; padding: 10px; border-radius: 10px;")
+        self.config_button.setStyleSheet(
+            "background-color: #00BFA5; color: white; font-size: 12px; padding: 10px; border-radius: 10px;"
+        )
         bottom_bar_layout.addWidget(self.config_button)
         self.config_button.clicked.connect(self.toggle_device_list)
 
-        # config button
+        # AI Tracking button
         self.ai_tracking = QPushButton("AI Tracking (OFF)")
         self.ai_tracking.setStyleSheet(
-            "background-color: red; color: white; font-size: 12px; padding: 10px; border-radius: 10px;")
+            "background-color: red; color: white; font-size: 12px; padding: 10px; border-radius: 10px;"
+        )
         bottom_bar_layout.addWidget(self.ai_tracking)
         self.ai_tracking.clicked.connect(self.set_status_ai_tracking)
 
-        # record_button = QPushButton("Record")
-        # record_button.setStyleSheet(
-        #     "background-color: #00BFA5; color: white; font-size: 16px; padding: 10px; border-radius: 10px;"
-        # )
-        # bottom_bar_layout.addWidget(record_button)
-
-        # bottom_bar_layout.addStretch()
-
-        # ai_tracking_button = QPushButton("AI Tracking")
-        # ai_tracking_button.setStyleSheet("color: white; background: none;")
-        # bottom_bar_layout.addWidget(ai_tracking_button)
-
-        # lock_and_zoom_button = QPushButton("Lock and Zoom")
-        # lock_and_zoom_button.setStyleSheet("color: white; background: none;")
-        # bottom_bar_layout.addWidget(lock_and_zoom_button)
-
         main_layout.addWidget(self.bottom_bar)
+
+    def on_slider_vertical_value_change(self):
+        # This function will be called every time the value of the slider changes
+        slider_value = self.vertical_slider.value()
+        self.worker.change_value_slider_vertical(slider_value)
+        print(f"Slider vertical value changed to: {slider_value}")
+
+    def on_slider_horizontal_value_change(self):
+        # This function will be called every time the value of the slider changes
+        slider_value = self.horizontal_slider.value()
+        if slider_value < 25:
+            slider_value = 25
+            self.horizontal_slider.setValue(slider_value)
+
+        self.worker.change_value_horizontal_vertical(slider_value)
+        print(f"Slider horizontal value changed to: {slider_value}")
+
+    def hide_show_qslider(self, view_mode):
+        if view_mode == "discussion_mode":
+            self.vertical_slider.show()
+            self.horizontal_slider.hide()
+        elif view_mode == "patrol_mode":
+            self.vertical_slider.hide()
+            self.horizontal_slider.show()
+        else:
+            self.vertical_slider.hide()
+            self.horizontal_slider.hide()
+
+    def show_video_context_menu(self, pos):
+        x, y = pos.x(), pos.y()
+
+        view_mode = self.worker.view_mode
+        if view_mode == "discussion_mode":
+            index_view = self.worker.get_view_index_by_point(x, y)
+
+        elif view_mode == "presentation_mode":
+            index_view = self.worker.default_view_presentation
+        else:
+            index_view = -1
+        # Create context menu
+        context_menu = QMenu(self)
+
+        # Add "Save Image As" action to the menu
+        save_action = context_menu.addAction("Save Image As")
+        save_action.triggered.connect(lambda checked=False, idx=index_view: self.save_video_image_as(idx))
+
+        if index_view >= 0:
+            # Tambah action Dialog Transformation
+            transform_action = context_menu.addAction("Dialog Transformation")
+            transform_action.triggered.connect(lambda checked=False, idx=index_view: self.show_transformation_dialog(idx))
+
+        view_config = self.worker.views_config[index_view + 1]
+        selected_point_transformation = view_config["selected_point_transformation"]
+        if selected_point_transformation:
+            # Tambah action Dialog Transformation
+            transform_reset_action = context_menu.addAction("Reset Perspective Transformation")
+            transform_reset_action.triggered.connect(
+                lambda checked=False: self.delete_cache_when_reset(index_view)
+            )
+
+        # Show the context menu
+        context_menu.exec_(self.video_label.mapToGlobal(pos))
+
+    def delete_cache_when_reset(self, index):
+        """Delete the selected_point_transformation and save it to the cache file."""
+        cache_path = "cache/views_config.json"
+        # Read the existing data from the cache
+        try:
+            with open(cache_path, 'r') as file:
+                data = json.load(file)
+
+            # Update resolution_maps
+            data["views_config"][index + 1]["selected_point_transformation"] = None
+
+            # Save the updated resolution_maps back to the cache file
+            with open(cache_path, 'w') as file:
+                json.dump(data, file, indent=4)
+
+            # Call generate_maps() in VirtualCameraWorker after updating the resolution
+            if self.worker.isRunning():
+                self.worker.reload_views_config()
+        except IOError as e:
+            print(f"Error saving when delete to cache: {e}")
+
+    def show_transformation_dialog(self, index_view):
+        if self.worker.isRunning():
+            dialog = DialogTransformation(parent=self, index=index_view, worker=self.worker)
+            dialog.exec()
+        else:
+            print("Tidak ada perangkat untuk konfigurasi transformasi.")
+            
+    def save_video_image_as(self, index_view):
+        if index_view < 0:
+            index_view = 0
+            filename = "panorama_view"
+        else:
+            index_view += 1
+            filename = "anypoint_view_" + str(index_view)
+        # Get the current pixmap (image) from video_label
+        view_mode = self.worker.view_mode
+        if view_mode == "discussion_mode":
+            view = self.worker.views_config[index_view]
+            pixmap = self.worker.create_pixmap_from_map(view)
+        elif view_mode == "presentation_mode":
+            view = self.worker.views_config[self.worker.default_view_presentation+1]
+            pixmap = self.worker.create_pixmap_from_map(view)
+            filename = str(view_mode) + "_view_"
+        else:
+            pixmap = self.video_label.pixmap()
+            filename = str(view_mode) + "_view_"
+
+        if pixmap:
+            # Generate filename with current date, time, seconds, and milliseconds in the format: YYYY-MM-DD HH-MM-SS-SSS
+            current_time = datetime.now().strftime("%Y-%m-%d %H-%M-%S")
+            default_filename = f"_{current_time}.png"  # Default filename with timestamp
+            final_filename = filename + default_filename
+            # Open a file dialog to save the image
+            file_path, _ = QFileDialog.getSaveFileName(self, "Save Image As", final_filename,
+                                                       "Images (*.png *.xpm *.jpg *.jpeg)")
+
+            if file_path:
+                # Save the pixmap to the selected file path without any scaling (original resolution)
+                pixmap.save(file_path)
+
+    def on_double_click(self, x, y):
+        if not hasattr(self, 'worker') or not self.worker.isRunning():
+            return
+
+        view_mode = self.worker.view_mode
+        if view_mode == "discussion_mode":
+            index_view = self.worker.get_view_index_by_point(x, y)
+            if index_view < 0:
+                return self.set_view_mode("global_mode")
+            self.worker.change_default_view_presentation(index_view)
+            self.set_view_mode("presentation_mode")
+        elif view_mode == "presentation_mode":
+            self.set_view_mode("discussion_mode")
+        elif view_mode == "global_mode":
+            self.set_view_mode("discussion_mode")
+        else:
+            return None
+
+    def on_scroll_up(self, x, y):
+        if not hasattr(self, 'worker') or not self.worker.isRunning():
+            return
+
+        view_mode = self.worker.view_mode
+        if view_mode == "discussion_mode":
+            index_view = self.worker.get_view_index_by_point(x, y)
+            index_view += 1
+        elif view_mode == "presentation_mode":
+            index_view = self.worker.default_view_presentation
+            index_view += 1
+        else:
+            return None
+
+        # check index anypoint
+        if index_view <= 0:
+            return None
+        view = self.worker.views_config[index_view]
+        alpha, beta, zoom = view["args"]
+        rotation_angle = view["rotation_angle"]
+        zoom += 1
+        self.worker.update_json_and_generate_map(index_view, alpha, beta, zoom, rotation_angle)
+
+    def on_scroll_down(self, x, y):
+        if not hasattr(self, 'worker') or not self.worker.isRunning():
+            return
+
+        view_mode = self.worker.view_mode
+        if view_mode == "discussion_mode":
+            index_view = self.worker.get_view_index_by_point(x, y)
+            index_view += 1
+        elif view_mode == "presentation_mode":
+            index_view = self.worker.default_view_presentation
+            index_view += 1
+        else:
+            return None
+
+        #check index anypoint
+        if index_view <= 0:
+            return None
+        view = self.worker.views_config[index_view]
+        alpha, beta, zoom = view["args"]
+        rotation_angle = view["rotation_angle"]
+        zoom -= 1
+        self.worker.update_json_and_generate_map(index_view, alpha, beta, zoom, rotation_angle)
+
+    def on_drag_drop(self, x_press, y_press, x_release, y_release):
+        if not hasattr(self, 'worker') or not self.worker.isRunning():
+            return
+
+        view_mode = self.worker.view_mode
+        index_drag = self.worker.get_view_index_by_point(x_press, y_press)
+        index_drop = self.worker.get_view_index_by_point(x_release, y_release)
+        def calculation_alpha_beta(alpha_old, beta_old):
+            dx = x_press - x_release
+            dy = y_press - y_release
+            sensitivity = 0.1
+            if self.worker.placement_camera == "DOWN":
+                alpha = alpha_old - (dy * sensitivity)
+                beta = beta_old + (dx * sensitivity)
+            else:
+                alpha = alpha_old + (dy * sensitivity)
+                beta = beta_old - (dx * sensitivity)
+            # Batasi nilai pitch dan yaw sesuai range
+            new_alpha = max(0, min(alpha, 90))
+            new_beta = beta
+            return new_alpha, new_beta
+
+        if view_mode == "discussion_mode":
+            # Return none if you get index panorama
+            if index_drag < 0 or index_drop < 0:
+                return None
+            # Logic for drag and drop same index for update alpha beda
+            if index_drag == index_drop:
+                index_anypoint = index_drag + 1
+                view = self.worker.views_config[index_anypoint]
+                alpha_old, beta_old, zoom_old = view["args"]
+                rotation_angle = view["rotation_angle"]
+                new_alpha, new_beta = calculation_alpha_beta(alpha_old, beta_old)
+                self.worker.update_json_and_generate_map(index_anypoint, new_alpha, new_beta, zoom_old, rotation_angle)
+
+            # logic for switch maps anypoint
+            else:
+                if self.worker:
+                    self.worker.maps[index_drag], self.worker.maps[index_drop] = \
+                        self.worker.maps[index_drop], self.worker.maps[index_drag]
+                    self.device_list_widget.update_json_order(index_drag + 1, index_drop + 1)
+
+        elif view_mode == "presentation_mode":
+            index_view = self.worker.default_view_presentation
+            index_view += 1
+            view = self.worker.views_config[index_view]
+            alpha_old, beta_old, zoom_old = view["args"]
+            rotation_angle = view["rotation_angle"]
+            new_alpha, new_beta = calculation_alpha_beta(alpha_old, beta_old)
+            self.worker.update_json_and_generate_map(index_view, new_alpha, new_beta, zoom_old, rotation_angle)
+        else:
+            return None
 
     def toggle_identify_camera(self):
         if not hasattr(self, 'worker') or not self.worker.isRunning():
@@ -567,14 +853,14 @@ class Ui_MainWindow2(QMainWindow):
 
         check = self.worker.get_identify_show_value()
         if check:
-            self.identify_camera_button.setText("Identify Camera (ON)")
+            self.identify_camera_button.setText("Identify Camera OFF")
             self.identify_camera_button.setStyleSheet(
-                "background-color: #00BFA5; color: white; font-size: 16px; padding: 8px; border-radius: 8px; font-weight : 600;")
+                "background-color: red; color: white; font-size: 16px; font-weight : 600; border-radius: 8px;")
             self.worker.change_identify_show(False)
         else:
-            self.identify_camera_button.setText("Identify Camera (OFF)")
+            self.identify_camera_button.setText("Identify Camera ON")
             self.identify_camera_button.setStyleSheet(
-                "background-color: red; color: white; font-size: 16px; padding: 8px; border-radius: 8px; font-weight : 600;")
+                "background-color: green; color: white; font-size: 16px; font-weight : 600; border-radius: 8px;")
             self.worker.change_identify_show(True)
 
     def default_toggle_buttons_placement(self):
@@ -597,7 +883,7 @@ class Ui_MainWindow2(QMainWindow):
             print("⚠️ Tidak ada nilai 'placement_camera' dalam file cache!")
             return None
 
-        # Panggil fungsi toggle_buttons_placement dengan nilai yang ditemukan
+        # Panggil fungsi toggle_buttons_placement dengan nilai yang ditemukanmen
         self.toggle_buttons_placement(placement_camera)
 
     def toggle_buttons_placement(self, selected):
@@ -640,7 +926,7 @@ class Ui_MainWindow2(QMainWindow):
     def show_resolution_config(self):
         dialog = ResolutionConfigDialog(self, self.worker)
         selected_res = dialog.get_selected_resolution()
-        
+
         if selected_res:
             print(f"Selected resolution: {selected_res}")
 
@@ -691,6 +977,7 @@ class Ui_MainWindow2(QMainWindow):
             try:
                 self.start_virtual_camera(device)
             except Exception as e:
+                self.cache_model.delete_cache()
                 print(f"Error starting virtual camera: {e}")
         else:
             print("Dialog cancelled")
@@ -731,6 +1018,7 @@ class Ui_MainWindow2(QMainWindow):
         # Tampilkan loader
         # self.loader.show()
         # self.loader.move(self.geometry().center() - self.loader.rect().center())  # Tempatkan di tengah
+        self.hide_show_qslider(view_mode)
         self.complete_mode_change(view_mode)
         # Simulasikan proses panjang
         # QTimer.singleShot(2000, lambda: self.complete_mode_change(view_mode))  # Simulasi proses 2 detik
@@ -771,7 +1059,6 @@ class Ui_MainWindow2(QMainWindow):
             self.remove_panorama_button.setStyleSheet(
                 "background-color: #00BFA5; color: white; font-size: 12px; padding: 10px; border-radius: 10px;")
             self.worker.change_panorama_show(True)
-        
 
     def set_limit_anypoint_view(self):
         new_limit = int(self.limit_dropdown.currentText())

@@ -1,0 +1,388 @@
+import json
+import os
+
+import cv2
+import numpy as np
+from PySide6.QtGui import QImage, QPixmap, QMouseEvent, QPainter, QPen, QCloseEvent
+from PySide6.QtWidgets import (
+    QVBoxLayout, QDialog, QLabel, QSizePolicy, QPushButton, QHBoxLayout
+)
+from PySide6.QtCore import Qt, QPoint
+
+from config import get_icon
+
+
+class PaintableLabel(QLabel):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.points = []
+        self.dragging_point_index = None
+        self.drag_radius = 10 
+
+    def set_points(self, points):
+        """Method untuk mengupdate titik-titik yang akan digambar"""
+        self.points = points.copy() if points else []
+        self.update()  # Trigger paintEvent
+
+    def paintEvent(self, event):
+        super().paintEvent(event)
+        if not self.points:
+            return
+
+        painter = QPainter(self)
+        pen = QPen(Qt.yellow, 2)
+        pen.setStyle(Qt.DashLine)
+        painter.setPen(pen)
+
+        # Gambar garis penghubung
+        for i in range(len(self.points)):
+            start_point = QPoint(self.points[i][0], self.points[i][1])
+            end_point = QPoint(self.points[(i + 1) % len(self.points)][0], 
+                             self.points[(i + 1) % len(self.points)][1])
+            painter.drawLine(start_point, end_point)
+
+        # Gambar titik-titik
+        painter.setBrush(Qt.yellow)
+        for pt in self.points:
+            painter.drawEllipse(QPoint(pt[0], pt[1]), 6, 6)
+
+        painter.end()
+
+    def mousePressEvent(self, event):
+        # Tangani klik kiri untuk drag
+        if event.button() == Qt.LeftButton:
+            # Dapatkan posisi mouse relatif terhadap widget
+            pos = event.position()
+            x, y = int(pos.x()), int(pos.y())
+            
+            # Dapatkan informasi pixmap yang sedang ditampilkan
+            pm = self.pixmap()
+            if pm is not None:
+                # Hitung perbedaan antara ukuran label dan ukuran pixmap
+                label_width = self.width()
+                label_height = self.height()
+                pixmap_width = pm.width()
+                pixmap_height = pm.height()
+                
+                # Hitung offset karena gambar mungkin tidak mengisi seluruh label
+                x_offset = (label_width - pixmap_width) // 2
+                y_offset = (label_height - pixmap_height) // 2
+                
+                # Sesuaikan koordinat mouse dengan offset
+                x_adj = x - x_offset
+                y_adj = y - y_offset
+                
+                # Pastikan koordinat berada dalam area pixmap
+                if 0 <= x_adj < pixmap_width and 0 <= y_adj < pixmap_height:
+                    # Cari titik terdekat dalam radius drag
+                    for i, (px, py) in enumerate(self.points):
+                        # Hitung jarak dengan titik yang ada
+                        distance_squared = (px - x_adj)**2 + (py - y_adj)**2
+                        if distance_squared <= self.drag_radius**2:
+                            self.dragging_point_index = i
+                            break
+                    
+            event.accept()  # Terima event klik
+            return
+            
+        super().mousePressEvent(event)
+
+    def mouseMoveEvent(self, event):
+        # Tangani drag dengan klik kiri
+        if self.dragging_point_index is not None and (event.buttons() & Qt.LeftButton):
+            pos = event.position()
+            x, y = int(pos.x()), int(pos.y())
+            
+            # Dapatkan informasi pixmap untuk penyesuaian koordinat
+            pm = self.pixmap()
+            if pm is not None:
+                label_width = self.width()
+                label_height = self.height()
+                pixmap_width = pm.width()
+                pixmap_height = pm.height()
+                
+                x_offset = (label_width - pixmap_width) // 2
+                y_offset = (label_height - pixmap_height) // 2
+                
+                x_adj = x - x_offset
+                y_adj = y - y_offset
+                
+                if 0 <= x_adj < pixmap_width and 0 <= y_adj < pixmap_height:
+                    self.points[self.dragging_point_index] = (x_adj, y_adj)
+                    self.update()
+
+                    if hasattr(self, "points_changed_callback"):
+                        self.points_changed_callback(self.points)
+
+            event.accept()  # Terima event move saat dragging
+            return
+            
+        super().mouseMoveEvent(event)
+
+    def mouseReleaseEvent(self, event):
+        # Tangani lepas klik kiri
+        if event.button() == Qt.LeftButton:
+            self.dragging_point_index = None
+            event.accept()  # Terima event release
+            return
+            
+        super().mouseReleaseEvent(event)
+
+
+class DialogTransformation(QDialog):
+    def __init__(self, parent=None, index=None, worker=None):
+        super().__init__(parent)
+        self.views_config = None
+        self.worker = worker
+        self.index = index
+        self.maps = None
+        self.current_frame = None
+
+        self.setWindowTitle(f"Dialog Perspective Transformation View {self.index + 1}")
+        # self.setMinimumSize(700, 550)
+        self.setFixedSize(self.sizeHint())
+    
+
+        # Layout utama
+        self.layout = QVBoxLayout(self)
+        self.layout.setSpacing(15)
+
+        self.fixed_width = 640
+        self.fixed_height = 480
+
+        # Layout vertikal untuk label_frame + judulnya
+        frame1_layout = QVBoxLayout()
+        title1_label = QLabel("Anypoint View")
+        title1_label.setAlignment(Qt.AlignCenter)
+        frame1_layout.addWidget(title1_label)
+
+        self.label_frame = PaintableLabel()
+        self.label_frame.setAlignment(Qt.AlignCenter)
+        self.label_frame.setStyleSheet("background-color: black;")
+        self.label_frame.setFixedSize(self.fixed_width, self.fixed_height)
+        frame1_layout.addWidget(self.label_frame)
+        
+        self.label_frame.points_changed_callback = self.on_points_changed
+
+        # Layout vertikal untuk label_transformed + judulnya
+        frame2_layout = QVBoxLayout()
+        title2_label = QLabel("Transformed View")
+        title2_label.setAlignment(Qt.AlignCenter)
+        frame2_layout.addWidget(title2_label)
+
+        self.label_transformed = QLabel()
+        self.label_transformed.setAlignment(Qt.AlignCenter)
+        self.label_transformed.setStyleSheet("background-color: black;")
+        self.label_transformed.setFixedSize(self.fixed_width, self.fixed_height)
+        frame2_layout.addWidget(self.label_transformed)
+
+        # Layout horizontal untuk menaruh kedua layout vertikal tadi berdampingan
+        frame_layout = QHBoxLayout()
+        frame_layout.addLayout(frame1_layout)
+        frame_layout.addLayout(frame2_layout)
+
+        self.layout.addLayout(frame_layout)
+        self.temp_points = []
+        # Pasang event mouse click di label_frame
+        # self.label_frame.mousePressEvent = self.label_frame_clicked
+
+        # Tambahkan layout horizontal untuk tombol
+        button_layout = QHBoxLayout()
+
+        self.reset_button = QPushButton("Reset")
+        self.reset_button.clicked.connect(self.reset_points)
+        button_layout.addWidget(self.reset_button)
+
+        self.save_button = QPushButton("Save")
+        self.save_button.clicked.connect(self.save_points)
+        button_layout.addWidget(self.save_button)
+        
+        self.layout.addLayout(button_layout)
+        self.load_initial_values()
+        # Connect signals dari worker
+        if self.worker:
+            self.worker.maps_anypoint.connect(self.update_maps_anypoint)
+            self.worker.frame_original.connect(self.update_frame)
+        self.cache_path = "cache/views_config.json"
+
+    def update_maps_anypoint(self, maps_data):
+        self.maps = maps_data
+
+    def update_frame(self, frame):
+        if self.maps is None or len(self.maps) <= self.index:
+            print("Maps belum tersedia atau index di luar batas")
+            return
+
+        if frame is None:
+            print("Frame belum tersedia")
+            return
+
+        map_x_data, map_y_data = self.maps[self.index]
+
+        processed_frame = cv2.remap(frame, map_x_data, map_y_data, interpolation=cv2.INTER_LINEAR)
+
+        self.current_frame = processed_frame  # Simpan frame sekarang
+
+        # Panggil fungsi fitting dengan aspect ratio dan simpan hasilnya
+        fitted_frame = self.worker.place_with_aspect_ratio(processed_frame, 640, 480)
+
+        rgb_frame = cv2.cvtColor(fitted_frame, cv2.COLOR_BGR2RGB)
+        bytes_per_line = 3 * 640
+        qimage = QImage(rgb_frame.data, 640, 480, bytes_per_line, QImage.Format_RGB888)
+        pixmap = QPixmap.fromImage(qimage)
+
+        self.label_frame.setPixmap(pixmap)
+        self.label_frame.set_points(self.temp_points)  # Panggil setelah setPixmap
+
+        # Update ulang garis bantu jika ada
+        self.label_frame.set_points(self.temp_points)
+        if len(self.temp_points) == 4:
+            self.perform_perspective_transform()
+        else:
+            self.label_transformed.setPixmap(get_icon("moil").pixmap(200, 200))
+
+
+    def reset_points(self):
+        # Reset ke posisi default
+        self.temp_points = [
+            (self.fixed_width // 4, self.fixed_height // 4),
+            (3 * self.fixed_width // 4, self.fixed_height // 4),
+            (3 * self.fixed_width // 4, 3 * self.fixed_height // 4),
+            (self.fixed_width // 4, 3 * self.fixed_height // 4)
+        ]
+        self.label_frame.set_points(self.temp_points)
+        self.delete_cache_when_reset()
+        print("Titik koordinat direset ke posisi default.")
+
+    def delete_cache_when_reset(self):
+        """Delete the selected_point_transformation and save it to the cache file."""
+
+        # Read the existing data from the cache
+        try:
+            with open(self.cache_path, 'r') as file:
+                data = json.load(file)
+
+            # Update resolution_maps
+            data["views_config"][self.index + 1]["selected_point_transformation"] = None
+
+            # Save the updated resolution_maps back to the cache file
+            with open(self.cache_path, 'w') as file:
+                json.dump(data, file, indent=4)
+
+            # Call generate_maps() in VirtualCameraWorker after updating the resolution
+            if self.worker.isRunning():
+                self.worker.reload_views_config()
+        except IOError as e:
+            print(f"Error saving when delete to cache: {e}")
+
+    def update_cache(self):
+        """Update the selected_point_transformation and save it to the cache file."""
+
+        # Read the existing data from the cache
+        try:
+            with open(self.cache_path, 'r') as file:
+                data = json.load(file)
+
+            # Update resolution_maps
+            data["views_config"][self.index + 1]["selected_point_transformation"] = self.temp_points
+
+            # Save the updated resolution_maps back to the cache file
+            with open(self.cache_path, 'w') as file:
+                json.dump(data, file, indent=4)
+
+            # Call generate_maps() in VirtualCameraWorker after updating the resolution
+            if self.worker.isRunning():
+                self.worker.reload_views_config()
+        except IOError as e:
+            print(f"Error saving updated selected_point_transformation to cache: {e}")
+
+    def save_points(self):
+        self.update_cache()
+        return
+
+    def perform_perspective_transform(self):
+        if len(self.temp_points) != 4:
+            print("Error: Harus ada tepat 4 titik untuk melakukan transformasi perspektif.")
+            return
+
+        label_size = self.label_frame.size()
+        w_label, h_label = label_size.width(), label_size.height()
+
+        frame_h, frame_w = self.current_frame.shape[:2]
+
+        # Scale selected points from label coordinates to original frame coordinates
+        scale_x = frame_w / w_label
+        scale_y = frame_h / h_label
+        src_points = np.array([[x * scale_x, y * scale_y] for x, y in self.temp_points], dtype=np.float32)
+
+        # Hitung panjang sisi antara titik sumber untuk mempertahankan rasio aspek
+        width_top = np.linalg.norm(src_points[0] - src_points[1])
+        width_bottom = np.linalg.norm(src_points[3] - src_points[2])
+        max_width = max(int(width_top), int(width_bottom))
+
+        height_left = np.linalg.norm(src_points[0] - src_points[3])
+        height_right = np.linalg.norm(src_points[1] - src_points[2])
+        max_height = max(int(height_left), int(height_right))
+
+        # Tentukan dst_points berdasarkan ukuran output dengan rasio yang sesuai
+        dst_points = np.array([
+            [0, 0],
+            [max_width - 1, 0],
+            [max_width - 1, max_height - 1],
+            [0, max_height - 1]
+        ], dtype=np.float32)
+
+        # Hitung matriks transformasi perspektif
+        matrix = cv2.getPerspectiveTransform(src_points, dst_points)
+
+        # Warp perspektif dengan ukuran output yang sudah disesuaikan
+        warped = cv2.warpPerspective(self.current_frame, matrix, (max_width, max_height), borderValue=(0, 0, 0))
+
+        # Tampilkan gambar hasil transformasi
+        self.show_transformed_image(warped)
+
+    def show_transformed_image(self, image):
+        label_size = self.label_transformed.size()
+        target_width = label_size.width()
+        target_height = label_size.height()
+
+        # Gunakan place_with_aspect_ratio untuk fitting image numpy ke ukuran label
+        fitted_image = self.worker.place_with_aspect_ratio(image, target_width, target_height)
+
+        # Konversi fitted_image (BGR) ke RGB dan ke QPixmap
+        rgb_image = cv2.cvtColor(fitted_image, cv2.COLOR_BGR2RGB)
+        h, w, ch = rgb_image.shape
+        bytes_per_line = ch * w
+        qimage = QImage(rgb_image.data, w, h, bytes_per_line, QImage.Format_RGB888)
+        pixmap = QPixmap.fromImage(qimage)
+
+        self.label_transformed.setPixmap(pixmap)
+    
+    def on_points_changed(self, new_points):
+        self.temp_points = new_points.copy()
+        if len(self.temp_points) == 4:
+            self.perform_perspective_transform()
+
+    def load_initial_values(self):
+        config = self.worker.views_config[self.index + 1]
+        if config and "selected_point_transformation" in config and config["selected_point_transformation"]:
+            points = config["selected_point_transformation"]
+            # Validasi titik dan konversi ke tuple
+            self.temp_points = [tuple(pt) for pt in points
+                            if isinstance(pt, (list, tuple)) and len(pt) == 2
+                            and all(isinstance(x, (int, float)) for x in pt)]
+        else:
+            # Reset ke posisi default
+            self.temp_points = [
+                (self.fixed_width//4, self.fixed_height//4),
+                (3*self.fixed_width//4, self.fixed_height//4),
+                (3*self.fixed_width//4, 3*self.fixed_height//4),
+                (self.fixed_width//4, 3*self.fixed_height//4)
+            ]
+
+        # Update titik ke label
+        self.label_frame.set_points(self.temp_points)
+
+    def closeEvent(self, event: QCloseEvent):
+        print("Dialog ditutup, proses closing...")
+        event.accept()
