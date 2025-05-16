@@ -78,7 +78,7 @@ class VirtualCameraWorker(QThread):
         self.slider_vertical = 0.65
         self.slider_horizontal = 0.25
         self.default_view_presentation = 0
-        self.choose_path_frame = "camera"
+        self.choose_path_frame = "image"
 
     def run(self):
         try:
