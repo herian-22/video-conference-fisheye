@@ -61,7 +61,7 @@ class PanoramaConfiguration(QDialog):
         alpha_max_layout.addWidget(QLabel("Alpha Max:"))
         self.alphamax_spin = QDoubleSpinBox()
         self.alphamax_spin.setRange(0.0, 360.0)
-        self.alphamax_spin.setSingleStep(0.5)
+        self.alphamax_spin.setSingleStep(1.0)
         alpha_max_layout.addWidget(self.alphamax_spin)
         config_layout.addLayout(alpha_max_layout)
 
@@ -81,13 +81,13 @@ class PanoramaConfiguration(QDialog):
         grid_layout.addWidget(QLabel("Crop Top:"), 0, 2)
         self.crop_top_spin = QDoubleSpinBox()
         self.crop_top_spin.setRange(0.0, 1000.0)
-        self.crop_top_spin.setSingleStep(0.5)
+        self.crop_top_spin.setSingleStep(1.0)
         grid_layout.addWidget(self.crop_top_spin, 0, 3)
 
         grid_layout.addWidget(QLabel("Crop Right:"), 0, 4)
         self.crop_right_spin = QDoubleSpinBox()
         self.crop_right_spin.setRange(0.0, 1000.0)
-        self.crop_right_spin.setSingleStep(0.5)
+        self.crop_right_spin.setSingleStep(1.0)
         grid_layout.addWidget(self.crop_right_spin, 0, 5)
 
         # Second row - Beta, Crop settings
@@ -100,13 +100,13 @@ class PanoramaConfiguration(QDialog):
         grid_layout.addWidget(QLabel("Crop Btm:"), 1, 2)
         self.crop_btm_spin = QDoubleSpinBox()
         self.crop_btm_spin.setRange(0.0, 1000.0)
-        self.crop_btm_spin.setSingleStep(0.5)
+        self.crop_btm_spin.setSingleStep(1.0)
         grid_layout.addWidget(self.crop_btm_spin, 1, 3)
 
         grid_layout.addWidget(QLabel("Crop Left:"), 1, 4)
         self.crop_left_spin = QDoubleSpinBox()
         self.crop_left_spin.setRange(0.0, 1000.0)
-        self.crop_left_spin.setSingleStep(0.5)
+        self.crop_left_spin.setSingleStep(1.0)
         grid_layout.addWidget(self.crop_left_spin, 1, 5)
 
         # Add the grid layout inside the group box
