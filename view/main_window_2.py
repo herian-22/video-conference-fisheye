@@ -683,6 +683,9 @@ class Ui_MainWindow2(QMainWindow):
                 pixmap.save(file_path)
 
     def on_double_click(self, x, y):
+        if not hasattr(self, 'worker') or not self.worker.isRunning():
+            return
+
         view_mode = self.worker.view_mode
         if view_mode == "discussion_mode":
             index_view = self.worker.get_view_index_by_point(x, y)
@@ -698,6 +701,9 @@ class Ui_MainWindow2(QMainWindow):
             return None
 
     def on_scroll_up(self, x, y):
+        if not hasattr(self, 'worker') or not self.worker.isRunning():
+            return
+
         view_mode = self.worker.view_mode
         if view_mode == "discussion_mode":
             index_view = self.worker.get_view_index_by_point(x, y)
@@ -718,6 +724,9 @@ class Ui_MainWindow2(QMainWindow):
         self.worker.update_json_and_generate_map(index_view, alpha, beta, zoom, rotation_angle)
 
     def on_scroll_down(self, x, y):
+        if not hasattr(self, 'worker') or not self.worker.isRunning():
+            return
+
         view_mode = self.worker.view_mode
         if view_mode == "discussion_mode":
             index_view = self.worker.get_view_index_by_point(x, y)
@@ -738,6 +747,9 @@ class Ui_MainWindow2(QMainWindow):
         self.worker.update_json_and_generate_map(index_view, alpha, beta, zoom, rotation_angle)
 
     def on_drag_drop(self, x_press, y_press, x_release, y_release):
+        if not hasattr(self, 'worker') or not self.worker.isRunning():
+            return
+
         view_mode = self.worker.view_mode
         index_drag = self.worker.get_view_index_by_point(x_press, y_press)
         index_drop = self.worker.get_view_index_by_point(x_release, y_release)
