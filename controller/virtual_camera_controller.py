@@ -21,13 +21,17 @@ class VirtualCameraWorker(QThread):
     frame_original = Signal(object)
     maps_anypoint = Signal(object)
     limit_anypoint = Signal(object)
-    update_alpha_beta_signal = Signal(float, float, float, float)  # Sinyal untuk memperbarui nilai alpha dan beta di UI
+    maps_panorama = Signal(object)
+    update_pano_value_signal = Signal(float, float, float, float, float, float, float)
+    update_alpha_beta_signal = Signal(float, float, float) # Sinyal untuk memperbarui nilai alpha dan beta di UI
+
     # moildev = Moildev.Moildev("models/camera_parameters.json", "twarm_usb210_c")
     moildev = Moildev.Moildev("models/camera_parameters.json", "syue_7730v1_7")
 
     def __init__(self, device, view, parent=None):
         super().__init__(parent)
         # self.camera_parameter = camera_parameter  #change with real value all parameters to self.moildev
+        self.crop_value = None
         self.current_frame = None
         self.grid_info = None
         self.device = device
@@ -131,6 +135,7 @@ class VirtualCameraWorker(QThread):
                     self.current_frame = frame
                     self.frame_original.emit(frame)
                     self.maps_anypoint.emit(self.maps)
+                    self.maps_panorama.emit(self.maps_pano)
                     self.limit_anypoint.emit(self.limit_anypoint_show)
                     self.face_tracker.receive_frame_from_virtualcam(frame)
                     self.face_tracker.receive_limit_anypoint_from_virtualcam(self.limit_anypoint_show)
@@ -329,6 +334,50 @@ class VirtualCameraWorker(QThread):
         except json.JSONDecodeError:
             print("Error: File cache/views_config.json tidak valid.")
 
+    def update_json_and_generate_map_pano(self, index, alpha_max, alpha, beta, top, btm, right, left):
+        """Update JSON data untuk index tertentu lalu regenerasi maps."""
+        cache_file = "cache/views_config.json"
+
+        # Cek apakah file cache ada
+        if not os.path.exists(cache_file):
+            print("Error: File cache/views_config.json tidak ditemukan.")
+            return
+
+        try:
+            # Baca JSON dari file
+            with open(cache_file, "r") as file:
+                config_data = json.load(file)
+
+            # Pastikan indeks yang diberikan valid
+            if 0 <= index < len(config_data["views_config"]):
+                # Ubah nilai `alpha` (args[0]) dan `beta` (args[1]) di indeks tertentu
+                config_data["views_config"][0]["args"][0] = alpha_max
+                config_data["views_config"][0]["args"][1] = alpha
+                config_data["views_config"][0]["args"][2] = beta
+
+                config_data["crop_value"][0] = top
+                config_data["crop_value"][1] = btm
+                config_data["crop_value"][2] = right
+                config_data["crop_value"][3] = left
+
+                # Simpan perubahan kembali ke file JSON
+                with open(cache_file, "w") as file:
+                    json.dump(config_data, file, indent=4)
+
+                # print(f"Updated index {index} with alpha={alpha}, beta={beta}, zoom={zoom}")
+                # Emit signal untuk memperbarui UI
+                self.update_pano_value_signal.emit(alpha_max, alpha, beta, top, btm, right, left)
+                # Reload views_config dari file agar nilai terbaru terpakai
+                self.reload_views_config()
+                # Generate ulang map hanya untuk indeks yang diperbarui
+                # self.generate_specific_map(0)
+
+            else:
+                print(f"Error: Index {index} out of range.")
+
+        except json.JSONDecodeError:
+            print("Error: File cache/views_config.json tidak valid.")
+
     def reload_views_config(self):
         """Muat ulang konfigurasi views_config dari cache/views_config.json."""
         # Path file
@@ -369,10 +418,9 @@ class VirtualCameraWorker(QThread):
             for view in config_data["views_config"]
         ]
         self.placement_camera = config_data["placement_camera"]
-        self.new_width, self.new_height = config_data["resolution_maps"]["width"], config_data["resolution_maps"][
-            "height"]
-        self.pano_width, self.pano_height = config_data["resolution_maps"]["width"], config_data["resolution_maps"][
-            "height"]
+        self.new_width, self.new_height = config_data["resolution_maps"]["width"], config_data["resolution_maps"]["height"]
+        self.pano_width, self.pano_height = config_data["resolution_maps"]["width"], config_data["resolution_maps"]["height"]
+        self.crop_value = config_data["crop_value"]
 
     def generate_specific_map(self, index):
         """Generate ulang maps hanya untuk indeks tertentu."""
@@ -672,48 +720,72 @@ class VirtualCameraWorker(QThread):
     def process_frame(self, frame):
         if self.view_mode is not None:
             if self.view_mode == "global_mode":
-                # Create a blank canvas
                 canvas = np.zeros((self.canvas_height, self.canvas_width, 3), dtype=np.uint8)
 
-                # Get data panorama from self.maps
-                panorama_maps = [maps_pano for i, maps_pano in enumerate(self.maps_pano)]  # Panorama element
-
+                panorama_maps = [maps_pano for i, maps_pano in enumerate(self.maps_pano)]
                 map_x, map_y = panorama_maps[0]
 
                 pano_view = cv2.remap(frame, map_x, map_y, interpolation=cv2.INTER_CUBIC)
 
-                # Resize the remapped panorama view to double its width
                 remapped_view = cv2.resize(pano_view,
                                            (pano_view.shape[1] * 2, pano_view.shape[0]),
                                            interpolation=cv2.INTER_LINEAR)
-                # Dynamically calculate the crop dimensions
-                height, width, _ = remapped_view.shape  # Get the dimensions of the remapped view
-                crop_top = int(height * 0.53)  # Crop 53%
-                crop_bottom = height - int(height * 0.1)  # Crop 10% from the bottom
 
-                # Crop the remapped view
-                remapped_view = remapped_view[crop_top:crop_bottom, :]  # Apply top and bottom cropping
+                # Crop sesuai crop_value
+                original_height, original_width = remapped_view.shape[:2]
+                crop_top = int(original_height * (self.crop_value[0] / 100.0))
+                crop_btm = int(original_height * (self.crop_value[1] / 100.0))
+                crop_left = int(original_width * (self.crop_value[3] / 100.0))
+                crop_right = int(original_width * (self.crop_value[2] / 100.0))
 
-                # Split the remapped view vertically into two parts
-                height, width, _ = remapped_view.shape
-                split_index = width // 2  # Calculate the midpoint of the width
+                remapped_view = remapped_view[crop_top:original_height - crop_btm,
+                                crop_left:original_width - crop_right]
 
-                remapped_left = remapped_view[:, :split_index]  # Left half
-                remapped_right = remapped_view[:, split_index:]  # Right half
+                original_height, original_width = remapped_view.shape[:2]
+                split_index = original_width // 2
 
-                # Fit remapped_left into the top half of the canvas
-                top_fitted = self.place_with_aspect_ratio(remapped_left, self.canvas_width, self.frame_height)
+                remapped_left = remapped_view[:, :split_index]
+                remapped_right = remapped_view[:, split_index:]
 
-                # Fit remapped_right into the bottom half of the canvas
-                bottom_fitted = self.place_with_aspect_ratio(remapped_right, self.canvas_width,
-                                                             self.frame_height)
+                def resize_width_full(image, target_width):
+                    h, w = image.shape[:2]
+                    scale = target_width / w
+                    new_height = int(h * scale)
+                    return cv2.resize(image, (target_width, new_height), interpolation=cv2.INTER_LINEAR)
 
-                # Place the resized images on the canvas
-                canvas[:self.frame_height, :] = top_fitted  # Top half of the canvas
-                canvas[self.frame_height:, :] = bottom_fitted  # Bottom half of the canvas
+                left_resized = resize_width_full(remapped_left, self.canvas_width)
+                right_resized = resize_width_full(remapped_right, self.canvas_width)
 
-                # The `canvas` now contains the grid with top and bottom views
-                processed_frame = canvas  # Use canvas as the final processed frame
+                total_height = left_resized.shape[0] + right_resized.shape[0]
+
+                border_thickness = 2  # Lebar border dalam pixel
+
+                # Hitung total tinggi dengan border
+                total_height_with_border = total_height + border_thickness
+
+                # Resize ulang jika total tinggi lebih besar dari canvas tinggi
+                if total_height_with_border > self.canvas_height:
+                    scale = self.canvas_height / total_height_with_border
+                    new_left_height = int(left_resized.shape[0] * scale)
+                    new_right_height = int(right_resized.shape[0] * scale)
+                    left_resized = cv2.resize(left_resized, (self.canvas_width, new_left_height),
+                                              interpolation=cv2.INTER_LINEAR)
+                    right_resized = cv2.resize(right_resized, (self.canvas_width, new_right_height),
+                                               interpolation=cv2.INTER_LINEAR)
+                    total_height = new_left_height + new_right_height
+                    total_height_with_border = total_height + border_thickness
+
+                # Tempatkan gambar kiri (atas)
+                canvas[0:left_resized.shape[0], :] = left_resized
+
+                # Sisipkan border (garis hitam) di bawah gambar kiri
+                canvas[left_resized.shape[0]:left_resized.shape[0] + border_thickness, :] = 0  # warna hitam
+
+                # Tempatkan gambar kanan (bawah) setelah border
+                canvas[left_resized.shape[0] + border_thickness: left_resized.shape[0] + border_thickness +
+                                                                 right_resized.shape[0], :] = right_resized
+
+                processed_frame = canvas
                 return processed_frame
             elif self.view_mode == "discussion_mode":
                 canvas = np.zeros((self.canvas_height, self.canvas_width, 3), dtype=np.uint8)
@@ -734,40 +806,36 @@ class VirtualCameraWorker(QThread):
                     ratio_panorama_height = round(ratio_panorama_height, 2)
                     anypoint_height = round(anypoint_height, 2)
                     # Panorama at top
-                    if self.placement_camera == "UP":
-                        map_x, map_y = panorama_maps[0]
-                        pano_view = cv2.remap(frame, map_x, map_y, interpolation=cv2.INTER_CUBIC)
-                        # Resize the remapped panorama view to double its width
-                        remapped_view = cv2.resize(pano_view,
-                                                   (pano_view.shape[1] * 2, pano_view.shape[0]),
-                                                   interpolation=cv2.INTER_LINEAR)
+                    map_x, map_y = panorama_maps[0]
+                    pano_view = cv2.remap(frame, map_x, map_y, interpolation=cv2.INTER_CUBIC)
+                    # Resize the remapped panorama view to double its width
+                    remapped_view = cv2.resize(pano_view,
+                                               (pano_view.shape[1] * 2, pano_view.shape[0]),
+                                               interpolation=cv2.INTER_LINEAR)
 
-                        # Dynamically calculate the crop dimensions
-                        height, width, _ = remapped_view.shape  # Get the dimensions of the remapped view
-                        crop_bottom = height - int(height * 0.075)  # Crop 10% from the bottom
-                        # Crop the remapped view
-                        remapped_view = remapped_view[0:crop_bottom, :]  # Apply bottom cropping
+                    # Dynamically calculate the crop dimensions
+                    original_height, original_width = remapped_view.shape[:2]  # Get the dimensions of the remapped view
 
-                        original_height, original_width, _ = remapped_view.shape  # Get the dimensions of the remapped view
-                        custom_y_offset = original_height - int(original_height * 0.3)
+                    crop_top_percent = self.crop_value[0] / 100.0
+                    crop_btm_percent = self.crop_value[1] / 100.0
+                    crop_right_percent = self.crop_value[2] / 100.0
+                    crop_left_percent = self.crop_value[3] / 100.0
 
-                        # Resize panorama to fit 25% of canvas height
-                        panorama_height = int(self.canvas_height * ratio_panorama_height)
-                        self.place_view_on_canvas(canvas, remapped_view, 0, 0, self.canvas_width, panorama_height, None,
-                                                  custom_y_offset)
+                    crop_top = int(original_height * crop_top_percent)
+                    crop_btm = int(original_height * crop_btm_percent)
+                    crop_left = int(original_width * crop_left_percent)
+                    crop_right = int(original_width * crop_right_percent)
 
-                    elif self.placement_camera == "DOWN":
-                        map_x, map_y = panorama_maps[0]
-                        pano_view = cv2.remap(frame, map_x, map_y, interpolation=cv2.INTER_CUBIC)
-                        # Resize the remapped panorama view to double its width
-                        remapped_view = cv2.resize(pano_view,
-                                                   (pano_view.shape[1] * 2, pano_view.shape[0]),
-                                                   interpolation=cv2.INTER_LINEAR)
-                        panorama_height = int(self.canvas_height * ratio_panorama_height)
-                        self.place_view_on_canvas_new(canvas, remapped_view, 0, 0, self.canvas_width, panorama_height,
-                                                      None,
-                                                      80)
+                    # Crop the remapped view
+                    remapped_view = remapped_view[crop_top:original_height - crop_btm, crop_left:original_width - crop_right]  # Apply bottom cropping
 
+                    original_height, original_width, _ = remapped_view.shape  # Get the dimensions of the remapped view
+                    custom_y_offset = original_height - int(original_height * 0.3)
+
+                    # Resize panorama to fit 25% of canvas height
+                    panorama_height = int(self.canvas_height * ratio_panorama_height)
+                    self.place_view_on_canvas(canvas, remapped_view, 0, 0, self.canvas_width, panorama_height, None,
+                                              custom_y_offset)
                     # Anypoint views at bottom
                     if len(anypoint_maps) > 0:
                         remapped_views = self.anypoint_process_show(anypoint_maps, frame)
@@ -831,9 +899,20 @@ class VirtualCameraWorker(QThread):
                 remapped_view = cv2.resize(pano_view, (pano_view.shape[1] * 2, pano_view.shape[0]),
                                            interpolation=cv2.INTER_LINEAR)
 
-                height, width, _ = remapped_view.shape
-                crop_bottom = height - int(height * 0.075)
-                remapped_view = remapped_view[0:crop_bottom, :]
+                original_height, original_width = remapped_view.shape[:2]
+                crop_top_percent = self.crop_value[0] / 100.0
+                crop_btm_percent = self.crop_value[1] / 100.0
+                crop_right_percent = self.crop_value[2] / 100.0
+                crop_left_percent = self.crop_value[3] / 100.0
+
+                crop_top = int(original_height * crop_top_percent)
+                crop_btm = int(original_height * crop_btm_percent)
+                crop_left = int(original_width * crop_left_percent)
+                crop_right = int(original_width * crop_right_percent)
+
+                # Crop the remapped view
+                remapped_view = remapped_view[crop_top:original_height - crop_btm,
+                                crop_left:original_width - crop_right]  # Apply bottom cropping
 
                 original_height, original_width, _ = remapped_view.shape  # Get the dimensions of the remapped view
                 custom_y_offset = original_height - int(original_height * 0.3)
