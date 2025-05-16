@@ -370,7 +370,7 @@ class VirtualCameraWorker(QThread):
                 # Reload views_config dari file agar nilai terbaru terpakai
                 self.reload_views_config()
                 # Generate ulang map hanya untuk indeks yang diperbarui
-                # self.generate_specific_map(0)
+                self.generate_specific_map(0)
 
             else:
                 print(f"Error: Index {index} out of range.")
