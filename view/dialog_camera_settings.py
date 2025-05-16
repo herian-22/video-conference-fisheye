@@ -430,145 +430,93 @@ class CameraSettingsForm(QDialog):
         """Menyimpan data mapping (map_x, map_y) dari worker ke dalam self.maps secara real-time."""
         self.maps = maps_data  # Simpan nilai terbaru dari worker
 
-    def update_frame_anypoint(self):
-        """Menampilkan frame di QLabel (`anypoint_video`) agar tampil seragam dengan `original_video`."""
-
-        if self.maps is None or len(self.maps) <= self.index - 1:
-            print("Maps belum tersedia atau index di luar batas")
-            return
-
-        map_x_data, map_y_data = self.maps[self.index - 1]
-
-        # Terapkan transformasi peta (remap) pada current_frame
-        if self.current_frame is None:
-            print("Current frame belum tersedia")
-            return
-
-
-        processed_frame = cv2.remap(self.current_frame, map_x_data, map_y_data, interpolation=cv2.INTER_LINEAR)
-
-        # Dapatkan ukuran asli frame hasil transformasi
-        original_height, original_width = processed_frame.shape[:2]
-
-        # Ukuran QLabel yang sudah didesain
-        target_width, target_height = 640, 480
-
-        # Hitung rasio aspek asli dari frame video
+    def calculate_new_size(self, original_width, original_height, target_width, target_height):
         aspect_ratio = original_width / original_height
         target_aspect_ratio = target_width / target_height
 
         if aspect_ratio > target_aspect_ratio:
-            # Jika frame lebih lebar, sesuaikan tinggi
             new_width = target_width
             new_height = int(target_width / aspect_ratio)
         else:
-            # Jika frame lebih tinggi, sesuaikan lebar
             new_height = target_height
             new_width = int(target_height * aspect_ratio)
 
-        # Resize frame agar sesuai dengan ukuran QLabel
+        return new_width, new_height
+
+    def update_frame_anypoint(self):
+        """Menampilkan frame di QLabel (`anypoint_video`) agar tampil seragam dengan `original_video`."""
+        if self.maps is None or len(self.maps) <= self.index - 1:
+            print("Maps belum tersedia atau index di luar batas")
+            return
+
+        if self.current_frame is None:
+            print("Current frame belum tersedia")
+            return
+
+        map_x_data, map_y_data = self.maps[self.index - 1]
+        processed_frame = cv2.remap(self.current_frame, map_x_data, map_y_data, interpolation=cv2.INTER_LINEAR)
+
+        original_height, original_width = processed_frame.shape[:2]
+        target_width, target_height = 640, 480
+
+        new_width, new_height = self.calculate_new_size(original_width, original_height, target_width, target_height)
         resized_frame = cv2.resize(processed_frame, (new_width, new_height), interpolation=cv2.INTER_LINEAR)
 
-        # Convert the frame to RGB format for displaying in QLabel
         rgb_frame = cv2.cvtColor(resized_frame, cv2.COLOR_BGR2RGB)
         bytes_per_line = 3 * new_width
         qimage = QImage(rgb_frame.data, new_width, new_height, bytes_per_line, QImage.Format_RGB888)
-
-        # Convert QImage to QPixmap
         pixmap = QPixmap.fromImage(qimage)
 
-        # Set the fixed size of QLabel
+        # Set fixed size sekali saja, bisa pindahkan ke init kalau mau
         self.anypoint_video.setFixedSize(target_width, target_height)
-
-        # Scale pixmap to fit QLabel size
         scaled_pixmap = pixmap.scaled(target_width, target_height, Qt.KeepAspectRatio, Qt.SmoothTransformation)
-
-        # Update QLabel with the new pixmap
         self.anypoint_video.setPixmap(scaled_pixmap)
 
     def update_frame(self, frame):
-        """Menampilkan frame di QLabel dengan ukuran tetap 640x480 sesuai desain, dengan klik hanya pada area gambar."""
-
+        """Menampilkan frame di QLabel dengan ukuran tetap 320x240 sesuai desain."""
         if frame is None:
             print("Frame belum tersedia, menunggu data...")
             return
 
-            # Pastikan self.maps sudah valid
         if self.maps is None or len(self.maps) <= self.index - 1:
             print(f"Error: self.maps tidak valid atau indeks {self.index - 1} di luar batas.")
             return
 
-            # Pastikan self.views_config sudah ada dan pilih konfigurasi berdasarkan indeks
         if self.views_config is None or not (0 <= self.index < len(self.views_config)):
             print(f"Error: Konfigurasi view dengan index {self.index} tidak ditemukan.")
             return
 
-        # Pilih konfigurasi berdasarkan indeks
-        # view_config = self.views_config["views_config"][self.index]
-
-        # Ambil rotation_angle dari konfigurasi
         rotation_angle = self.views_config[self.index]["rotation_angle"]
-
         self.current_frame = MoilUtils.rotate_image(frame.copy(), rotation_angle)
 
-        # self.current_frame = frame.copy()  # Simpan frame asli untuk referensi
-
         map_x_data, map_y_data = self.maps[self.index - 1]
-
-        if map_x_data is not None and map_y_data is not None:
-            # Gunakan salinan frame asli untuk menggambar polygon baru
-            frame_with_polygon = self.current_frame.copy()
-            frame_with_polygon = MoilUtils.draw_polygon(frame_with_polygon, map_x_data, map_y_data, is_fov=False)
-        else:
+        if map_x_data is None or map_y_data is None:
             print("Maps belum tersedia atau index di luar batas")
             return
 
-        # Simpan ukuran asli frame sebelum resize
+        frame_with_polygon = MoilUtils.draw_polygon(self.current_frame.copy(), map_x_data, map_y_data, is_fov=False)
+
         self.original_frame_width = frame_with_polygon.shape[1]
         self.original_frame_height = frame_with_polygon.shape[0]
 
-        # Ukuran QLabel yang sudah didesain
         target_width, target_height = 320, 240
+        new_width, new_height = self.calculate_new_size(self.original_frame_width, self.original_frame_height, target_width,
+                                                        target_height)
 
-        # Hitung rasio aspek asli dari frame video
-        aspect_ratio = self.original_frame_width / self.original_frame_height
-        target_aspect_ratio = target_width / target_height
-
-        if aspect_ratio > target_aspect_ratio:
-            # Jika frame lebih lebar, sesuaikan tinggi
-            new_width = target_width
-            new_height = int(target_width / aspect_ratio)
-        else:
-            # Jika frame lebih tinggi, sesuaikan lebar
-            new_height = target_height
-            new_width = int(target_height * aspect_ratio)
-
-        # Resize frame agar sesuai dengan QLabel
         resized_frame = cv2.resize(frame_with_polygon, (new_width, new_height), interpolation=cv2.INTER_LINEAR)
 
-        # Simpan informasi tampilan untuk perhitungan koordinat klik
         self.displayed_width_original = new_width
         self.displayed_height_original = new_height
-
-        # Hitung offset gambar dalam QLabel
         self.x_offset = (target_width - new_width) // 2
         self.y_offset = (target_height - new_height) // 2
 
-        # Konversi frame ke format QImage (RGB)
         rgb_frame = cv2.cvtColor(resized_frame, cv2.COLOR_BGR2RGB)
         bytes_per_line = 3 * new_width
         qimage = QImage(rgb_frame.data, new_width, new_height, bytes_per_line, QImage.Format_RGB888)
-
-        # Konversi ke QPixmap
         pixmap = QPixmap.fromImage(qimage)
 
-        # **Pastikan QLabel tetap menggunakan ukuran 640x480**
         self.original_video.setFixedSize(target_width, target_height)
-
-        # **Tampilkan gambar dalam QLabel dengan scaling agar pas**
         scaled_pixmap = pixmap.scaled(target_width, target_height, Qt.KeepAspectRatio, Qt.SmoothTransformation)
-
-        # Set gambar ke QLabel
         self.original_video.setPixmap(scaled_pixmap)
 
     def onclick_anypoint_navigator(self):
