@@ -147,8 +147,8 @@ class CameraSetting(QDialog):
         self.layout = QVBoxLayout(self)
         self.layout.setSpacing(15)
 
-        fixed_width = 640
-        fixed_height = 480
+        self.fixed_width = 640
+        self.fixed_height = 480
 
         # Layout vertikal untuk label_frame + judulnya
         frame1_layout = QVBoxLayout()
@@ -159,7 +159,7 @@ class CameraSetting(QDialog):
         self.label_frame = PaintableLabel()
         self.label_frame.setAlignment(Qt.AlignCenter)
         self.label_frame.setStyleSheet("background-color: black;")
-        self.label_frame.setFixedSize(fixed_width, fixed_height)
+        self.label_frame.setFixedSize(self.fixed_width, self.fixed_height)
         frame1_layout.addWidget(self.label_frame)
         
         self.label_frame.points_changed_callback = self.on_points_changed
@@ -173,7 +173,7 @@ class CameraSetting(QDialog):
         self.label_transformed = QLabel()
         self.label_transformed.setAlignment(Qt.AlignCenter)
         self.label_transformed.setStyleSheet("background-color: black;")
-        self.label_transformed.setFixedSize(fixed_width, fixed_height)
+        self.label_transformed.setFixedSize(self.fixed_width, self.fixed_height)
         frame2_layout.addWidget(self.label_transformed)
 
         # Layout horizontal untuk menaruh kedua layout vertikal tadi berdampingan
@@ -203,6 +203,7 @@ class CameraSetting(QDialog):
         if self.worker:
             self.worker.maps_anypoint.connect(self.update_maps_anypoint)
             self.worker.frame_original.connect(self.update_frame)
+        self.cache_path = "cache/views_config.json"
 
     def update_maps_anypoint(self, maps_data):
         self.maps = maps_data
@@ -243,18 +244,60 @@ class CameraSetting(QDialog):
 
     def reset_points(self):
         # Reset ke posisi default
-        fixed_width = 640
-        fixed_height = 480
         self.temp_points = [
-            (50, 50),
-            (fixed_width - 50, 50),
-            (fixed_width - 50, fixed_height - 50),
-            (50, fixed_height - 50)
+            (self.fixed_width // 4, self.fixed_height // 4),
+            (3 * self.fixed_width // 4, self.fixed_height // 4),
+            (3 * self.fixed_width // 4, 3 * self.fixed_height // 4),
+            (self.fixed_width // 4, 3 * self.fixed_height // 4)
         ]
         self.label_frame.set_points(self.temp_points)
+        self.delete_cache_when_reset()
         print("Titik koordinat direset ke posisi default.")
-        
+
+    def delete_cache_when_reset(self):
+        """Delete the selected_point_transformation and save it to the cache file."""
+
+        # Read the existing data from the cache
+        try:
+            with open(self.cache_path, 'r') as file:
+                data = json.load(file)
+
+            # Update resolution_maps
+            data["views_config"][self.index + 1]["selected_point_transformation"] = None
+
+            # Save the updated resolution_maps back to the cache file
+            with open(self.cache_path, 'w') as file:
+                json.dump(data, file, indent=4)
+
+            # Call generate_maps() in VirtualCameraWorker after updating the resolution
+            if self.worker.isRunning():
+                self.worker.reload_views_config()
+        except IOError as e:
+            print(f"Error saving when delete to cache: {e}")
+
+    def update_cache(self):
+        """Update the selected_point_transformation and save it to the cache file."""
+
+        # Read the existing data from the cache
+        try:
+            with open(self.cache_path, 'r') as file:
+                data = json.load(file)
+
+            # Update resolution_maps
+            data["views_config"][self.index + 1]["selected_point_transformation"] = self.temp_points
+
+            # Save the updated resolution_maps back to the cache file
+            with open(self.cache_path, 'w') as file:
+                json.dump(data, file, indent=4)
+
+            # Call generate_maps() in VirtualCameraWorker after updating the resolution
+            if self.worker.isRunning():
+                self.worker.reload_views_config()
+        except IOError as e:
+            print(f"Error saving updated selected_point_transformation to cache: {e}")
+
     def save_points(self):
+        self.update_cache()
         return
 
     def perform_perspective_transform(self):
@@ -329,14 +372,13 @@ class CameraSetting(QDialog):
                             if isinstance(pt, (list, tuple)) and len(pt) == 2 
                             and all(isinstance(x, (int, float)) for x in pt)]
         else:
-            # Default points di tengah area
-            w, h = 640, 480
+            # Reset ke posisi default
             self.temp_points = [
-                (w//4, h//4),
-                (3*w//4, h//4),
-                (3*w//4, 3*h//4),
-                (w//4, 3*h//4)
+                (self.fixed_width//4, self.fixed_height//4),
+                (3*self.fixed_width//4, self.fixed_height//4),
+                (3*self.fixed_width//4, 3*self.fixed_height//4),
+                (self.fixed_width//4, 3*self.fixed_height//4)
             ]
-        
+
         # Update titik ke label
         self.label_frame.set_points(self.temp_points)

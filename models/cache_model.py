@@ -1,3 +1,4 @@
+import json
 import os
 import shutil
 
@@ -30,7 +31,7 @@ class CacheModel:
                 print(f"❌ Terjadi kesalahan saat menyalin file: {e}")
                 return None
         else:
-            print("✅ File cache ditemukan dan sudah diperbarui.")
+            self.check_cache_validity(cache_path)
 
         return cache_path  # Optional: return the path or any specific data if needed
 
@@ -51,3 +52,55 @@ class CacheModel:
 
         # Panggil ulang fungsi load_views_config untuk memuat ulang cache setelah dihapus
         return self.load_views_config()  # Reload the cache after deleting
+
+    def check_cache_validity(self, cache_path):
+        def invalid_and_delete(msg):
+            print(msg)
+            self.delete_cache()
+            return False
+
+        if not os.path.exists(cache_path):
+            return invalid_and_delete(f"❌ File cache {cache_path} tidak ditemukan.")
+
+        try:
+            with open(cache_path, "r") as f:
+                data = json.load(f)
+        except Exception as e:
+            return invalid_and_delete(f"❌ Gagal membaca file cache: {e}")
+
+        # Cek views_config
+        views = data.get("views_config")
+        if not isinstance(views, list) or len(views) == 0:
+            return invalid_and_delete("⚠️ views_config tidak ditemukan atau kosong.")
+        for view in views:
+            if not all(k in view for k in ("type", "method", "args", "rotation_angle", "selected_point_transformation")):
+                return invalid_and_delete("⚠️ Ada view di views_config yang tidak lengkap.")
+
+        # Cek placement_camera
+        if "placement_camera" not in data:
+            return invalid_and_delete("⚠️ Variabel placement_camera tidak ditemukan.")
+
+        # Cek resolution_canvas
+        res_canvas = data.get("resolution_canvas")
+        if (
+            not isinstance(res_canvas, dict) or
+            "height" not in res_canvas or
+            "width" not in res_canvas or
+            not isinstance(res_canvas["height"], (int, float)) or
+            not isinstance(res_canvas["width"], (int, float))
+        ):
+            return invalid_and_delete("⚠️ resolution_canvas tidak lengkap atau tidak ditemukan.")
+
+        # Cek resolution_maps
+        res_maps = data.get("resolution_maps")
+        if (
+            not isinstance(res_maps, dict) or
+            "height" not in res_maps or
+            "width" not in res_maps or
+            not isinstance(res_maps["height"], (int, float)) or
+            not isinstance(res_maps["width"], (int, float))
+        ):
+            return invalid_and_delete("⚠️ resolution_maps tidak lengkap atau tidak ditemukan.")
+
+        print("✅ Isi file cache sudah valid semua.")
+        return True
