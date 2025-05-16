@@ -78,36 +78,41 @@ class VirtualCameraWorker(QThread):
         self.slider_vertical = 0.65
         self.slider_horizontal = 0.25
         self.default_view_presentation = 0
+        self.choose_path_frame = "camera"
 
     def run(self):
         try:
             # UNCOMMENT THIS IF USING IMAGE
-            # image_path = "assets/syue_7.png"
-            # frame = cv2.imread(image_path)
-            # if frame is None:
-            #     self.error_signal.emit(f"Error: Unable to read image file '{image_path}'.")
-            #     return
+            if self.choose_path_frame == "image":
+                image_path = "assets/syue_1.jpg"
+                frame = cv2.imread(image_path)
+                if frame is None:
+                    self.error_signal.emit(f"Error: Unable to read image file '{image_path}'.")
+                    return
 
             # UNCOMMENT THIS IF USING VIDEO
-            # video_path = "assets/syue_7.avi"
-            # cap = cv2.VideoCapture(video_path)
-            # if not cap.isOpened():
-            #     self.error_signal.emit(f"Error: Unable to open video device '{video_path}'.")
-            #     return
+            if self.choose_path_frame == "video":
+                video_path = "assets/syue_7.avi"
+                cap = cv2.VideoCapture(video_path)
+                if not cap.isOpened():
+                    self.error_signal.emit(f"Error: Unable to open video device '{video_path}'.")
+                    return
 
             # UNCOMMENT THIS IF USING CAMERA
-            video_path = int(self.device)
-            cap = cv2.VideoCapture(video_path, cv2.CAP_DSHOW)
-            if not cap.isOpened():
-                self.error_signal.emit(f"Error: Unable to open video device '{video_path}'.")
-                return
+            if self.choose_path_frame == "camera":
+                video_path = int(self.device)
+                cap = cv2.VideoCapture(video_path, cv2.CAP_DSHOW)
+                if not cap.isOpened():
+                    self.error_signal.emit(f"Error: Unable to open video device '{video_path}'.")
+                    return
 
             # UNCOMMENT THIS IF YOU'RE USING VIDEO OR CAMERA
-            imageWidth, imageHeight = self.moildev.image_width, self.moildev.image_height
-            cap.set(cv2.CAP_PROP_FRAME_WIDTH, imageWidth)
-            cap.set(cv2.CAP_PROP_FRAME_HEIGHT, imageHeight)
-            fourcc = cv2.VideoWriter_fourcc(*'MJPG')
-            cap.set(cv2.CAP_PROP_FOURCC, fourcc)
+            if self.choose_path_frame == "video" or self.choose_path_frame == "camera":
+                imageWidth, imageHeight = self.moildev.image_width, self.moildev.image_height
+                cap.set(cv2.CAP_PROP_FRAME_WIDTH, imageWidth)
+                cap.set(cv2.CAP_PROP_FRAME_HEIGHT, imageHeight)
+                fourcc = cv2.VideoWriter_fourcc(*'MJPG')
+                cap.set(cv2.CAP_PROP_FOURCC, fourcc)
 
             with pyvirtualcam.Camera(width=self.canvas_width, height=self.canvas_height, fps=30,
                                      fmt=PixelFormat.BGR) as cam:
@@ -118,10 +123,11 @@ class VirtualCameraWorker(QThread):
                         self.refresh_view_parameters()
 
                     # UNCOMMENT THIS IF USING VIDEO OR CAMERA
-                    ret, frame = cap.read()
-                    if not ret:
-                        self.error_signal.emit("End of video file or error reading the frame.")
-                        break
+                    if self.choose_path_frame == "video" or self.choose_path_frame == "camera":
+                        ret, frame = cap.read()
+                        if not ret:
+                            self.error_signal.emit("End of video file or error reading the frame.")
+                            break
                     self.current_frame = frame
                     self.frame_original.emit(frame)
                     self.maps_anypoint.emit(self.maps)
@@ -357,7 +363,8 @@ class VirtualCameraWorker(QThread):
                 "type": view["type"],
                 "method": method_mapping[view["method"]],
                 "args": tuple(view["args"]),
-                "rotation_angle": view["rotation_angle"]
+                "rotation_angle": view["rotation_angle"],
+                "selected_point_transformation": view["selected_point_transformation"]
             }
             for view in config_data["views_config"]
         ]
@@ -868,7 +875,10 @@ class VirtualCameraWorker(QThread):
                 anypoint_maps = [maps for i, maps in enumerate(self.maps)]
                 map_x, map_y = anypoint_maps[self.default_view_presentation]
                 anypoint_view = cv2.remap(frame, map_x, map_y, interpolation=cv2.INTER_CUBIC)
-
+                view_config = self.views_config[self.default_view_presentation + 1]  # Menggunakan idx untuk mengambil konfigurasi terkait
+                selected_point_transformation = view_config["selected_point_transformation"]
+                if selected_point_transformation:
+                    anypoint_view = self.perspective_transform(selected_point_transformation, anypoint_view)
                 # Tentukan dimensi target untuk area 25%
                 target_width = self.canvas_width
                 target_height = self.canvas_height
@@ -902,20 +912,64 @@ class VirtualCameraWorker(QThread):
             # Ambil konfigurasi view berdasarkan indeks (menggunakan idx dari anypoint_maps)
             view_config = self.views_config[idx + 1]  # Menggunakan idx untuk mengambil konfigurasi terkait
             rotation_angle = view_config["rotation_angle"]
-            # Terapkan rotasi pada frame menggunakan konfigurasi rotation_angle
-            current_frame = MoilUtils.rotate_image(frame.copy(), rotation_angle)
-
+            selected_point_transformation = view_config["selected_point_transformation"]
             # Ambil map_x_data dan map_y_data berdasarkan indeks
             map_x_data, map_y_data = self.maps[idx]  # Menggunakan idx untuk mengambil peta terkait
+            if selected_point_transformation:
+                anypoint_frame = cv2.remap(frame, map_x_data, map_y_data,
+                                           interpolation=cv2.INTER_CUBIC)
+                remapped_view = self.perspective_transform(view_config["selected_point_transformation"], anypoint_frame)
+            else:
+                # Terapkan rotasi pada frame menggunakan konfigurasi rotation_angle
+                current_frame = MoilUtils.rotate_image(frame.copy(), rotation_angle)
 
-            # Lakukan remapping pada current_frame yang telah diputar
-            remapped_view = cv2.remap(current_frame, map_x_data, map_y_data,
-                                      interpolation=cv2.INTER_CUBIC)
+                # Lakukan remapping pada current_frame yang telah diputar
+                remapped_view = cv2.remap(current_frame, map_x_data, map_y_data,
+                                          interpolation=cv2.INTER_CUBIC)
 
             # Menambahkan remapped_view ke dalam list remapped_views
             remapped_views.append(remapped_view)
 
         return remapped_views
+
+    def perspective_transform(self, selected_point, anypoint_frame):
+        points = selected_point
+        temp_points = [tuple(pt) for pt in points
+                       if isinstance(pt, (list, tuple)) and len(pt) == 2
+                       and all(isinstance(x, (int, float)) for x in pt)]
+
+        frame_h, frame_w = anypoint_frame.shape[:2]
+        print("frame discussion")
+        print(frame_h, frame_w)
+        w_label, h_label = 640, 480
+        # Scale selected points from label coordinates to original frame coordinates
+        scale_x = frame_w / w_label
+        scale_y = frame_h / h_label
+        src_points = np.array([[x * scale_x, y * scale_y] for x, y in temp_points], dtype=np.float32)
+
+        # Hitung panjang sisi antara titik sumber untuk mempertahankan rasio aspek
+        width_top = np.linalg.norm(src_points[0] - src_points[1])
+        width_bottom = np.linalg.norm(src_points[3] - src_points[2])
+        max_width = max(int(width_top), int(width_bottom))
+
+        height_left = np.linalg.norm(src_points[0] - src_points[3])
+        height_right = np.linalg.norm(src_points[1] - src_points[2])
+        max_height = max(int(height_left), int(height_right))
+
+        # Tentukan dst_points berdasarkan ukuran output dengan rasio yang sesuai
+        dst_points = np.array([
+            [0, 0],
+            [max_width - 1, 0],
+            [max_width - 1, max_height - 1],
+            [0, max_height - 1]
+        ], dtype=np.float32)
+
+        # Hitung matriks transformasi perspektif
+        matrix = cv2.getPerspectiveTransform(src_points, dst_points)
+
+        # Warp perspektif dengan ukuran output yang sudah disesuaikan
+        warped = cv2.warpPerspective(anypoint_frame, matrix, (max_width, max_height), borderValue=(0, 0, 0))
+        return warped
 
     def add_text_each_remapped(self, remapped_views):
         # Add text to each remapped view
