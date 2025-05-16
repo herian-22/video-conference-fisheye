@@ -25,12 +25,12 @@ from view.dialog_resolution_config import ResolutionConfigDialog
 from models.cache_model import CacheModel
 
 
-
 class DeviceCard(QFrame):
     """Widget untuk setiap perangkat (Card)."""
 
     moved_up = Signal(str)
     moved_down = Signal(str)
+
     def __init__(self, name, parent=None, worker=None):
         super().__init__(parent)
         self.cache_model = CacheModel()
@@ -61,9 +61,9 @@ class DeviceCard(QFrame):
         # Tombol atas, bawah, dan pengaturan
         self.up_button = QPushButton()
         self.up_button.setIcon(get_icon("up_dark"))
-        self.up_button.setIconSize(QSize(30, 30)) 
+        self.up_button.setIconSize(QSize(30, 30))
         self.down_button = QPushButton()
-        self.down_button.setIconSize(QSize(30, 30)) 
+        self.down_button.setIconSize(QSize(30, 30))
         self.down_button.setIcon(get_icon("down_dark"))
         self.setting_button = QPushButton()
         self.setting_button.setIcon(get_icon("configuration_dark"))
@@ -103,7 +103,7 @@ class DeviceCard(QFrame):
             drag.setPixmap(pixmap)
 
             drag.exec(Qt.MoveAction)
-    
+
     def show_camera_setting(self):
         """Tampilkan dialog pengaturan kamera dengan nomor card."""
         parent_layout = self.parent().layout()  # Dapatkan layout parent
@@ -121,12 +121,15 @@ class DeviceCard(QFrame):
     def set_associated_map(self, map_data):
         """Set map data associated with this card."""
         self.associated_map = map_data
+
     def set_worker(self, worker):
         """Set map data associated with this card."""
         self.worker = worker
 
+
 class DeviceListWidget(QWidget):
     """Widget untuk mengelola daftar perangkat."""
+
     def __init__(self, parent=None, limit=8):
         super().__init__(parent)
         self.worker = None
@@ -246,7 +249,7 @@ class DeviceListWidget(QWidget):
                 self.worker.maps.insert(new_index, map_data)
 
                 # Perbarui urutan JSON
-                self.update_json_order(old_index+1, new_index+1)
+                self.update_json_order(old_index + 1, new_index + 1)
 
             event.accept()
         self.reset_device_list()
@@ -271,6 +274,7 @@ class DeviceListWidget(QWidget):
 
         except Exception as e:
             print(f"Error updating JSON: {e}")
+
 
 class Ui_MainWindow2(QMainWindow):
     def setupUi(self, MainWindow, controller):
@@ -401,7 +405,6 @@ class Ui_MainWindow2(QMainWindow):
         main_container_layout.setContentsMargins(0, 0, 0, 0)
         main_container_layout.setSpacing(0)
 
-
         # Create a wrapper widget for center content + vertical slider
         center_slider_wrapper = QWidget()
         wrapper_layout = QHBoxLayout(center_slider_wrapper)
@@ -419,7 +422,6 @@ class Ui_MainWindow2(QMainWindow):
         self.video_label.doubleClicked.connect(self.on_double_click)
         self.video_label.scrolledUp.connect(self.on_scroll_up)
         self.video_label.scrolledDown.connect(self.on_scroll_down)
-        self.video_label.dragStarted.connect(self.on_drag_start)
         self.video_label.dragDropped.connect(self.on_drag_drop)
         self.video_label.customContextMenuRequested.connect(self.show_video_context_menu)
 
@@ -631,7 +633,6 @@ class Ui_MainWindow2(QMainWindow):
             self.vertical_slider.hide()
             self.horizontal_slider.hide()
 
-
     def show_video_context_menu(self, pos):
         x, y = pos.x(), pos.y()
 
@@ -672,15 +673,19 @@ class Ui_MainWindow2(QMainWindow):
             filename = "panorama_view"
         else:
             index_view += 1
-            filename = "anypoint_view_"+str(index_view)
+            filename = "anypoint_view_" + str(index_view)
         # Get the current pixmap (image) from video_label
         view_mode = self.worker.view_mode
         if view_mode == "discussion_mode":
             view = self.worker.views_config[index_view]
             pixmap = self.worker.create_pixmap_from_map(view)
+        elif view_mode == "presentation_mode":
+            view = self.worker.views_config[self.worker.default_view_presentation+1]
+            pixmap = self.worker.create_pixmap_from_map(view)
+            filename = str(view_mode) + "_view_"
         else:
             pixmap = self.video_label.pixmap()
-            filename = str(view_mode)+"_view_"
+            filename = str(view_mode) + "_view_"
 
         if pixmap:
             # Generate filename with current date, time, seconds, and milliseconds in the format: YYYY-MM-DD HH-MM-SS-SSS
@@ -696,6 +701,9 @@ class Ui_MainWindow2(QMainWindow):
                 pixmap.save(file_path)
 
     def on_double_click(self, x, y):
+        if not hasattr(self, 'worker') or not self.worker.isRunning():
+            return
+
         view_mode = self.worker.view_mode
         if view_mode == "discussion_mode":
             index_view = self.worker.get_view_index_by_point(x, y)
@@ -710,17 +718,105 @@ class Ui_MainWindow2(QMainWindow):
         else:
             return None
 
-    def on_scroll_up(self):
-        print("Scrolled up!")
+    def on_scroll_up(self, x, y):
+        if not hasattr(self, 'worker') or not self.worker.isRunning():
+            return
 
-    def on_scroll_down(self):
-        print("Scrolled down!")
+        view_mode = self.worker.view_mode
+        if view_mode == "discussion_mode":
+            index_view = self.worker.get_view_index_by_point(x, y)
+            index_view += 1
+        elif view_mode == "presentation_mode":
+            index_view = self.worker.default_view_presentation
+            index_view += 1
+        else:
+            return None
 
-    def on_drag_start(self, x, y):
-        print(f"Drag started at: ({x}, {y})")
+        # check index anypoint
+        if index_view <= 0:
+            return None
+        view = self.worker.views_config[index_view]
+        alpha, beta, zoom = view["args"]
+        rotation_angle = view["rotation_angle"]
+        zoom += 1
+        self.worker.update_json_and_generate_map(index_view, alpha, beta, zoom, rotation_angle)
 
-    def on_drag_drop(self, x, y):
-        print(f"Drag dropped at: ({x}, {y})")
+    def on_scroll_down(self, x, y):
+        if not hasattr(self, 'worker') or not self.worker.isRunning():
+            return
+
+        view_mode = self.worker.view_mode
+        if view_mode == "discussion_mode":
+            index_view = self.worker.get_view_index_by_point(x, y)
+            index_view += 1
+        elif view_mode == "presentation_mode":
+            index_view = self.worker.default_view_presentation
+            index_view += 1
+        else:
+            return None
+
+        #check index anypoint
+        if index_view <= 0:
+            return None
+        view = self.worker.views_config[index_view]
+        alpha, beta, zoom = view["args"]
+        rotation_angle = view["rotation_angle"]
+        zoom -= 1
+        self.worker.update_json_and_generate_map(index_view, alpha, beta, zoom, rotation_angle)
+
+    def on_drag_drop(self, x_press, y_press, x_release, y_release):
+        if not hasattr(self, 'worker') or not self.worker.isRunning():
+            return
+
+        view_mode = self.worker.view_mode
+        index_drag = self.worker.get_view_index_by_point(x_press, y_press)
+        index_drop = self.worker.get_view_index_by_point(x_release, y_release)
+        def calculation_alpha_beta(alpha_old, beta_old):
+            dx = x_press - x_release
+            dy = y_press - y_release
+            sensitivity = 0.1
+            if self.worker.placement_camera == "DOWN":
+                alpha = alpha_old - (dy * sensitivity)
+                beta = beta_old + (dx * sensitivity)
+            else:
+                alpha = alpha_old + (dy * sensitivity)
+                beta = beta_old - (dx * sensitivity)
+            # Batasi nilai pitch dan yaw sesuai range
+            new_alpha = max(0, min(alpha, 90))
+            new_beta = beta
+            return new_alpha, new_beta
+
+        if view_mode == "discussion_mode":
+            # Return none if you get index panorama
+            if index_drag < 0 or index_drop < 0:
+                return None
+            # Logic for drag and drop same index for update alpha beda
+            if index_drag == index_drop:
+                index_anypoint = index_drag + 1
+                view = self.worker.views_config[index_anypoint]
+                alpha_old, beta_old, zoom_old = view["args"]
+                rotation_angle = view["rotation_angle"]
+                new_alpha, new_beta = calculation_alpha_beta(alpha_old, beta_old)
+                self.worker.update_json_and_generate_map(index_anypoint, new_alpha, new_beta, zoom_old, rotation_angle)
+
+            # logic for switch maps anypoint
+            else:
+                if self.worker:
+                    self.worker.maps[index_drag], self.worker.maps[index_drop] = \
+                        self.worker.maps[index_drop], self.worker.maps[index_drag]
+                    self.device_list_widget.update_json_order(index_drag + 1, index_drop + 1)
+
+        elif view_mode == "presentation_mode":
+            index_view = self.worker.default_view_presentation
+            index_view += 1
+            view = self.worker.views_config[index_view]
+            alpha_old, beta_old, zoom_old = view["args"]
+            rotation_angle = view["rotation_angle"]
+            new_alpha, new_beta = calculation_alpha_beta(alpha_old, beta_old)
+            self.worker.update_json_and_generate_map(index_view, new_alpha, new_beta, zoom_old, rotation_angle)
+        else:
+            return None
+
     def toggle_identify_camera(self):
         if not hasattr(self, 'worker') or not self.worker.isRunning():
             print("Worker is not running. Start the worker before changing the mode.")
@@ -797,11 +893,11 @@ class Ui_MainWindow2(QMainWindow):
                     left=values['left'],
                     right=values['right']
                 )
-    
+
     def show_resolution_config(self):
         dialog = ResolutionConfigDialog(self, self.worker)
         selected_res = dialog.get_selected_resolution()
-        
+
         if selected_res:
             print(f"Selected resolution: {selected_res}")
 
@@ -934,7 +1030,6 @@ class Ui_MainWindow2(QMainWindow):
             self.remove_panorama_button.setStyleSheet(
                 "background-color: #00BFA5; color: white; font-size: 12px; padding: 10px; border-radius: 10px;")
             self.worker.change_panorama_show(True)
-        
 
     def set_limit_anypoint_view(self):
         new_limit = int(self.limit_dropdown.currentText())
