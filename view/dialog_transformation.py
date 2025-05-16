@@ -3,7 +3,7 @@ import os
 
 import cv2
 import numpy as np
-from PySide6.QtGui import QImage, QPixmap, QMouseEvent, QPainter, QPen
+from PySide6.QtGui import QImage, QPixmap, QMouseEvent, QPainter, QPen, QCloseEvent
 from PySide6.QtWidgets import (
     QVBoxLayout, QDialog, QLabel, QSizePolicy, QPushButton, QHBoxLayout
 )
@@ -368,8 +368,8 @@ class CameraSetting(QDialog):
         if config and "selected_point_transformation" in config and config["selected_point_transformation"]:
             points = config["selected_point_transformation"]
             # Validasi titik dan konversi ke tuple
-            self.temp_points = [tuple(pt) for pt in points 
-                            if isinstance(pt, (list, tuple)) and len(pt) == 2 
+            self.temp_points = [tuple(pt) for pt in points
+                            if isinstance(pt, (list, tuple)) and len(pt) == 2
                             and all(isinstance(x, (int, float)) for x in pt)]
         else:
             # Reset ke posisi default
@@ -382,3 +382,7 @@ class CameraSetting(QDialog):
 
         # Update titik ke label
         self.label_frame.set_points(self.temp_points)
+
+    def closeEvent(self, event: QCloseEvent):
+        print("Dialog ditutup, proses closing...")
+        event.accept()
