@@ -305,7 +305,10 @@ class CameraSettingsForm(QDialog):
 
     def save_image_as(self):
         # Get the current pixmap (image)
-        pixmap = self.anypoint_video.pixmap()
+        # pixmap = self.anypoint_video.pixmap()
+        anypoint_index = int(self.index)
+        view = self.worker.views_config[anypoint_index]
+        pixmap = self.worker.create_pixmap_from_map(view)
 
         if pixmap:
             # Generate filename with current date and time in the format YYYY-MM-DD hh-mm
