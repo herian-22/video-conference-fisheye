@@ -23,7 +23,7 @@ class VirtualCameraWorker(QThread):
     limit_anypoint = Signal(object)
     update_alpha_beta_signal = Signal(float, float, float, float)  # Sinyal untuk memperbarui nilai alpha dan beta di UI
     # moildev = Moildev.Moildev("models/camera_parameters.json", "twarm_usb210_c")
-    moildev = Moildev.Moildev("models/camera_parameters.json", "syue_7730v1_7")
+    moildev = Moildev.Moildev("models/camera_parameters.json", "syue_7730v1_1")
 
     def __init__(self, device, view, parent=None):
         super().__init__(parent)
@@ -78,7 +78,7 @@ class VirtualCameraWorker(QThread):
         self.slider_vertical = 0.65
         self.slider_horizontal = 0.25
         self.default_view_presentation = 0
-        self.choose_path_frame = "camera"
+        self.choose_path_frame = "image"
 
     def run(self):
         try:
@@ -939,8 +939,6 @@ class VirtualCameraWorker(QThread):
                        and all(isinstance(x, (int, float)) for x in pt)]
 
         frame_h, frame_w = anypoint_frame.shape[:2]
-        print("frame discussion")
-        print(frame_h, frame_w)
         w_label, h_label = 640, 480
         # Scale selected points from label coordinates to original frame coordinates
         scale_x = frame_w / w_label

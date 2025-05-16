@@ -639,6 +639,9 @@ class Ui_MainWindow2(QMainWindow):
         view_mode = self.worker.view_mode
         if view_mode == "discussion_mode":
             index_view = self.worker.get_view_index_by_point(x, y)
+
+        elif view_mode == "presentation_mode":
+            index_view = self.worker.default_view_presentation
         else:
             index_view = -1
         # Create context menu
@@ -653,8 +656,38 @@ class Ui_MainWindow2(QMainWindow):
             transform_action = context_menu.addAction("Dialog Transformation")
             transform_action.triggered.connect(lambda checked=False, idx=index_view: self.show_transformation_dialog(idx))
 
+        view_config = self.worker.views_config[index_view + 1]
+        selected_point_transformation = view_config["selected_point_transformation"]
+        if selected_point_transformation:
+            # Tambah action Dialog Transformation
+            transform_reset_action = context_menu.addAction("Reset Perspective Transformation")
+            transform_reset_action.triggered.connect(
+                lambda checked=False: self.delete_cache_when_reset(index_view)
+            )
+
         # Show the context menu
         context_menu.exec_(self.video_label.mapToGlobal(pos))
+
+    def delete_cache_when_reset(self, index):
+        """Delete the selected_point_transformation and save it to the cache file."""
+        cache_path = "cache/views_config.json"
+        # Read the existing data from the cache
+        try:
+            with open(cache_path, 'r') as file:
+                data = json.load(file)
+
+            # Update resolution_maps
+            data["views_config"][index + 1]["selected_point_transformation"] = None
+
+            # Save the updated resolution_maps back to the cache file
+            with open(cache_path, 'w') as file:
+                json.dump(data, file, indent=4)
+
+            # Call generate_maps() in VirtualCameraWorker after updating the resolution
+            if self.worker.isRunning():
+                self.worker.reload_views_config()
+        except IOError as e:
+            print(f"Error saving when delete to cache: {e}")
 
     def show_transformation_dialog(self, index_view):
         if hasattr(self, 'device_list_widget') and self.device_list_widget.cards:
