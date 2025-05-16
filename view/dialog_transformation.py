@@ -129,7 +129,7 @@ class PaintableLabel(QLabel):
         super().mouseReleaseEvent(event)
 
 
-class CameraSetting(QDialog):
+class DialogTransformation(QDialog):
     def __init__(self, parent=None, index=None, worker=None):
         super().__init__(parent)
         self.views_config = None
