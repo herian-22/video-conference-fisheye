@@ -652,6 +652,10 @@ class VirtualCameraWorker(QThread):
         if is_panorama:
             remapped = cv2.resize(remapped, (remapped.shape[1] * 2, remapped.shape[0]))
 
+        selected_point_transformation = view["selected_point_transformation"]
+        if selected_point_transformation:
+            remapped = self.perspective_transform(selected_point_transformation, remapped)
+
         # Konversi BGR ke RGB
         remapped_rgb = cv2.cvtColor(remapped, cv2.COLOR_BGR2RGB)
 
