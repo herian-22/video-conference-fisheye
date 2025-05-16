@@ -6,6 +6,8 @@ from PySide6.QtWidgets import (
 )
 from PySide6.QtCore import Qt, QPoint
 
+from config import get_icon
+
 
 class PaintableLabel(QLabel):
     def __init__(self, *args, **kwargs):
@@ -46,47 +48,49 @@ class CameraSetting(QDialog):
         self.maps = None
         self.current_frame = None
 
-        self.setWindowTitle(f"View {self.index + 1} Settings")
+        self.setWindowTitle(f"Dialog Perspective Transformation View {self.index + 1}")
         # self.setMinimumSize(700, 550)
         self.setFixedSize(self.sizeHint())
 
 
         # Layout utama
         self.layout = QVBoxLayout(self)
-        self.layout.setSpacing(15) 
-        
+        self.layout.setSpacing(15)
+
         fixed_width = 640
         fixed_height = 480
 
-        # QLabel untuk tampilkan frame, ganti dengan PaintableLabel
-        self.label_frame = PaintableLabel("Anypoint View")
+        # Layout vertikal untuk label_frame + judulnya
+        frame1_layout = QVBoxLayout()
+        title1_label = QLabel("Anypoint View")
+        title1_label.setAlignment(Qt.AlignCenter)
+        frame1_layout.addWidget(title1_label)
+
+        self.label_frame = PaintableLabel()
         self.label_frame.setAlignment(Qt.AlignCenter)
-        self.label_frame.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         self.label_frame.setStyleSheet("background-color: black;")
-        self.layout.addWidget(self.label_frame)
         self.label_frame.setFixedSize(fixed_width, fixed_height)
+        frame1_layout.addWidget(self.label_frame)
 
-        # Label judul
-        self.title_label = QLabel(f"View {self.index + 1} Settings")
-        self.title_label.setAlignment(Qt.AlignCenter)
-        font = self.title_label.font()
-        font.setPointSize(16)
-        font.setBold(True)
-        self.title_label.setFont(font)
-        self.layout.insertWidget(0, self.title_label)
+        # Layout vertikal untuk label_transformed + judulnya
+        frame2_layout = QVBoxLayout()
+        title2_label = QLabel("Transformed View")
+        title2_label.setAlignment(Qt.AlignCenter)
+        frame2_layout.addWidget(title2_label)
 
-        # Untuk simpan titik yang di klik sementara
-        self.temp_points = []
-        # Gantilah bagian layout frame:
-        frame_layout = QHBoxLayout()
-        self.label_transformed = QLabel("Transformed View")
+        self.label_transformed = QLabel()
         self.label_transformed.setAlignment(Qt.AlignCenter)
-        self.label_transformed.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         self.label_transformed.setStyleSheet("background-color: black;")
         self.label_transformed.setFixedSize(fixed_width, fixed_height)
-        frame_layout.addWidget(self.label_frame)
-        frame_layout.addWidget(self.label_transformed)
+        frame2_layout.addWidget(self.label_transformed)
+
+        # Layout horizontal untuk menaruh kedua layout vertikal tadi berdampingan
+        frame_layout = QHBoxLayout()
+        frame_layout.addLayout(frame1_layout)
+        frame_layout.addLayout(frame2_layout)
+
         self.layout.addLayout(frame_layout)
+        self.temp_points = []
         # Pasang event mouse click di label_frame
         self.label_frame.mousePressEvent = self.label_frame_clicked
 
@@ -138,6 +142,11 @@ class CameraSetting(QDialog):
 
         # Update ulang garis bantu jika ada
         self.label_frame.set_points(self.temp_points)
+        if len(self.temp_points) == 4:
+            self.perform_perspective_transform()
+        else:
+            self.label_transformed.setPixmap(get_icon("moil").pixmap(200, 200))
+
 
     def label_frame_clicked(self, event: QMouseEvent):
         if self.current_frame is None:
@@ -163,6 +172,7 @@ class CameraSetting(QDialog):
         else:
             self.temp_points = [(x, y)]
             self.label_frame.set_points(self.temp_points)
+
 
 
     # def apply_points(self):
