@@ -19,7 +19,7 @@ from PySide6.QtGui import QDrag, QPixmap
 from PySide6.QtCore import QMimeData, Signal
 from PySide6.QtWidgets import QFrame, QVBoxLayout, QLabel, QPushButton, QHBoxLayout, QWidget
 from view.dialog_camera_settings import CameraSettingsForm
-from view.dialog_transformation import CameraSetting
+from view.dialog_transformation import DialogTransformation
 from view.dialog_panorama_config import PanoramaConfiguration
 from view.dialog_resolution_config import ResolutionConfigDialog
 from models.cache_model import CacheModel
@@ -690,13 +690,9 @@ class Ui_MainWindow2(QMainWindow):
             print(f"Error saving when delete to cache: {e}")
 
     def show_transformation_dialog(self, index_view):
-        if hasattr(self, 'device_list_widget') and self.device_list_widget.cards:
-            card = self.device_list_widget.cards[index_view]
-            if hasattr(card, 'worker') and card.worker:
-                dialog = CameraSetting(parent=self, index=index_view, worker=self.worker)
-                dialog.exec()
-            else:
-                print("Worker belum tersedia di card yang dipilih.")
+        if self.worker.isRunning():
+            dialog = DialogTransformation(parent=self, index=index_view, worker=self.worker)
+            dialog.exec()
         else:
             print("Tidak ada perangkat untuk konfigurasi transformasi.")
             

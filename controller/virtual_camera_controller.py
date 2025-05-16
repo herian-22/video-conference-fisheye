@@ -23,7 +23,7 @@ class VirtualCameraWorker(QThread):
     limit_anypoint = Signal(object)
     update_alpha_beta_signal = Signal(float, float, float, float)  # Sinyal untuk memperbarui nilai alpha dan beta di UI
     # moildev = Moildev.Moildev("models/camera_parameters.json", "twarm_usb210_c")
-    moildev = Moildev.Moildev("models/camera_parameters.json", "syue_7730v1_1")
+    moildev = Moildev.Moildev("models/camera_parameters.json", "syue_7730v1_7")
 
     def __init__(self, device, view, parent=None):
         super().__init__(parent)
@@ -78,7 +78,7 @@ class VirtualCameraWorker(QThread):
         self.slider_vertical = 0.65
         self.slider_horizontal = 0.25
         self.default_view_presentation = 0
-        self.choose_path_frame = "image"
+        self.choose_path_frame = "camera"
 
     def run(self):
         try:
