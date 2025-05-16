@@ -334,17 +334,17 @@ class CameraSettingsForm(QDialog):
 
         try:
             # Baca JSON dari file
-            with open(cache_file, "r") as file:
-                config_data = json.load(file)
+            # with open(cache_file, "r") as file:
+            #     config_data = json.load(file)
 
-            self.views_config = config_data["views_config"]
+            self.views_config = self.worker.views_config
 
-            if 0 <= self.index < len(config_data["views_config"]):
+            if 0 <= self.index < len(self.views_config):
                 # Ambil nilai alpha dan beta dari JSON
-                alpha = config_data["views_config"][self.index]["args"][0]
-                beta = config_data["views_config"][self.index]["args"][1]
-                zoom = config_data["views_config"][self.index]["args"][2]
-                rotation_angle = config_data["views_config"][self.index]["rotation_angle"]
+                alpha = self.views_config[self.index]["args"][0]
+                beta = self.views_config[self.index]["args"][1]
+                zoom = self.views_config[self.index]["args"][2]
+                rotation_angle = self.views_config[self.index]["rotation_angle"]
 
                 # Perbarui input fields
                 self.alpha_input.setValue(alpha)
@@ -504,10 +504,10 @@ class CameraSettingsForm(QDialog):
             return
 
         # Pilih konfigurasi berdasarkan indeks
-        view_config = self.views_config[self.index]
+        # view_config = self.views_config["views_config"][self.index]
 
         # Ambil rotation_angle dari konfigurasi
-        rotation_angle = view_config["rotation_angle"]
+        rotation_angle = self.views_config[self.index]["rotation_angle"]
 
         self.current_frame = MoilUtils.rotate_image(frame.copy(), rotation_angle)
 
