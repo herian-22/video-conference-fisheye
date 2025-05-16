@@ -15,6 +15,10 @@ from config import get_icon
 from models.cache_model import CacheModel
 
 
+from PySide6.QtWidgets import QLabel
+from PySide6.QtGui import QPixmap, QImage, QCloseEvent
+from PySide6.QtCore import Qt, Signal
+
 class CameraSettingsForm(QDialog):
     def __init__(self, parent=None, index=None, worker=None,):
         super().__init__(parent)
@@ -119,7 +123,7 @@ class CameraSettingsForm(QDialog):
         self.alpha_input.setFixedHeight(30)
         self.alpha_input.setDecimals(2)  # Atur jumlah angka desimal
         self.alpha_input.setRange(-100.0, 100.0)  # Rentang nilai
-        self.alpha_input.setSingleStep(0.1)  # Langkah kenaikan/penurunan
+        self.alpha_input.setSingleStep(1)  # Langkah kenaikan/penurunan
         self.alpha_input.setStyleSheet("""QDoubleSpinBox {
                                              background: #2A3240;
                                              color: white;
@@ -143,8 +147,7 @@ class CameraSettingsForm(QDialog):
         self.beta_input.setFixedWidth(90)
         self.beta_input.setFixedHeight(30)
         self.beta_input.setDecimals(2)
-        self.beta_input.setRange(-100.0, 100.0)
-        self.beta_input.setSingleStep(0.1)
+        self.beta_input.setSingleStep(1)
         self.beta_input.setStyleSheet("""QDoubleSpinBox {
                                              background: #2A3240;
                                              color: white;
@@ -170,8 +173,8 @@ class CameraSettingsForm(QDialog):
         self.zoom_input.setFixedWidth(90)
         self.zoom_input.setFixedHeight(30)
         self.zoom_input.setDecimals(2)
-        self.zoom_input.setRange(0.0, 100.0)
-        self.zoom_input.setSingleStep(0.1)
+        self.zoom_input.setRange(1, 20.0)
+        self.zoom_input.setSingleStep(0.5)
         self.zoom_input.setStyleSheet("""
                 QDoubleSpinBox {
                     background: #2A3240;
@@ -202,7 +205,7 @@ class CameraSettingsForm(QDialog):
         self.rotate_input.setFixedHeight(30)
         self.rotate_input.setDecimals(2)
         self.rotate_input.setRange(0.0, 360.0)
-        self.rotate_input.setSingleStep(0.1)
+        self.rotate_input.setSingleStep(10)
         self.rotate_input.setStyleSheet("""
                 QDoubleSpinBox {
                     background: #2A3240;
@@ -539,7 +542,6 @@ class CameraSettingsForm(QDialog):
         self.rotate_input.setValue(rotation_angle)
         # print(f"UI updated with alpha={alpha} and beta={beta}")
 
-
     def get_alpha_beta_for_radio_mode(self, button_name):
         """
         Get alpha and beta angles for Anypoint View in radio mode.
@@ -568,9 +570,19 @@ class CameraSettingsForm(QDialog):
             beta = 90
         return alpha, beta
 
-from PySide6.QtWidgets import QLabel
-from PySide6.QtGui import QPixmap, QImage
-from PySide6.QtCore import Qt, Signal
+    def closeEvent(self, event: QCloseEvent):
+        if self.worker:
+            try:
+                self.worker.maps_anypoint.disconnect(self.update_maps_anypoint)
+                self.worker.frame_original.disconnect(self.update_frame)
+                self.worker.frame_original.disconnect(self.update_frame_anypoint)
+                self.worker.update_alpha_beta_signal.disconnect(self.update_input_fields_from_controller)
+            except Exception:
+                # Jika sudah disconnect, bisa abaikan error
+                pass
+
+        # Terima event close agar dialog benar-benar tertutup
+        event.accept()
 
 class ClickableLabel(QLabel):
     clicked = Signal(int, int)  # Signal untuk mengirim koordinat (x, y)
