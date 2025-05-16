@@ -146,6 +146,7 @@ class CameraSettingsForm(QDialog):
         self.beta_input.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
         self.beta_input.setFixedWidth(90)
         self.beta_input.setFixedHeight(30)
+        self.beta_input.setRange(-1000.0, 1000.0)  # Rentang nilai
         self.beta_input.setDecimals(2)
         self.beta_input.setSingleStep(1)
         self.beta_input.setStyleSheet("""QDoubleSpinBox {
@@ -373,6 +374,7 @@ class CameraSettingsForm(QDialog):
         zoom = self.zoom_input.value()
         rotation_angle = self.rotate_input.value()
 
+        print(f"On input change {alpha, beta, zoom, rotation_angle}")
         # Memanggil fungsi untuk memperbarui JSON dan generate map
         self.worker.update_json_and_generate_map(self.index, alpha, beta, zoom, rotation_angle)
         self.load_initial_values()
@@ -422,7 +424,9 @@ class CameraSettingsForm(QDialog):
         # print(f"Klik pada QLabel: Alpha={alpha}, Beta={beta}")
 
         self.is_handling_click = True
-
+        self.alpha_input.setValue(alpha)
+        self.beta_input.setValue(beta)
+        print(f"On Click {alpha, beta, zoom, rotation_angle}")
         # Perbarui JSON dan generate ulang map hanya untuk indeks tersebut
         self.worker.update_json_and_generate_map(self.index, alpha, beta, zoom, rotation_angle)
         # Panggil update_frame untuk menggambar ulang

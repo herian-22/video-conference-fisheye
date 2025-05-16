@@ -101,6 +101,9 @@ class CacheModel:
             not isinstance(res_maps["width"], (int, float))
         ):
             return invalid_and_delete("⚠️ resolution_maps tidak lengkap atau tidak ditemukan.")
+        # cek crop value
+        if "crop_value" not in data:
+            return invalid_and_delete("⚠️ Variabel crop_value tidak ditemukan.")
 
         print("✅ Isi file cache sudah valid semua.")
         return True
