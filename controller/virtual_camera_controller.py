@@ -21,13 +21,15 @@ class VirtualCameraWorker(QThread):
     maps_anypoint = Signal(object)
     limit_anypoint = Signal(object)
     maps_panorama = Signal(object)
+    update_pano_value_signal = Signal(float, float, float, float, float, float, float)
     update_alpha_beta_signal = Signal(float, float, float) # Sinyal untuk memperbarui nilai alpha dan beta di UI
-    moildev = Moildev.Moildev("models/camera_parameters.json", "twarm_usb210_c")
-    # moildev = Moildev.Moildev("models/camera_parameters.json", "syue_7730v1_7")
+    # moildev = Moildev.Moildev("models/camera_parameters.json", "twarm_usb210_c")
+    moildev = Moildev.Moildev("models/camera_parameters.json", "syue_7730v1_7")
     
     def __init__(self, device, view, parent=None):
         super().__init__(parent)
         # self.camera_parameter = camera_parameter  #change with real value all parameters to self.moildev
+        self.crop_value = None
         self.device = device
         self.running = True
         self.view_mode = view
@@ -309,6 +311,50 @@ class VirtualCameraWorker(QThread):
         except json.JSONDecodeError:
             print("Error: File cache/views_config.json tidak valid.")
 
+    def update_json_and_generate_map_pano(self, index, alpha_max, alpha, beta, top, btm, right, left):
+        """Update JSON data untuk index tertentu lalu regenerasi maps."""
+        cache_file = "cache/views_config.json"
+
+        # Cek apakah file cache ada
+        if not os.path.exists(cache_file):
+            print("Error: File cache/views_config.json tidak ditemukan.")
+            return
+
+        try:
+            # Baca JSON dari file
+            with open(cache_file, "r") as file:
+                config_data = json.load(file)
+
+            # Pastikan indeks yang diberikan valid
+            if 0 <= index < len(config_data["views_config"]):
+                # Ubah nilai `alpha` (args[0]) dan `beta` (args[1]) di indeks tertentu
+                config_data["views_config"][0]["args"][0] = alpha_max
+                config_data["views_config"][0]["args"][1] = alpha
+                config_data["views_config"][0]["args"][2] = beta
+
+                config_data["crop_value"][0] = top
+                config_data["crop_value"][1] = btm
+                config_data["crop_value"][2] = right
+                config_data["crop_value"][3] = left
+
+                # Simpan perubahan kembali ke file JSON
+                with open(cache_file, "w") as file:
+                    json.dump(config_data, file, indent=4)
+
+                # print(f"Updated index {index} with alpha={alpha}, beta={beta}, zoom={zoom}")
+                # Emit signal untuk memperbarui UI
+                self.update_pano_value_signal.emit(alpha_max, alpha, beta, top, btm, right, left)
+                # Reload views_config dari file agar nilai terbaru terpakai
+                self.reload_views_config()
+                # Generate ulang map hanya untuk indeks yang diperbarui
+                # self.generate_specific_map(0)
+
+            else:
+                print(f"Error: Index {index} out of range.")
+
+        except json.JSONDecodeError:
+            print("Error: File cache/views_config.json tidak valid.")
+
     def reload_views_config(self):
         """Muat ulang konfigurasi views_config dari cache/views_config.json."""
         # Path file
@@ -349,6 +395,7 @@ class VirtualCameraWorker(QThread):
         self.placement_camera = config_data["placement_camera"]
         self.new_width, self.new_height = config_data["resolution_maps"]["width"], config_data["resolution_maps"]["height"]
         self.pano_width, self.pano_height = config_data["resolution_maps"]["width"], config_data["resolution_maps"]["height"]
+        self.crop_value = config_data["crop_value"]
 
     def generate_specific_map(self, index):
         """Generate ulang maps hanya untuk indeks tertentu."""

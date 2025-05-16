@@ -626,16 +626,16 @@ class Ui_MainWindow2(QMainWindow):
             values = dialog.get_values()
             print("Panorama configuration values:", values)
             # Di sini Anda bisa menambahkan logika untuk memproses nilai-nilai yang diinput
-            if hasattr(self, 'worker') and self.worker.isRunning():
-                # Contoh: mengirim nilai ke worker
-                self.worker.update_panorama_config(
-                    alpha=values['alpha'],
-                    beta=values['beta'],
-                    top=values['top'],
-                    bottom=values['btm'],
-                    left=values['left'],
-                    right=values['right']
-                )
+            # if hasattr(self, 'worker') and self.worker.isRunning():
+            #     # Contoh: mengirim nilai ke worker
+            #     self.worker.update_panorama_config(
+            #         alpha=values['alpha'],
+            #         beta=values['beta'],
+            #         top=values['top'],
+            #         bottom=values['btm'],
+            #         left=values['left'],
+            #         right=values['right']
+            #     )
     
     def show_resolution_config(self):
         dialog = ResolutionConfigDialog(self, self.worker)

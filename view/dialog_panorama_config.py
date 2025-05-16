@@ -6,6 +6,8 @@ from PySide6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QLabel,
                                QDoubleSpinBox, QSpinBox, QPushButton, QWidget, QGridLayout, QGroupBox)
 from PySide6.QtCore import Qt, QCoreApplication
 from PySide6.QtGui import QFont, QPixmap, QImage, QGuiApplication
+from ultralytics.nn.text_model import build_text_model
+
 from view.dialog_camera_settings import ClickableLabel
 
 class PanoramaConfiguration(QDialog):
@@ -18,6 +20,7 @@ class PanoramaConfiguration(QDialog):
         self.worker = worker
         self.worker.maps_panorama.connect(self.update_maps_panorama)
         self.worker.frame_original.connect(self.update_frame_panorama)
+        self.worker.update_alpha_beta_signal.connect(self.update_pano_input_fields_from_controller)
         
         # Main layout
         main_layout = QVBoxLayout(self)
@@ -160,6 +163,13 @@ class PanoramaConfiguration(QDialog):
             }
         """)
         self.load_initial_values()
+        self.alphamax_spin.valueChanged.connect(self.on_input_changed)
+        self.alpha_spin.valueChanged.connect(self.on_input_changed)
+        self.beta_spin.valueChanged.connect(self.on_input_changed)
+        self.crop_top_spin.valueChanged.connect(self.on_input_changed)
+        self.crop_btm_spin.valueChanged.connect(self.on_input_changed)
+        self.crop_right_spin.valueChanged.connect(self.on_input_changed)
+        self.crop_left_spin.valueChanged.connect(self.on_input_changed)
 
     def load_initial_values(self):
         """Memuat nilai alpha dan beta dari JSON dan mengatur input field"""
@@ -180,13 +190,37 @@ class PanoramaConfiguration(QDialog):
                 alpha = config_data["views_config"][0]["args"][1]
                 beta = config_data["views_config"][0]["args"][2]
 
+                top = config_data["crop_value"][0]
+                btm = config_data["crop_value"][1]
+                right = config_data["crop_value"][2]
+                left = config_data["crop_value"][3]
+
                 # Perbarui input fields
                 self.alphamax_spin.setValue(alpha_max)
                 self.alpha_spin.setValue(alpha)
                 self.beta_spin.setValue(beta)
+                self.crop_top_spin.setValue(top)
+                self.crop_btm_spin.setValue(btm)
+                self.crop_right_spin.setValue(right)
+                self.crop_left_spin.setValue(left)
 
         except json.JSONDecodeError:
             print("Error: File cache/views_config.json tidak valid.")
+
+    def on_input_changed(self):
+        """Menangani perubahan nilai input field dan memanggil fungsi untuk memperbarui data."""
+        alpha_max = self.alphamax_spin.value()
+        alpha = self.alpha_spin.value()
+        beta = self.beta_spin.value()
+
+        top = self.crop_top_spin.value()
+        btm = self.crop_btm_spin.value()
+        right = self.crop_right_spin.value()
+        left = self.crop_left_spin.value()
+
+        # Memanggil fungsi untuk memperbarui JSON dan generate map
+        self.worker.update_json_and_generate_map_pano(0, alpha_max, alpha, beta, top, btm, right, left)
+        self.load_initial_values()
             
     def update_maps_panorama(self, maps_data):
         """Menyimpan data mapping (map_x, map_y) dari worker ke dalam self.maps secara real-time."""
@@ -263,10 +297,20 @@ class PanoramaConfiguration(QDialog):
         """Return the current values from the spin boxes"""
         return {
             'alpha': self.alpha_spin.value(),
-            'top': self.top_spin.value(),
-            'left': self.left_spin.value(),
+            'top': self.crop_top_spin.value(),
+            'left': self.crop_left_spin.value(),
             'beta': self.beta_spin.value(),
-            'btm': self.btm_spin.value(),
-            'right': self.right_spin.value(),
+            'btm': self.crop_btm_spin.value(),
+            'right': self.crop_right_spin.value(),
             'alphamax': self.alphamax_spin.value()
         }
+
+    def update_pano_input_fields_from_controller(self, alpha_max, alpha, beta, top, btm, right, left):
+        """Memperbarui nilai input field alpha dan beta di UI."""
+        self.alphamax_spin.setValue(alpha_max)
+        self.alpha_spin.setValue(alpha)
+        self.beta_spin.setValue(beta)
+        self.crop_top_spin.setValue(top)
+        self.crop_btm_spin.setValue(btm)
+        self.crop_right_spin.setValue(right)
+        self.crop_left_spin.setValue(left)

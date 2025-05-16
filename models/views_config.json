@@ -54,5 +54,6 @@
   "resolution_maps": {
         "height": 960,
         "width": 1280
-  }
+  },
+  "crop_value": [5,5,0,0]
 }
