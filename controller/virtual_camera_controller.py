@@ -363,7 +363,8 @@ class VirtualCameraWorker(QThread):
                 "type": view["type"],
                 "method": method_mapping[view["method"]],
                 "args": tuple(view["args"]),
-                "rotation_angle": view["rotation_angle"]
+                "rotation_angle": view["rotation_angle"],
+                "selected_point_transformation": view["selected_point_transformation"]
             }
             for view in config_data["views_config"]
         ]

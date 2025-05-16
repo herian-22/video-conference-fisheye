@@ -1,3 +1,6 @@
+import json
+import os
+
 import cv2
 import numpy as np
 from PySide6.QtGui import QImage, QPixmap, QMouseEvent, QPainter, QPen
@@ -43,6 +46,7 @@ class PaintableLabel(QLabel):
 class CameraSetting(QDialog):
     def __init__(self, parent=None, index=None, worker=None):
         super().__init__(parent)
+        self.views_config = None
         self.worker = worker
         self.index = index
         self.maps = None
@@ -106,7 +110,7 @@ class CameraSetting(QDialog):
         button_layout.addWidget(self.reset_button)
 
         self.layout.addLayout(button_layout)
-
+        self.load_initial_values()
         # Connect signals dari worker
         if self.worker:
             self.worker.maps_anypoint.connect(self.update_maps_anypoint)
@@ -173,19 +177,6 @@ class CameraSetting(QDialog):
             self.temp_points = [(x, y)]
             self.label_frame.set_points(self.temp_points)
 
-
-
-    # def apply_points(self):
-    #     if len(self.temp_points) != 4:
-    #         print("Harus memilih tepat 4 titik sebelum apply!")
-    #         return
-
-    #     self.selected_points = self.temp_points.copy()
-    #     self.perform_perspective_transform()
-
-    #     self.temp_points = []
-    #     self.label_frame.set_points([])
-
     def reset_points(self):
         self.temp_points = []
         self.label_frame.set_points([])
@@ -248,3 +239,12 @@ class CameraSetting(QDialog):
         pixmap = QPixmap.fromImage(qimage)
 
         self.label_transformed.setPixmap(pixmap)
+
+    def load_initial_values(self):
+        config = self.worker.views_config[self.index+1 ]
+        if "selected_point_transformation" in config and config["selected_point_transformation"]:
+            points = config["selected_point_transformation"]
+            # Filter titik valid (list/tuple dengan 2 angka)
+            self.temp_points = [pt for pt in points if isinstance(pt, (list, tuple)) and len(pt) == 2]
+        else:
+            self.temp_points = []
