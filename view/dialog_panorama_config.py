@@ -6,9 +6,7 @@ from PySide6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QLabel,
                                QDoubleSpinBox, QSpinBox, QPushButton, QWidget, QGridLayout, QGroupBox)
 from PySide6.QtCore import Qt, QCoreApplication
 from PySide6.QtGui import QFont, QPixmap, QImage, QGuiApplication
-from ultralytics.nn.text_model import build_text_model
 
-from view.dialog_camera_settings import ClickableLabel
 
 class PanoramaConfiguration(QDialog):
     def __init__(self, parent=None, worker=None):
