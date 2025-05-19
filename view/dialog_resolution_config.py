@@ -3,6 +3,8 @@ from PySide6.QtWidgets import (QDialog, QVBoxLayout, QLabel,
                                QDialogButtonBox, QHBoxLayout, QPushButton, QSizePolicy)
 from PySide6.QtCore import Qt
 from models.resolution_model import ResolutionModel
+import logging
+logger = logging.getLogger(__name__)
 
 class ResolutionConfigDialog(QDialog):
     def __init__(self, parent=None, worker=None):
@@ -88,7 +90,7 @@ class ResolutionConfigDialog(QDialog):
                         break  # Hentikan loop setelah menemukan resolusi yang cocok
                 except ValueError:
                     # Tangani kasus jika resolusi tidak bisa diproses
-                    print(f"Error processing resolution: {res}")
+                    logger.error(f"Error processing resolution: {res}")
 
     def get_selected_resolution(self):
         """Return the width and height of the selected resolution when the dialog is accepted."""

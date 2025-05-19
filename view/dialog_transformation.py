@@ -10,7 +10,8 @@ from PySide6.QtWidgets import (
 from PySide6.QtCore import Qt, QPoint
 
 from config import get_icon
-
+import logging
+logger = logging.getLogger(__name__)
 
 class PaintableLabel(QLabel):
     def __init__(self, *args, **kwargs):
@@ -210,11 +211,11 @@ class DialogTransformation(QDialog):
 
     def update_frame(self, frame):
         if self.maps is None or len(self.maps) <= self.index:
-            print("Maps belum tersedia atau index di luar batas")
+            logger.warning("Maps belum tersedia atau index di luar batas")
             return
 
         if frame is None:
-            print("Frame belum tersedia")
+            logger.error("Frame belum tersedia")
             return
 
         map_x_data, map_y_data = self.maps[self.index]
@@ -252,7 +253,7 @@ class DialogTransformation(QDialog):
         ]
         self.label_frame.set_points(self.temp_points)
         self.delete_cache_when_reset()
-        print("Titik koordinat direset ke posisi default.")
+        logger.info("Titik koordinat direset ke posisi default.")
 
     def delete_cache_when_reset(self):
         """Delete the selected_point_transformation and save it to the cache file."""
@@ -273,7 +274,7 @@ class DialogTransformation(QDialog):
             if self.worker.isRunning():
                 self.worker.reload_views_config()
         except IOError as e:
-            print(f"Error saving when delete to cache: {e}")
+            logger.error(f"Error saving when delete to cache: {e}")
 
     def update_cache(self):
         """Update the selected_point_transformation and save it to the cache file."""
@@ -294,7 +295,7 @@ class DialogTransformation(QDialog):
             if self.worker.isRunning():
                 self.worker.reload_views_config()
         except IOError as e:
-            print(f"Error saving updated selected_point_transformation to cache: {e}")
+            logger.error(f"Error saving updated selected_point_transformation to cache: {e}")
 
     def save_points(self):
         self.update_cache()
@@ -302,7 +303,7 @@ class DialogTransformation(QDialog):
 
     def perform_perspective_transform(self):
         if len(self.temp_points) != 4:
-            print("Error: Harus ada tepat 4 titik untuk melakukan transformasi perspektif.")
+            logger.error("Error: Harus ada tepat 4 titik untuk melakukan transformasi perspektif.")
             return
 
         label_size = self.label_frame.size()
@@ -384,5 +385,5 @@ class DialogTransformation(QDialog):
         self.label_frame.set_points(self.temp_points)
 
     def closeEvent(self, event: QCloseEvent):
-        print("Dialog ditutup, proses closing...")
+        logger.info("Dialog ditutup, proses closing...")
         event.accept()

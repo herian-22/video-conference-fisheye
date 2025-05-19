@@ -1,6 +1,8 @@
 import json
 import os
 import shutil
+import logging
+logger = logging.getLogger(__name__)
 
 
 class CacheModel:
@@ -14,7 +16,7 @@ class CacheModel:
 
         # Jika file cache tidak ditemukan, salin dari model
         if not os.path.exists(cache_path):
-            print("⚠️ File cache tidak ditemukan, menyalin dari model...")
+            logger.warning("⚠️ File cache tidak ditemukan, menyalin dari model...")
 
             # Pastikan folder cache ada
             os.makedirs(os.path.dirname(cache_path), exist_ok=True)
@@ -23,12 +25,12 @@ class CacheModel:
             try:
                 if os.path.exists(model_path):
                     shutil.copy(model_path, cache_path)
-                    print("✅ File cache berhasil disalin dari model.")
+                    logger.info("✅ File cache berhasil disalin dari model.")
                 else:
-                    print("❌ File model tidak ditemukan! Tidak bisa membuat cache.")
+                    logger.error("❌ File model tidak ditemukan! Tidak bisa membuat cache.")
                     return None
             except Exception as e:
-                print(f"❌ Terjadi kesalahan saat menyalin file: {e}")
+                logger.error(f"❌ Terjadi kesalahan saat menyalin file: {e}")
                 return None
         else:
             self.check_cache_validity(cache_path)
@@ -44,18 +46,18 @@ class CacheModel:
         if os.path.exists(cache_path):
             try:
                 os.remove(cache_path)
-                print("✅ File cache berhasil dihapus.")
+                logger.info("✅ File cache berhasil dihapus.")
             except Exception as e:
-                print(f"❌ Terjadi kesalahan saat menghapus cache: {e}")
+                logger.error(f"❌ Terjadi kesalahan saat menghapus cache: {e}")
         else:
-            print("⚠️ Tidak ada cache yang ditemukan untuk dihapus.")
+            logger.warning("⚠️ Tidak ada cache yang ditemukan untuk dihapus.")
 
         # Panggil ulang fungsi load_views_config untuk memuat ulang cache setelah dihapus
         return self.load_views_config()  # Reload the cache after deleting
 
     def check_cache_validity(self, cache_path):
         def invalid_and_delete(msg):
-            print(msg)
+            logger.warning(msg)
             self.delete_cache()
             return False
 
@@ -105,5 +107,5 @@ class CacheModel:
         if "crop_value" not in data:
             return invalid_and_delete("⚠️ Variabel crop_value tidak ditemukan.")
 
-        print("✅ Isi file cache sudah valid semua.")
+        logger.info("✅ Isi file cache sudah valid semua.")
         return True

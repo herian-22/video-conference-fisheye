@@ -23,6 +23,8 @@ from view.dialog_transformation import DialogTransformation
 from view.dialog_panorama_config import PanoramaConfiguration
 from view.dialog_resolution_config import ResolutionConfigDialog
 from models.cache_model import CacheModel
+import logging
+logger = logging.getLogger(__name__)
 
 
 class DeviceCard(QFrame):
@@ -109,14 +111,14 @@ class DeviceCard(QFrame):
         parent_layout = self.parent().layout()  # Dapatkan layout parent
         if parent_layout:
             index = parent_layout.indexOf(self)  # Dapatkan indeks card ini
-            print(f"Card ke-{index + 1} dipilih")  # Debugging
+            logger.info(f"Card ke-{index + 1} dipilih")  # Debugging
 
             # Kirim indeks ke CameraSettingsForm
             dialog = CameraSettingsForm(self, (index + 1), self.worker)
             if dialog.exec():
-                print("Dialog closed with OK")
+                logger.info("Dialog closed with OK")
             else:
-                print("Dialog canceled")
+                logger.info("Dialog canceled")
 
     def set_associated_map(self, map_data):
         """Set map data associated with this card."""
@@ -273,7 +275,7 @@ class DeviceListWidget(QWidget):
                 json.dump(config_data, file, indent=4)
 
         except Exception as e:
-            print(f"Error updating JSON: {e}")
+            logger.error(f"Error updating JSON: {e}")
 
 
 class Ui_MainWindow2(QMainWindow):
@@ -610,7 +612,7 @@ class Ui_MainWindow2(QMainWindow):
         # This function will be called every time the value of the slider changes
         slider_value = self.vertical_slider.value()
         self.worker.change_value_slider_vertical(slider_value)
-        print(f"Slider vertical value changed to: {slider_value}")
+        logger.info(f"Slider vertical value changed to: {slider_value}")
 
     def on_slider_horizontal_value_change(self):
         # This function will be called every time the value of the slider changes
@@ -620,7 +622,7 @@ class Ui_MainWindow2(QMainWindow):
             self.horizontal_slider.setValue(slider_value)
 
         self.worker.change_value_horizontal_vertical(slider_value)
-        print(f"Slider horizontal value changed to: {slider_value}")
+        logger.info(f"Slider horizontal value changed to: {slider_value}")
 
     def hide_show_qslider(self, view_mode):
         if view_mode == "discussion_mode":
@@ -687,14 +689,14 @@ class Ui_MainWindow2(QMainWindow):
             if self.worker.isRunning():
                 self.worker.reload_views_config()
         except IOError as e:
-            print(f"Error saving when delete to cache: {e}")
+            logger.error(f"Error saving when delete to cache: {e}")
 
     def show_transformation_dialog(self, index_view):
         if self.worker.isRunning():
             dialog = DialogTransformation(parent=self, index=index_view, worker=self.worker)
             dialog.exec()
         else:
-            print("Tidak ada perangkat untuk konfigurasi transformasi.")
+            logger.info("Tidak ada perangkat untuk konfigurasi transformasi.")
             
     def save_video_image_as(self, index_view):
         if index_view < 0:
@@ -848,7 +850,7 @@ class Ui_MainWindow2(QMainWindow):
 
     def toggle_identify_camera(self):
         if not hasattr(self, 'worker') or not self.worker.isRunning():
-            print("Worker is not running. Start the worker before changing the mode.")
+            logger.info("Worker is not running. Start the worker before changing the mode.")
             return
 
         check = self.worker.get_identify_show_value()
@@ -870,17 +872,17 @@ class Ui_MainWindow2(QMainWindow):
             with open(cache_path, "r") as file:
                 data = json.load(file)  # Load data JSON
         except FileNotFoundError:
-            print("❌ File cache tidak ditemukan!")
+            logger.error("❌ File cache tidak ditemukan!")
             return None
         except json.JSONDecodeError:
-            print("❌ File cache memiliki format JSON yang tidak valid!")
+            logger.error("❌ File cache memiliki format JSON yang tidak valid!")
             return None
 
         # Ambil nilai placement_camera jika tersedia
         placement_camera = data.get("placement_camera")
 
         if placement_camera is None:
-            print("⚠️ Tidak ada nilai 'placement_camera' dalam file cache!")
+            logger.warning("⚠️ Tidak ada nilai 'placement_camera' dalam file cache!")
             return None
 
         # Panggil fungsi toggle_buttons_placement dengan nilai yang ditemukanmen
@@ -903,14 +905,14 @@ class Ui_MainWindow2(QMainWindow):
             # Pass the selected value to the worker
             self.worker.switch_status_placement_camera(selected)
         else:
-            print("Worker is not running. Start the worker before changing the mode.")
+            logger.info("Worker is not running. Start the worker before changing the mode.")
 
     def show_panorama_config(self):
         """Show the panorama configuration dialog"""
         dialog = PanoramaConfiguration(self, self.worker)
         if dialog.exec():
             values = dialog.get_values()
-            print("Panorama configuration values:", values)
+            logger.info("Panorama configuration values:", values)
             # Di sini Anda bisa menambahkan logika untuk memproses nilai-nilai yang diinput
             # if hasattr(self, 'worker') and self.worker.isRunning():
             #     # Contoh: mengirim nilai ke worker
@@ -928,12 +930,12 @@ class Ui_MainWindow2(QMainWindow):
         selected_res = dialog.get_selected_resolution()
 
         if selected_res:
-            print(f"Selected resolution: {selected_res}")
+            logger.info(f"Selected resolution: {selected_res}")
 
     def set_status_ai_tracking(self):
         """Set the view mode dynamically."""
         if not hasattr(self, 'worker') or not self.worker.isRunning():
-            print("Worker is not running. Start the worker before changing the mode.")
+            logger.info("Worker is not running. Start the worker before changing the mode.")
             return
 
         check = self.worker.get_status_face_tracker()
@@ -967,7 +969,7 @@ class Ui_MainWindow2(QMainWindow):
         dialog = MediaSourceDialog(self.controller, self)
         if dialog.exec():  # If dialog is accepted
             # values = dialog.get_values()
-            # print(values)
+
             selected_values = dialog.get_selected_values()
             self.controller.set_selected_values(
                 # selected_values["camera_parameter"],
@@ -978,9 +980,9 @@ class Ui_MainWindow2(QMainWindow):
                 self.start_virtual_camera(device)
             except Exception as e:
                 self.cache_model.delete_cache()
-                print(f"Error starting virtual camera: {e}")
+                logger.error(f"Error starting virtual camera: {e}")
         else:
-            print("Dialog cancelled")
+            logger.info("Dialog cancelled")
 
     # def start_virtual_camera(self, camera_parameter, device):
     def start_virtual_camera(self, device):
@@ -1001,7 +1003,7 @@ class Ui_MainWindow2(QMainWindow):
 
     def handle_error(self, error_message):
         """Handle errors emitted from the worker."""
-        print(f"Error: {error_message}")
+        logger.error(f"Error: {error_message}")
 
     def closeEvent(self, event):
         """Ensure the worker thread stops when the application closes."""
@@ -1012,7 +1014,7 @@ class Ui_MainWindow2(QMainWindow):
     def set_view_mode(self, view_mode):
         """Set the view mode dynamically."""
         if not hasattr(self, 'worker') or not self.worker.isRunning():
-            print("Worker is not running. Start the worker before changing the view mode.")
+            logger.info("Worker is not running. Start the worker before changing the view mode.")
             return self.show_add_device_dialog()
 
         # Tampilkan loader
@@ -1041,7 +1043,7 @@ class Ui_MainWindow2(QMainWindow):
     def set_panorama_show(self):
         """Set the view mode dynamically."""
         if not hasattr(self, 'worker') or not self.worker.isRunning():
-            print("Worker is not running. Start the worker before changing the mode.")
+            logger.info("Worker is not running. Start the worker before changing the mode.")
             return
 
         check = self.worker.get_panorama_show_value()
@@ -1064,7 +1066,7 @@ class Ui_MainWindow2(QMainWindow):
         new_limit = int(self.limit_dropdown.currentText())
         self.device_list_widget.update_device_list(new_limit)
         self.worker.change_limit_anypoint_show(new_limit)
-        print(f"Limit changed to: {self.limit_dropdown.currentText()}")
+        logger.info(f"Limit changed to: {self.limit_dropdown.currentText()}")
 
     def draw_polygon(image, mapX, mapY, is_fov=False):
         """

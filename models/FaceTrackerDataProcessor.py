@@ -2,6 +2,9 @@ import time
 from PySide6.QtCore import QThread, Signal
 import cv2
 from ultralytics import YOLO
+import logging
+logger = logging.getLogger(__name__)
+
 
 class FaceTrackerDataProcessor(QThread):
     data_updated = Signal(object)  # Signal to send results back to main thread
@@ -30,7 +33,7 @@ class FaceTrackerDataProcessor(QThread):
         if not self.running:
             self.running = True
             self.start()  # Start the QThread
-            print("thread start face")
+            logger.info("thread start face")
 
     def stop_processing(self):
         """Stop processing and terminate the thread"""
@@ -44,7 +47,7 @@ class FaceTrackerDataProcessor(QThread):
         """
         for index, (prev_x, prev_y, _) in self.coords_with_index.items():
             if (threshold_min <= (x - prev_x) <= threshold_max) and (threshold_min <= (y - prev_y) <= threshold_max):
-                print(f"(x - prev_x) = {(x - prev_x)} | (y - prev_y) = {(y - prev_y)}")
+                logger.info(f"(x - prev_x) = {(x - prev_x)} | (y - prev_y) = {(y - prev_y)}")
                 return index
         return None
 
@@ -70,7 +73,7 @@ class FaceTrackerDataProcessor(QThread):
         self.coords_with_index = updated_coords
 
         # Limit number of coordinates based on self.limit
-        print(f"Limit={self.limit}")
+        logger.info(f"Limit={self.limit}")
         if len(self.coords_with_index) > self.limit:
             excess_keys = sorted(self.coords_with_index.keys())[:len(self.coords_with_index) - self.limit]
             for key in excess_keys:
@@ -139,11 +142,11 @@ class FaceTrackerDataProcessor(QThread):
                 alpha, beta = self.moildev.get_alpha_beta(midpoint_x, midpoint_y)
                 zoom = self.calculate_zoom(box_width, box_height)
                 self.worker.update_json_and_generate_map(new_index, alpha, beta, zoom)
-                print(f"New Coordinates: Index={new_index}, ({midpoint_x}, {midpoint_y}) -> Alpha: {alpha}, Beta: {beta}, Zoom: {zoom}")
+                logger.info(f"New Coordinates: Index={new_index}, ({midpoint_x}, {midpoint_y}) -> Alpha: {alpha}, Beta: {beta}, Zoom: {zoom}")
             else:
                 x, y, _ = self.coords_with_index[duplicate_index]
                 self.coords_with_index[duplicate_index] = (x, y, current_time)
-                print(f"Duplicate Coordinates Found at Index={duplicate_index} -> Timestamp Updated.")
+                logger.info(f"Duplicate Coordinates Found at Index={duplicate_index} -> Timestamp Updated.")
 
         self.cleanup_old_data()
 
