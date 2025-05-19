@@ -18,6 +18,8 @@ from models.cache_model import CacheModel
 from PySide6.QtWidgets import QLabel
 from PySide6.QtGui import QPixmap, QImage, QCloseEvent
 from PySide6.QtCore import Qt, Signal
+import logging
+logger = logging.getLogger(__name__)
 
 class CameraSettingsForm(QDialog):
     def __init__(self, parent=None, index=None, worker=None,):
@@ -333,7 +335,7 @@ class CameraSettingsForm(QDialog):
 
         # Cek apakah file cache ada
         if not os.path.exists(cache_file):
-            print("Error: File cache/views_config.json tidak ditemukan.")
+            logger.error("Error: File cache/views_config.json tidak ditemukan.")
             return
 
         try:
@@ -356,10 +358,10 @@ class CameraSettingsForm(QDialog):
                 self.zoom_input.setValue(zoom)
                 self.rotate_input.setValue(rotation_angle)
             else:
-                print(f"Error: Index {self.index} out of range.")
+                logger.error(f"Error: Index {self.index} out of range.")
 
         except json.JSONDecodeError:
-            print("Error: File cache/views_config.json tidak valid.")
+            logger.error("Error: File cache/views_config.json tidak valid.")
             self.cache_model.delete_cache()
             self.load_initial_values()
 
@@ -374,21 +376,21 @@ class CameraSettingsForm(QDialog):
         zoom = self.zoom_input.value()
         rotation_angle = self.rotate_input.value()
 
-        print(f"On input change {alpha, beta, zoom, rotation_angle}")
+        logger.info(f"On input change {alpha, beta, zoom, rotation_angle}")
         # Memanggil fungsi untuk memperbarui JSON dan generate map
         self.worker.update_json_and_generate_map(self.index, alpha, beta, zoom, rotation_angle)
         self.load_initial_values()
-        # print(f"Updated JSON with alpha={alpha}, beta={beta}, and zoom={zoom}")
+        # logger.info(f"Updated JSON with alpha={alpha}, beta={beta}, and zoom={zoom}")
 
     def handle_click_on_video(self, x, y):
         """Mengonversi koordinat klik dari QLabel ke resolusi asli frame sebelum resize, hanya jika klik berada dalam gambar."""
         if self.current_frame is None:
-            print("Frame belum tersedia!")
+            logger.warning("Frame belum tersedia!")
             return
 
         # Pastikan ukuran asli frame tersedia
         if self.original_frame_width == 0 or self.original_frame_height == 0:
-            # print("Ukuran asli frame tidak diketahui!")
+            # logger.info("Ukuran asli frame tidak diketahui!")
             return
 
         # Ambil nilai zoom dari input field
@@ -397,7 +399,7 @@ class CameraSettingsForm(QDialog):
         # Pastikan klik berada dalam area gambar (bukan padding atau desain lainnya)
         if x < self.x_offset or x > self.x_offset + self.displayed_width_original or \
                 y < self.y_offset or y > self.y_offset + self.displayed_width_original:
-            # print("Klik berada di luar area gambar!")
+            # logger.warning("Klik berada di luar area gambar!")
             return
 
         # Hitung rasio skala antara ukuran tampilan dan ukuran asli frame
@@ -408,11 +410,11 @@ class CameraSettingsForm(QDialog):
         real_x = int((x - self.x_offset) * scale_x)
         real_y = int((y - self.y_offset) * scale_y)
 
-        # print(f"Klik pada QLabel: X={x}, Y={y} -> Koordinat asli: X={real_x}, Y={real_y}")
+        # logger(f"Klik pada QLabel: X={x}, Y={y} -> Koordinat asli: X={real_x}, Y={real_y}")
 
         alpha, beta = self.moildev.get_alpha_beta(real_x, real_y)
         if self.views_config is None or not (0 <= self.index < len(self.views_config)):
-            print(f"Error: Konfigurasi view dengan index {self.index} tidak ditemukan.")
+            logger.error(f"Error: Konfigurasi view dengan index {self.index} tidak ditemukan.")
             return
 
         # Pilih konfigurasi berdasarkan indeks
@@ -421,12 +423,12 @@ class CameraSettingsForm(QDialog):
         # Ambil rotation_angle dari konfigurasi
         rotation_angle = view_config["rotation_angle"]
 
-        # print(f"Klik pada QLabel: Alpha={alpha}, Beta={beta}")
+        # logger.info(f"Klik pada QLabel: Alpha={alpha}, Beta={beta}")
 
         self.is_handling_click = True
         self.alpha_input.setValue(alpha)
         self.beta_input.setValue(beta)
-        print(f"On Click {alpha, beta, zoom, rotation_angle}")
+        logger.info(f"On Click {alpha, beta, zoom, rotation_angle}")
         # Perbarui JSON dan generate ulang map hanya untuk indeks tersebut
         self.worker.update_json_and_generate_map(self.index, alpha, beta, zoom, rotation_angle)
         # Panggil update_frame untuk menggambar ulang
@@ -453,11 +455,11 @@ class CameraSettingsForm(QDialog):
     def update_frame_anypoint(self):
         """Menampilkan frame di QLabel (`anypoint_video`) agar tampil seragam dengan `original_video`."""
         if self.maps is None or len(self.maps) <= self.index - 1:
-            print("Maps belum tersedia atau index di luar batas")
+            logger.warning("Maps belum tersedia atau index di luar batas")
             return
 
         if self.current_frame is None:
-            print("Current frame belum tersedia")
+            logger.warning("Current frame belum tersedia")
             return
 
         map_x_data, map_y_data = self.maps[self.index - 1]
@@ -482,15 +484,15 @@ class CameraSettingsForm(QDialog):
     def update_frame(self, frame):
         """Menampilkan frame di QLabel dengan ukuran tetap 320x240 sesuai desain."""
         if frame is None:
-            print("Frame belum tersedia, menunggu data...")
+            logger.info("Frame belum tersedia, menunggu data...")
             return
 
         if self.maps is None or len(self.maps) <= self.index - 1:
-            print(f"Error: self.maps tidak valid atau indeks {self.index - 1} di luar batas.")
+            logger.error(f"Error: self.maps tidak valid atau indeks {self.index - 1} di luar batas.")
             return
 
         if self.views_config is None or not (0 <= self.index < len(self.views_config)):
-            print(f"Error: Konfigurasi view dengan index {self.index} tidak ditemukan.")
+            logger.error(f"Error: Konfigurasi view dengan index {self.index} tidak ditemukan.")
             return
 
         rotation_angle = self.views_config[self.index]["rotation_angle"]
@@ -498,7 +500,7 @@ class CameraSettingsForm(QDialog):
 
         map_x_data, map_y_data = self.maps[self.index - 1]
         if map_x_data is None or map_y_data is None:
-            print("Maps belum tersedia atau index di luar batas")
+            logger.warning("Maps belum tersedia atau index di luar batas")
             return
 
         frame_with_polygon = MoilUtils.draw_polygon(self.current_frame.copy(), map_x_data, map_y_data, is_fov=False)
@@ -544,7 +546,7 @@ class CameraSettingsForm(QDialog):
         self.beta_input.setValue(beta)
         self.zoom_input.setValue(zoom)
         self.rotate_input.setValue(rotation_angle)
-        # print(f"UI updated with alpha={alpha} and beta={beta}")
+        # logger.info(f"UI updated with alpha={alpha} and beta={beta}")
 
     def get_alpha_beta_for_radio_mode(self, button_name):
         """

@@ -5,6 +5,8 @@ from PySide6.QtWidgets import (
 from PySide6.QtGui import QFont
 from PySide6.QtCore import Qt, QSize
 from config import get_icon
+import logging
+logger = logging.getLogger(__name__)
 
 
 class MediaSourceDialog(QDialog):
@@ -100,7 +102,7 @@ class MediaSourceDialog(QDialog):
     def populate_device_list(self):
         """Populate device list with available cameras."""
         available_devices = self.controller.get_available_cameras()
-        # print(f"Available Devices: {available_devices}")  # Debugging line
+        # logger.info(f"Available Devices: {available_devices}")  # Debugging line
         self.device_input.clear()  # Bersihkan item sebelumnya
 
         if available_devices:
@@ -111,7 +113,7 @@ class MediaSourceDialog(QDialog):
 
     def on_refresh_clicked(self):
         """Handle tombol Refresh."""
-        print("Refreshing device list...")
+        logger.info("Refreshing device list...")
         self.populate_device_list()
 
     def on_ok_clicked(self):
@@ -119,10 +121,10 @@ class MediaSourceDialog(QDialog):
         selected_index = self.device_input.currentData()  # Ambil data terkait
         if selected_index is not None and selected_index != -1:
             self.selected_device_index = selected_index
-            # print(f"Selected Device Index: {self.selected_device_index}")  # Debug log
+            # logger.info(f"Selected Device Index: {self.selected_device_index}")  # Debug log
             self.accept()
         else:
-            print("No valid device selected.")
+            logger.error("No valid device selected.")
 
     def get_selected_values(self):
         """Mengambil nilai perangkat yang dipilih."""

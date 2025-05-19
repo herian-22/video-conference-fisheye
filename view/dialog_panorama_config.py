@@ -6,6 +6,8 @@ from PySide6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QLabel,
                                QDoubleSpinBox, QSpinBox, QPushButton, QWidget, QGridLayout, QGroupBox)
 from PySide6.QtCore import Qt, QCoreApplication
 from PySide6.QtGui import QFont, QPixmap, QImage, QGuiApplication
+import logging
+logger = logging.getLogger(__name__)
 
 
 class PanoramaConfiguration(QDialog):
@@ -175,7 +177,7 @@ class PanoramaConfiguration(QDialog):
 
         # Cek apakah file cache ada
         if not os.path.exists(cache_file):
-            print("Error: File cache/views_config.json tidak ditemukan.")
+            logger.error("Error: File cache/views_config.json tidak ditemukan.")
             return
 
         try:
@@ -203,7 +205,7 @@ class PanoramaConfiguration(QDialog):
                 self.crop_left_spin.setValue(left)
 
         except json.JSONDecodeError:
-            print("Error: File cache/views_config.json tidak valid.")
+            logger.error("Error: File cache/views_config.json tidak valid.")
 
     def on_input_changed(self):
         """Menangani perubahan nilai input field dan memanggil fungsi untuk memperbarui data."""
@@ -228,7 +230,7 @@ class PanoramaConfiguration(QDialog):
         """Menampilkan frame yang sudah di-remap di QLabel (`image_label`) agar tampil seragam dengan `original_video`."""
 
         if self.maps is None:
-            print("Maps belum tersedia atau index di luar batas")
+            logger.warning("Maps belum tersedia atau index di luar batas")
             return
 
         map_x_data, map_y_data = self.maps[0]

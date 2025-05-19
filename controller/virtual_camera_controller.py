@@ -13,6 +13,8 @@ from models.util.moildev import Moildev
 from models.resolution_model import ResolutionModel
 import mediapipe as mp
 from models.util.moilutils import MoilUtils
+import logging
+logger = logging.getLogger(__name__)
 
 
 class VirtualCameraWorker(QThread):
@@ -156,7 +158,7 @@ class VirtualCameraWorker(QThread):
 
                     # Print FPS and processing time for the current frame
                     frame_processing_time = time.time() - frame_start_time
-                    # print(f"Frame Processing Time: {frame_processing_time:.3f} seconds")
+                    # logger.info(f"Frame Processing Time: {frame_processing_time:.3f} seconds")
 
         except Exception as e:
             self.error_signal.emit(str(e))
@@ -191,10 +193,10 @@ class VirtualCameraWorker(QThread):
             with open(cache_path, "r") as file:
                 data = json.load(file)  # Load data JSON
         except FileNotFoundError:
-            print("File cache tidak ditemukan!")
+            logger.error("File cache tidak ditemukan!")
             return
         except json.JSONDecodeError:
-            print("File cache memiliki format JSON yang tidak valid!")
+            logger.error("File cache memiliki format JSON yang tidak valid!")
             return
 
         # Ubah nilai placement_camera
@@ -216,32 +218,32 @@ class VirtualCameraWorker(QThread):
         if self.view_mode is None:
             self.map_x, self.map_y = None, None
 
-        print(f"Refreshed to {self.view_mode} view parameters.")
+        logger.info(f"Refreshed to {self.view_mode} view parameters.")
         self.view_parameters_dirty = False  # Reset the flag
 
     def set_view_mode(self, view_mode):
         """Update the view mode dynamically and mark parameters for refresh."""
         self.view_mode = view_mode
         self.view_parameters_dirty = True  # Mark parameters for refresh
-        print(f"View mode set to: {self.view_mode}")
+        logger.info(f"View mode set to: {self.view_mode}")
 
     def change_panorama_show(self, value):
         """Update the view Panorama dynamically and mark parameters for refresh."""
         self.set_panorama_show = value
         self.view_parameters_dirty = True  # Mark parameters for refresh
-        print(f"Panorama Show set to: {self.set_panorama_show}")
+        logger.info(f"Panorama Show set to: {self.set_panorama_show}")
 
     def change_identify_show(self, value):
         """Update the view Identify dynamically and mark parameters for refresh."""
         self.set_identify_show = value
         self.view_parameters_dirty = True  # Mark parameters for refresh
-        print(f"Identify Show set to: {self.set_identify_show}")
+        logger.info(f"Identify Show set to: {self.set_identify_show}")
 
     def change_limit_anypoint_show(self, value):
         """Update the view Panorama dynamically and mark parameters for refresh."""
         self.limit_anypoint_show = value
         self.view_parameters_dirty = True  # Mark parameters for refresh
-        print(f"Anypoint Show set to limit: {self.limit_anypoint_show}")
+        logger.info(f"Anypoint Show set to limit: {self.limit_anypoint_show}")
 
     def get_panorama_show_value(self):
         """Update the view Panorama dynamically and mark parameters for refresh."""
@@ -280,7 +282,7 @@ class VirtualCameraWorker(QThread):
         for i, view in enumerate(self.views_config):
             ori_map_x, ori_map_y = view["method"](*view["args"])
             is_panorama = view["type"] == "panorama"
-            print(i)
+            logger.info(i)
             # Resize the map for the current view
             self.map_x, self.map_y = self.resize_maps(ori_map_x, ori_map_y, is_panorama)
             # If it's a panorama, replace or append data in maps_pano at index i
@@ -301,7 +303,7 @@ class VirtualCameraWorker(QThread):
 
         # Cek apakah file cache ada
         if not os.path.exists(cache_file):
-            print("Error: File cache/views_config.json tidak ditemukan.")
+            logger.error("Error: File cache/views_config.json tidak ditemukan.")
             return
 
         try:
@@ -320,7 +322,7 @@ class VirtualCameraWorker(QThread):
                 with open(cache_file, "w") as file:
                     json.dump(config_data, file, indent=4)
 
-                # print(f"Updated index {index} with alpha={alpha}, beta={beta}, zoom={zoom}")
+                # logger.info(f"Updated index {index} with alpha={alpha}, beta={beta}, zoom={zoom}")
                 # Emit signal untuk memperbarui UI
                 self.update_alpha_beta_signal.emit(alpha, beta, zoom, rotation_angle)
                 # Reload views_config dari file agar nilai terbaru terpakai
@@ -329,10 +331,10 @@ class VirtualCameraWorker(QThread):
                 self.generate_specific_map(index)
 
             else:
-                print(f"Error: Index {index} out of range.")
+                logger.error(f"Error: Index {index} out of range.")
 
         except json.JSONDecodeError:
-            print("Error: File cache/views_config.json tidak valid.")
+            logger.error("Error: File cache/views_config.json tidak valid.")
 
     def update_json_and_generate_map_pano(self, index, alpha_max, alpha, beta, top, btm, right, left):
         """Update JSON data untuk index tertentu lalu regenerasi maps."""
@@ -340,7 +342,7 @@ class VirtualCameraWorker(QThread):
 
         # Cek apakah file cache ada
         if not os.path.exists(cache_file):
-            print("Error: File cache/views_config.json tidak ditemukan.")
+            logger.error("Error: File cache/views_config.json tidak ditemukan.")
             return
 
         try:
@@ -364,7 +366,7 @@ class VirtualCameraWorker(QThread):
                 with open(cache_file, "w") as file:
                     json.dump(config_data, file, indent=4)
 
-                # print(f"Updated index {index} with alpha={alpha}, beta={beta}, zoom={zoom}")
+                # logger.info(f"Updated index {index} with alpha={alpha}, beta={beta}, zoom={zoom}")
                 # Emit signal untuk memperbarui UI
                 self.update_pano_value_signal.emit(alpha_max, alpha, beta, top, btm, right, left)
                 # Reload views_config dari file agar nilai terbaru terpakai
@@ -373,10 +375,10 @@ class VirtualCameraWorker(QThread):
                 self.generate_specific_map(0)
 
             else:
-                print(f"Error: Index {index} out of range.")
+                logger.error(f"Error: Index {index} out of range.")
 
         except json.JSONDecodeError:
-            print("Error: File cache/views_config.json tidak valid.")
+            logger.error("Error: File cache/views_config.json tidak valid.")
 
     def reload_views_config(self):
         """Muat ulang konfigurasi views_config dari cache/views_config.json."""
@@ -425,7 +427,7 @@ class VirtualCameraWorker(QThread):
     def generate_specific_map(self, index):
         """Generate ulang maps hanya untuk indeks tertentu."""
         if self.views_config is None or index >= len(self.views_config):
-            print(f"Error: Index {index} tidak valid atau views_config belum dimuat.")
+            logger.error(f"Error: Index {index} tidak valid atau views_config belum dimuat.")
             return
 
         view = self.views_config[index]
@@ -442,7 +444,7 @@ class VirtualCameraWorker(QThread):
             index = index - 1
             self.maps[index] = (self.map_x, self.map_y)
 
-        # print(f"Regenerated map for index {index}.")
+        # logger.info(f"Regenerated map for index {index}.")
 
     def place_with_aspect_ratio(self, source, target_width, target_height):
         """Fit an image within the target size, maintaining aspect ratio with padding."""
@@ -636,7 +638,7 @@ class VirtualCameraWorker(QThread):
         icon = cv2.imread(icon_path, cv2.IMREAD_UNCHANGED)
 
         if icon is None:
-            raise FileNotFoundError(f"Icon file not found or unsupported format: {icon_path}")
+            raise FileNotFoundError(logger.error(f"Icon file not found or unsupported format: {icon_path}"))
 
         # Resize the icon (if needed)
         resized_icon = cv2.resize(icon, (icon_width, icon_height), interpolation=cv2.INTER_AREA)
@@ -648,7 +650,7 @@ class VirtualCameraWorker(QThread):
 
         # Ensure the icon fits within the canvas bounds
         if x_start + icon_width > canvas_width or y_start + icon_height > canvas_height or x_start < 0 or y_start < 0:
-            raise ValueError("Icon position or size exceeds canvas dimensions.")
+            raise ValueError(logger.error("Icon position or size exceeds canvas dimensions."))
 
         # Add the icon to the canvas
         if resized_icon.shape[2] == 4:  # Check if the icon has an alpha channel
