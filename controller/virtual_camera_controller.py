@@ -719,6 +719,23 @@ class VirtualCameraWorker(QThread):
 
         return pixmap
 
+    def create_pixmap_from_current_frame(self):
+        if self.current_frame is None:
+            print("No frame to save")
+            return
+
+            # Convert OpenCV image (BGR) to QImage (RGB)
+        frame = self.current_frame
+        height, width, channel = frame.shape
+        bytes_per_line = 3 * width
+        # Convert BGR to RGB
+        rgb_frame = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+
+        qimage = QImage(rgb_frame.data, width, height, bytes_per_line, QImage.Format_RGB888)
+        pixmap = QPixmap.fromImage(qimage)
+
+        return pixmap
+
     def process_frame(self, frame):
         if self.view_mode is not None:
             if self.view_mode == "global_mode":

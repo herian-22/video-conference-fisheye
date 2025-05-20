@@ -707,7 +707,10 @@ class Ui_MainWindow2(QMainWindow):
             filename = "anypoint_view_" + str(index_view)
         # Get the current pixmap (image) from video_label
         view_mode = self.worker.view_mode
-        if view_mode == "discussion_mode":
+        if view_mode is None:
+            pixmap = self.worker.create_pixmap_from_current_frame()
+            filename = "Original_Fisheye_"
+        elif view_mode == "discussion_mode":
             view = self.worker.views_config[index_view]
             pixmap = self.worker.create_pixmap_from_map(view)
         elif view_mode == "presentation_mode":
