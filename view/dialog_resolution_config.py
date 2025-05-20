@@ -1,10 +1,13 @@
+from PySide6.QtGui import QCloseEvent
 from PySide6.QtWidgets import (QDialog, QVBoxLayout, QLabel,
                                QRadioButton, QButtonGroup,
                                QDialogButtonBox, QHBoxLayout, QPushButton, QSizePolicy)
 from PySide6.QtCore import Qt
 from models.resolution_model import ResolutionModel
 import logging
+
 logger = logging.getLogger(__name__)
+
 
 class ResolutionConfigDialog(QDialog):
     def __init__(self, parent=None, worker=None):
@@ -71,6 +74,7 @@ class ResolutionConfigDialog(QDialog):
         layout.addLayout(button_box_layout)  # Add the button box layout to the main layout
 
         self.setLayout(layout)
+
     def load_cached_resolution(self):
         """Load resolution from cache and select the corresponding radio button."""
 
@@ -105,3 +109,9 @@ class ResolutionConfigDialog(QDialog):
                 return width, height
 
         return None
+
+    def closeEvent(self, event: QCloseEvent):
+        """Handle event ketika dialog ditutup dengan tombol close window."""
+        # Panggil reject() agar dialog berakhir dengan status ditolak (cancel)
+        self.reject()
+        event.accept()

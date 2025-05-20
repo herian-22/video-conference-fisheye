@@ -385,5 +385,7 @@ class DialogTransformation(QDialog):
         self.label_frame.set_points(self.temp_points)
 
     def closeEvent(self, event: QCloseEvent):
-        logger.info("Dialog ditutup, proses closing...")
+        """Handle event ketika dialog ditutup dengan tombol close window."""
+        # Panggil reject() agar dialog berakhir dengan status ditolak (cancel)
+        self.reject()
         event.accept()

@@ -892,9 +892,6 @@ class Ui_MainWindow2(QMainWindow):
         self.toggle_buttons_placement(placement_camera)
 
     def toggle_buttons_placement(self, selected):
-        # Remove the previous connection to avoid multiple signals being connected
-        self.camera_orientation_button.clicked.disconnect()
-
         # Update the button text and connect to the appropriate handler
         if selected == "UP":
             self.camera_orientation_button.setText("Flip Camera Downside")
@@ -969,6 +966,7 @@ class Ui_MainWindow2(QMainWindow):
         if hasattr(self, 'worker') and self.worker.isRunning():
             self.worker.stop()
             self.worker.wait()  # Ensure the thread is fully stopped before proceeding
+            self.video_label.setPixmap(get_icon("moil").pixmap(200, 200))
         dialog = MediaSourceDialog(self.controller, self)
         if dialog.exec():  # If dialog is accepted
             # values = dialog.get_values()

@@ -162,5 +162,5 @@ cython_debug/
 
 # Ignore specific files
 # models/camera_parameters.json
-models/token_params.txt
+models/util/token_params.txt
 cache/

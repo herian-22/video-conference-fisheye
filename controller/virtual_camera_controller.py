@@ -27,8 +27,8 @@ class VirtualCameraWorker(QThread):
     update_pano_value_signal = Signal(float, float, float, float, float, float, float)
     update_alpha_beta_signal = Signal(float, float, float, float) # Sinyal untuk memperbarui nilai alpha dan beta di UI
 
-    # moildev = Moildev.Moildev("models/camera_parameters.json", "twarm_usb210_c")
-    moildev = Moildev.Moildev("models/camera_parameters.json", "syue_7730v1_7")
+    # moildev = Moildev.Moildev("models/util/camera_parameters.json", "twarm_usb210_c")
+    moildev = Moildev.Moildev("models/util/camera_parameters.json", "syue_7730v1_7")
 
     def __init__(self, device, view, parent=None):
         super().__init__(parent)
@@ -165,8 +165,6 @@ class VirtualCameraWorker(QThread):
 
     def stop(self):
         self.running = False
-        if self.capture:
-            self.capture.release()
         self.quit()
         self.wait()
 
@@ -384,7 +382,7 @@ class VirtualCameraWorker(QThread):
         """Muat ulang konfigurasi views_config dari cache/views_config.json."""
         # Path file
         cache_path = "cache/views_config.json"
-        model_path = "models/views_config.json"
+        model_path = "models/util/views_config.json"
 
         # Cek apakah file di cache ada
         if os.path.exists(cache_path):
