@@ -851,8 +851,7 @@ class VirtualCameraWorker(QThread):
 
                     # Resize panorama to fit 25% of canvas height
                     panorama_height = int(self.canvas_height * ratio_panorama_height)
-                    self.place_view_on_canvas(canvas, remapped_view, 0, 0, self.canvas_width, panorama_height, None,
-                                              custom_y_offset)
+                    self.place_view_on_canvas(canvas, remapped_view, 0, 0, self.canvas_width, panorama_height)
                     # Anypoint views at bottom
                     if len(anypoint_maps) > 0:
                         remapped_views = self.anypoint_process_show(anypoint_maps, frame)
