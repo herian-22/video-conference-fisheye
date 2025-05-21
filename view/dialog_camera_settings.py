@@ -588,7 +588,10 @@ class CameraSettingsForm(QDialog):
                 pass
 
         # Terima event close agar dialog benar-benar tertutup
+        self.reject()
         event.accept()
+
+
 
 class ClickableLabel(QLabel):
     clicked = Signal(int, int)  # Signal untuk mengirim koordinat (x, y)

@@ -2,7 +2,7 @@ import os
 from PySide6.QtWidgets import (
     QDialog, QVBoxLayout, QLabel, QPushButton, QHBoxLayout, QGridLayout, QComboBox
 )
-from PySide6.QtGui import QFont
+from PySide6.QtGui import QFont, QCloseEvent
 from PySide6.QtCore import Qt, QSize
 from config import get_icon
 import logging
@@ -129,3 +129,9 @@ class MediaSourceDialog(QDialog):
     def get_selected_values(self):
         """Mengambil nilai perangkat yang dipilih."""
         return {"device_index": self.selected_device_index}
+
+    def closeEvent(self, event: QCloseEvent):
+        """Handle event ketika dialog ditutup dengan tombol close window."""
+        # Panggil reject() agar dialog berakhir dengan status ditolak (cancel)
+        self.reject()
+        event.accept()

@@ -5,8 +5,9 @@ import cv2
 from PySide6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QLabel,
                                QDoubleSpinBox, QSpinBox, QPushButton, QWidget, QGridLayout, QGroupBox)
 from PySide6.QtCore import Qt, QCoreApplication
-from PySide6.QtGui import QFont, QPixmap, QImage, QGuiApplication
+from PySide6.QtGui import QFont, QPixmap, QImage, QGuiApplication, QCloseEvent
 import logging
+
 logger = logging.getLogger(__name__)
 
 
@@ -21,7 +22,7 @@ class PanoramaConfiguration(QDialog):
         self.worker.maps_panorama.connect(self.update_maps_panorama)
         self.worker.frame_original.connect(self.update_frame_panorama)
         self.worker.update_alpha_beta_signal.connect(self.update_pano_input_fields_from_controller)
-        
+
         # Main layout
         main_layout = QVBoxLayout(self)
         main_layout.setContentsMargins(20, 15, 20, 20)  # Add margins around the main layout
@@ -56,7 +57,6 @@ class PanoramaConfiguration(QDialog):
         alpha_max_layout = QHBoxLayout()
         alpha_max_layout.setSpacing(20)
         alpha_max_layout.setContentsMargins(20, 10, 20, 10)  # Increased margins
-
 
         alpha_max_layout.addWidget(QLabel("Alpha Max:"))
         self.alphamax_spin = QDoubleSpinBox()
@@ -118,26 +118,26 @@ class PanoramaConfiguration(QDialog):
         # Add the group box to the main layout
         main_layout.addWidget(config_groupbox)
         main_layout.addStretch()  # Push everything up
-        
+
         # Button layout
         button_layout = QHBoxLayout()
         button_layout.setSpacing(15)  # Space between buttons
         button_layout.addStretch()
-        
+
         # OK button
         self.ok_button = QPushButton("OK")
         self.ok_button.setFixedWidth(100)
         self.ok_button.clicked.connect(self.accept)
         button_layout.addWidget(self.ok_button)
-        
+
         # Cancel button
         self.cancel_button = QPushButton("Cancel")
         self.cancel_button.setFixedWidth(100)
         self.cancel_button.clicked.connect(self.reject)
         button_layout.addWidget(self.cancel_button)
-        
+
         main_layout.addLayout(button_layout)
-        
+
         self.setStyleSheet("""
             QSpinBox, QDoubleSpinBox {
                 background-color: white;
@@ -221,7 +221,7 @@ class PanoramaConfiguration(QDialog):
         # Memanggil fungsi untuk memperbarui JSON dan generate map
         self.worker.update_json_and_generate_map_pano(0, alpha_max, alpha, beta, top, btm, right, left)
         self.load_initial_values()
-            
+
     def update_maps_panorama(self, maps_data):
         """Menyimpan data mapping (map_x, map_y) dari worker ke dalam self.maps secara real-time."""
         self.maps = maps_data  # Simpan nilai terbaru dari worker
@@ -244,26 +244,8 @@ class PanoramaConfiguration(QDialog):
         # Dapatkan ukuran asli frame hasil transformasi
         original_height, original_width = processed_frame.shape[:2]
 
-        # Ambil nilai crop dari spin boxes (as percentages)
-        crop_top_percent = self.crop_top_spin.value() / 100.0
-        crop_btm_percent = self.crop_btm_spin.value() / 100.0
-        crop_left_percent = self.crop_left_spin.value() / 100.0
-        crop_right_percent = self.crop_right_spin.value() / 100.0
-
-        # Hitung jumlah pixel untuk crop berdasarkan persentase
-        crop_top = int(original_height * crop_top_percent)
-        crop_btm = int(original_height * crop_btm_percent)
-        crop_left = int(original_width * crop_left_percent)
-        crop_right = int(original_width * crop_right_percent)
-
-        # Terapkan cropping ke frame
-        cropped_frame = processed_frame[crop_top:original_height - crop_btm, crop_left:original_width - crop_right]
-
-        # Dapatkan ukuran asli frame yang sudah dicrop
-        cropped_height, cropped_width = cropped_frame.shape[:2]
-
         # Hitung rasio aspek asli dari frame video
-        aspect_ratio = cropped_width / cropped_height
+        aspect_ratio = original_width / original_height
         target_width, target_height = 1280, 480
         target_aspect_ratio = target_width / target_height
 
@@ -277,7 +259,7 @@ class PanoramaConfiguration(QDialog):
             new_width = int(target_height * aspect_ratio)
 
         # Resize frame agar sesuai dengan ukuran maksimal 1280x480
-        resized_frame = cv2.resize(cropped_frame, (new_width, new_height), interpolation=cv2.INTER_LINEAR)
+        resized_frame = cv2.resize(processed_frame, (new_width, new_height), interpolation=cv2.INTER_LINEAR)
 
         # Konversi frame yang sudah di-resize ke format QImage (RGB)
         rgb_frame = cv2.cvtColor(resized_frame, cv2.COLOR_BGR2RGB)
@@ -314,3 +296,9 @@ class PanoramaConfiguration(QDialog):
         self.crop_btm_spin.setValue(btm)
         self.crop_right_spin.setValue(right)
         self.crop_left_spin.setValue(left)
+
+    def closeEvent(self, event: QCloseEvent):
+        """Handle event ketika dialog ditutup dengan tombol close window."""
+        # Panggil reject() agar dialog berakhir dengan status ditolak (cancel)
+        self.reject()
+        event.accept()

@@ -8,11 +8,11 @@ logger = logging.getLogger(__name__)
 class CacheModel:
 
     def load_views_config(self):
-        """Muat ulang konfigurasi views_config dari cache/views_config.json atau models/views_config.json jika cache tidak ditemukan."""
+        """Muat ulang konfigurasi views_config dari cache/views_config.json atau models/util/views_config.json jika cache tidak ditemukan."""
 
         # Path file untuk cache dan model
         cache_path = "cache/views_config.json"
-        model_path = "models/views_config.json"
+        model_path = "models/util/views_config.json"
 
         # Jika file cache tidak ditemukan, salin dari model
         if not os.path.exists(cache_path):
