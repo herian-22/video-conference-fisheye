@@ -244,26 +244,8 @@ class PanoramaConfiguration(QDialog):
         # Dapatkan ukuran asli frame hasil transformasi
         original_height, original_width = processed_frame.shape[:2]
 
-        # Ambil nilai crop dari spin boxes (as percentages)
-        crop_top_percent = self.crop_top_spin.value() / 100.0
-        crop_btm_percent = self.crop_btm_spin.value() / 100.0
-        crop_left_percent = self.crop_left_spin.value() / 100.0
-        crop_right_percent = self.crop_right_spin.value() / 100.0
-
-        # Hitung jumlah pixel untuk crop berdasarkan persentase
-        crop_top = int(original_height * crop_top_percent)
-        crop_btm = int(original_height * crop_btm_percent)
-        crop_left = int(original_width * crop_left_percent)
-        crop_right = int(original_width * crop_right_percent)
-
-        # Terapkan cropping ke frame
-        cropped_frame = processed_frame[crop_top:original_height - crop_btm, crop_left:original_width - crop_right]
-
-        # Dapatkan ukuran asli frame yang sudah dicrop
-        cropped_height, cropped_width = cropped_frame.shape[:2]
-
         # Hitung rasio aspek asli dari frame video
-        aspect_ratio = cropped_width / cropped_height
+        aspect_ratio = original_width / original_height
         target_width, target_height = 1280, 480
         target_aspect_ratio = target_width / target_height
 
@@ -277,7 +259,7 @@ class PanoramaConfiguration(QDialog):
             new_width = int(target_height * aspect_ratio)
 
         # Resize frame agar sesuai dengan ukuran maksimal 1280x480
-        resized_frame = cv2.resize(cropped_frame, (new_width, new_height), interpolation=cv2.INTER_LINEAR)
+        resized_frame = cv2.resize(processed_frame, (new_width, new_height), interpolation=cv2.INTER_LINEAR)
 
         # Konversi frame yang sudah di-resize ke format QImage (RGB)
         rgb_frame = cv2.cvtColor(resized_frame, cv2.COLOR_BGR2RGB)
