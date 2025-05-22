@@ -10,6 +10,8 @@ from PySide6.QtWidgets import (
     QRadioButton, QCheckBox, QComboBox, QScrollArea, QSizePolicy, QMenu, QFileDialog, QSlider
 )
 from PySide6.QtCore import Qt, QMetaObject, QSize, QTimer
+from fontTools.varLib.errors import NotANone
+
 from config import get_icon
 from view.InteractiveVideoLabel import InteractiveVideoLabel
 from view.dialog_media import MediaSourceDialog
@@ -654,8 +656,11 @@ class Ui_MainWindow2(QMainWindow):
         save_action = context_menu.addAction("Save Image As")
         save_action.triggered.connect(lambda checked=False, idx=index_view: self.save_video_image_as(idx))
 
+        if view_mode is not None:  # Memastikan view_mode tidak None
+            open_view_action = context_menu.addAction("Configuration View")
+            open_view_action.triggered.connect(lambda checked=False, idx=index_view: self.show_camera_setting_action(idx))
+
         if index_view >= 0:
-            # Tambah action Dialog Transformation
             transform_action = context_menu.addAction("Dialog Transformation")
             transform_action.triggered.connect(lambda checked=False, idx=index_view: self.show_transformation_dialog(idx))
 
@@ -670,6 +675,17 @@ class Ui_MainWindow2(QMainWindow):
 
         # Show the context menu
         context_menu.exec_(self.video_label.mapToGlobal(pos))
+
+    def show_camera_setting_action(self, index):
+        if index < 0:
+            dialog = PanoramaConfiguration(self, self.worker)
+        else:
+            dialog = CameraSettingsForm(self, index + 1, self.worker)
+
+        if dialog.exec():
+            logger.info("Dialog ditutup dengan OK.")
+        else:
+            logger.info("Dialog dibatalkan.")
 
     def delete_cache_when_reset(self, index):
         """Delete the selected_point_transformation and save it to the cache file."""
