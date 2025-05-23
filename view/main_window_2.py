@@ -965,8 +965,12 @@ class Ui_MainWindow2(QMainWindow):
         # Stop the worker thread if it is running
         if hasattr(self, 'worker') and self.worker.isRunning():
             self.worker.stop()
-            self.worker.wait()  # Ensure the thread is fully stopped before proceeding
-            self.video_label.setPixmap(get_icon("moil").pixmap(200, 200))
+            print("emit moil show add device")
+            pixmap = get_icon("moil").pixmap(self.video_label.width(), self.video_label.height())
+            if pixmap.isNull():
+                print("Failed to load icon pixmap")
+            else:
+                self.video_label.setPixmap(pixmap)
         dialog = MediaSourceDialog(self.controller, self)
         if dialog.exec():  # If dialog is accepted
             # values = dialog.get_values()
@@ -1000,10 +1004,12 @@ class Ui_MainWindow2(QMainWindow):
 
     def update_video_label(self, pixmap):
         """Update the QLabel with the processed frame."""
+        print("update_video_label")
         self.video_label.setPixmap(pixmap)
 
     def handle_error(self, error_message):
         """Handle errors emitted from the worker."""
+        self.hide_show_qslider(None)
         logger.error(f"Error: {error_message}")
 
     def closeEvent(self, event):

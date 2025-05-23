@@ -9,12 +9,12 @@ ICONS = {
     "open": os.path.join(ICON_DIR, "plus.svg"),
     "camera": os.path.join(ICON_DIR, "camera.png"),
     "settings": os.path.join(ICON_DIR, "settings.png"),
-    "moil" : os.path.join(ICON_DIR,"moil.svg"),
-    "panorama" : os.path.join(ICON_DIR,"panorama.svg"),
-    "resolution" : os.path.join(ICON_DIR,"resolution.svg"),
-    "fisheyecam" : os.path.join(ICON_DIR,"fisheyecam.svg"),
-    "identify" : os.path.join(ICON_DIR,"identify.svg"),
-    
+    "moil": os.path.join(ICON_DIR, "moil.svg"),
+    "panorama": os.path.join(ICON_DIR, "panorama.svg"),
+    "resolution": os.path.join(ICON_DIR, "resolution.svg"),
+    "fisheyecam": os.path.join(ICON_DIR, "fisheyecam.svg"),
+    "identify": os.path.join(ICON_DIR, "identify.svg"),
+
     # bottom bar icon
     "discussion1": os.path.join(ICON_DIR, "discussion1.svg"),
     "discussion2": os.path.join(ICON_DIR, "discussion2.svg"),
@@ -24,34 +24,38 @@ ICONS = {
     "visible": os.path.join(ICON_DIR, "visible.svg"),
     "invisible": os.path.join(ICON_DIR, "invisible.svg"),
     "original": os.path.join(ICON_DIR, "original.svg"),
-    "start" : os.path.join(ICON_DIR, "play.svg"),
-    "stop" : os.path.join(ICON_DIR, "pause.svg"),
-    "refresh" : os.path.join(ICON_DIR, "refresh.svg"),
-    "configuration" : os.path.join(ICON_DIR, "configuration.svg"),
+    "start": os.path.join(ICON_DIR, "play.svg"),
+    "stop": os.path.join(ICON_DIR, "pause.svg"),
+    "refresh": os.path.join(ICON_DIR, "refresh.svg"),
+    "configuration": os.path.join(ICON_DIR, "configuration.svg"),
 
     # navigation icon
-    "up" : os.path.join(ICON_DIR, "arrow_up.svg"),
-    "down" : os.path.join(ICON_DIR, "arrow_down.svg"),
-    "right" : os.path.join(ICON_DIR, "arrow_right.svg"),
-    "left" : os.path.join(ICON_DIR, "arrow_left.svg"),
-    "center" : os.path.join(ICON_DIR, "center.svg"),
+    "up": os.path.join(ICON_DIR, "arrow_up.svg"),
+    "down": os.path.join(ICON_DIR, "arrow_down.svg"),
+    "right": os.path.join(ICON_DIR, "arrow_right.svg"),
+    "left": os.path.join(ICON_DIR, "arrow_left.svg"),
+    "center": os.path.join(ICON_DIR, "center.svg"),
 
     # dark icon
-    "up_dark" : os.path.join(ICON_DIR, "arrow_drop_up.svg"),
-    "down_dark" : os.path.join(ICON_DIR, "arrow_drop_down.svg"),
-    "right_dark" : os.path.join(ICON_DIR, "arrow_right_dark.svg"),
-    "left_dark" : os.path.join(ICON_DIR, "arrow_left_dark.svg"),
-    "configuration_dark" : os.path.join(ICON_DIR, "configuration_dark.svg"),
+    "up_dark": os.path.join(ICON_DIR, "arrow_drop_up.svg"),
+    "down_dark": os.path.join(ICON_DIR, "arrow_drop_down.svg"),
+    "right_dark": os.path.join(ICON_DIR, "arrow_right_dark.svg"),
+    "left_dark": os.path.join(ICON_DIR, "arrow_left_dark.svg"),
+    "configuration_dark": os.path.join(ICON_DIR, "configuration_dark.svg"),
 }
 
-def get_icon(name):
+
+def get_icon(name, select="icon"):
     """
     Returns a QIcon based on the requested icon name.
     If the name is not found, returns an empty QIcon.
     """
     path = ICONS.get(name)
     if path and os.path.exists(path):
-        return QIcon(path)
+        if select == "icon":
+            return QIcon(path)
+        else:
+            return path
     else:
         print(f"Warning: Icon '{name}' not found at path '{path}'")
         return QIcon()  # Return empty QIcon if not found

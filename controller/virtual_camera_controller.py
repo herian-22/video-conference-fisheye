@@ -8,6 +8,7 @@ import pyvirtualcam
 from PySide6.QtGui import QPixmap, QImage
 from pyvirtualcam import PixelFormat
 
+from config import get_icon
 from models.FaceTrackerDataProcessor import FaceTrackerDataProcessor
 from models.util.moildev import Moildev
 from models.resolution_model import ResolutionModel
@@ -161,13 +162,22 @@ class VirtualCameraWorker(QThread):
                     # frame_processing_time = time.time() - frame_start_time
                     # print(f"Frame Processing Time: {frame_processing_time:.3f} seconds")
 
+                # end of worker
+                self.emit_moil_icon()
         except Exception as e:
             self.error_signal.emit(str(e))
+            self.emit_moil_icon()
 
     def stop(self):
         self.running = False
         self.quit()
         self.wait()
+        self.error_signal.emit("Stop Worker Virtual")
+        self.emit_moil_icon()
+
+    def emit_moil_icon(self):
+        pixmap = get_icon("moil").pixmap(200, 200)
+        self.frame_processed.emit(pixmap)
 
     def change_value_slider_vertical(self, value):
         value = value / 100.0
