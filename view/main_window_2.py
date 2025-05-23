@@ -544,8 +544,7 @@ class Ui_MainWindow2(QMainWindow):
 
         # Bottom bar buttons
         buttons = [
-            ("open", "", self.show_add_device_dialog),
-            ("start", "", None),
+            ("start", "START CAMERA", self.start_stop_button_camera),
             ("original", "ORIGINAL MODE", lambda: self.set_view_mode(None)),
             ("discussion2", "DISCUSSION MODE", lambda: self.set_view_mode("discussion_mode")),
             ("global", "GLOBAL MODE", lambda: self.set_view_mode("global_mode")),
@@ -563,6 +562,8 @@ class Ui_MainWindow2(QMainWindow):
             if callback:
                 btn.clicked.connect(callback)
             bottom_bar_layout.addWidget(btn)
+            attr_name = "btn_" + text.lower().replace(" ", "_")
+            setattr(self, attr_name, btn)
 
         # Panorama visibility toggle
         self.remove_panorama_button = QPushButton("Show Panorama")
@@ -961,16 +962,20 @@ class Ui_MainWindow2(QMainWindow):
         else:
             self.device_list_pages.show()
 
+    def start_stop_button_camera(self):
+        current_text = self.btn_start_camera.text()
+        if current_text == " START CAMERA":
+            self.show_add_device_dialog()
+        else:
+            if hasattr(self, 'worker') and self.worker.isRunning():
+                self.worker.stop()
+                self.btn_start_camera.setText(" START CAMERA")
+                self.btn_start_camera.setStyleSheet(
+                    "background-color: #00BFA5; color: white; font-size: 12px; padding: 10px; border-radius: 10px;"
+                )
+                self.btn_start_camera.setIcon(get_icon('start'))
+
     def show_add_device_dialog(self):
-        # Stop the worker thread if it is running
-        if hasattr(self, 'worker') and self.worker.isRunning():
-            self.worker.stop()
-            print("emit moil show add device")
-            pixmap = get_icon("moil").pixmap(self.video_label.width(), self.video_label.height())
-            if pixmap.isNull():
-                print("Failed to load icon pixmap")
-            else:
-                self.video_label.setPixmap(pixmap)
         dialog = MediaSourceDialog(self.controller, self)
         if dialog.exec():  # If dialog is accepted
             # values = dialog.get_values()
@@ -983,6 +988,11 @@ class Ui_MainWindow2(QMainWindow):
             device = selected_values["device_index"]
             try:
                 self.start_virtual_camera(device)
+                self.btn_start_camera.setText("STOP CAMERA")
+                self.btn_start_camera.setStyleSheet(
+                    "background-color: red; color: white; font-size: 12px; padding: 10px; border-radius: 10px;"
+                )
+                self.btn_start_camera.setIcon(get_icon('stop'))
             except Exception as e:
                 self.cache_model.delete_cache()
                 logger.error(f"Error starting virtual camera: {e}")
@@ -1004,12 +1014,16 @@ class Ui_MainWindow2(QMainWindow):
 
     def update_video_label(self, pixmap):
         """Update the QLabel with the processed frame."""
-        print("update_video_label")
         self.video_label.setPixmap(pixmap)
 
     def handle_error(self, error_message):
         """Handle errors emitted from the worker."""
         self.hide_show_qslider(None)
+        self.btn_start_camera.setText(" START CAMERA")
+        self.btn_start_camera.setStyleSheet(
+            "background-color: #00BFA5; color: white; font-size: 12px; padding: 10px; border-radius: 10px;"
+        )
+        self.btn_start_camera.setIcon(get_icon('start'))
         logger.error(f"Error: {error_message}")
 
     def closeEvent(self, event):
