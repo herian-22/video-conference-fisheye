@@ -737,6 +737,19 @@ class VirtualCameraWorker(QThread):
         index = row * info["cols"] + col
         return index
 
+    def get_view_by_point_patrol_mode(self, pos_x, pos_y):
+
+        ratio_anypoint_width = round(self.slider_horizontal, 2)
+        ratio_panorama_width = 1 - ratio_anypoint_width
+
+        target_width = int(self.canvas_width * ratio_anypoint_width)
+        display_width = int(self.canvas_width * ratio_panorama_width)
+
+        if 0 <= pos_x < target_width and 0 <= pos_y < self.canvas_height:
+            return 0
+        else:
+            return -1
+
     def create_pixmap_from_map(self, view):
         # Dapatkan map_x dan map_y
         map_x, map_y = view["method"](*view["args"])  # map_x, map_y biasanya numpy arrays

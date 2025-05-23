@@ -647,6 +647,9 @@ class Ui_MainWindow2(QMainWindow):
 
         elif view_mode == "presentation_mode":
             index_view = self.worker.default_view_presentation
+        elif view_mode == "patrol_mode":
+            index_view = self.worker.get_view_by_point_patrol_mode(x, y)
+            print(index_view)
         else:
             index_view = -1
         # Create context menu
