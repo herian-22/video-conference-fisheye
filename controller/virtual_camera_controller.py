@@ -7,7 +7,7 @@ import cv2
 import pyvirtualcam
 from PySide6.QtGui import QPixmap, QImage
 from pyvirtualcam import PixelFormat
-
+from models.cache_model import get_cache_dir
 from config import get_icon, resource_path
 from models.FaceTrackerDataProcessor import FaceTrackerDataProcessor
 from models.util.moildev import Moildev
@@ -30,7 +30,7 @@ class VirtualCameraWorker(QThread):
     update_alpha_beta_signal = Signal(float, float, float, float)  # Sinyal untuk memperbarui nilai alpha dan beta di UI
 
     # moildev = Moildev.Moildev("models/util/camera_parameters.json", "twarm_usb210_c")
-    moildev = Moildev.Moildev((resource_path('models/util/camera_parameters.json')), "syue_7730v1_1")
+    moildev = Moildev.Moildev((resource_path('models/util/camera_parameters.json')), "syue_7730v1_7")
 
     def __init__(self, device, view, parent=None):
         super().__init__(parent)
@@ -86,7 +86,7 @@ class VirtualCameraWorker(QThread):
         self.slider_vertical = 0.65
         self.slider_horizontal = 0.25
         self.default_view_presentation = 0
-        self.choose_path_frame = "image"
+        self.choose_path_frame = "camera"
 
     def run(self):
         try:
@@ -195,7 +195,7 @@ class VirtualCameraWorker(QThread):
             self.face_tracker.stop_processing()
 
     def switch_status_placement_camera(self, status):
-        cache_path = resource_path('cache/views_config.json')
+        cache_path = os.path.join(get_cache_dir(), "cache/views_config.json")
 
         # Baca file JSON
         try:
@@ -330,7 +330,7 @@ class VirtualCameraWorker(QThread):
 
     def update_json_and_generate_map(self, index, alpha, beta, zoom, rotation_angle=0):
         """Update JSON data untuk index tertentu lalu regenerasi maps."""
-        cache_file = resource_path('cache/views_config.json')
+        cache_file = os.path.join(get_cache_dir(), "cache/views_config.json")
 
         # Cek apakah file cache ada
         if not os.path.exists(cache_file):
@@ -369,7 +369,7 @@ class VirtualCameraWorker(QThread):
 
     def update_json_and_generate_map_pano(self, index, alpha_max, alpha, beta, top, btm, right, left):
         """Update JSON data untuk index tertentu lalu regenerasi maps."""
-        cache_file = resource_path('cache/views_config.json')
+        cache_file = os.path.join(get_cache_dir(), "cache/views_config.json")
 
         # Cek apakah file cache ada
         if not os.path.exists(cache_file):
@@ -414,7 +414,7 @@ class VirtualCameraWorker(QThread):
     def reload_views_config(self):
         """Muat ulang konfigurasi views_config dari cache/views_config.json."""
         # Path file
-        cache_path = resource_path('cache/views_config.json')
+        cache_path = os.path.join(get_cache_dir(), "cache/views_config.json")
         model_path = resource_path('models/util/views_config.json')
 
         # Cek apakah file di cache ada
