@@ -1,10 +1,12 @@
 import json
 import logging
+from models.cache_model import get_cache_dir
+import os
 logger = logging.getLogger(__name__)
 
 
 class ResolutionModel:
-    def __init__(self, cache_path="cache/views_config.json"):
+    def __init__(self, cache_path=os.path.join(get_cache_dir(), "cache/views_config.json")):
         self.cache_path = cache_path
         self.height = None
         self.width = None

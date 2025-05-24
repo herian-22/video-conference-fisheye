@@ -3,6 +3,7 @@ from PySide6.QtCore import QThread, Signal
 import cv2
 from ultralytics import YOLO
 import logging
+from config import resource_path
 logger = logging.getLogger(__name__)
 
 
@@ -17,7 +18,7 @@ class FaceTrackerDataProcessor(QThread):
         self.limit = None
         self.frame = None
         self.running = False  # Initially, set the thread to not running
-        self.model = YOLO("models/util/yolo-custom.pt")
+        self.model = YOLO(resource_path('models/util/yolo-custom.pt'))
         self.worker = worker  # Store the worker (VirtualCameraWorker) instance
 
     def receive_frame_from_virtualcam(self, value):

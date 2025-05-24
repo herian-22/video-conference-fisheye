@@ -1,6 +1,7 @@
 import json
 from datetime import datetime
-
+from models.cache_model import get_cache_dir
+import os
 import cv2
 import numpy as np
 from PySide6.QtGui import QImage, QPixmap
@@ -260,7 +261,7 @@ class DeviceListWidget(QWidget):
 
     def update_json_order(self, old_index, new_index):
         """Perbarui urutan dalam JSON setelah drop."""
-        json_file = "cache/views_config.json"
+        json_file = os.path.join(get_cache_dir(), "cache/views_config.json")
 
         try:
             # Load JSON dari file
@@ -692,7 +693,7 @@ class Ui_MainWindow2(QMainWindow):
 
     def delete_cache_when_reset(self, index):
         """Delete the selected_point_transformation and save it to the cache file."""
-        cache_path = "cache/views_config.json"
+        cache_path = os.path.join(get_cache_dir(), "cache/views_config.json")
         # Read the existing data from the cache
         try:
             with open(cache_path, 'r') as file:
@@ -889,7 +890,7 @@ class Ui_MainWindow2(QMainWindow):
             self.worker.change_identify_show(True)
 
     def default_toggle_buttons_placement(self):
-        cache_path = "cache/views_config.json"
+        cache_path = os.path.join(get_cache_dir(), "cache/views_config.json")
         # Baca file JSON
         try:
             with open(cache_path, "r") as file:

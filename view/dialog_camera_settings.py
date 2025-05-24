@@ -1,7 +1,7 @@
 import json
 import os
 from datetime import datetime
-
+from models.cache_model import get_cache_dir
 import cv2
 from PySide6.QtWidgets import (
     QVBoxLayout, QHBoxLayout, QDoubleSpinBox, QPushButton, QGridLayout, QSpacerItem, QSizePolicy, QDialog, QMenu, QFileDialog
@@ -331,7 +331,7 @@ class CameraSettingsForm(QDialog):
 
     def load_initial_values(self):
         """Memuat nilai alpha dan beta dari JSON dan mengatur input field"""
-        cache_file = "cache/views_config.json"
+        cache_file = os.path.join(get_cache_dir(), "cache/views_config.json")
 
         # Cek apakah file cache ada
         if not os.path.exists(cache_file):

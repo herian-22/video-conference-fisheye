@@ -1,6 +1,6 @@
 import json
 import os
-
+from models.cache_model import get_cache_dir
 import cv2
 import numpy as np
 from PySide6.QtGui import QImage, QPixmap, QMouseEvent, QPainter, QPen, QCloseEvent
@@ -204,7 +204,7 @@ class DialogTransformation(QDialog):
         if self.worker:
             self.worker.maps_anypoint.connect(self.update_maps_anypoint)
             self.worker.frame_original.connect(self.update_frame)
-        self.cache_path = "cache/views_config.json"
+        self.cache_path = os.path.join(get_cache_dir(), "cache/views_config.json")
 
     def update_maps_anypoint(self, maps_data):
         self.maps = maps_data

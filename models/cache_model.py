@@ -1,9 +1,25 @@
 import json
+import sys
 import os
 import shutil
 import logging
+from config import resource_path
 logger = logging.getLogger(__name__)
 
+
+def get_cache_dir():
+    """Dapatkan folder cache writable di user directory."""
+    if sys.platform == "win32":
+        base = os.getenv('LOCALAPPDATA') or os.path.expanduser("~\\AppData\\Local")
+    elif sys.platform == "win64":
+        base = os.getenv('LOCALAPPDATA') or os.path.expanduser("~\\AppData\\Local")
+    elif sys.platform == "darwin":
+        base = os.path.expanduser('~/Library/Application Support')
+    else:
+        base = os.path.expanduser('~/.local/share')
+    cache_dir = os.path.join(base, "video_conferencee_cache")
+    os.makedirs(cache_dir, exist_ok=True)
+    return cache_dir
 
 class CacheModel:
 
@@ -11,8 +27,9 @@ class CacheModel:
         """Muat ulang konfigurasi views_config dari cache/views_config.json atau models/util/views_config.json jika cache tidak ditemukan."""
 
         # Path file untuk cache dan model
-        cache_path = "cache/views_config.json"
-        model_path = "models/util/views_config.json"
+        cache_dir = get_cache_dir()
+        cache_path = os.path.join(cache_dir, 'cache/views_config.json')
+        model_path = resource_path('models/util/views_config.json')
 
         # Jika file cache tidak ditemukan, salin dari model
         if not os.path.exists(cache_path):
@@ -40,7 +57,8 @@ class CacheModel:
     def delete_cache(self):
         """Menghapus cache dari cache/views_config.json jika ada."""
 
-        cache_path = "cache/views_config.json"
+        cache_dir = get_cache_dir()
+        cache_path = os.path.join(cache_dir, 'views_config.json')
 
         # Periksa jika file cache ada dan hapus
         if os.path.exists(cache_path):
