@@ -173,7 +173,7 @@ class PanoramaConfiguration(QDialog):
 
     def load_initial_values(self):
         """Memuat nilai alpha dan beta dari JSON dan mengatur input field"""
-        cache_file = os.path.join(get_cache_dir(), "views_config.json")
+        cache_file = os.path.join(get_cache_dir(), "cache/views_config.json")
 
         # Cek apakah file cache ada
         if not os.path.exists(cache_file):
@@ -185,6 +185,7 @@ class PanoramaConfiguration(QDialog):
             with open(cache_file, "r") as file:
                 config_data = json.load(file)
 
+                self.views_config = self.worker.views_config
                 # Ambil nilai alpha dan beta dari JSON
                 alpha_max = config_data["views_config"][0]["args"][0]
                 alpha = config_data["views_config"][0]["args"][1]

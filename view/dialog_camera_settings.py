@@ -330,21 +330,8 @@ class CameraSettingsForm(QDialog):
                 pixmap.save(file_path)
 
     def load_initial_values(self):
-        """Memuat nilai alpha dan beta dari JSON dan mengatur input field"""
-        cache_file = os.path.join(get_cache_dir(), "cache/views_config.json")
-
-        # Cek apakah file cache ada
-        if not os.path.exists(cache_file):
-            logger.error("Error: File cache/views_config.json tidak ditemukan.")
-            return
-
         try:
-            # Baca JSON dari file
-            # with open(cache_file, "r") as file:
-            #     config_data = json.load(file)
-
             self.views_config = self.worker.views_config
-
             if 0 <= self.index < len(self.views_config):
                 # Ambil nilai alpha dan beta dari JSON
                 alpha = self.views_config[self.index]["args"][0]
