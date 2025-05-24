@@ -1,7 +1,15 @@
 import os
+import sys
 from PySide6.QtGui import QIcon
 
-ICON_DIR = os.path.abspath("assets/icons/")
+def resource_path(relative_path):
+    try:
+        base_path = sys._MEIPASS
+    except Exception:
+        base_path = os.path.abspath(".")
+    return os.path.join(base_path, relative_path)
+
+ICON_DIR = resource_path("assets/icons")
 
 ICONS = {
     # sidebar icon
@@ -44,7 +52,6 @@ ICONS = {
     "configuration_dark": os.path.join(ICON_DIR, "configuration_dark.svg"),
 }
 
-
 def get_icon(name, select="icon"):
     """
     Returns a QIcon based on the requested icon name.
@@ -59,3 +66,11 @@ def get_icon(name, select="icon"):
     else:
         print(f"Warning: Icon '{name}' not found at path '{path}'")
         return QIcon()  # Return empty QIcon if not found
+
+def resource_path(relative_path):
+    """Get absolute path ke resource, bisa jalan di dev dan PyInstaller."""
+    try:
+        base_path = sys._MEIPASS
+    except Exception:
+        base_path = os.path.abspath(".")
+    return os.path.join(base_path, relative_path)
