@@ -202,12 +202,12 @@ class DialogTransformation(QDialog):
         self.load_initial_values()
         # Connect signals dari worker
         if self.worker:
-            self.worker.maps_anypoint.connect(self.update_maps_anypoint)
+            self.update_maps_anypoint()
             self.worker.frame_original.connect(self.update_frame)
         self.cache_path = os.path.join(get_cache_dir(), "cache/views_config.json")
 
-    def update_maps_anypoint(self, maps_data):
-        self.maps = maps_data
+    def update_maps_anypoint(self):
+        self.maps = self.worker.maps
 
     def update_frame(self, frame):
         if self.maps is None or len(self.maps) <= self.index:

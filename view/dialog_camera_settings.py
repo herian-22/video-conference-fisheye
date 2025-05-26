@@ -28,14 +28,13 @@ class CameraSettingsForm(QDialog):
         self.index = index  # Simpan index dari DeviceCard
         self.maps = None
         self.current_frame = None
-        self.worker.maps_anypoint.connect(self.update_maps_anypoint)
         self.worker.frame_original.connect(self.update_frame)
-        self.worker.frame_original.connect(self.update_frame_anypoint)
         self.worker.update_alpha_beta_signal.connect(self.update_input_fields_from_controller)
         self.is_handling_click = False
         self.moildev = VirtualCameraWorker.moildev
         self.setStyleSheet("background-color: #222831")
         self.cache_model = CacheModel()
+        self.update_maps_anypoint()
 
         # Layout utama
         main_layout = QVBoxLayout(self)
@@ -366,6 +365,7 @@ class CameraSettingsForm(QDialog):
         logger.info(f"On input change {alpha, beta, zoom, rotation_angle}")
         # Memanggil fungsi untuk memperbarui JSON dan generate map
         self.worker.update_json_and_generate_map(self.index, alpha, beta, zoom, rotation_angle)
+        self.update_maps_anypoint()
         self.load_initial_values()
         # logger.info(f"Updated JSON with alpha={alpha}, beta={beta}, and zoom={zoom}")
 
@@ -419,12 +419,12 @@ class CameraSettingsForm(QDialog):
         # Perbarui JSON dan generate ulang map hanya untuk indeks tersebut
         self.worker.update_json_and_generate_map(self.index, alpha, beta, zoom, rotation_angle)
         # Panggil update_frame untuk menggambar ulang
-        # self.update_frame(self.current_frame)
+        self.update_maps_anypoint()
         self.is_handling_click = False
 
-    def update_maps_anypoint(self, maps_data):
+    def update_maps_anypoint(self):
         """Menyimpan data mapping (map_x, map_y) dari worker ke dalam self.maps secara real-time."""
-        self.maps = maps_data  # Simpan nilai terbaru dari worker
+        self.maps = self.worker.maps[self.index - 1]
 
     def calculate_new_size(self, original_width, original_height, target_width, target_height):
         aspect_ratio = original_width / original_height
@@ -441,7 +441,7 @@ class CameraSettingsForm(QDialog):
 
     def update_frame_anypoint(self):
         """Menampilkan frame di QLabel (`anypoint_video`) agar tampil seragam dengan `original_video`."""
-        if self.maps is None or len(self.maps) <= self.index - 1:
+        if self.maps is None:
             logger.warning("Maps belum tersedia atau index di luar batas")
             return
 
@@ -449,7 +449,7 @@ class CameraSettingsForm(QDialog):
             logger.warning("Current frame belum tersedia")
             return
 
-        map_x_data, map_y_data = self.maps[self.index - 1]
+        map_x_data, map_y_data = self.maps
         processed_frame = cv2.remap(self.current_frame, map_x_data, map_y_data, interpolation=cv2.INTER_LINEAR)
 
         original_height, original_width = processed_frame.shape[:2]
@@ -474,8 +474,8 @@ class CameraSettingsForm(QDialog):
             logger.info("Frame belum tersedia, menunggu data...")
             return
 
-        if self.maps is None or len(self.maps) <= self.index - 1:
-            logger.error(f"Error: self.maps tidak valid atau indeks {self.index - 1} di luar batas.")
+        if self.maps is None :
+            logger.error(f"Error: self.maps tidak valid di luar batas.")
             return
 
         if self.views_config is None or not (0 <= self.index < len(self.views_config)):
@@ -483,12 +483,16 @@ class CameraSettingsForm(QDialog):
             return
 
         rotation_angle = self.views_config[self.index]["rotation_angle"]
-        self.current_frame = MoilUtils.rotate_image(frame.copy(), rotation_angle)
+        if rotation_angle != 0:
+            self.current_frame = MoilUtils.rotate_image(frame.copy(), rotation_angle)
+        else:
+            self.current_frame = frame
 
-        map_x_data, map_y_data = self.maps[self.index - 1]
+        map_x_data, map_y_data = self.maps
         if map_x_data is None or map_y_data is None:
             logger.warning("Maps belum tersedia atau index di luar batas")
             return
+        self.update_frame_anypoint()
 
         frame_with_polygon = MoilUtils.draw_polygon(self.current_frame.copy(), map_x_data, map_y_data, is_fov=False)
 
@@ -525,6 +529,7 @@ class CameraSettingsForm(QDialog):
             self.is_handling_click = True
             rotation_angle = self.rotate_input.value()
             self.worker.update_json_and_generate_map(self.index, alpha, beta, zoom, rotation_angle) # Perbarui JSON dan generate ulang map hanya untuk indeks tersebut
+            self.update_maps_anypoint()
             self.is_handling_click = False
 
     def update_input_fields_from_controller(self, alpha, beta, zoom, rotation_angle):
@@ -566,9 +571,7 @@ class CameraSettingsForm(QDialog):
     def closeEvent(self, event: QCloseEvent):
         if self.worker:
             try:
-                self.worker.maps_anypoint.disconnect(self.update_maps_anypoint)
                 self.worker.frame_original.disconnect(self.update_frame)
-                self.worker.frame_original.disconnect(self.update_frame_anypoint)
                 self.worker.update_alpha_beta_signal.disconnect(self.update_input_fields_from_controller)
             except Exception:
                 # Jika sudah disconnect, bisa abaikan error

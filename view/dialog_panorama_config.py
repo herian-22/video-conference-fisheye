@@ -21,9 +21,9 @@ class PanoramaConfiguration(QDialog):
         self.maps = None
         self.setWindowTitle("PANORAMA CONFIGURATION")
         self.worker = worker
-        self.worker.maps_panorama.connect(self.update_maps_panorama)
         self.worker.frame_original.connect(self.update_frame_panorama)
         self.worker.update_alpha_beta_signal.connect(self.update_pano_input_fields_from_controller)
+        self.update_maps_panorama()
 
         # Main layout
         main_layout = QVBoxLayout(self)
@@ -224,11 +224,12 @@ class PanoramaConfiguration(QDialog):
 
         # Memanggil fungsi untuk memperbarui JSON dan generate map
         self.worker.update_json_and_generate_map_pano(0, alpha_max, alpha, beta, top, btm, right, left)
+        self.update_maps_panorama()
         self.load_initial_values()
 
-    def update_maps_panorama(self, maps_data):
+    def update_maps_panorama(self):
         """Menyimpan data mapping (map_x, map_y) dari worker ke dalam self.maps secara real-time."""
-        self.maps = maps_data  # Simpan nilai terbaru dari worker
+        self.maps = self.worker.maps_pano  # Simpan nilai terbaru dari worker
 
     def update_frame_panorama(self, frame):
         """Menampilkan frame yang sudah di-remap di QLabel (`image_label`) agar tampil seragam dengan `original_video`."""

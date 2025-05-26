@@ -23,9 +23,7 @@ class VirtualCameraWorker(QThread):
     frame_processed = Signal(QPixmap)  # Signal to update the main window with frames
     error_signal = Signal(str)  # Signal to handle errors
     frame_original = Signal(object)
-    maps_anypoint = Signal(object)
     limit_anypoint = Signal(object)
-    maps_panorama = Signal(object)
     update_pano_value_signal = Signal(float, float, float, float, float, float, float)
     update_alpha_beta_signal = Signal(float, float, float, float)  # Sinyal untuk memperbarui nilai alpha dan beta di UI
 
@@ -138,8 +136,6 @@ class VirtualCameraWorker(QThread):
                             break
                     self.current_frame = frame
                     self.frame_original.emit(frame)
-                    self.maps_anypoint.emit(self.maps)
-                    self.maps_panorama.emit(self.maps_pano)
                     self.limit_anypoint.emit(self.limit_anypoint_show)
                     self.face_tracker.receive_frame_from_virtualcam(frame)
                     self.face_tracker.receive_limit_anypoint_from_virtualcam(self.limit_anypoint_show)
