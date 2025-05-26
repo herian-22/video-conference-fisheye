@@ -58,7 +58,7 @@ class CacheModel:
         """Menghapus cache dari cache/views_config.json jika ada."""
 
         cache_dir = get_cache_dir()
-        cache_path = os.path.join(cache_dir, 'views_config.json')
+        cache_path = os.path.join(cache_dir, 'cache/views_config.json')
 
         # Periksa jika file cache ada dan hapus
         if os.path.exists(cache_path):
