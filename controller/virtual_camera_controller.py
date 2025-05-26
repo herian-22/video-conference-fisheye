@@ -23,6 +23,7 @@ class VirtualCameraWorker(QThread):
     frame_processed = Signal(QPixmap)  # Signal to update the main window with frames
     error_signal = Signal(str)  # Signal to handle errors
     frame_original = Signal(object)
+    limit_anypoint = Signal(object)
 
     # moildev = Moildev.Moildev("models/util/camera_parameters.json", "twarm_usb210_c")
     moildev = Moildev.Moildev((resource_path('models/util/camera_parameters.json')), "syue_7730v1_7")
@@ -134,6 +135,7 @@ class VirtualCameraWorker(QThread):
                             break
                     self.current_frame = frame
                     self.frame_original.emit(frame)
+                    self.limit_anypoint.emit(self.limit_anypoint_show)
                     self.face_tracker.receive_frame_from_virtualcam(frame)
                     self.face_tracker.receive_limit_anypoint_from_virtualcam(self.limit_anypoint_show)
                     processed_frame = self.process_frame(frame)
