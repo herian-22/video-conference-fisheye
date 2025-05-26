@@ -1,5 +1,7 @@
 import json
 import os
+
+from config import get_icon
 from models.cache_model import get_cache_dir
 import cv2
 from PySide6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QLabel,
@@ -29,7 +31,8 @@ class PanoramaConfiguration(QDialog):
         main_layout.setSpacing(15)  # Increased spacing between elements
 
         # Title label
-        title_label = QLabel("PANORAMA CONFIGURATION")
+        title_label = QLabel("Panorama CConfiguration")
+        self.setWindowIcon(get_icon("moil"))
         title_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         title_label.setStyleSheet("""
             font-size: 18px; 
