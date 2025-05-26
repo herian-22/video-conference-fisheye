@@ -20,7 +20,7 @@ class PanoramaConfiguration(QDialog):
         self.displayed_height = None
         self.displayed_width = None
         self.maps = None
-        self.setWindowTitle("PANORAMA CONFIGURATION")
+        self.setWindowTitle("Panorama Configuration")
         self.worker = worker
         self.worker.frame_original.connect(self.update_frame_panorama)
 
