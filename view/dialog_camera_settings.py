@@ -1,6 +1,9 @@
 import json
 import os
 from datetime import datetime
+
+from scipy.signal import zoom_fft
+
 from models.cache_model import get_cache_dir
 import cv2
 from PySide6.QtWidgets import (
@@ -24,17 +27,16 @@ logger = logging.getLogger(__name__)
 class CameraSettingsForm(QDialog):
     def __init__(self, parent=None, index=None, worker=None,):
         super().__init__(parent)
+        self.views_config = None
         self.worker = worker  # Simpan worker
         self.index = index  # Simpan index dari DeviceCard
         self.maps = None
         self.current_frame = None
         self.worker.frame_original.connect(self.update_frame)
-        self.worker.update_alpha_beta_signal.connect(self.update_input_fields_from_controller)
         self.is_handling_click = False
         self.moildev = VirtualCameraWorker.moildev
         self.setStyleSheet("background-color: #222831")
         self.cache_model = CacheModel()
-        self.update_maps_anypoint()
 
         # Layout utama
         main_layout = QVBoxLayout(self)
@@ -286,6 +288,8 @@ class CameraSettingsForm(QDialog):
         # Tambahkan layout bawah ke layout utama
         original_layout.addLayout(bottom_layout)
         self.load_initial_values()
+        self.update_maps_anypoint()
+        self.update_input_fields_from_controller()
         self.alpha_input.valueChanged.connect(self.on_input_changed)
         self.beta_input.valueChanged.connect(self.on_input_changed)
         self.zoom_input.valueChanged.connect(self.on_input_changed)
@@ -312,7 +316,7 @@ class CameraSettingsForm(QDialog):
         # Get the current pixmap (image)
         # pixmap = self.anypoint_video.pixmap()
         anypoint_index = int(self.index)
-        view = self.worker.views_config[anypoint_index]
+        view = self.views_config[anypoint_index]
         pixmap = self.worker.create_pixmap_from_map(view)
 
         if pixmap:
@@ -530,15 +534,24 @@ class CameraSettingsForm(QDialog):
             rotation_angle = self.rotate_input.value()
             self.worker.update_json_and_generate_map(self.index, alpha, beta, zoom, rotation_angle) # Perbarui JSON dan generate ulang map hanya untuk indeks tersebut
             self.update_maps_anypoint()
+            self.update_view_config()
+            self.update_input_fields_from_controller()
             self.is_handling_click = False
 
-    def update_input_fields_from_controller(self, alpha, beta, zoom, rotation_angle):
+    def update_view_config(self):
+        self.views_config = self.worker.views_config
+
+    def update_input_fields_from_controller(self):
         """Memperbarui nilai input field alpha dan beta di UI."""
+        alpha = self.views_config[self.index]["args"][0]
+        beta = self.views_config[self.index]["args"][1]
+        zoom = self.views_config[self.index]["args"][2]
+        rotation_angle = self.views_config[self.index]["rotation_angle"]
+
         self.alpha_input.setValue(alpha)
         self.beta_input.setValue(beta)
         self.zoom_input.setValue(zoom)
         self.rotate_input.setValue(rotation_angle)
-        # logger.info(f"UI updated with alpha={alpha} and beta={beta}")
 
     def get_alpha_beta_for_radio_mode(self, button_name):
         """

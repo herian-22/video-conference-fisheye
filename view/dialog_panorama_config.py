@@ -16,14 +16,13 @@ logger = logging.getLogger(__name__)
 class PanoramaConfiguration(QDialog):
     def __init__(self, parent=None, worker=None):
         super().__init__(parent)
+        self.views_config = None
         self.displayed_height = None
         self.displayed_width = None
         self.maps = None
         self.setWindowTitle("PANORAMA CONFIGURATION")
         self.worker = worker
         self.worker.frame_original.connect(self.update_frame_panorama)
-        self.worker.update_alpha_beta_signal.connect(self.update_pano_input_fields_from_controller)
-        self.update_maps_panorama()
 
         # Main layout
         main_layout = QVBoxLayout(self)
@@ -166,6 +165,8 @@ class PanoramaConfiguration(QDialog):
             }
         """)
         self.load_initial_values()
+        self.update_pano_input_fields_from_controller()
+        self.update_maps_panorama()
         self.alphamax_spin.valueChanged.connect(self.on_input_changed)
         self.alpha_spin.valueChanged.connect(self.on_input_changed)
         self.beta_spin.valueChanged.connect(self.on_input_changed)
@@ -292,8 +293,29 @@ class PanoramaConfiguration(QDialog):
             'alphamax': self.alphamax_spin.value()
         }
 
-    def update_pano_input_fields_from_controller(self, alpha_max, alpha, beta, top, btm, right, left):
+    def update_pano_input_fields_from_controller(self):
         """Memperbarui nilai input field alpha dan beta di UI."""
+        cache_file = os.path.join(get_cache_dir(), "cache/views_config.json")
+
+        # Cek apakah file cache ada
+        if not os.path.exists(cache_file):
+            logger.error("Error: File cache/views_config.json tidak ditemukan.")
+            return
+        # Baca JSON dari file
+        with open(cache_file, "r") as file:
+            config_data = json.load(file)
+
+            self.views_config = self.worker.views_config
+            # Ambil nilai alpha dan beta dari JSON
+            alpha_max = config_data["views_config"][0]["args"][0]
+            alpha = config_data["views_config"][0]["args"][1]
+            beta = config_data["views_config"][0]["args"][2]
+
+            top = config_data["crop_value"][0]
+            btm = config_data["crop_value"][1]
+            right = config_data["crop_value"][2]
+            left = config_data["crop_value"][3]
+
         self.alphamax_spin.setValue(alpha_max)
         self.alpha_spin.setValue(alpha)
         self.beta_spin.setValue(beta)
