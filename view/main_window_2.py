@@ -292,7 +292,7 @@ class Ui_MainWindow2(QMainWindow):
 
         # Main window setup
         MainWindow.setObjectName("MainWindow")
-        MainWindow.resize(1440, 768)
+        MainWindow.resize(1920, 1080)
         MainWindow.setWindowIcon(get_icon("moil"))
         MainWindow.setWindowTitle("Fisheye Video Conference System")
         MainWindow.showMaximized()
