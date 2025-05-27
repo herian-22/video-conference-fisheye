@@ -292,7 +292,7 @@ class Ui_MainWindow2(QMainWindow):
 
         # Main window setup
         MainWindow.setObjectName("MainWindow")
-        MainWindow.resize(1440, 768)
+        MainWindow.resize(1920, 1080)
         MainWindow.setWindowIcon(get_icon("moil"))
         MainWindow.setWindowTitle("Fisheye Video Conference System")
         MainWindow.showMaximized()
@@ -822,6 +822,13 @@ class Ui_MainWindow2(QMainWindow):
     def on_drag_drop(self, x_press, y_press, x_release, y_release):
         if not hasattr(self, 'worker') or not self.worker.isRunning():
             return
+        width = self.video_label.width()
+        height = self.video_label.height()
+
+        if (x_press < 0 or x_press > width or y_press < 0 or y_press > height or
+                x_release < 0 or x_release > width or y_release < 0 or y_release > height):
+            logger.info("on Drag and Drop - x y out of content.")
+            return
 
         view_mode = self.worker.view_mode
         index_drag = self.worker.get_view_index_by_point(x_press, y_press)
@@ -843,7 +850,7 @@ class Ui_MainWindow2(QMainWindow):
 
         if view_mode == "discussion_mode":
             # Return none if you get index panorama
-            if index_drag < 0 or index_drop < 0:
+            if index_drag < 0 or index_drop < 0 or index_drop >= self.worker.limit_anypoint_show:
                 return None
             # Logic for drag and drop same index for update alpha beda
             if index_drag == index_drop:
@@ -860,6 +867,7 @@ class Ui_MainWindow2(QMainWindow):
                     self.worker.maps[index_drag], self.worker.maps[index_drop] = \
                         self.worker.maps[index_drop], self.worker.maps[index_drag]
                     self.device_list_widget.update_json_order(index_drag + 1, index_drop + 1)
+                    self.worker.reload_views_config()
 
         elif view_mode == "presentation_mode":
             index_view = self.worker.default_view_presentation

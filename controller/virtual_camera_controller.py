@@ -23,9 +23,6 @@ class VirtualCameraWorker(QThread):
     frame_processed = Signal(QPixmap)  # Signal to update the main window with frames
     error_signal = Signal(str)  # Signal to handle errors
     frame_original = Signal(object)
-    limit_anypoint = Signal(object)
-    update_pano_value_signal = Signal(float, float, float, float, float, float, float)
-    update_alpha_beta_signal = Signal(float, float, float, float)  # Sinyal untuk memperbarui nilai alpha dan beta di UI
 
     # moildev = Moildev.Moildev("models/util/camera_parameters.json", "twarm_usb210_c")
     moildev = Moildev.Moildev((resource_path('models/util/camera_parameters.json')), "syue_7730v1_7")
@@ -33,6 +30,7 @@ class VirtualCameraWorker(QThread):
     def __init__(self, device, view, parent=None):
         super().__init__(parent)
         # self.camera_parameter = camera_parameter  #change with real value all parameters to self.moildev
+        self.update_alpha_beta_zoom_rotation = None
         self.crop_value = None
         self.current_frame = None
         self.grid_info = None
@@ -136,9 +134,7 @@ class VirtualCameraWorker(QThread):
                             break
                     self.current_frame = frame
                     self.frame_original.emit(frame)
-                    self.limit_anypoint.emit(self.limit_anypoint_show)
                     self.face_tracker.receive_frame_from_virtualcam(frame)
-                    self.face_tracker.receive_limit_anypoint_from_virtualcam(self.limit_anypoint_show)
                     processed_frame = self.process_frame(frame)
                     self.put_icon_by_view(processed_frame)
                     cam.send(processed_frame)
@@ -349,12 +345,7 @@ class VirtualCameraWorker(QThread):
                 with open(cache_file, "w") as file:
                     json.dump(config_data, file, indent=4)
 
-                # logger.info(f"Updated index {index} with alpha={alpha}, beta={beta}, zoom={zoom}")
-                # Emit signal untuk memperbarui UI
-                self.update_alpha_beta_signal.emit(alpha, beta, zoom, rotation_angle)
-                # Reload views_config dari file agar nilai terbaru terpakai
                 self.reload_views_config()
-                # Generate ulang map hanya untuk indeks yang diperbarui
                 self.generate_specific_map(index)
 
             else:
@@ -394,8 +385,6 @@ class VirtualCameraWorker(QThread):
                     json.dump(config_data, file, indent=4)
 
                 # logger.info(f"Updated index {index} with alpha={alpha}, beta={beta}, zoom={zoom}")
-                # Emit signal untuk memperbarui UI
-                self.update_pano_value_signal.emit(alpha_max, alpha, beta, top, btm, right, left)
                 # Reload views_config dari file agar nilai terbaru terpakai
                 self.reload_views_config()
                 # Generate ulang map hanya untuk indeks yang diperbarui

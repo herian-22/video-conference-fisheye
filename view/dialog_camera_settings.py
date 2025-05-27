@@ -1,6 +1,9 @@
 import json
 import os
 from datetime import datetime
+
+from scipy.signal import zoom_fft
+
 from models.cache_model import get_cache_dir
 import cv2
 from PySide6.QtWidgets import (
@@ -19,22 +22,24 @@ from PySide6.QtWidgets import QLabel
 from PySide6.QtGui import QPixmap, QImage, QCloseEvent
 from PySide6.QtCore import Qt, Signal
 import logging
+
+from view.InteractiveVideoLabel import InteractiveVideoLabel
+
 logger = logging.getLogger(__name__)
 
 class CameraSettingsForm(QDialog):
     def __init__(self, parent=None, index=None, worker=None,):
         super().__init__(parent)
+        self.views_config = None
         self.worker = worker  # Simpan worker
         self.index = index  # Simpan index dari DeviceCard
         self.maps = None
         self.current_frame = None
         self.worker.frame_original.connect(self.update_frame)
-        self.worker.update_alpha_beta_signal.connect(self.update_input_fields_from_controller)
         self.is_handling_click = False
         self.moildev = VirtualCameraWorker.moildev
         self.setStyleSheet("background-color: #222831")
         self.cache_model = CacheModel()
-        self.update_maps_anypoint()
 
         # Layout utama
         main_layout = QVBoxLayout(self)
@@ -63,6 +68,7 @@ class CameraSettingsForm(QDialog):
         anypoint_label.setFixedHeight(30)
 
         self.anypoint_video = QLabel("Anypoint View Placeholder")
+        self.anypoint_video = InteractiveVideoLabel(self)
         self.anypoint_video.setStyleSheet("background-color: #d3d3d3; border: 1px solid #000;")
         self.anypoint_video.setFixedSize(640, 480)
         self.anypoint_video.setAlignment(Qt.AlignCenter)
@@ -73,6 +79,10 @@ class CameraSettingsForm(QDialog):
         # Connect the custom context menu event
         self.anypoint_video.setContextMenuPolicy(Qt.CustomContextMenu)
         self.anypoint_video.customContextMenuRequested.connect(self.show_context_menu)
+
+        self.anypoint_video.scrolledUp.connect(self.on_scroll_up)
+        self.anypoint_video.scrolledDown.connect(self.on_scroll_down)
+        self.anypoint_video.dragDropped.connect(self.on_drag_drop)
 
         anypoint_layout.addWidget(anypoint_label)
         anypoint_layout.addWidget(self.anypoint_video)
@@ -286,6 +296,8 @@ class CameraSettingsForm(QDialog):
         # Tambahkan layout bawah ke layout utama
         original_layout.addLayout(bottom_layout)
         self.load_initial_values()
+        self.update_maps_anypoint()
+        self.update_input_fields_from_controller()
         self.alpha_input.valueChanged.connect(self.on_input_changed)
         self.beta_input.valueChanged.connect(self.on_input_changed)
         self.zoom_input.valueChanged.connect(self.on_input_changed)
@@ -297,6 +309,51 @@ class CameraSettingsForm(QDialog):
         # Tambahkan video_layout ke main_layout
         main_layout.addLayout(video_layout)
 
+    def on_scroll_up(self, x, y):
+        view = self.worker.views_config[self.index]
+        alpha, beta, zoom = view["args"]
+        rotation_angle = view["rotation_angle"]
+        zoom += 1
+        self.worker.update_json_and_generate_map(self.index, alpha, beta, zoom, rotation_angle)
+        self.update_maps_anypoint()
+        self.load_initial_values()
+
+    def on_scroll_down(self, x, y):
+        view = self.worker.views_config[self.index]
+        alpha, beta, zoom = view["args"]
+        rotation_angle = view["rotation_angle"]
+        zoom -= 1
+        self.worker.update_json_and_generate_map(self.index, alpha, beta, zoom, rotation_angle)
+        self.update_maps_anypoint()
+        self.load_initial_values()
+
+    def on_drag_drop(self, x_press, y_press, x_release, y_release):
+        index_drag = self.worker.get_view_index_by_point(x_press, y_press)
+        index_drop = self.worker.get_view_index_by_point(x_release, y_release)
+        def calculation_alpha_beta(alpha_old, beta_old):
+            dx = x_press - x_release
+            dy = y_press - y_release
+            sensitivity = 0.1
+            if self.worker.placement_camera == "DOWN":
+                alpha = alpha_old - (dy * sensitivity)
+                beta = beta_old + (dx * sensitivity)
+            else:
+                alpha = alpha_old + (dy * sensitivity)
+                beta = beta_old - (dx * sensitivity)
+            # Batasi nilai pitch dan yaw sesuai range
+            new_alpha = max(0, min(alpha, 90))
+            new_beta = beta
+            return new_alpha, new_beta
+
+        index_view = self.worker.default_view_presentation
+        index_view += 1
+        view = self.worker.views_config[index_view]
+        alpha_old, beta_old, zoom_old = view["args"]
+        rotation_angle = view["rotation_angle"]
+        new_alpha, new_beta = calculation_alpha_beta(alpha_old, beta_old)
+        self.worker.update_json_and_generate_map(index_view, new_alpha, new_beta, zoom_old, rotation_angle)
+        self.update_maps_anypoint()
+        self.load_initial_values()
     def show_context_menu(self, pos):
         # Create context menu
         context_menu = QMenu(self)
@@ -312,7 +369,7 @@ class CameraSettingsForm(QDialog):
         # Get the current pixmap (image)
         # pixmap = self.anypoint_video.pixmap()
         anypoint_index = int(self.index)
-        view = self.worker.views_config[anypoint_index]
+        view = self.views_config[anypoint_index]
         pixmap = self.worker.create_pixmap_from_map(view)
 
         if pixmap:
@@ -530,15 +587,24 @@ class CameraSettingsForm(QDialog):
             rotation_angle = self.rotate_input.value()
             self.worker.update_json_and_generate_map(self.index, alpha, beta, zoom, rotation_angle) # Perbarui JSON dan generate ulang map hanya untuk indeks tersebut
             self.update_maps_anypoint()
+            self.update_view_config()
+            self.update_input_fields_from_controller()
             self.is_handling_click = False
 
-    def update_input_fields_from_controller(self, alpha, beta, zoom, rotation_angle):
+    def update_view_config(self):
+        self.views_config = self.worker.views_config
+
+    def update_input_fields_from_controller(self):
         """Memperbarui nilai input field alpha dan beta di UI."""
+        alpha = self.views_config[self.index]["args"][0]
+        beta = self.views_config[self.index]["args"][1]
+        zoom = self.views_config[self.index]["args"][2]
+        rotation_angle = self.views_config[self.index]["rotation_angle"]
+
         self.alpha_input.setValue(alpha)
         self.beta_input.setValue(beta)
         self.zoom_input.setValue(zoom)
         self.rotate_input.setValue(rotation_angle)
-        # logger.info(f"UI updated with alpha={alpha} and beta={beta}")
 
     def get_alpha_beta_for_radio_mode(self, button_name):
         """

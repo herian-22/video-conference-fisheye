@@ -13,21 +13,22 @@ class FaceTrackerDataProcessor(QThread):
     def __init__(self, moildev, worker):
         super().__init__()
         self.moildev = moildev
+        self.worker = worker
         self.coords_with_index = {}
         self.last_check_time = time.time()
         self.limit = None
+        self.receive_limit_anypoint_from_virtualcam()
         self.frame = None
         self.running = False  # Initially, set the thread to not running
         self.model = YOLO(resource_path('models/util/yolo-custom.pt'))
-        self.worker = worker  # Store the worker (VirtualCameraWorker) instance
 
     def receive_frame_from_virtualcam(self, value):
         """Slot to receive data from VirtualCameraWorker thread"""
         self.frame = value  # Save the frame from VirtualCameraWorker
 
-    def receive_limit_anypoint_from_virtualcam(self, value):
+    def receive_limit_anypoint_from_virtualcam(self):
         """Slot to receive limit value from VirtualCameraWorker thread"""
-        self.limit = value  # Save the limit from VirtualCameraWorker
+        self.limit = self.worker.limit_anypoint_show
 
     def start_processing(self):
         """Start processing the data"""
