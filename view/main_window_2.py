@@ -1,5 +1,12 @@
+from __future__ import annotations
+
 import json
 from datetime import datetime
+
+import PySide6
+from sympy.parsing.sympy_parser import null
+
+from controller.dialog_media_controller import MediaDialogController
 from models.cache_model import get_cache_dir
 import os
 import cv2
@@ -14,6 +21,7 @@ from PySide6.QtCore import Qt, QMetaObject, QSize, QTimer
 from fontTools.varLib.errors import NotANone
 
 from config import get_icon
+from models.dialog_media_model import DialogMediaModel
 from view.InteractiveVideoLabel import InteractiveVideoLabel
 from view.dialog_media import MediaSourceDialog
 from controller.virtual_camera_controller import VirtualCameraWorker
@@ -282,8 +290,16 @@ class DeviceListWidget(QWidget):
 
 
 class Ui_MainWindow2(QMainWindow):
-    def setupUi(self, MainWindow, controller):
-        self.controller = controller
+    def __init__(self):
+        super().__init__()
+        self.loader = None
+        self.cache_model = None
+        self.camera_cache = {}
+        self.controller = None
+        self.media_dialog_controller = None
+        self.dialog_media_model = None
+
+    def setupUi(self, MainWindow):
         self.cache_model = CacheModel()
 
         # Initialize loader
@@ -1004,26 +1020,43 @@ class Ui_MainWindow2(QMainWindow):
                 self.btn_start_camera.setIcon(get_icon('start'))
 
     def show_add_device_dialog(self):
+        if self.camera_cache is None:
+            self.camera_cache = {}
+        if not self.media_dialog_controller:
+            self.dialog_media_model = DialogMediaModel()
+            self.media_dialog_controller = MediaDialogController(self.dialog_media_model)
+            self.controller = self.media_dialog_controller
         dialog = MediaSourceDialog(self.controller, self)
-        if dialog.exec():  # If dialog is accepted
-            # values = dialog.get_values()
-
+        if dialog.exec():  # jika dialog di-accept
             selected_values = dialog.get_selected_values()
-            self.controller.set_selected_values(
-                # selected_values["camera_parameter"],
-                selected_values["device_index"]
-            )
             device = selected_values["device_index"]
-            try:
-                self.start_virtual_camera(device)
-                self.btn_start_camera.setText("STOP CAMERA")
-                self.btn_start_camera.setStyleSheet(
-                    "background-color: red; color: white; font-size: 12px; padding: 10px; border-radius: 10px;"
-                )
-                self.btn_start_camera.setIcon(get_icon('stop'))
-            except Exception as e:
-                self.cache_model.delete_cache()
-                logger.error(f"Error starting virtual camera: {e}")
+            if device in self.camera_cache:
+                logger.info(f"Using cached data for device {device}")
+                # pakai data cache langsung tanpa proses ulang
+                self.controller.set_selected_values(device)
+                # langsung start kamera dari cache
+                try:
+                    self.start_virtual_camera(device)
+                except Exception as e:
+                    logger.error(f"Error starting virtual camera from cache: {e}")
+                    self.camera_cache.pop(device, None)  # hapus cache jika error
+            else:
+                # belum ada cache, proses dan simpan
+                self.controller.set_selected_values(device)
+                try:
+                    self.start_virtual_camera(device)
+                    # simpan ke cache kalau sukses
+                    self.camera_cache[device] = True  # bisa diisi data apa saja yang relevan
+                except Exception as e:
+                    logger.error(f"Error starting virtual camera: {e}")
+                    self.camera_cache.pop(device, None)
+
+            # update tombol start/stop
+            self.btn_start_camera.setText("STOP CAMERA")
+            self.btn_start_camera.setStyleSheet(
+                "background-color: red; color: white; font-size: 12px; padding: 10px; border-radius: 10px;"
+            )
+            self.btn_start_camera.setIcon(get_icon('stop'))
         else:
             logger.info("Dialog cancelled")
 

@@ -16,14 +16,14 @@ class MainWindow(QMainWindow):
         self.cache_model = CacheModel()
         # Initialize Model and Controller
         # print("Initializing DialogMediaModel...")
-        self.dialog_media_model = DialogMediaModel()
+        # self.dialog_media_model = DialogMediaModel()
         
         # print("Initializing MediaDialogController...")
-        self.media_dialog_controller = MediaDialogController(self.dialog_media_model)
+        # self.media_dialog_controller = MediaDialogController(self.dialog_media_model)
 
         # Load konfigurasi views_config
         self.cache_model.load_views_config()
 
         # Pass controller to UI
         # print("Setting up UI...")
-        self.ui.setupUi(self, self.media_dialog_controller)
+        self.ui.setupUi(self)
