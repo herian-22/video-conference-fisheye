@@ -4,18 +4,20 @@ import json
 from datetime import datetime
 
 import PySide6
+from PySide6 import QtCore
 from sympy.parsing.sympy_parser import null
 
 from controller.dialog_media_controller import MediaDialogController
+from models.GenerateMapsThread import GenerateMapsThread
 from models.cache_model import get_cache_dir
 import os
 import cv2
 import numpy as np
-from PySide6.QtGui import QImage, QPixmap
+from PySide6.QtGui import QImage, QPixmap, QMovie, QFont
 from PySide6.QtWidgets import (
     QApplication, QMainWindow, QWidget, QVBoxLayout, QGridLayout, QHBoxLayout, QPushButton, QLabel, QStackedWidget,
     QListWidget,
-    QRadioButton, QCheckBox, QComboBox, QScrollArea, QSizePolicy, QMenu, QFileDialog, QSlider
+    QRadioButton, QCheckBox, QComboBox, QScrollArea, QSizePolicy, QMenu, QFileDialog, QSlider, QDialog, QProgressBar
 )
 from PySide6.QtCore import Qt, QMetaObject, QSize, QTimer
 from fontTools.varLib.errors import NotANone
@@ -288,10 +290,92 @@ class DeviceListWidget(QWidget):
         except Exception as e:
             logger.error(f"Error updating JSON: {e}")
 
+class LoadingDialog(QDialog):
+    def __init__(self):
+        super().__init__()
+        self.setWindowTitle("Loading, please wait...")
+        self.setWindowFlags(self.windowFlags() | Qt.FramelessWindowHint)
+        self.setFixedSize(350, 130)
+        self.setModal(True)
+
+        # Styling dengan padding dan rounded corners
+        self.setStyleSheet("""
+            QDialog {
+                background-color: transparent;
+                border-radius: 12px;
+            }
+            QLabel#titleLabel {
+                font-size: 16px;
+                font-weight: bold;
+                qproperty-alignment: AlignCenter;
+            }
+            QProgressBar {
+                height: 20px;
+                border: 1px solid #4c566a;
+                border-radius: 10px;
+                background-color: #3b4252;
+                text-align: center;
+                color: white;
+            }
+            QProgressBar::chunk {
+                background-color: #00BFA5;
+                border-radius: 10px;
+            }
+            QPushButton {
+                background-color: #4c566a;
+                border: none;
+                border-radius: 8px;
+                color: #d8dee9;
+                padding: 6px 12px;
+            }
+            QPushButton:hover {
+                background-color: #81a1c1;
+            }
+        """)
+
+        main_layout = QVBoxLayout(self)
+        main_layout.setContentsMargins(20, 20, 20, 20)
+        main_layout.setSpacing(15)
+
+        # Label dengan id untuk styling
+        self.label = QLabel("Loading, please wait...")
+        self.label.setObjectName("titleLabel")
+        self.label.setStyleSheet('''
+            QLabel#titleLabel {
+            background-color: transparent;
+            }
+    
+        ''')
+        font = QFont()
+        font.setPointSize(14)
+        font.setBold(True)
+        self.label.setFont(font)
+        self.label.setAlignment(Qt.AlignCenter)
+
+        # Progress bar
+        self.progress_bar = QProgressBar()
+        self.progress_bar.setRange(0, 100)
+        self.progress_bar.setValue(0)
+
+        # Layout horizontal untuk GIF dan label samping
+        top_layout = QHBoxLayout()
+        top_layout.addWidget(self.label, 1)
+
+        main_layout.addLayout(top_layout)
+        main_layout.addWidget(self.progress_bar)
+
+        # Optional: tombol cancel jika mau
+        # self.btn_cancel = QPushButton("Cancel")
+        # self.btn_cancel.clicked.connect(self.reject)
+        # main_layout.addWidget(self.btn_cancel, 0, Qt.AlignRight)
+
+    def update_progress(self, val):
+        self.progress_bar.setValue(val)
 
 class Ui_MainWindow2(QMainWindow):
     def __init__(self):
         super().__init__()
+        self.loading_dialog = None
         self.loader = None
         self.cache_model = None
         self.camera_cache = {}
@@ -305,6 +389,8 @@ class Ui_MainWindow2(QMainWindow):
         # Initialize loader
         self.loader = CircularLoader(self)
         self.loader.hide()
+        self.loading_dialog = LoadingDialog()
+        self.loading_dialog.hide()
 
         # Main window setup
         MainWindow.setObjectName("MainWindow")
@@ -1076,13 +1162,23 @@ class Ui_MainWindow2(QMainWindow):
         """Start the virtual camera worker."""
         self.worker = VirtualCameraWorker(device, None)
 
+        # Buat thread generate_maps dan hubungkan signal
+        self.generate_maps_thread = GenerateMapsThread(self.worker)
+        self.generate_maps_thread.progress.connect(self.loading_dialog.update_progress)
+        self.generate_maps_thread.finished.connect(self.on_generate_finished)
+        self.loading_dialog.progress_bar.setValue(0)
+        self.loading_dialog.show()
+        self.generate_maps_thread.start()
+
+    def on_generate_finished(self):
+        # Sekarang jalankan virtual camera worker
         self.device_list_widget.set_worker(self.worker)
-        # Reset device list to default order
         self.device_list_widget.reset_device_list()
-        # self.worker = VirtualCameraWorker(camera_parameter, device, None)
+
         self.worker.frame_processed.connect(self.update_video_label)
         self.worker.error_signal.connect(self.handle_error)
         self.worker.start()
+        self.loading_dialog.hide()
 
     def update_video_label(self, pixmap):
         """Update the QLabel with the processed frame."""

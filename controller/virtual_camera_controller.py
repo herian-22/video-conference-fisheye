@@ -57,7 +57,7 @@ class VirtualCameraWorker(QThread):
         # View configurations
         self.views_config = None
         self.placement_camera = None
-        self.generate_maps()
+        # self.generate_maps()
 
         self.current_offset = 0
         self.direction = 1  # 1 untuk ke kanan, -1 untuk ke kiri
