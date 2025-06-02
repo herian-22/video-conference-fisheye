@@ -1022,31 +1022,42 @@ class Ui_MainWindow2(QMainWindow):
     def show_add_device_dialog(self):
         if self.camera_cache is None:
             self.camera_cache = {}
+
         if not self.media_dialog_controller:
             self.dialog_media_model = DialogMediaModel()
             self.media_dialog_controller = MediaDialogController(self.dialog_media_model)
             self.controller = self.media_dialog_controller
+
+        # Lakukan deteksi kamera terbaru dulu
+        self.media_dialog_controller.model.detect_cameras(force_refresh=True)
+        current_devices = [index for index, name in self.media_dialog_controller.get_available_cameras()]
+
+        # Bersihkan cache dari device yang sudah tidak ada lagi
+        cached_devices = list(self.camera_cache.keys())
+        for cached_device in cached_devices:
+            if cached_device not in current_devices:
+                logger.info(f"Device {cached_device} sudah dicabut, hapus dari cache.")
+                self.camera_cache.pop(cached_device, None)
+
         dialog = MediaSourceDialog(self.controller, self)
         if dialog.exec():  # jika dialog di-accept
             selected_values = dialog.get_selected_values()
             device = selected_values["device_index"]
+
             if device in self.camera_cache:
                 logger.info(f"Using cached data for device {device}")
-                # pakai data cache langsung tanpa proses ulang
                 self.controller.set_selected_values(device)
-                # langsung start kamera dari cache
                 try:
                     self.start_virtual_camera(device)
                 except Exception as e:
                     logger.error(f"Error starting virtual camera from cache: {e}")
                     self.camera_cache.pop(device, None)  # hapus cache jika error
             else:
-                # belum ada cache, proses dan simpan
+                # Simpan di cache hanya jika belum ada
                 self.controller.set_selected_values(device)
                 try:
                     self.start_virtual_camera(device)
-                    # simpan ke cache kalau sukses
-                    self.camera_cache[device] = True  # bisa diisi data apa saja yang relevan
+                    self.camera_cache[device] = True  # Simpan data relevan (bisa diperluas)
                 except Exception as e:
                     logger.error(f"Error starting virtual camera: {e}")
                     self.camera_cache.pop(device, None)

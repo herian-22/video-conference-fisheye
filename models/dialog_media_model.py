@@ -15,10 +15,14 @@ class DialogMediaModel:
     def __init__(self):
         self.path_file = os.path.dirname(os.path.realpath(__file__))
         self.available_cameras = []  # To store detected cameras
-        self.detect_cameras()  # Detect cameras during initialization
+        self._detected = False  # Detect cameras during initialization
 
-    def detect_cameras(self):
+    def detect_cameras(self, force_refresh=False):
         """Detect available cameras on the system and their indices."""
+        if self._detected and not force_refresh:
+            # Kalau sudah deteksi dan tidak diminta refresh, gunakan cache
+            return
+
         system_platform = platform.system()
         self.available_cameras = []
 
@@ -28,6 +32,8 @@ class DialogMediaModel:
             self._detect_cameras_mac()
         else:
             logger.info(f"OS '{system_platform}' not supported for camera detection.")
+
+        self._detected = True
 
     def _detect_cameras_windows(self):
         """Detect cameras on Windows using pygrabber."""

@@ -99,21 +99,19 @@ class MediaSourceDialog(QDialog):
         # Tambahkan button_layout ke main_layout
         self.main_layout.addLayout(button_layout)
 
-    def populate_device_list(self):
-        """Populate device list with available cameras."""
-        available_devices = self.controller.get_available_cameras()
-        # logger.info(f"Available Devices: {available_devices}")  # Debugging line
-        self.device_input.clear()  # Bersihkan item sebelumnya
-
-        if available_devices:
-            for index, name in available_devices:
-                self.device_input.addItem(name, index)  # Tambahkan item ke dropdown
+    def populate_device_list(self, refresh=False):
+        if refresh:
+            self.controller.model.detect_cameras(force_refresh=True)
+        cameras = self.controller.get_available_cameras()
+        self.device_input.clear()
+        if cameras:
+            for index, name in cameras:
+                self.device_input.addItem(name, index)
         else:
             self.device_input.addItem("No Camera Found", -1)
 
     def on_refresh_clicked(self):
         """Handle tombol Refresh."""
-        logger.info("Refreshing device list...")
         self.populate_device_list()
 
     def on_ok_clicked(self):
@@ -125,6 +123,7 @@ class MediaSourceDialog(QDialog):
             self.accept()
         else:
             logger.error("No valid device selected.")
+            self.populate_device_list(refresh=False)
 
     def get_selected_values(self):
         """Mengambil nilai perangkat yang dipilih."""

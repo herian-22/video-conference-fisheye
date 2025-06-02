@@ -4,8 +4,6 @@ import shutil
 
 from PySide6.QtWidgets import QMainWindow
 from view.main_window_2 import Ui_MainWindow2
-from controller.dialog_media_controller import MediaDialogController
-from models.dialog_media_model import DialogMediaModel
 from models.cache_model import CacheModel
 
 
@@ -14,12 +12,6 @@ class MainWindow(QMainWindow):
         super().__init__()
         self.ui = Ui_MainWindow2()
         self.cache_model = CacheModel()
-        # Initialize Model and Controller
-        # print("Initializing DialogMediaModel...")
-        # self.dialog_media_model = DialogMediaModel()
-        
-        # print("Initializing MediaDialogController...")
-        # self.media_dialog_controller = MediaDialogController(self.dialog_media_model)
 
         # Load konfigurasi views_config
         self.cache_model.load_views_config()

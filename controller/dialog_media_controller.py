@@ -1,8 +1,3 @@
-# import json
-
-from PySide6.QtWidgets import QMessageBox
-
-
 class MediaDialogController:
     def __init__(self, model):
         self.model = model
