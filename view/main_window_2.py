@@ -301,7 +301,6 @@ class LoadingDialog(QDialog):
         # Styling dengan padding dan rounded corners
         self.setStyleSheet("""
             QDialog {
-                background-color: transparent;
                 border-radius: 12px;
             }
             QLabel#titleLabel {
@@ -1178,11 +1177,11 @@ class Ui_MainWindow2(QMainWindow):
         self.worker.frame_processed.connect(self.update_video_label)
         self.worker.error_signal.connect(self.handle_error)
         self.worker.start()
-        self.loading_dialog.hide()
 
     def update_video_label(self, pixmap):
         """Update the QLabel with the processed frame."""
         self.video_label.setPixmap(pixmap)
+        self.loading_dialog.hide()
 
     def handle_error(self, error_message):
         """Handle errors emitted from the worker."""

@@ -12,7 +12,6 @@ class GenerateMapsThread(QThread):
 
     def run(self):
         try:
-            print("Starting thread")
             self.controller.reload_views_config()
 
             if not hasattr(self.controller, 'maps') or self.controller.maps is None:
