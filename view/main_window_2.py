@@ -1236,7 +1236,7 @@ class Ui_MainWindow2(QMainWindow):
             self.remove_panorama_button.hide()  # Tampilkan tombol
             self.identify_camera_button.hide()
             self.camera_orientation_button.show()
-            self.panorama_button.show()
+            self.panorama_button.hide()
             self.view_list_label.show()
             self.device_list_widget.show()
             self.limit_label.hide()
