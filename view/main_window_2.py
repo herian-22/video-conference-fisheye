@@ -649,6 +649,7 @@ class Ui_MainWindow2(QMainWindow):
         # Bottom bar buttons
         buttons = [
             ("start", "START CAMERA", self.start_stop_button_camera),
+            ("pause", "PAUSE CAMERA", self.pause_button_camera),
             ("original", "ORIGINAL MODE", lambda: self.set_view_mode(None)),
             ("discussion2", "DISCUSSION MODE", lambda: self.set_view_mode("discussion_mode")),
             ("global", "GLOBAL MODE", lambda: self.set_view_mode("global_mode")),
@@ -712,6 +713,7 @@ class Ui_MainWindow2(QMainWindow):
         self.ai_tracking.clicked.connect(self.set_status_ai_tracking)
 
         main_layout.addWidget(self.bottom_bar)
+        self.btn_pause_camera.hide()
 
     def on_slider_vertical_value_change(self):
         # This function will be called every time the value of the slider changes
@@ -1097,13 +1099,27 @@ class Ui_MainWindow2(QMainWindow):
             self.show_add_device_dialog()
         else:
             if hasattr(self, 'worker') and self.worker.isRunning():
+
                 self.worker.stop()
                 self.btn_start_camera.setText(" START CAMERA")
                 self.btn_start_camera.setStyleSheet(
                     "background-color: #00BFA5; color: white; font-size: 12px; padding: 10px; border-radius: 10px;"
                 )
                 self.btn_start_camera.setIcon(get_icon('start'))
+                self.btn_pause_camera.setText(" PAUSE CAMERA")
+                self.btn_pause_camera.setIcon(get_icon('pause'))
+                self.btn_pause_camera.hide()
 
+    def pause_button_camera(self):
+        if hasattr(self, 'worker') and self.worker.isRunning():
+            if self.worker.virtual_status:
+                self.worker.virtual_status = False
+                self.btn_pause_camera.setText(" PLAY CAMERA")
+                self.btn_pause_camera.setIcon(get_icon('start'))
+            else:
+                self.worker.virtual_status = True
+                self.btn_pause_camera.setText(" PAUSE CAMERA")
+                self.btn_pause_camera.setIcon(get_icon('pause'))
     def show_add_device_dialog(self):
         if self.camera_cache is None:
             self.camera_cache = {}
@@ -1153,6 +1169,11 @@ class Ui_MainWindow2(QMainWindow):
                 "background-color: red; color: white; font-size: 12px; padding: 10px; border-radius: 10px;"
             )
             self.btn_start_camera.setIcon(get_icon('stop'))
+
+            self.btn_pause_camera.show()
+            self.btn_pause_camera.setStyleSheet(
+                "background-color: grey; color: white; font-size: 12px; padding: 10px; border-radius: 10px;"
+            )
         else:
             logger.info("Dialog cancelled")
 

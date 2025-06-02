@@ -2,10 +2,11 @@ import os
 import time
 import json
 import numpy as np
-from PySide6.QtCore import QThread, Signal, QTimer
+from PySide6.QtCore import QThread, Signal, QTimer, QSize
 import cv2
 import pyvirtualcam
-from PySide6.QtGui import QPixmap, QImage
+from PySide6.QtGui import QPixmap, QImage, QColor, QPainter
+from PySide6.QtSvg import QSvgRenderer
 from pyvirtualcam import PixelFormat
 from models.cache_model import get_cache_dir
 from config import get_icon, resource_path
@@ -83,6 +84,7 @@ class VirtualCameraWorker(QThread):
         self.slider_horizontal = 0.25
         self.default_view_presentation = 0
         self.choose_path_frame = "camera"
+        self.virtual_status = True
 
     def run(self):
         try:
@@ -135,8 +137,16 @@ class VirtualCameraWorker(QThread):
                     self.current_frame = frame
                     self.frame_original.emit(frame)
                     self.face_tracker.receive_frame_from_virtualcam(frame)
-                    processed_frame = self.process_frame(frame)
-                    self.put_icon_by_view(processed_frame)
+                    if self.virtual_status:
+                        processed_frame = self.process_frame(frame)
+                        self.put_icon_by_view(processed_frame)
+                    else:
+                        icon = get_icon("moil", "path")  # Get QIcon from your function
+                        canvas = self.create_canvas_with_svg(icon)
+
+                        # Resize to canvas size
+                        processed_frame = cv2.resize(canvas, (self.canvas_width, self.canvas_height),
+                                                     interpolation=cv2.INTER_LINEAR)
                     cam.send(processed_frame)
                     cam.sleep_until_next_frame()
 
@@ -159,6 +169,62 @@ class VirtualCameraWorker(QThread):
         except Exception as e:
             self.error_signal.emit(str(e))
             self.emit_moil_icon()
+
+    def svg_to_qpixmap(self, svg_path, size):
+        """Load SVG and render it into QPixmap of given size (QSize or tuple)."""
+        if isinstance(size, tuple):
+            size = QSize(*size)
+
+        svg_renderer = QSvgRenderer(svg_path)
+        pixmap = QPixmap(size)
+        pixmap.fill(QColor(0, 0, 0, 0))  # Transparent background
+
+        painter = QPainter(pixmap)
+        svg_renderer.render(painter)
+        painter.end()
+        return pixmap
+
+    def qpixmap_to_numpy_with_alpha(self, pixmap):
+        """Convert QPixmap to numpy array with alpha channel (RGBA)."""
+        img = pixmap.toImage().convertToFormat(QImage.Format_RGBA8888)
+        width = img.width()
+        height = img.height()
+        ptr = img.constBits()
+        arr = np.array(ptr).reshape(height, width, 4)  # RGBA
+        return arr
+
+    def create_canvas_with_svg(self, svg_path, canvas_width=1280, canvas_height=720, svg_size=(200, 200)):
+        # Create gray background canvas (BGRA for alpha blending)
+        canvas = np.zeros((canvas_height, canvas_width, 4), dtype=np.uint8)
+        canvas[..., :3] = (28, 28, 28)  # RGB for #1C1C1C
+        canvas[..., 3] = 255  # Fully opaque alpha
+        # Load and render SVG into QPixmap
+        pixmap = self.svg_to_qpixmap(svg_path, svg_size)
+
+        # Convert QPixmap to numpy RGBA image
+        icon_rgba = self.qpixmap_to_numpy_with_alpha(pixmap)
+        ih, iw = icon_rgba.shape[:2]
+
+        # Calculate top-left corner to center icon on canvas
+        x = (canvas_width - iw) // 2
+        y = (canvas_height - ih) // 2
+
+        # Alpha blending icon onto canvas
+        alpha_icon = icon_rgba[:, :, 3] / 255.0
+        alpha_canvas = canvas[y:y + ih, x:x + iw, 3] / 255.0
+
+        for c in range(3):  # BGR channels
+            canvas[y:y + ih, x:x + iw, c] = (
+                    icon_rgba[:, :, c] * alpha_icon +
+                    canvas[y:y + ih, x:x + iw, c] * (1 - alpha_icon)
+            ).astype(np.uint8)
+
+        # Update alpha channel of canvas in blended area to opaque (255)
+        canvas[y:y + ih, x:x + iw, 3] = np.maximum(canvas[y:y + ih, x:x + iw, 3], (alpha_icon * 255).astype(np.uint8))
+
+        # Convert BGRA to BGR for OpenCV display (drop alpha channel)
+        canvas_bgr = cv2.cvtColor(canvas, cv2.COLOR_BGRA2BGR)
+        return canvas_bgr
 
     def stop(self):
         self.running = False
