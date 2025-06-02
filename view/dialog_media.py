@@ -112,7 +112,7 @@ class MediaSourceDialog(QDialog):
 
     def on_refresh_clicked(self):
         """Handle tombol Refresh."""
-        self.populate_device_list()
+        self.populate_device_list(refresh=True)
 
     def on_ok_clicked(self):
         """Handle tombol OK."""
