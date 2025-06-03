@@ -40,253 +40,213 @@ import logging
 logger = logging.getLogger(__name__)
 
 
-class DeviceCard(QFrame):
-    """Widget untuk setiap perangkat (Card)."""
-
+class DeviceListWidget(QWidget):
     moved_up = Signal(str)
     moved_down = Signal(str)
 
-    def __init__(self, name, parent=None, worker=None):
-        super().__init__(parent)
-        self.cache_model = CacheModel()
-        self.worker = worker  # Simpan worker
-        self.setObjectName(name)
-        self.associated_map = None
-        self.setStyleSheet("""
-            background-color: #00BFA5;
-            border-radius: 4px; 
-            padding: 2px;
-        """)
-        self.setFixedHeight(50)  # Tinggi card yang lebih besar
+    class DeviceCard(QFrame):
+        moved_up = Signal(str)
+        moved_down = Signal(str)
 
-        # Layout utama
-        layout = QVBoxLayout(self)
-        layout.setContentsMargins(10, 10, 10, 10)
-        layout.setSpacing(10)
-
-        # Baris atas: Label dan tombol
-        top_layout = QHBoxLayout()
-        top_layout.setSpacing(10)
-
-        # Label perangkat
-        self.label = QLabel(name, self)
-        self.label.setStyleSheet("font-size: 16px; font-weight: bold;")
-        top_layout.addWidget(self.label, alignment=Qt.AlignLeft)
-
-        # Tombol atas, bawah, dan pengaturan
-        self.up_button = QPushButton()
-        self.up_button.setIcon(get_icon("up_dark"))
-        self.up_button.setIconSize(QSize(30, 30))
-        self.down_button = QPushButton()
-        self.down_button.setIconSize(QSize(30, 30))
-        self.down_button.setIcon(get_icon("down_dark"))
-        self.setting_button = QPushButton()
-        self.setting_button.setIcon(get_icon("configuration_dark"))
-
-        self.setting_button.clicked.connect(self.show_camera_setting)
-        for button in [self.up_button, self.down_button, self.setting_button]:
-            button.setFixedSize(40, 30)
-            button.setStyleSheet("""
-                QPushButton {
-                    background-color: white;
-                    color: black;
-                    font-size: 12px;
-                    border-radius: 5px;
-                }
-                QPushButton:hover {
-                    background-color: #eeeeee;
-                }
+        def __init__(self, name, parent=None, worker=None):
+            super().__init__(parent)
+            self.worker = worker
+            self.setObjectName(name)
+            self.associated_map = None
+            self.setStyleSheet("""
+                background-color: #00BFA5;
+                border-radius: 4px;
+                padding: 2px;
             """)
-            top_layout.addWidget(button, alignment=Qt.AlignRight)
+            self.setFixedHeight(50)
 
-        self.up_button.clicked.connect(lambda: self.moved_up.emit(self.objectName()))
-        self.down_button.clicked.connect(lambda: self.moved_down.emit(self.objectName()))
-        # Tambahkan baris atas ke layout utama
-        layout.addLayout(top_layout)
+            layout = QVBoxLayout(self)
+            layout.setContentsMargins(10, 10, 10, 10)
+            layout.setSpacing(10)
 
-    def mousePressEvent(self, event):
-        """Memulai drag ketika mouse ditekan."""
-        if event.button() == Qt.LeftButton:
-            drag = QDrag(self)
-            mime_data = QMimeData()
-            mime_data.setText(self.objectName())  # Kirimkan nama card
-            drag.setMimeData(mime_data)
+            top_layout = QHBoxLayout()
+            top_layout.setSpacing(10)
 
-            # Tambahkan representasi visual selama drag
-            pixmap = QPixmap(self.size())
-            self.render(pixmap)
-            drag.setPixmap(pixmap)
+            self.label = QLabel(name, self)
+            self.label.setStyleSheet("font-size: 16px; font-weight: bold;")
+            top_layout.addWidget(self.label, alignment=Qt.AlignLeft)
 
-            drag.exec(Qt.MoveAction)
+            self.up_button = QPushButton()
+            self.up_button.setIcon(get_icon("up_dark"))
+            self.up_button.setIconSize(QSize(30, 30))
+            self.down_button = QPushButton()
+            self.down_button.setIconSize(QSize(30, 30))
+            self.down_button.setIcon(get_icon("down_dark"))
+            self.setting_button = QPushButton()
+            self.setting_button.setIcon(get_icon("configuration_dark"))
 
-    def show_camera_setting(self):
-        """Tampilkan dialog pengaturan kamera dengan nomor card."""
-        parent_layout = self.parent().layout()  # Dapatkan layout parent
-        if parent_layout:
-            index = parent_layout.indexOf(self)  # Dapatkan indeks card ini
-            logger.info(f"Card ke-{index + 1} dipilih")  # Debugging
+            self.setting_button.clicked.connect(self.show_camera_setting)
 
-            # Kirim indeks ke CameraSettingsForm
-            dialog = CameraSettingsForm(self, (index + 1), self.worker)
-            if dialog.exec():
-                logger.info("Dialog closed with OK")
-            else:
-                logger.info("Dialog canceled")
+            for button in [self.up_button, self.down_button, self.setting_button]:
+                button.setFixedSize(40, 30)
+                button.setStyleSheet("""
+                    QPushButton {
+                        background-color: white;
+                        color: black;
+                        font-size: 12px;
+                        border-radius: 5px;
+                    }
+                    QPushButton:hover {
+                        background-color: #eeeeee;
+                    }
+                """)
+                top_layout.addWidget(button, alignment=Qt.AlignRight)
 
-    def set_associated_map(self, map_data):
-        """Set map data associated with this card."""
-        self.associated_map = map_data
+            self.up_button.clicked.connect(lambda: self.moved_up.emit(self.objectName()))
+            self.down_button.clicked.connect(lambda: self.moved_down.emit(self.objectName()))
 
-    def set_worker(self, worker):
-        """Set map data associated with this card."""
-        self.worker = worker
+            layout.addLayout(top_layout)
 
+        def mousePressEvent(self, event):
+            if event.button() == Qt.LeftButton:
+                drag = QDrag(self)
+                mime_data = QMimeData()
+                mime_data.setText(self.objectName())
+                drag.setMimeData(mime_data)
 
-class DeviceListWidget(QWidget):
-    """Widget untuk mengelola daftar perangkat."""
+                pixmap = QPixmap(self.size())
+                self.render(pixmap)
+                drag.setPixmap(pixmap)
 
-    def __init__(self, parent=None, limit=8):
+                drag.exec(Qt.MoveAction)
+
+        def show_camera_setting(self):
+            parent_layout = self.parent().layout()
+            if parent_layout:
+                index = parent_layout.indexOf(self)
+                logger.info(f"Card ke-{index + 1} dipilih")
+                dialog = CameraSettingsForm(self, (index + 1), self.worker)
+                if dialog.exec():
+                    logger.info("Dialog closed with OK")
+                else:
+                    logger.info("Dialog canceled")
+
+        def set_associated_map(self, map_data):
+            self.associated_map = map_data
+
+        def set_worker(self, worker):
+            self.worker = worker
+
+    def __init__(self, parent=None, limit=2):
         super().__init__(parent)
         self.worker = None
+        self.limit = limit
         self.setAcceptDrops(True)
         self.cards = []
-        self.limit = limit
 
-        # Layout utama
         self.main_layout = QVBoxLayout(self)
         self.main_layout.setContentsMargins(10, 10, 30, 10)
         self.main_layout.setSpacing(15)
 
-        # Initially, create the device cards based on the initial limit
         self.update_device_list(limit)
-
-        self.main_layout.addStretch()  # Tambahkan stretch di akhir
-
-    def update_device_list(self, limit):
-        """Update the number of device cards displayed based on the limit."""
-
-        # First, remove excess cards if the new limit is smaller
-        if limit < len(self.cards):
-            for card in self.cards[limit:]:
-                card.setParent(None)  # Disconnect card from layout
-            self.cards = self.cards[:limit]  # Keep only the cards up to the new limit
-
-        # If the new limit is greater than the current number of cards, add more cards
-        for i in range(len(self.cards), limit):
-            card = DeviceCard(f"VIEW {i + 1}", self, worker=self.worker)
-            card.moved_up.connect(self.move_card_up)
-            card.moved_down.connect(self.move_card_down)
-            self.main_layout.insertWidget(i, card)  # Insert at the correct position
-            self.cards.append(card)  # Keep track of the card
-
-        # The layout structure (stretch) should remain unaffected
         self.main_layout.addStretch()
 
-    def reset_device_list(self):
-        """Reset the device list to its original order."""
-        self.cards.sort(key=lambda card: int(card.objectName().split()[-1]))  # Urutkan berdasarkan nama 'CAM X'
-        for card in self.cards:
-            self.main_layout.removeWidget(card)
-            self.main_layout.insertWidget(self.cards.index(card), card)
-        if self.worker and self.worker.maps:
-            original_maps = self.worker.maps[:len(self.cards)]
-            self.worker.maps = original_maps
+    def update_device_list(self, limit):
+        if limit < len(self.cards):
+            for card in self.cards[limit:]:
+                self.main_layout.removeWidget(card)
+                card.setParent(None)
+            self.cards = self.cards[:limit]
+
+        for i in range(len(self.cards), limit):
+            card = self.DeviceCard(f"VIEW {i + 1}", self, worker=self.worker)
+            card.moved_up.connect(self.move_card_up)
+            card.moved_down.connect(self.move_card_down)
+            self.main_layout.insertWidget(i, card)
+            self.cards.append(card)
+
+        # Remove old stretches and add one at the end
+        while self.main_layout.count() > len(self.cards):
+            item = self.main_layout.itemAt(len(self.cards))
+            if item.spacerItem():
+                self.main_layout.removeItem(item)
+            else:
+                break
+        self.main_layout.addStretch()
 
     def set_worker(self, worker):
-        """Set the worker to access video frames."""
         self.worker = worker
         for i, card in enumerate(self.cards):
             if i < len(worker.maps):
                 card.set_associated_map(worker.maps[i])
             card.set_worker(worker)
 
+    def reset_device_list(self):
+        for card in self.cards:
+            self.main_layout.removeWidget(card)
+        for i, card in enumerate(self.cards):
+            self.main_layout.insertWidget(i, card)
+        self.main_layout.addStretch()
+
     def move_card_up(self, card_name):
         self._move_card(card_name, direction=-1)
-        self.reset_device_list()
 
     def move_card_down(self, card_name):
         self._move_card(card_name, direction=1)
-        self.reset_device_list()
 
     def _move_card(self, card_name, direction):
-        current_index = next((i for i, card in enumerate(self.cards) if card.objectName() == card_name), None)
+        current_index = next((i for i, c in enumerate(self.cards) if c.objectName() == card_name), None)
         if current_index is None:
             return
         new_index = current_index + direction
         if 0 <= new_index < len(self.cards):
             self.cards[current_index], self.cards[new_index] = self.cards[new_index], self.cards[current_index]
-            self.main_layout.insertWidget(new_index, self.cards[new_index])
             if self.worker:
-                self.worker.maps[current_index], self.worker.maps[new_index] = \
-                    self.worker.maps[new_index], self.worker.maps[current_index]
-                self.update_json_order(current_index + 1, new_index + 1)
-        self.reset_device_list()
+                self.worker.maps[current_index], self.worker.maps[new_index] = self.worker.maps[new_index], self.worker.maps[current_index]
+                self.update_json_order(current_index, new_index)
+            self.reset_device_list()
 
     def dragEnterEvent(self, event):
-        """Handle ketika drag memasuki widget."""
-        event.accept()
+        if event.mimeData().hasText():
+            event.accept()
+        else:
+            event.ignore()
 
     def dropEvent(self, event):
-        """Handle ketika drop terjadi."""
         source_name = event.mimeData().text()
-        source_widget = self.findChild(QFrame, source_name)
+        source_widget = self.findChild(self.DeviceCard, source_name)
 
-        if source_widget:
-            # Hapus widget dari layout sementara
-            self.main_layout.removeWidget(source_widget)
+        if source_widget and source_widget in self.cards:
             pos = event.position().toPoint()
-
-            # Tentukan indeks baru berdasarkan posisi drop
             new_index = None
-            for i in range(self.main_layout.count() - 1):  # Jangan hitung stretch
-                widget = self.main_layout.itemAt(i).widget()
-                if widget and widget.geometry().contains(pos):
+            for i in range(len(self.cards)):
+                widget = self.cards[i]
+                if pos.y() < widget.geometry().center().y():
                     new_index = i
                     break
-
-            # Jika tidak ada posisi ditemukan, tambahkan di akhir
             if new_index is None:
-                new_index = self.main_layout.count() - 1  # Posisi sebelum stretch
+                new_index = len(self.cards) - 1
 
-            # Cari indeks lama widget yang di-drag
             old_index = self.cards.index(source_widget)
-
-            # Perbarui urutan `cards`
-            self.cards.pop(old_index)
-            self.cards.insert(new_index, source_widget)
-
-            # Tambahkan kembali widget pada posisi baru
-            self.main_layout.insertWidget(new_index, source_widget)
-
-            # Sinkronkan urutan dengan `worker.maps`
-            if self.worker:
-                map_data = self.worker.maps.pop(old_index)
-                self.worker.maps.insert(new_index, map_data)
-
-                # Perbarui urutan JSON
-                self.update_json_order(old_index + 1, new_index + 1)
+            if new_index != old_index:
+                self.cards.pop(old_index)
+                self.cards.insert(new_index, source_widget)
+                if self.worker:
+                    map_data = self.worker.maps.pop(old_index)
+                    self.worker.maps.insert(new_index, map_data)
+                    self.update_json_order(old_index, new_index)
+                self.reset_device_list()
 
             event.accept()
-        self.reset_device_list()
+        else:
+            event.ignore()
 
     def update_json_order(self, old_index, new_index):
-        """Perbarui urutan dalam JSON setelah drop."""
         json_file = os.path.join(get_cache_dir(), "cache/views_config.json")
-
         try:
-            # Load JSON dari file
             with open(json_file, "r") as file:
                 config_data = json.load(file)
-
-            # Perbarui urutan dalam views_config
-            views_config = config_data["views_config"]
-            moved_item = views_config.pop(old_index)
-            views_config.insert(new_index, moved_item)
-
-            # Simpan kembali ke file JSON
-            with open(json_file, "w") as file:
-                json.dump(config_data, file, indent=4)
-
+            views_config = config_data.get("views_config", [])
+            if 0 <= old_index < len(views_config) and 0 <= new_index < len(views_config):
+                moved_item = views_config.pop(old_index)
+                views_config.insert(new_index, moved_item)
+                with open(json_file, "w") as file:
+                    json.dump(config_data, file, indent=4)
         except Exception as e:
             logger.error(f"Error updating JSON: {e}")
 
@@ -1206,8 +1166,9 @@ class Ui_MainWindow2(QMainWindow):
     def on_generate_finished(self):
         # Sekarang jalankan virtual camera worker
         self.device_list_widget.set_worker(self.worker)
-        self.device_list_widget.reset_device_list()
 
+        self.device_list_widget.update_device_list(self.worker.limit_anypoint_show)
+        # self.device_list_widget.reset_device_list()
         self.worker.frame_processed.connect(self.update_video_label)
         self.worker.error_signal.connect(self.handle_error)
         self.worker.start()
@@ -1286,8 +1247,9 @@ class Ui_MainWindow2(QMainWindow):
 
     def set_limit_anypoint_view(self):
         new_limit = int(self.limit_dropdown.currentText())
-        self.device_list_widget.update_device_list(new_limit)
         self.worker.change_limit_anypoint_show(new_limit)
+        self.device_list_widget.set_worker(self.worker)
+        self.device_list_widget.update_device_list(new_limit)
         logger.info(f"Limit changed to: {self.limit_dropdown.currentText()}")
 
     def draw_polygon(image, mapX, mapY, is_fov=False):
