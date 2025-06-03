@@ -427,6 +427,7 @@ class Ui_MainWindow2(QMainWindow):
         self.identify_camera_button.setIcon(get_icon("identify"))
         self.identify_camera_button.setMinimumSize(120, 30)
         self.identify_camera_button.clicked.connect(self.toggle_identify_camera)
+        self.identify_camera_button.hide()
         buttons_layout.addWidget(self.identify_camera_button)
 
         self.camera_orientation_button = QPushButton()
@@ -434,6 +435,7 @@ class Ui_MainWindow2(QMainWindow):
         self.camera_orientation_button.setIcon(get_icon("fisheyecam"))
         self.camera_orientation_button.setMinimumSize(120, 30)
         self.default_toggle_buttons_placement()
+        self.camera_orientation_button.hide()
         buttons_layout.addWidget(self.camera_orientation_button)
 
         self.panorama_button = QPushButton("Panorama Config")
@@ -441,6 +443,7 @@ class Ui_MainWindow2(QMainWindow):
         self.panorama_button.setIcon(get_icon("panorama"))
         self.panorama_button.setMinimumSize(110, 30)
         self.panorama_button.clicked.connect(self.show_panorama_config)
+        self.panorama_button.hide()
         buttons_layout.addWidget(self.panorama_button)
 
         self.resolution_button = QPushButton("Resolution Config")
@@ -453,9 +456,10 @@ class Ui_MainWindow2(QMainWindow):
         device_list_layout.addLayout(buttons_layout)
 
         # View List section
-        view_list_label = QLabel("View List")
-        view_list_label.setStyleSheet("font-size: 18px; font-weight: bold;")
-        device_list_layout.addWidget(view_list_label)
+        self.view_list_label = QLabel("View List")
+        self.view_list_label.setStyleSheet("font-size: 18px; font-weight: bold;")
+        self.view_list_label.hide()
+        device_list_layout.addWidget(self.view_list_label)
 
         # Device list scroll area
         scroll_area = QScrollArea()
@@ -466,6 +470,7 @@ class Ui_MainWindow2(QMainWindow):
         self.device_list_widget = DeviceListWidget()
         scroll_area.setWidget(self.device_list_widget)
         device_list_layout.addWidget(scroll_area, stretch=1)
+        self.device_list_widget.hide()
 
         self.page_device_list.setLayout(device_list_layout)
         self.device_list_pages.addWidget(self.page_device_list)
@@ -658,14 +663,16 @@ class Ui_MainWindow2(QMainWindow):
 
         # Person limit control
         limit_layout = QHBoxLayout()
-        limit_label = QLabel("Limit Person:")
-        limit_label.setStyleSheet("color: white; font-size: 12px;")
-        bottom_bar_layout.addWidget(limit_label)
+        self.limit_label = QLabel("Limit Person:")
+        self.limit_label.setStyleSheet("color: white; font-size: 12px;")
+        self.limit_label.hide()
+        bottom_bar_layout.addWidget(self.limit_label)
 
         self.limit_dropdown = QComboBox()
         self.limit_dropdown.addItems([str(i) for i in range(2, 9)])
         self.limit_dropdown.setFixedWidth(50)
         self.limit_dropdown.currentTextChanged.connect(self.set_limit_anypoint_view)
+        self.limit_dropdown.hide()
         bottom_bar_layout.addWidget(self.limit_dropdown)
 
         # Config button
@@ -682,6 +689,7 @@ class Ui_MainWindow2(QMainWindow):
         self.ai_tracking.setStyleSheet(
             "background-color: red; color: white; font-size: 12px; padding: 10px; border-radius: 10px;"
         )
+        self.ai_tracking.hide()
         bottom_bar_layout.addWidget(self.ai_tracking)
         self.ai_tracking.clicked.connect(self.set_status_ai_tracking)
 
@@ -907,8 +915,10 @@ class Ui_MainWindow2(QMainWindow):
             return
 
         view_mode = self.worker.view_mode
-        index_drag = self.worker.get_view_index_by_point(x_press, y_press)
-        index_drop = self.worker.get_view_index_by_point(x_release, y_release)
+        if view_mode == "discussion_mode":
+            index_drag = self.worker.get_view_index_by_point(x_press, y_press)
+            index_drop = self.worker.get_view_index_by_point(x_release, y_release)
+
         def calculation_alpha_beta(alpha_old, beta_old):
             dx = x_press - x_release
             dy = y_press - y_release
@@ -1214,12 +1224,60 @@ class Ui_MainWindow2(QMainWindow):
             self.worker.set_view_mode(view_mode)
 
         # Sembunyikan atau tampilkan tombol panorama sesuai mode
-        if view_mode == "discussion_mode":
-            self.remove_panorama_button.show()  # Tampilkan tombol
+        if view_mode is None:
+            self.remove_panorama_button.hide()  # Tampilkan tombol
+            self.identify_camera_button.hide()
+            self.camera_orientation_button.hide()
+            self.panorama_button.hide()
+            self.view_list_label.hide()
+            self.device_list_widget.hide()
+            self.limit_label.hide()
+            self.limit_dropdown.hide()
+            self.ai_tracking.hide()
+        elif view_mode == "presentation_mode":
+            self.remove_panorama_button.hide()  # Tampilkan tombol
+            self.identify_camera_button.hide()
+            self.camera_orientation_button.show()
+            self.panorama_button.hide()
+            self.view_list_label.show()
+            self.device_list_widget.show()
+            self.limit_label.hide()
+            self.limit_dropdown.hide()
+            self.ai_tracking.hide()
+            self.device_list_widget.update_device_list(1)
+        elif view_mode == "discussion_mode":
+            self.identify_camera_button.show()
+            self.remove_panorama_button.show()
+            self.camera_orientation_button.show()
+            self.panorama_button.show()
+            self.view_list_label.show()
+            self.device_list_widget.show()
+            self.limit_label.show()
+            self.limit_dropdown.show()
+            self.ai_tracking.show()
+            self.set_limit_anypoint_view()
+        elif view_mode == "patrol_mode":
+            self.remove_panorama_button.hide()
+            self.identify_camera_button.hide()
+            self.camera_orientation_button.show()
+            self.panorama_button.show()
+            self.view_list_label.show()
+            self.device_list_widget.show()
+            self.limit_label.hide()
+            self.limit_dropdown.hide()
+            self.ai_tracking.hide()
+            self.device_list_widget.update_device_list(1)
         else:
             self.remove_panorama_button.hide()  # Sembunyikan tombol
-        # Sembunyikan loader setelah proses selesai
-        self.loader.hide()
+            self.identify_camera_button.hide()
+            self.camera_orientation_button.show()
+            self.panorama_button.show()
+            self.view_list_label.hide()
+            self.device_list_widget.hide()
+            self.limit_label.hide()
+            self.limit_dropdown.hide()
+            self.ai_tracking.hide()
+
         # Sembunyikan loader setelah proses selesai
         self.loader.hide()
 
