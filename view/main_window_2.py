@@ -450,7 +450,20 @@ class Ui_MainWindow2(QMainWindow):
 
         # Feature buttons
         self.identify_camera_button = QPushButton("Identify Camera OFF")
-        self.identify_camera_button.setStyleSheet(button_style)
+        self.identify_camera_button.setStyleSheet("""
+        QPushButton {
+                background-color: red; 
+                color: white; 
+                font-size: 16px;
+                border-radius: 8px;
+                font-weight: 600;
+            }
+            QPushButton:hover {
+                background-color: #008E76;
+            }
+            QPushButton:pressed {
+                background-color: #00735C;
+            }""")
         self.identify_camera_button.setIcon(get_icon("identify"))
         self.identify_camera_button.setMinimumSize(120, 30)
         self.identify_camera_button.clicked.connect(self.toggle_identify_camera)
@@ -671,10 +684,10 @@ class Ui_MainWindow2(QMainWindow):
             setattr(self, attr_name, btn)
 
         # Panorama visibility toggle
-        self.remove_panorama_button = QPushButton("Show Panorama")
-        self.remove_panorama_button.setIcon(get_icon("invisible"))
+        self.remove_panorama_button = QPushButton("Panorama Show")
+        self.remove_panorama_button.setIcon(get_icon("visible"))
         self.remove_panorama_button.setStyleSheet(
-            "background-color: #00BFA5; color: white; font-size: 12px; padding: 10px; border-radius: 10px;"
+            "background-color: green; color: white; font-size: 12px; padding: 10px; border-radius: 10px;"
         )
         bottom_bar_layout.addWidget(self.remove_panorama_button)
         self.remove_panorama_button.clicked.connect(self.set_panorama_show)
@@ -1258,17 +1271,17 @@ class Ui_MainWindow2(QMainWindow):
         check = self.worker.get_panorama_show_value()
         # Perbarui teks tombol sesuai status panorama
         if check:
-            self.remove_panorama_button.setText("Remove Panorama")
+            self.remove_panorama_button.setText("Panorama Hide")
             self.remove_panorama_button.setIcon(get_icon("invisible"))
 
             self.remove_panorama_button.setStyleSheet(
                 "background-color: red; color: white; font-size: 12px; padding: 10px; border-radius: 10px;")
             self.worker.change_panorama_show(False)
         else:
-            self.remove_panorama_button.setText("Show Panorama")
+            self.remove_panorama_button.setText("Panorama Show")
             self.remove_panorama_button.setIcon(get_icon("visible"))
             self.remove_panorama_button.setStyleSheet(
-                "background-color: #00BFA5; color: white; font-size: 12px; padding: 10px; border-radius: 10px;")
+                "background-color: green; color: white; font-size: 12px; padding: 10px; border-radius: 10px;")
             self.worker.change_panorama_show(True)
 
     def set_limit_anypoint_view(self):
