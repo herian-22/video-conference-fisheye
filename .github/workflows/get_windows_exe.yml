@@ -23,7 +23,7 @@ jobs:
 
       - name: Build with PyInstaller
         run: |
-          pyinstaller "Fisheye Video Conference System.spec"
+          pyinstaller video-conference-using-fisheye.spec
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
