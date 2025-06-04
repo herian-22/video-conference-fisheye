@@ -18,7 +18,7 @@ a = Analysis(
     hooksconfig={},
     runtime_hooks=[],
     excludes=[],
-    noarchive=False,
+    noarchive=True,
     optimize=0,
 )
 pyz = PYZ(a.pure)
@@ -29,7 +29,7 @@ exe = EXE(
     a.binaries,
     a.datas,
     [],
-    name='Fisheye Video Conference System',
+    name='FisheyeVideoConferenceSystem',
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
@@ -43,4 +43,5 @@ exe = EXE(
     codesign_identity=None,
     entitlements_file=None,
     icon=['assets\\icons\\moil.ico'],
+    onefile=True
 )
