@@ -1,11 +1,18 @@
 # -*- mode: python ; coding: utf-8 -*-
-
+import mediapipe
+import os
+mediapipe_modules = os.path.join(os.path.dirname(mediapipe.__file__), 'modules')
 
 a = Analysis(
     ['main.py'],
     pathex=[],
     binaries=[],
-    datas=[('.venv\\Lib\\site-packages\\mediapipe\\modules', 'mediapipe/modules'), ('assets/icons', 'assets/icons'), ('models/util', 'models/util'), ('assets', 'assets')],
+    datas=[
+        (mediapipe_modules, 'mediapipe/modules'),
+        ('assets/icons', 'assets/icons'),
+        ('models/util', 'models/util'),
+        ('assets', 'assets')
+    ],
     hiddenimports=[],
     hookspath=[],
     hooksconfig={},
