@@ -77,8 +77,6 @@ class VirtualCameraWorker(QThread):
 
         self.face_tracker = FaceTrackerDataProcessor(moildev=self.moildev, worker=self)
         self.status_face_tracker = False  # Default to AI Tracking OFF
-        self.face_tracker.start_processing()  # Start the processing when initialized
-        self.face_tracker.stop_processing()  # Ensure it's stopped initially
 
         self.slider_vertical = 0.65
         self.slider_horizontal = 0.25
@@ -136,7 +134,10 @@ class VirtualCameraWorker(QThread):
                             break
                     self.current_frame = frame
                     self.frame_original.emit(frame)
-                    self.face_tracker.receive_frame_from_virtualcam(frame)
+
+                    if self.status_face_tracker:
+                        self.face_tracker.receive_frame_from_virtualcam(frame)
+
                     if self.virtual_status:
                         processed_frame = self.process_frame(frame)
                         self.put_icon_by_view(processed_frame)
@@ -309,6 +310,7 @@ class VirtualCameraWorker(QThread):
     def change_limit_anypoint_show(self, value):
         """Update the view Panorama dynamically and mark parameters for refresh."""
         self.limit_anypoint_show = value
+        self.face_tracker.receive_limit_anypoint_from_virtualcam()
         self.view_parameters_dirty = True  # Mark parameters for refresh
         logger.info(f"Anypoint Show set to limit: {self.limit_anypoint_show}")
 
