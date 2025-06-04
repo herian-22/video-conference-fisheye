@@ -1,27 +1,16 @@
-from __future__ import annotations
-
 import json
 from datetime import datetime
-
-import PySide6
-from PySide6 import QtCore
-from sympy.parsing.sympy_parser import null
-
 from controller.dialog_media_controller import MediaDialogController
 from models.GenerateMapsThread import GenerateMapsThread
 from models.cache_model import get_cache_dir
 import os
 import cv2
 import numpy as np
-from PySide6.QtGui import QImage, QPixmap, QMovie, QFont
+from PySide6.QtGui import QFont
 from PySide6.QtWidgets import (
-    QApplication, QMainWindow, QWidget, QVBoxLayout, QGridLayout, QHBoxLayout, QPushButton, QLabel, QStackedWidget,
-    QListWidget,
-    QRadioButton, QCheckBox, QComboBox, QScrollArea, QSizePolicy, QMenu, QFileDialog, QSlider, QDialog, QProgressBar
+    QApplication, QMainWindow, QGridLayout, QStackedWidget, QComboBox, QScrollArea, QMenu, QFileDialog, QSlider, QDialog, QProgressBar
 )
-from PySide6.QtCore import Qt, QMetaObject, QSize, QTimer
-from fontTools.varLib.errors import NotANone
-
+from PySide6.QtCore import Qt, QSize
 from config import get_icon
 from models.dialog_media_model import DialogMediaModel
 from view.InteractiveVideoLabel import InteractiveVideoLabel
