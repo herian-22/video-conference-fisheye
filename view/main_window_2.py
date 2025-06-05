@@ -1253,6 +1253,7 @@ class Ui_MainWindow2(QMainWindow):
         self.generate_maps_thread.finished.connect(self.on_generate_finished)
         self.loading_dialog.progress_bar.setValue(0)
         self.loading_dialog.show()
+        self.video_label.hide()
         self.generate_maps_thread.start()
 
     def on_generate_finished(self):
@@ -1269,6 +1270,7 @@ class Ui_MainWindow2(QMainWindow):
         """Update the QLabel with the processed frame."""
         self.video_label.setPixmap(pixmap)
         self.loading_dialog.hide()
+        self.video_label.show()
 
     def handle_error(self, error_message):
         """Handle errors emitted from the worker."""
