@@ -671,6 +671,7 @@ class Ui_MainWindow2(QMainWindow):
             "background-color: #00BFA5; color: white; font-size: 12px; padding: 10px; border-radius: 10px;"
         )
         bottom_bar_layout.addWidget(self.config_button)
+        self.config_button.hide()
         self.config_button.clicked.connect(self.toggle_device_list)
 
         # AI Tracking button
@@ -1069,10 +1070,25 @@ class Ui_MainWindow2(QMainWindow):
         current_text = self.btn_start_camera.text()
         if current_text == " START CAMERA":
             self.show_add_device_dialog()
+            self.remove_panorama_button.hide()  # Tampilkan tombol
+            self.identify_camera_button.hide()
+            self.camera_orientation_button.hide()
+            self.panorama_button.hide()
+            self.view_list_label.hide()
+            self.device_list_widget.hide()
+            self.limit_label.hide()
+            self.limit_dropdown.hide()
+            self.ai_tracking.hide()
         else:
             if hasattr(self, 'worker') and self.worker.isRunning():
 
                 self.worker.stop()
+                self.config_button.hide()
+                self.device_list_pages.hide()
+                self.ai_tracking.hide()
+                self.limit_label.hide()
+                self.limit_dropdown.hide()
+                self.remove_panorama_button.hide()
                 self.btn_start_camera.setText(" START CAMERA")
                 self.btn_start_camera.setStyleSheet(
                     "background-color: #00BFA5; color: white; font-size: 12px; padding: 10px; border-radius: 10px;"
@@ -1088,10 +1104,87 @@ class Ui_MainWindow2(QMainWindow):
                 self.worker.virtual_status = False
                 self.btn_pause_camera.setText(" PLAY CAMERA")
                 self.btn_pause_camera.setIcon(get_icon('start'))
+                self.config_button.hide()
+                self.device_list_pages.hide()
+                self.ai_tracking.hide()
+                self.limit_label.hide()
+                self.limit_dropdown.hide()
+                self.vertical_slider.hide()
+                self.horizontal_slider.hide()
             else:
                 self.worker.virtual_status = True
                 self.btn_pause_camera.setText(" PAUSE CAMERA")
                 self.btn_pause_camera.setIcon(get_icon('pause'))
+                view_mode = self.worker.view_mode
+                if view_mode is None:
+                    self.vertical_slider.hide()
+                    self.horizontal_slider.hide()
+                    self.config_button.show()
+                    self.remove_panorama_button.hide()  # Tampilkan tombol
+                    self.identify_camera_button.hide()
+                    self.camera_orientation_button.hide()
+                    self.panorama_button.hide()
+                    self.view_list_label.hide()
+                    self.device_list_widget.hide()
+                    self.limit_label.hide()
+                    self.limit_dropdown.hide()
+                    self.ai_tracking.hide()
+                elif view_mode == "presentation_mode":
+                    self.vertical_slider.hide()
+                    self.horizontal_slider.hide()
+                    self.config_button.show()
+                    self.remove_panorama_button.hide()  # Tampilkan tombol
+                    self.identify_camera_button.hide()
+                    self.camera_orientation_button.show()
+                    self.panorama_button.hide()
+                    self.view_list_label.show()
+                    self.device_list_widget.show()
+                    self.limit_label.hide()
+                    self.limit_dropdown.hide()
+                    self.ai_tracking.hide()
+                    self.device_list_widget.update_device_list(1)
+                elif view_mode == "discussion_mode":
+                    self.horizontal_slider.hide()
+                    self.vertical_slider.show()
+                    self.config_button.show()
+                    self.identify_camera_button.show()
+                    self.remove_panorama_button.show()
+                    self.camera_orientation_button.show()
+                    self.panorama_button.show()
+                    self.view_list_label.show()
+                    self.device_list_widget.show()
+                    self.limit_label.show()
+                    self.limit_dropdown.show()
+                    self.ai_tracking.show()
+                    self.set_limit_anypoint_view()
+                elif view_mode == "patrol_mode":
+                    self.horizontal_slider.show()
+                    self.vertical_slider.hide()
+                    self.config_button.show()
+                    self.remove_panorama_button.hide()
+                    self.identify_camera_button.hide()
+                    self.camera_orientation_button.show()
+                    self.panorama_button.show()
+                    self.view_list_label.show()
+                    self.device_list_widget.show()
+                    self.limit_label.hide()
+                    self.limit_dropdown.hide()
+                    self.ai_tracking.hide()
+                    self.device_list_widget.update_device_list(1)
+                else:
+                    self.vertical_slider.hide()
+                    self.horizontal_slider.hide()
+                    self.config_button.show()
+                    self.remove_panorama_button.hide()  # Sembunyikan tombol
+                    self.identify_camera_button.hide()
+                    self.camera_orientation_button.show()
+                    self.panorama_button.show()
+                    self.view_list_label.hide()
+                    self.device_list_widget.hide()
+                    self.limit_label.hide()
+                    self.limit_dropdown.hide()
+                    self.ai_tracking.hide()
+
     def show_add_device_dialog(self):
         if self.camera_cache is None:
             self.camera_cache = {}
@@ -1141,7 +1234,7 @@ class Ui_MainWindow2(QMainWindow):
                 "background-color: red; color: white; font-size: 12px; padding: 10px; border-radius: 10px;"
             )
             self.btn_start_camera.setIcon(get_icon('stop'))
-
+            self.config_button.show()
             self.btn_pause_camera.show()
             self.btn_pause_camera.setStyleSheet(
                 "background-color: grey; color: white; font-size: 12px; padding: 10px; border-radius: 10px;"
@@ -1185,6 +1278,7 @@ class Ui_MainWindow2(QMainWindow):
             "background-color: #00BFA5; color: white; font-size: 12px; padding: 10px; border-radius: 10px;"
         )
         self.btn_start_camera.setIcon(get_icon('start'))
+        self.config_button.hide()
         logger.error(f"Error: {error_message}")
 
     def closeEvent(self, event):
@@ -1214,6 +1308,7 @@ class Ui_MainWindow2(QMainWindow):
 
         # Sembunyikan atau tampilkan tombol panorama sesuai mode
         if view_mode is None:
+            self.config_button.show()
             self.remove_panorama_button.hide()  # Tampilkan tombol
             self.identify_camera_button.hide()
             self.camera_orientation_button.hide()
@@ -1224,6 +1319,7 @@ class Ui_MainWindow2(QMainWindow):
             self.limit_dropdown.hide()
             self.ai_tracking.hide()
         elif view_mode == "presentation_mode":
+            self.config_button.show()
             self.remove_panorama_button.hide()  # Tampilkan tombol
             self.identify_camera_button.hide()
             self.camera_orientation_button.show()
@@ -1235,6 +1331,7 @@ class Ui_MainWindow2(QMainWindow):
             self.ai_tracking.hide()
             self.device_list_widget.update_device_list(1)
         elif view_mode == "discussion_mode":
+            self.config_button.show()
             self.identify_camera_button.show()
             self.remove_panorama_button.show()
             self.camera_orientation_button.show()
@@ -1246,6 +1343,7 @@ class Ui_MainWindow2(QMainWindow):
             self.ai_tracking.show()
             self.set_limit_anypoint_view()
         elif view_mode == "patrol_mode":
+            self.config_button.show()
             self.remove_panorama_button.hide()
             self.identify_camera_button.hide()
             self.camera_orientation_button.show()
@@ -1257,6 +1355,7 @@ class Ui_MainWindow2(QMainWindow):
             self.ai_tracking.hide()
             self.device_list_widget.update_device_list(1)
         else:
+            self.config_button.show()
             self.remove_panorama_button.hide()  # Sembunyikan tombol
             self.identify_camera_button.hide()
             self.camera_orientation_button.show()
