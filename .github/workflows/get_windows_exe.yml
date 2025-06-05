@@ -3,7 +3,7 @@ name: Fisheye Video Conference System
 on:
   push:
     branches:
-      - pyside-ci-cd-config
+      - pyside-development
 
 jobs:
   build:
