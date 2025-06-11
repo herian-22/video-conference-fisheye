@@ -24,6 +24,7 @@ from view.dialog_camera_settings import CameraSettingsForm
 from view.dialog_transformation import DialogTransformation
 from view.dialog_panorama_config import PanoramaConfiguration
 from view.dialog_resolution_config import ResolutionConfigDialog
+from view.dialog_camera_information import CameraInformationDialog
 from models.cache_model import CacheModel
 import logging
 logger = logging.getLogger(__name__)
@@ -396,7 +397,13 @@ class Ui_MainWindow2(QMainWindow):
                 background-color: #00735C;
             }
         """
-
+        # Camera Information
+        self.camera_information_button = QPushButton("Camera Information")
+        self.camera_information_button.setStyleSheet(button_style)
+        self.camera_information_button.setIcon(get_icon("identify"))
+        self.camera_information_button.setMinimumSize(120, 30)
+        self.camera_information_button.clicked.connect(self.show_camera_information)
+        buttons_layout.addWidget(self.camera_information_button)
         # Feature buttons
         self.identify_camera_button = QPushButton("Identify Camera OFF")
         self.identify_camera_button.setStyleSheet("""
@@ -1030,6 +1037,10 @@ class Ui_MainWindow2(QMainWindow):
             #         right=values['right']
             #     )
     
+    def show_camera_information(self):
+        dialog = CameraInformationDialog(self)
+        dialog.exec_()
+
     def show_resolution_config(self):
         dialog = ResolutionConfigDialog(self, self.worker)
         selected_res = dialog.get_selected_resolution()
