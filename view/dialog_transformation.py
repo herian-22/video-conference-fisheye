@@ -5,7 +5,7 @@ import cv2
 import numpy as np
 from PySide6.QtGui import QImage, QPixmap, QMouseEvent, QPainter, QPen, QCloseEvent
 from PySide6.QtWidgets import (
-    QVBoxLayout, QDialog, QLabel, QSizePolicy, QPushButton, QHBoxLayout
+    QVBoxLayout, QDialog, QLabel, QSizePolicy, QPushButton, QHBoxLayout, QMessageBox
 )
 from PySide6.QtCore import Qt, QPoint
 
@@ -244,16 +244,25 @@ class DialogTransformation(QDialog):
 
 
     def reset_points(self):
-        # Reset ke posisi default
-        self.temp_points = [
-            (self.fixed_width // 4, self.fixed_height // 4),
-            (3 * self.fixed_width // 4, self.fixed_height // 4),
-            (3 * self.fixed_width // 4, 3 * self.fixed_height // 4),
-            (self.fixed_width // 4, 3 * self.fixed_height // 4)
-        ]
-        self.label_frame.set_points(self.temp_points)
-        self.delete_cache_when_reset()
-        logger.info("Titik koordinat direset ke posisi default.")
+        reply = QMessageBox.question(
+            self,
+            "Confirm Reset",
+            "Are you sure you want to reset the transformation points?",
+            QMessageBox.Yes | QMessageBox.No,
+            QMessageBox.No
+        )
+
+        if reply == QMessageBox.Yes:
+            # Reset ke posisi default
+            self.temp_points = [
+                (self.fixed_width // 4, self.fixed_height // 4),
+                (3 * self.fixed_width // 4, self.fixed_height // 4),
+                (3 * self.fixed_width // 4, 3 * self.fixed_height // 4),
+                (self.fixed_width // 4, 3 * self.fixed_height // 4)
+            ]
+            self.label_frame.set_points(self.temp_points)
+            self.delete_cache_when_reset()
+            logger.info("Titik koordinat direset ke posisi default.")
 
     def delete_cache_when_reset(self):
         """Delete the selected_point_transformation and save it to the cache file."""
@@ -298,8 +307,17 @@ class DialogTransformation(QDialog):
             logger.error(f"Error saving updated selected_point_transformation to cache: {e}")
 
     def save_points(self):
-        self.update_cache()
-        return
+        reply = QMessageBox.question(
+            self,
+            "Confirm Save",
+            "Are you sure you want to save the transformation point?",
+            QMessageBox.Yes | QMessageBox.No,
+            QMessageBox.No
+        )
+
+        if reply == QMessageBox.Yes:
+            self.update_cache()
+            logger.info("Titik transformasi berhasil disimpan.")
 
     def perform_perspective_transform(self):
         if len(self.temp_points) != 4:
