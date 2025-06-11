@@ -30,7 +30,7 @@ class PanoramaConfiguration(QDialog):
         main_layout.setSpacing(15)  # Increased spacing between elements
 
         # Title label
-        title_label = QLabel("Panorama CConfiguration")
+        title_label = QLabel("Panorama Configuration")
         self.setWindowIcon(get_icon("moil"))
         title_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         title_label.setStyleSheet("""
@@ -124,6 +124,17 @@ class PanoramaConfiguration(QDialog):
         # Button layout
         button_layout = QHBoxLayout()
         button_layout.setSpacing(15)  # Space between buttons
+
+        # Tombol Flip Horizontal
+        self.flip_h_button = QPushButton("Flip Horizontal")
+        # self.flip_h_button.clicked.connect(lambda: self.on_flip_button_clicked("horizontal"))
+        button_layout.addWidget(self.flip_h_button)
+
+        # Tombol Flip Vertical
+        self.flip_v_button = QPushButton("Flip Vertical")
+        # self.flip_v_button.clicked.connect(lambda: self.on_flip_button_clicked("vertical"))
+        button_layout.addWidget(self.flip_v_button)
+
         button_layout.addStretch()
 
         # OK button
