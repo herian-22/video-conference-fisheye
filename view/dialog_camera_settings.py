@@ -307,7 +307,31 @@ class CameraSettingsForm(QDialog):
         video_layout.addLayout(original_layout)
 
         # Tambahkan video_layout ke main_layout
-        main_layout.addLayout(video_layout)
+        button_layout = QHBoxLayout()
+        button_layout.setSpacing(10)
+
+        # Tombol Flip Horizontal
+        self.flip_h_button = QPushButton("Flip Horizontal")
+        self.flip_h_button.setStyleSheet("background-color: #00BFA5; color: white; font-size: 16px; padding: 10px; border-radius: 4px;")
+        # self.flip_h_button.clicked.connect(lambda: self.on_flip_button_clicked("horizontal"))
+
+        # Tombol Flip Vertical
+        self.flip_v_button = QPushButton("Flip Vertical")
+        self.flip_v_button.setStyleSheet("background-color: #00BFA5; color: white; font-size: 16px; padding: 10px; border-radius: 4px;")
+        # self.flip_v_button.clicked.connect(lambda: self.on_flip_button_clicked("vertical"))
+        
+        # Tombol Save
+        self.save_button = QPushButton("Save")
+        self.save_button.setStyleSheet("background-color: #00BFA5; color: white; font-size: 16px; padding: 10px; border-radius: 4px;")
+        # self.save_button.clicked.connect(self.on_save_button_clicked)
+
+        # Tambahkan tombol ke layout
+        button_layout.addWidget(self.flip_h_button)
+        button_layout.addWidget(self.flip_v_button)
+        button_layout.addStretch()
+        button_layout.addWidget(self.save_button)
+        # Tambahkan layout tombol ke main layout
+        main_layout.addLayout(button_layout)
 
     def on_scroll_up(self, x, y):
         view = self.worker.views_config[self.index]

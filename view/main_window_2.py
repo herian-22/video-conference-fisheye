@@ -729,6 +729,29 @@ class Ui_MainWindow2(QMainWindow):
             index_view = -1
         # Create context menu
         context_menu = QMenu(self)
+        context_menu.setStyleSheet("""
+            QMenu {
+                background-color: #2c3e50;
+                border: 1px solid #34495e;
+                border-radius: 4px;
+                padding: 5px;
+            }
+
+            QMenu::item {
+                background-color: transparent;
+                color: white;
+                padding: 8px;
+                border-radius: 5px;
+            }
+
+            QMenu::item:selected {
+                background-color: #16a085;
+            }
+
+            QMenu::item:hover {
+                background-color: #1abc9c;
+            }
+        """)
 
         # Add "Save Image As" action to the menu
         save_action = context_menu.addAction("Save Image As")
@@ -750,6 +773,12 @@ class Ui_MainWindow2(QMainWindow):
             transform_reset_action.triggered.connect(
                 lambda checked=False: self.delete_cache_when_reset(index_view)
             )
+
+        flip_horizontal_action = context_menu.addAction("Flip Horizontal")
+        flip_horizontal_action.triggered.connect(self.flip_horizontal)
+
+        flip_vertical_action = context_menu.addAction("Flip Vertical")
+        flip_vertical_action.triggered.connect(self.flip_vertical)
 
         # Show the context menu
         context_menu.exec_(self.video_label.mapToGlobal(pos))
@@ -828,6 +857,12 @@ class Ui_MainWindow2(QMainWindow):
             if file_path:
                 # Save the pixmap to the selected file path without any scaling (original resolution)
                 pixmap.save(file_path)
+
+    def flip_horizontal(self):
+        return
+    
+    def flip_vertical(self):
+        return
 
     def on_double_click(self, x, y):
         if not hasattr(self, 'worker') or not self.worker.isRunning():
