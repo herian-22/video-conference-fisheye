@@ -121,19 +121,62 @@ class PanoramaConfiguration(QDialog):
         main_layout.addWidget(config_groupbox)
         main_layout.addStretch()  # Push everything up
 
+        button_style_primary = """
+                    QPushButton {
+                        background-color: #00BFA5;
+                        color: white;
+                        font-size: 12px;
+                        padding: 10px;
+                        border-radius: 10px;
+                    }
+                    QPushButton:hover {
+                        background-color: #008E76;
+                    }
+                    QPushButton:pressed {
+                        background-color: #00735C;
+                    }
+                    """
+
+        button_style_danger = """
+                            QPushButton {
+                                background-color: red;
+                                color: white;
+                                font-size: 12px;
+                                padding: 10px;
+                                border-radius: 10px;
+                            }
+                             QPushButton:hover {
+                                background-color: #FF4C4C;  /* Lighter red when hovered */
+                            }
+                            QPushButton:pressed {
+                                background-color: #CC0000;  /* Darker red when pressed */
+                            }
+                            """
+
         # Button layout
         button_layout = QHBoxLayout()
         button_layout.setSpacing(15)  # Space between buttons
 
         # Tombol Flip Horizontal
         self.flip_h_button = QPushButton("Flip Horizontal")
-        # self.flip_h_button.clicked.connect(lambda: self.on_flip_button_clicked("horizontal"))
+        self.flip_h_button.setIcon(get_icon("flip_h"))
+        self.flip_h_button.setStyleSheet(button_style_primary)
+        self.flip_h_button.clicked.connect(self.flip_horizontal)
         button_layout.addWidget(self.flip_h_button)
 
         # Tombol Flip Vertical
         self.flip_v_button = QPushButton("Flip Vertical")
-        # self.flip_v_button.clicked.connect(lambda: self.on_flip_button_clicked("vertical"))
+        self.flip_v_button.setIcon(get_icon("flip_v"))
+        self.flip_v_button.setStyleSheet(button_style_primary)
+        self.flip_v_button.clicked.connect(self.flip_vertical)
         button_layout.addWidget(self.flip_v_button)
+
+        # Tombol Flip Reset
+        self.flip_reset_button = QPushButton("Reset Flip")
+        self.flip_reset_button.setIcon(get_icon("refresh"))
+        self.flip_reset_button.setStyleSheet(button_style_danger)
+        self.flip_reset_button.clicked.connect(self.flip_reset)
+        button_layout.addWidget(self.flip_reset_button)
 
         button_layout.addStretch()
 
@@ -185,6 +228,18 @@ class PanoramaConfiguration(QDialog):
         self.crop_btm_spin.valueChanged.connect(self.on_input_changed)
         self.crop_right_spin.valueChanged.connect(self.on_input_changed)
         self.crop_left_spin.valueChanged.connect(self.on_input_changed)
+
+    def flip_horizontal(self):
+        self.worker.update_json_flip(0, horizontal_flip=True)
+        self.views_config = self.worker.views_config
+
+    def flip_vertical(self):
+        self.worker.update_json_flip(0, vertical_flip=True)
+        self.views_config = self.worker.views_config
+
+    def flip_reset(self):
+        self.worker.update_json_flip(0, reset_flip=True)
+        self.views_config = self.worker.views_config
 
     def load_initial_values(self):
         """Memuat nilai alpha dan beta dari JSON dan mengatur input field"""
@@ -277,6 +332,11 @@ class PanoramaConfiguration(QDialog):
         processed_frame = cv2.resize(processed_frame,
                                      (processed_frame.shape[1] * 2, processed_frame.shape[0]),
                                      interpolation=cv2.INTER_LINEAR)
+        view_config = self.views_config[0]
+        if view_config.get("horizontal_flip", False):
+            processed_frame = cv2.flip(processed_frame, 1)  # Flip horizontally
+        if view_config.get("vertical_flip", False):
+            processed_frame = cv2.flip(processed_frame, 0)  # Flip vertically
 
         # Dapatkan ukuran asli frame hasil transformasi
         original_height, original_width = processed_frame.shape[:2]

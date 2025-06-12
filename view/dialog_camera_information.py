@@ -1,5 +1,7 @@
 import os
 import datetime
+
+from PySide6.QtGui import QCloseEvent
 from PySide6.QtWidgets import QDialog, QVBoxLayout, QLabel, QPushButton, QHBoxLayout, QFormLayout, QFrame
 from PySide6.QtCore import Qt
 from config import get_icon
@@ -95,5 +97,10 @@ class CameraInformationDialog(QDialog):
         button_layout.addWidget(close_button)
         main_layout.addLayout(button_layout)
 
+    def closeEvent(self, event: QCloseEvent):
+        """Handle event ketika dialog ditutup dengan tombol close window."""
+        # Panggil reject() agar dialog berakhir dengan status ditolak (cancel)
+        self.reject()
+        event.accept()
 
 

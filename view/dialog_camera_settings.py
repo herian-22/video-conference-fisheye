@@ -415,13 +415,11 @@ class CameraSettingsForm(QDialog):
             new_beta = beta
             return new_alpha, new_beta
 
-        index_view = self.worker.default_view_presentation
-        index_view += 1
-        view = self.worker.views_config[index_view]
+        view = self.worker.views_config[self.index]
         alpha_old, beta_old, zoom_old = view["args"]
         rotation_angle = view["rotation_angle"]
         new_alpha, new_beta = calculation_alpha_beta(alpha_old, beta_old)
-        self.worker.update_json_and_generate_map(index_view, new_alpha, new_beta, zoom_old, rotation_angle)
+        self.worker.update_json_and_generate_map(self.index, new_alpha, new_beta, zoom_old, rotation_angle)
         self.update_maps_anypoint()
         self.load_initial_values()
     def show_context_menu(self, pos):
