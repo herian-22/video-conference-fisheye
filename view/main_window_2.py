@@ -26,6 +26,7 @@ from view.dialog_panorama_config import PanoramaConfiguration
 from view.dialog_resolution_config import ResolutionConfigDialog
 from view.dialog_camera_information import CameraInformationDialog
 from models.cache_model import CacheModel
+import datetime
 import logging
 logger = logging.getLogger(__name__)
 
@@ -361,6 +362,7 @@ class LoadingDialog(QDialog):
 class Ui_MainWindow2(QMainWindow):
     def __init__(self):
         super().__init__()
+        self.device_name = None
         self.loading_dialog = None
         self.loader = None
         self.cache_model = None
@@ -368,6 +370,7 @@ class Ui_MainWindow2(QMainWindow):
         self.controller = None
         self.media_dialog_controller = None
         self.dialog_media_model = None
+        self.start_time = datetime.datetime.now()
 
     def setupUi(self, MainWindow):
         self.cache_model = CacheModel()
@@ -824,6 +827,9 @@ class Ui_MainWindow2(QMainWindow):
             }
         """)
 
+        camera_info_action = context_menu.addAction("Camera Information")
+        camera_info_action.triggered.connect(self.show_camera_information)
+
         # Add "Save Image As" action to the menu
         save_action = context_menu.addAction("Save Image As")
         save_action.triggered.connect(lambda checked=False, idx=index_view: self.save_video_image_as(idx))
@@ -1137,7 +1143,7 @@ class Ui_MainWindow2(QMainWindow):
             #     )
     
     def show_camera_information(self):
-        dialog = CameraInformationDialog(self)
+        dialog = CameraInformationDialog(self.device_name, self.start_time, self.worker, self)
         dialog.exec_()
 
     def show_resolution_config(self):
@@ -1318,7 +1324,9 @@ class Ui_MainWindow2(QMainWindow):
         dialog = MediaSourceDialog(self.controller, self)
         if dialog.exec():  # jika dialog di-accept
             selected_values = dialog.get_selected_values()
+            selected_name = dialog.get_selected_name()
             device = selected_values["device_index"]
+            self.device_name = selected_name["device_name"]
 
             if device in self.camera_cache:
                 logger.info(f"Using cached data for device {device}")
