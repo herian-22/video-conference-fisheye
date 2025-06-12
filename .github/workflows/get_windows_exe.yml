@@ -25,9 +25,15 @@ jobs:
         run: |
           pyinstaller video-conference-using-fisheye.spec
 
-      - name: Create GitHub Release and Upload .exe
+      - name: Create a new Git tag
+        run: |
+          # Create a tag based on the current commit SHA or version number
+          git tag "v1.0.0-${{ github.run_number }}"  # You can modify this tag format as needed
+          git push origin "v1.0.0-${{ github.run_number }}"  # Push the tag to GitHub
+
+      - name: Upload .exe file to GitHub Release
         uses: softprops/action-gh-release@v1
         with:
-          files: dist/FisheyeVideoConferenceSystem.exe
+          files: dist/FisheyeVideoConferenceSystem.exe  # Path to your .exe file
         env:
           GITHUB_TOKEN: ${{ secrets.TOKEN }}
