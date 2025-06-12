@@ -918,52 +918,24 @@ class VirtualCameraWorker(QThread):
                 if view_config.get("vertical_flip", False):
                     remapped_view = cv2.flip(remapped_view, 0)  # Flip vertically
 
-                original_height, original_width = remapped_view.shape[:2]
-                split_index = original_width // 2
+                # Split the remapped view vertically into two parts
+                height, width, _ = remapped_view.shape
+                split_index = width // 2  # Calculate the midpoint of the width
 
-                remapped_left = remapped_view[:, :split_index]
-                remapped_right = remapped_view[:, split_index:]
+                remapped_left = remapped_view[:, :split_index]  # Left half
+                remapped_right = remapped_view[:, split_index:]  # Right half
 
-                def resize_width_full(image, target_width):
-                    h, w = image.shape[:2]
-                    scale = target_width / w
-                    new_height = int(h * scale)
-                    return cv2.resize(image, (target_width, new_height), interpolation=cv2.INTER_LINEAR)
+                # Fit remapped_left into the top half of the canvas
+                self.place_view_on_canvas(canvas, remapped_left, 0, 0, self.canvas_width, self.frame_height)
 
-                left_resized = resize_width_full(remapped_left, self.canvas_width)
-                right_resized = resize_width_full(remapped_right, self.canvas_width)
+                # Fit remapped_right into the bottom half of the canvas
+                self.place_view_on_canvas(canvas, remapped_right, 0, self.frame_height, self.canvas_width,
+                                          self.frame_height)
 
-                total_height = left_resized.shape[0] + right_resized.shape[0]
-
-                border_thickness = 2  # Lebar border dalam pixel
-
-                # Hitung total tinggi dengan border
-                total_height_with_border = total_height + border_thickness
-
-                # Resize ulang jika total tinggi lebih besar dari canvas tinggi
-                if total_height_with_border > self.canvas_height:
-                    scale = self.canvas_height / total_height_with_border
-                    new_left_height = int(left_resized.shape[0] * scale)
-                    new_right_height = int(right_resized.shape[0] * scale)
-                    left_resized = cv2.resize(left_resized, (self.canvas_width, new_left_height),
-                                              interpolation=cv2.INTER_LINEAR)
-                    right_resized = cv2.resize(right_resized, (self.canvas_width, new_right_height),
-                                               interpolation=cv2.INTER_LINEAR)
-                    total_height = new_left_height + new_right_height
-                    total_height_with_border = total_height + border_thickness
-
-                # Tempatkan gambar kiri (atas)
-                canvas[0:left_resized.shape[0], :] = left_resized
-
-                # Sisipkan border (garis hitam) di bawah gambar kiri
-                canvas[left_resized.shape[0]:left_resized.shape[0] + border_thickness, :] = 0  # warna hitam
-
-                # Tempatkan gambar kanan (bawah) setelah border
-                canvas[left_resized.shape[0] + border_thickness: left_resized.shape[0] + border_thickness +
-                                                                 right_resized.shape[0], :] = right_resized
-
-                processed_frame = canvas
+                # Ensure that the `canvas` now contains the images placed properly
+                processed_frame = canvas  # Final processed frame
                 return processed_frame
+
             elif self.view_mode == "discussion_mode":
                 canvas = np.zeros((self.canvas_height, self.canvas_width, 3), dtype=np.uint8)
                 # Check panorama show
