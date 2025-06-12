@@ -2,6 +2,7 @@ class MediaDialogController:
     def __init__(self, model):
         self.model = model
         self.selected_device_index = None
+        self.selected_device_name = None
 
     def get_available_cameras(self):
         """Get the list of available cameras from the model."""

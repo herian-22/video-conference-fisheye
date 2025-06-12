@@ -19,6 +19,7 @@ class MediaSourceDialog(QDialog):
 
         # Inisialisasi variabel
         self.selected_device_index = None
+        self.selected_camera_name = None
 
         # Layout utama
         self.main_layout = QVBoxLayout(self)
@@ -119,6 +120,7 @@ class MediaSourceDialog(QDialog):
         selected_index = self.device_input.currentData()  # Ambil data terkait
         if selected_index is not None and selected_index != -1:
             self.selected_device_index = selected_index
+            self.selected_camera_name = self.device_input.currentText()
             # logger.info(f"Selected Device Index: {self.selected_device_index}")  # Debug log
             self.accept()
         else:
@@ -128,6 +130,10 @@ class MediaSourceDialog(QDialog):
     def get_selected_values(self):
         """Mengambil nilai perangkat yang dipilih."""
         return {"device_index": self.selected_device_index}
+
+    def get_selected_name(self):
+        """Mengambil nilai perangkat yang dipilih."""
+        return {"device_name": self.selected_camera_name}
 
     def closeEvent(self, event: QCloseEvent):
         """Handle event ketika dialog ditutup dengan tombol close window."""
