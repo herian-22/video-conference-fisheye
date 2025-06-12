@@ -51,6 +51,10 @@ ICONS = {
     "right_dark": os.path.join(ICON_DIR, "arrow_right_dark.svg"),
     "left_dark": os.path.join(ICON_DIR, "arrow_left_dark.svg"),
     "configuration_dark": os.path.join(ICON_DIR, "configuration_dark.svg"),
+    
+    # card icon
+    "lock_open": os.path.join(ICON_DIR,"lock_open.svg"), 
+    "lock_close": os.path.join(ICON_DIR,"lock_close.svg") 
 }
 
 def get_icon(name, select="icon"):

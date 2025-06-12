@@ -52,33 +52,59 @@ class DeviceListWidget(QWidget):
 
             layout = QVBoxLayout(self)
             layout.setContentsMargins(10, 10, 10, 10)
-            layout.setSpacing(10)
+            layout.setSpacing(5)
 
             top_layout = QHBoxLayout()
-            top_layout.setSpacing(10)
+            top_layout.setSpacing(5)
 
             self.label = QLabel(name, self)
             self.label.setStyleSheet("font-size: 16px; font-weight: bold;")
             top_layout.addWidget(self.label, alignment=Qt.AlignLeft)
 
             self.up_button = QPushButton()
+            self.up_button.setToolTip("Set Card Move Up")
             self.up_button.setIcon(get_icon("up_dark"))
             self.up_button.setIconSize(QSize(30, 30))
             self.down_button = QPushButton()
+            self.down_button.setToolTip("Set Card Move Down")
             self.down_button.setIconSize(QSize(30, 30))
-            self.down_button.setIcon(get_icon("down_dark"))
-            self.setting_button = QPushButton()
-            self.setting_button.setIcon(get_icon("configuration_dark"))
 
+            self.down_button.setIcon(get_icon("down_dark"))
+
+            self.setting_button = QPushButton()
+            self.setting_button.setToolTip("Camera Settings")
+            self.setting_button.setIcon(get_icon("configuration_dark"))
             self.setting_button.clicked.connect(self.show_camera_setting)
 
-            for button in [self.up_button, self.down_button, self.setting_button]:
+            self.lock_button = QPushButton()
+            self.lock_button.setToolTip("Release AI View")
+            self.lock_button.setCheckable(True)
+
+            self.icon_open = get_icon("lock_open")
+            self.icon_close = get_icon("lock_close")
+            self.lock_button.setIconSize(QSize(18, 18))
+            self.lock_button.setIcon(self.icon_open)
+            self.lock_button.toggled.connect(self.toggle_lock)
+
+            # self.lock_button.setStyleSheet("""
+            #     QPushButton {
+            #         background-color: white;
+            #         color: black;
+            #         font-size: 12px;
+            #         border-radius: 5px;
+            #     }
+            #     QPushButton:hover {
+            #         background-color: #eeeeee;
+            #     }
+            # """)
+
+            for button in [self.up_button, self.down_button, self.setting_button, self.lock_button]:
                 button.setFixedSize(40, 30)
                 button.setStyleSheet("""
                     QPushButton {
                         background-color: white;
                         color: black;
-                        font-size: 12px;
+                        font-size: 10px;
                         border-radius: 5px;
                     }
                     QPushButton:hover {
@@ -86,6 +112,7 @@ class DeviceListWidget(QWidget):
                     }
                 """)
                 top_layout.addWidget(button, alignment=Qt.AlignRight)
+            top_layout.addWidget(self.lock_button)
 
             self.up_button.clicked.connect(lambda: self.moved_up.emit(self.objectName()))
             self.down_button.clicked.connect(lambda: self.moved_down.emit(self.objectName()))
@@ -121,6 +148,15 @@ class DeviceListWidget(QWidget):
 
         def set_worker(self, worker):
             self.worker = worker
+
+        
+        def toggle_lock(self, checked):
+            if checked:
+                self.lock_button.setIcon(self.icon_close)
+                self.lock_button.setToolTip("Lock AI View")
+            else:
+                self.lock_button.setIcon(self.icon_open)
+                self.lock_button.setToolTip("Release AI View")
 
     def __init__(self, parent=None, limit=2):
         super().__init__(parent)
@@ -239,6 +275,7 @@ class DeviceListWidget(QWidget):
                     json.dump(config_data, file, indent=4)
         except Exception as e:
             logger.error(f"Error updating JSON: {e}")
+
 
 class LoadingDialog(QDialog):
     def __init__(self):
@@ -635,9 +672,24 @@ class Ui_MainWindow2(QMainWindow):
         for icon, text, callback in buttons:
             btn = QPushButton(f" {text}" if text else "")
             btn.setIcon(get_icon(icon))
-            btn.setStyleSheet(
-                "background-color: #00BFA5; color: white; font-size: 12px; padding: 10px; border-radius: 10px;"
-            )
+            # btn.setStyleSheet(
+            #     "background-color: #00BFA5; color: white; font-size: 12px; padding: 10px; border-radius: 10px; "
+            # )
+            btn.setStyleSheet(""" 
+            QPushButton{
+                background-color: #00BFA5;
+                color: white;
+                font-size: 12px;
+                padding: 10px;
+                border-radius: 10px;
+            }                         
+            QPushButton:hover {
+                background-color: #008E76;
+            }
+            QPushButton:pressed {
+                background-color: #00735C;
+            }
+            """)
             if callback:
                 btn.clicked.connect(callback)
             bottom_bar_layout.addWidget(btn)
@@ -674,9 +726,21 @@ class Ui_MainWindow2(QMainWindow):
         # Config button
         self.config_button = QPushButton("Config")
         self.config_button.setIcon(get_icon("configuration"))
-        self.config_button.setStyleSheet(
-            "background-color: #00BFA5; color: white; font-size: 12px; padding: 10px; border-radius: 10px;"
-        )
+        self.config_button.setStyleSheet(""" 
+            QPushButton{
+                background-color: #00BFA5;
+                color: white;
+                font-size: 12px;
+                padding: 10px;
+                border-radius: 10px;
+            }                         
+            QPushButton:hover {
+                background-color: #008E76;
+            }
+            QPushButton:pressed {
+                background-color: #00735C;
+            }
+        """)
         bottom_bar_layout.addWidget(self.config_button)
         self.config_button.hide()
         self.config_button.clicked.connect(self.toggle_device_list)
