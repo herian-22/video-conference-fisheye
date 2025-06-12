@@ -203,7 +203,7 @@ class DialogTransformation(QDialog):
         # Connect signals dari worker
         if self.worker:
             self.update_maps_anypoint()
-            self.worker.frame_original.connect(self.update_frame)
+            self.update_frame(self.worker.current_frame)
         self.cache_path = os.path.join(get_cache_dir(), "cache/views_config.json")
 
     def update_maps_anypoint(self):
@@ -262,6 +262,8 @@ class DialogTransformation(QDialog):
             ]
             self.label_frame.set_points(self.temp_points)
             self.delete_cache_when_reset()
+            self.perform_perspective_transform()
+            self.close_dialog()
             logger.info("Titik koordinat direset ke posisi default.")
 
     def delete_cache_when_reset(self):
@@ -317,6 +319,7 @@ class DialogTransformation(QDialog):
 
         if reply == QMessageBox.Yes:
             self.update_cache()
+            self.close_dialog()
             logger.info("Titik transformasi berhasil disimpan.")
 
     def perform_perspective_transform(self):
@@ -407,3 +410,8 @@ class DialogTransformation(QDialog):
         # Panggil reject() agar dialog berakhir dengan status ditolak (cancel)
         self.reject()
         event.accept()
+
+    def close_dialog(self):
+        """Close the dialog when the user confirms the save or reset action."""
+        self.accept()  # This will close the dialog and signal it as accepted (normal closure)
+
