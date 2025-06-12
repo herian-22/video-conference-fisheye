@@ -1,5 +1,4 @@
 import json
-from datetime import datetime
 from controller.dialog_media_controller import MediaDialogController
 from models.GenerateMapsThread import GenerateMapsThread
 from models.cache_model import get_cache_dir
@@ -924,7 +923,7 @@ class Ui_MainWindow2(QMainWindow):
 
         if pixmap:
             # Generate filename with current date, time, seconds, and milliseconds in the format: YYYY-MM-DD HH-MM-SS-SSS
-            current_time = datetime.now().strftime("%Y-%m-%d %H-%M-%S")
+            current_time = datetime.datetime.now().strftime("%Y-%m-%d %H-%M-%S")
             default_filename = f"_{current_time}.png"  # Default filename with timestamp
             final_filename = filename + default_filename
             # Open a file dialog to save the image
