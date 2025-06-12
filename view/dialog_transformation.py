@@ -222,6 +222,12 @@ class DialogTransformation(QDialog):
 
         processed_frame = cv2.remap(frame, map_x_data, map_y_data, interpolation=cv2.INTER_LINEAR)
 
+        view_config = self.worker.views_config[self.index + 1]
+        if view_config.get("horizontal_flip", False):
+            processed_frame = cv2.flip(processed_frame, 1)  # Flip horizontally
+        if view_config.get("vertical_flip", False):
+            processed_frame = cv2.flip(processed_frame, 0)  # Flip vertically
+
         self.current_frame = processed_frame  # Simpan frame sekarang
 
         # Panggil fungsi fitting dengan aspect ratio dan simpan hasilnya
