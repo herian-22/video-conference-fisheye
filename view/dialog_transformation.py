@@ -377,6 +377,16 @@ class DialogTransformation(QDialog):
         # Gunakan place_with_aspect_ratio untuk fitting image numpy ke ukuran label
         fitted_image = self.worker.place_with_aspect_ratio(image, target_width, target_height)
 
+        # Define the size for the mini-map (let's say a quarter of the original size)
+        mini_map_width = target_width // 4  # You can adjust this to your preference
+        mini_map_height = target_height // 4  # Adjust this to fit the mini-map
+
+        # Resize the current frame to fit the mini-map size
+        mini_map = cv2.resize(self.current_frame, (mini_map_width, mini_map_height))
+
+        # Place the mini-map in the top-right corner of the fitted image
+        fitted_image[0:mini_map_height, target_width - mini_map_width:target_width] = mini_map
+
         # Konversi fitted_image (BGR) ke RGB dan ke QPixmap
         rgb_image = cv2.cvtColor(fitted_image, cv2.COLOR_BGR2RGB)
         h, w, ch = rgb_image.shape
