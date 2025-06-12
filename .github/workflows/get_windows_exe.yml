@@ -26,6 +26,7 @@ jobs:
           pyinstaller video-conference-using-fisheye.spec
 
       - name: Remove all previous artifacts
+        shell: bash
         run: |
           echo "Removing old artifacts..."
           curl -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
