@@ -76,38 +76,38 @@ class PanoramaConfiguration(QDialog):
         # First row - Alpha, Crop settings
         grid_layout.addWidget(QLabel("Alpha:"), 0, 0)
         self.alpha_spin = QDoubleSpinBox()
-        self.alpha_spin.setRange(0.0, 1000.0)
+        self.alpha_spin.setRange(0.0, 360.0)
         self.alpha_spin.setSingleStep(0.5)
         grid_layout.addWidget(self.alpha_spin, 0, 1)
 
         grid_layout.addWidget(QLabel("Crop Top:"), 0, 2)
         self.crop_top_spin = QDoubleSpinBox()
-        self.crop_top_spin.setRange(0.0, 1000.0)
+        self.crop_top_spin.setRange(0.0, 99.0)
         self.crop_top_spin.setSingleStep(1.0)
         grid_layout.addWidget(self.crop_top_spin, 0, 3)
 
         grid_layout.addWidget(QLabel("Crop Right:"), 0, 4)
         self.crop_right_spin = QDoubleSpinBox()
-        self.crop_right_spin.setRange(0.0, 1000.0)
+        self.crop_right_spin.setRange(0.0, 99.0)
         self.crop_right_spin.setSingleStep(1.0)
         grid_layout.addWidget(self.crop_right_spin, 0, 5)
 
         # Second row - Beta, Crop settings
         grid_layout.addWidget(QLabel("Beta:"), 1, 0)
         self.beta_spin = QDoubleSpinBox()
-        self.beta_spin.setRange(0.0, 1000.0)
+        self.beta_spin.setRange(0.0, 360.0)
         self.beta_spin.setSingleStep(0.5)
         grid_layout.addWidget(self.beta_spin, 1, 1)
 
         grid_layout.addWidget(QLabel("Crop Btm:"), 1, 2)
         self.crop_btm_spin = QDoubleSpinBox()
-        self.crop_btm_spin.setRange(0.0, 1000.0)
+        self.crop_btm_spin.setRange(0.0, 99.0)
         self.crop_btm_spin.setSingleStep(1.0)
         grid_layout.addWidget(self.crop_btm_spin, 1, 3)
 
         grid_layout.addWidget(QLabel("Crop Left:"), 1, 4)
         self.crop_left_spin = QDoubleSpinBox()
-        self.crop_left_spin.setRange(0.0, 1000.0)
+        self.crop_left_spin.setRange(0.0, 99.0)
         self.crop_left_spin.setSingleStep(1.0)
         grid_layout.addWidget(self.crop_left_spin, 1, 5)
 
@@ -234,6 +234,26 @@ class PanoramaConfiguration(QDialog):
         right = self.crop_right_spin.value()
         left = self.crop_left_spin.value()
 
+        total_value_vertical = top + btm
+        total_value_horizontal = right + left
+
+        # Ensure the total value is between 0 and 99
+        if total_value_vertical < 0.0:
+            self.crop_top_spin.setValue(0.0)
+            top = 0.0
+        elif total_value_vertical > 99.0:
+            max_allowed_crop_btm = 99.0 - top
+            self.crop_btm_spin.setValue(max_allowed_crop_btm)
+            btm = max_allowed_crop_btm
+
+        if total_value_horizontal < 0.0:
+            self.crop_right_value.setValue(0.0)
+            right = 0.0
+        elif total_value_horizontal > 99.0:
+            max_allowed_crop_left = 99.0 - right
+            self.crop_left_value.setValue(max_allowed_crop_left)
+            left = max_allowed_crop_left
+
         # Memanggil fungsi untuk memperbarui JSON dan generate map
         self.worker.update_json_and_generate_map_pano(0, alpha_max, alpha, beta, top, btm, right, left)
         self.update_maps_panorama()
@@ -340,3 +360,4 @@ class PanoramaConfiguration(QDialog):
         # Panggil reject() agar dialog berakhir dengan status ditolak (cancel)
         self.reject()
         event.accept()
+
