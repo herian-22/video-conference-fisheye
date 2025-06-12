@@ -54,7 +54,11 @@ ICONS = {
     
     # card icon
     "lock_open": os.path.join(ICON_DIR,"lock_open.svg"), 
-    "lock_close": os.path.join(ICON_DIR,"lock_close.svg") 
+    "lock_close": os.path.join(ICON_DIR,"lock_close.svg"),
+
+    # flip icon
+    "flip_v": os.path.join(ICON_DIR, "flip_vertical.svg"),
+    "flip_h": os.path.join(ICON_DIR, "flip_horizontal.svg")
 }
 
 def get_icon(name, select="icon"):

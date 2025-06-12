@@ -5,63 +5,81 @@
       "method": "maps_panorama_car",
       "args": [110, 0, 160],
       "rotation_angle": 0,
-      "selected_point_transformation": []
+      "selected_point_transformation": [],
+      "vertical_flip": false,
+      "horizontal_flip": false
     },
     {
       "type": "anypoint",
       "method": "maps_anypoint_mode1",
       "args": [83, 30, 10],
       "rotation_angle": 0,
-      "selected_point_transformation": []
+      "selected_point_transformation": [],
+      "vertical_flip": false,
+      "horizontal_flip": false
     },
     {
       "type": "anypoint",
       "method": "maps_anypoint_mode1",
       "args": [83, 0, 10],
       "rotation_angle": 0,
-      "selected_point_transformation": []
+      "selected_point_transformation": [],
+      "vertical_flip": false,
+      "horizontal_flip": false
     },
     {
       "type": "anypoint",
       "method": "maps_anypoint_mode1",
       "args": [83, -30, 10],
       "rotation_angle": 0,
-      "selected_point_transformation": []
+      "selected_point_transformation": [],
+      "vertical_flip": false,
+      "horizontal_flip": false
     },
     {
       "type": "anypoint",
       "method": "maps_anypoint_mode1",
       "args": [83, 60, 10],
       "rotation_angle": 0,
-      "selected_point_transformation": []
+      "selected_point_transformation": [],
+      "vertical_flip": false,
+      "horizontal_flip": false
     },
     {
       "type": "anypoint",
       "method": "maps_anypoint_mode1",
       "args": [83, 90, 10],
       "rotation_angle": 0,
-      "selected_point_transformation": []
+      "selected_point_transformation": [],
+      "vertical_flip": false,
+      "horizontal_flip": false
     },
     {
       "type": "anypoint",
       "method": "maps_anypoint_mode1",
       "args": [83, 120, 10],
       "rotation_angle": 0,
-      "selected_point_transformation": []
+      "selected_point_transformation": [],
+      "vertical_flip": false,
+      "horizontal_flip": false
     },
     {
       "type": "anypoint",
       "method": "maps_anypoint_mode1",
       "args": [83, 160, 10],
       "rotation_angle": 0,
-      "selected_point_transformation": []
+      "selected_point_transformation": [],
+      "vertical_flip": false,
+      "horizontal_flip": false
     },
     {
       "type": "anypoint",
       "method": "maps_anypoint_mode1",
       "args": [83, 180, 10],
       "rotation_angle": 0,
-      "selected_point_transformation": []
+      "selected_point_transformation": [],
+      "vertical_flip": false,
+      "horizontal_flip": false
     }
   ],
   "placement_camera" : "UP",

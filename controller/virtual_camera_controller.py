@@ -388,6 +388,47 @@ class VirtualCameraWorker(QThread):
                 else:  # If the index doesn't exist, append the new data
                     self.maps.append((self.map_x, self.map_y))
 
+    def update_json_flip(self, index, vertical_flip=None, horizontal_flip=None, reset_flip=None):
+        """Update JSON data untuk index tertentu lalu regenerasi maps."""
+        cache_file = os.path.join(get_cache_dir(), "cache/views_config.json")
+
+        # Cek apakah file cache ada
+        if not os.path.exists(cache_file):
+            logger.error("Error: File cache/views_config.json tidak ditemukan.")
+            return
+
+        if index < 0:
+            index = 0
+
+        try:
+            # Baca JSON dari file
+            with open(cache_file, "r") as file:
+                config_data = json.load(file)
+
+            # Toggle vertical_flip (True becomes False, False becomes True)
+            if vertical_flip is not None:
+                current_vertical_flip = config_data["views_config"][index].get("vertical_flip", False)
+                config_data["views_config"][index]["vertical_flip"] = not current_vertical_flip  # Toggle the value
+
+            # Toggle horizontal_flip (True becomes False, False becomes True)
+            if horizontal_flip is not None:
+                current_horizontal_flip = config_data["views_config"][index].get("horizontal_flip", False)
+                config_data["views_config"][index][
+                        "horizontal_flip"] = not current_horizontal_flip  # Toggle the value
+
+            if reset_flip is not None:
+                config_data["views_config"][index]["vertical_flip"] = False
+                config_data["views_config"][index]["horizontal_flip"] = False
+
+            # Simpan perubahan kembali ke file JSON
+            with open(cache_file, "w") as file:
+                json.dump(config_data, file, indent=4)
+
+            self.reload_views_config()
+
+        except json.JSONDecodeError:
+            logger.error("Error: File cache/views_config.json tidak valid.")
+
     def update_json_and_generate_map(self, index, alpha, beta, zoom, rotation_angle=0):
         """Update JSON data untuk index tertentu lalu regenerasi maps."""
         cache_file = os.path.join(get_cache_dir(), "cache/views_config.json")
@@ -499,7 +540,9 @@ class VirtualCameraWorker(QThread):
                 "method": method_mapping[view["method"]],
                 "args": tuple(view["args"]),
                 "rotation_angle": view["rotation_angle"],
-                "selected_point_transformation": view["selected_point_transformation"]
+                "selected_point_transformation": view["selected_point_transformation"],
+                "vertical_flip": view["vertical_flip"],
+                "horizontal_flip": view["horizontal_flip"],
             }
             for view in config_data["views_config"]
         ]
@@ -869,6 +912,11 @@ class VirtualCameraWorker(QThread):
                 remapped_view = cv2.resize(pano_view,
                                            (pano_view.shape[1] * 2, pano_view.shape[0]),
                                            interpolation=cv2.INTER_LINEAR)
+                view_config = self.views_config[0]
+                if view_config.get("horizontal_flip", False):
+                    remapped_view = cv2.flip(remapped_view, 1)  # Flip horizontally
+                if view_config.get("vertical_flip", False):
+                    remapped_view = cv2.flip(remapped_view, 0)  # Flip vertically
 
                 original_height, original_width = remapped_view.shape[:2]
                 split_index = original_width // 2
@@ -936,6 +984,12 @@ class VirtualCameraWorker(QThread):
                                                (pano_view.shape[1] * 2, pano_view.shape[0]),
                                                interpolation=cv2.INTER_LINEAR)
 
+                    view_config = self.views_config[0]
+                    if view_config.get("horizontal_flip", False):
+                        remapped_view = cv2.flip(remapped_view, 1)  # Flip horizontally
+                    if view_config.get("vertical_flip", False):
+                        remapped_view = cv2.flip(remapped_view, 0)  # Flip vertically
+
                     # Resize panorama to fit 25% of canvas height
                     panorama_height = int(self.canvas_height * ratio_panorama_height)
                     self.place_view_on_canvas(canvas, remapped_view, 0, 0, self.canvas_width, panorama_height)
@@ -965,6 +1019,16 @@ class VirtualCameraWorker(QThread):
                 # Bagian 25% untuk anypoint_maps
                 map_x, map_y = self.maps[0]
                 anypoint_view = cv2.remap(frame, map_x, map_y, interpolation=cv2.INTER_CUBIC)
+                view_config = self.views_config[1]
+
+                if view_config.get("horizontal_flip", False):
+                    anypoint_view = cv2.flip(anypoint_view, 1)  # Flip horizontally
+                if view_config.get("vertical_flip", False):
+                    anypoint_view = cv2.flip(anypoint_view, 0)  # Flip vertically
+
+                selected_point_transformation = view_config["selected_point_transformation"]
+                if selected_point_transformation:
+                    anypoint_view = self.perspective_transform(selected_point_transformation, anypoint_view)
 
                 # split ratio horizontal slider
                 ratio_anypoint_width = self.slider_horizontal
@@ -994,6 +1058,12 @@ class VirtualCameraWorker(QThread):
                 pano_view = cv2.remap(frame, map_x, map_y, interpolation=cv2.INTER_CUBIC)
                 remapped_view = cv2.resize(pano_view, (pano_view.shape[1] * 2, pano_view.shape[0]),
                                            interpolation=cv2.INTER_LINEAR)
+
+                view_config = self.views_config[0]
+                if view_config.get("horizontal_flip", False):
+                    remapped_view = cv2.flip(remapped_view, 1)  # Flip horizontally
+                if view_config.get("vertical_flip", False):
+                    remapped_view = cv2.flip(remapped_view, 0)  # Flip vertically
 
                 original_height, original_width, _ = remapped_view.shape  # Get the dimensions of the remapped view
                 custom_y_offset = original_height - int(original_height * 0.3)
@@ -1039,8 +1109,13 @@ class VirtualCameraWorker(QThread):
                 anypoint_maps = [maps for i, maps in enumerate(self.maps)]
                 map_x, map_y = anypoint_maps[self.default_view_presentation]
                 anypoint_view = cv2.remap(frame, map_x, map_y, interpolation=cv2.INTER_CUBIC)
-                view_config = self.views_config[
-                    self.default_view_presentation + 1]  # Menggunakan idx untuk mengambil konfigurasi terkait
+
+                view_config = self.views_config[self.default_view_presentation + 1]
+                if view_config.get("horizontal_flip", False):
+                    anypoint_view = cv2.flip(anypoint_view, 1)  # Flip horizontally
+                if view_config.get("vertical_flip", False):
+                    anypoint_view = cv2.flip(anypoint_view, 0)  # Flip vertically
+
                 selected_point_transformation = view_config["selected_point_transformation"]
                 if selected_point_transformation:
                     anypoint_view = self.perspective_transform(selected_point_transformation, anypoint_view)
@@ -1093,6 +1168,12 @@ class VirtualCameraWorker(QThread):
                     # Lakukan remapping pada current_frame yang telah diputar
                     remapped_view = cv2.remap(frame, map_x, map_y,
                                           interpolation=cv2.INTER_LINEAR)
+
+            # Optional: Flip the remapped view
+            if view_config.get("horizontal_flip", False):
+                remapped_view = cv2.flip(remapped_view, 1)  # Flip horizontally
+            if view_config.get("vertical_flip", False):
+                remapped_view = cv2.flip(remapped_view, 0)  # Flip vertically
 
             # Menambahkan remapped_view ke dalam list remapped_views
             remapped_views.append(remapped_view)

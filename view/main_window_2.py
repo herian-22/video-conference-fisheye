@@ -434,6 +434,83 @@ class Ui_MainWindow2(QMainWindow):
                 background-color: #00735C;
             }
         """
+
+        self.button_style_danger_16 = """
+                            QPushButton {
+                                background-color: red;
+                                color: white;
+                                font-size: 16px;
+                                border-radius: 10px;
+                            }
+                             QPushButton:hover {
+                                background-color: #FF4C4C;  /* Lighter red when hovered */
+                            }
+                            QPushButton:pressed {
+                                background-color: #CC0000;  /* Darker red when pressed */
+                            }
+                            """
+        self.button_style_success_16 = """
+                    QPushButton {
+                        background-color: #28a745;  /* Base color is green (success) */
+                        color: white;
+                        font-size: 16px;
+                        border-radius: 10px;
+                    }
+                    QPushButton:hover {
+                        background-color: #218838;  /* Lighter green when hovered */
+                    }
+                    QPushButton:pressed {
+                        background-color: #1e7e34;  /* Darker green when pressed */
+                    }
+                """
+
+        self.button_style_danger_12 = """
+                                    QPushButton {
+                                        background-color: red;
+                                        color: white;
+                                        font-size: 12px;
+                                        border-radius: 10px;
+                                        padding: 10px
+                                    }
+                                     QPushButton:hover {
+                                        background-color: #FF4C4C;  /* Lighter red when hovered */
+                                    }
+                                    QPushButton:pressed {
+                                        background-color: #CC0000;  /* Darker red when pressed */
+                                    }
+                                    """
+        self.button_style_secondary_12 = """
+                                            QPushButton {
+                                                background-color: grey;
+                                                color: white;
+                                                font-size: 12px;
+                                                border-radius: 10px;
+                                                padding: 10px
+                                            }
+                                             QPushButton:hover {
+                                                background-color: #A9A9A9;  /* Lighter red when hovered */
+                                            }
+                                            QPushButton:pressed {
+                                                background-color: #505050;  /* Darker red when pressed */
+                                            }
+                                            """
+
+        self.button_style_success_12 = """
+            QPushButton {
+                background-color: #28a745;  /* Base color is green (success) */
+                color: white;
+                font-size: 12px;
+                border-radius: 10px;
+                padding: 10px;
+            }
+            QPushButton:hover {
+                background-color: #218838;  /* Lighter green when hovered */
+            }
+            QPushButton:pressed {
+                background-color: #1e7e34;  /* Darker green when pressed */
+            }
+        """
+
         # Camera Information
         self.camera_information_button = QPushButton("Camera Information")
         self.camera_information_button.setStyleSheet(button_style)
@@ -443,20 +520,7 @@ class Ui_MainWindow2(QMainWindow):
         buttons_layout.addWidget(self.camera_information_button)
         # Feature buttons
         self.identify_camera_button = QPushButton("Identify Camera OFF")
-        self.identify_camera_button.setStyleSheet("""
-        QPushButton {
-                background-color: red; 
-                color: white; 
-                font-size: 16px;
-                border-radius: 8px;
-                font-weight: 600;
-            }
-            QPushButton:hover {
-                background-color: #008E76;
-            }
-            QPushButton:pressed {
-                background-color: #00735C;
-            }""")
+        self.identify_camera_button.setStyleSheet(self.button_style_danger_16)
         self.identify_camera_button.setIcon(get_icon("identify"))
         self.identify_camera_button.setMinimumSize(120, 30)
         self.identify_camera_button.clicked.connect(self.toggle_identify_camera)
@@ -699,9 +763,7 @@ class Ui_MainWindow2(QMainWindow):
         # Panorama visibility toggle
         self.remove_panorama_button = QPushButton("Panorama Show")
         self.remove_panorama_button.setIcon(get_icon("visible"))
-        self.remove_panorama_button.setStyleSheet(
-            "background-color: green; color: white; font-size: 12px; padding: 10px; border-radius: 10px;"
-        )
+        self.remove_panorama_button.setStyleSheet(self.button_style_success_12)
         bottom_bar_layout.addWidget(self.remove_panorama_button)
         self.remove_panorama_button.clicked.connect(self.set_panorama_show)
         self.remove_panorama_button.hide()
@@ -747,9 +809,7 @@ class Ui_MainWindow2(QMainWindow):
 
         # AI Tracking button
         self.ai_tracking = QPushButton("AI Tracking (OFF)")
-        self.ai_tracking.setStyleSheet(
-            "background-color: red; color: white; font-size: 12px; padding: 10px; border-radius: 10px;"
-        )
+        self.ai_tracking.setStyleSheet(self.button_style_danger_12)
         self.ai_tracking.hide()
         bottom_bar_layout.addWidget(self.ai_tracking)
         self.ai_tracking.clicked.connect(self.set_status_ai_tracking)
@@ -795,7 +855,6 @@ class Ui_MainWindow2(QMainWindow):
             index_view = self.worker.default_view_presentation
         elif view_mode == "patrol_mode":
             index_view = self.worker.get_view_by_point_patrol_mode(x, y)
-            print(index_view)
         else:
             index_view = -1
         # Create context menu
@@ -844,12 +903,21 @@ class Ui_MainWindow2(QMainWindow):
             transform_reset_action.triggered.connect(
                 lambda checked=False: self.delete_cache_when_reset(index_view)
             )
+        if view_mode is not None:
+            flip_horizontal_action = context_menu.addAction("Flip Horizontal")
+            flip_horizontal_action.triggered.connect(lambda checked=False, idx=index_view: self.flip_horizontal(idx))
 
-        flip_horizontal_action = context_menu.addAction("Flip Horizontal")
-        flip_horizontal_action.triggered.connect(self.flip_horizontal)
+            flip_vertical_action = context_menu.addAction("Flip Vertical")
+            flip_vertical_action.triggered.connect(lambda checked=False, idx=index_view: self.flip_vertical(idx))
 
-        flip_vertical_action = context_menu.addAction("Flip Vertical")
-        flip_vertical_action.triggered.connect(self.flip_vertical)
+            if index_view < 0:
+                index_view = -1
+            flip_configuration = self.worker.views_config[index_view+1]
+            vertical, horizontal = flip_configuration["vertical_flip"], flip_configuration["horizontal_flip"]
+
+            if horizontal or vertical:
+                flip_vertical_action = context_menu.addAction("Reset Flip")
+                flip_vertical_action.triggered.connect(lambda checked=False, idx=index_view: self.reset_flip(idx))
 
         # Show the context menu
         context_menu.exec_(self.video_label.mapToGlobal(pos))
@@ -929,11 +997,16 @@ class Ui_MainWindow2(QMainWindow):
                 # Save the pixmap to the selected file path without any scaling (original resolution)
                 pixmap.save(file_path)
 
-    def flip_horizontal(self):
-        return
-    
-    def flip_vertical(self):
-        return
+    def flip_horizontal(self, index_view):
+        self.worker.update_json_flip(index_view+1, horizontal_flip=True)
+
+    def flip_vertical(self, index_view):
+        self.worker.update_json_flip(index_view+1, vertical_flip=True)
+
+    def reset_flip(self, index_view):
+        print(index_view)
+        self.worker.update_json_flip(index_view+1, reset_flip=True)
+
 
     def on_double_click(self, x, y):
         if not hasattr(self, 'worker') or not self.worker.isRunning():
@@ -1059,6 +1132,15 @@ class Ui_MainWindow2(QMainWindow):
             rotation_angle = view["rotation_angle"]
             new_alpha, new_beta = calculation_alpha_beta(alpha_old, beta_old)
             self.worker.update_json_and_generate_map(index_view, new_alpha, new_beta, zoom_old, rotation_angle)
+
+        elif view_mode == "patrol_mode":
+            index_view = 1
+            view = self.worker.views_config[index_view]
+            alpha_old, beta_old, zoom_old = view["args"]
+            rotation_angle = view["rotation_angle"]
+            new_alpha, new_beta = calculation_alpha_beta(alpha_old, beta_old)
+            self.worker.update_json_and_generate_map(index_view, new_alpha, new_beta, zoom_old, rotation_angle)
+
         else:
             return None
 
@@ -1070,13 +1152,11 @@ class Ui_MainWindow2(QMainWindow):
         check = self.worker.get_identify_show_value()
         if check:
             self.identify_camera_button.setText("Identify Camera OFF")
-            self.identify_camera_button.setStyleSheet(
-                "background-color: red; color: white; font-size: 16px; font-weight : 600; border-radius: 8px;")
+            self.identify_camera_button.setStyleSheet(self.button_style_danger_16)
             self.worker.change_identify_show(False)
         else:
             self.identify_camera_button.setText("Identify Camera ON")
-            self.identify_camera_button.setStyleSheet(
-                "background-color: green; color: white; font-size: 16px; font-weight : 600; border-radius: 8px;")
+            self.identify_camera_button.setStyleSheet(self.button_style_success_16)
             self.worker.change_identify_show(True)
 
     def default_toggle_buttons_placement(self):
@@ -1158,13 +1238,11 @@ class Ui_MainWindow2(QMainWindow):
         if check:
             self.ai_tracking.setText("AI Tracking (OFF)")
 
-            self.ai_tracking.setStyleSheet(
-                "background-color: red; color: white; font-size: 12px; padding: 10px; border-radius: 10px;")
+            self.ai_tracking.setStyleSheet(self.button_style_danger_12)
             self.worker.switch_status_face_tracker(False)
         else:
             self.ai_tracking.setText("AI Tracking (ON)")
-            self.ai_tracking.setStyleSheet(
-                "background-color: green; color: white; font-size: 12px; padding: 10px; border-radius: 10px;")
+            self.ai_tracking.setStyleSheet(self.button_style_success_12)
             self.worker.switch_status_face_tracker(True)
 
     def switch_page(self, index):
@@ -1340,15 +1418,11 @@ class Ui_MainWindow2(QMainWindow):
 
             # update tombol start/stop
             self.btn_start_camera.setText("STOP CAMERA")
-            self.btn_start_camera.setStyleSheet(
-                "background-color: red; color: white; font-size: 12px; padding: 10px; border-radius: 10px;"
-            )
+            self.btn_start_camera.setStyleSheet(self.button_style_danger_12)
             self.btn_start_camera.setIcon(get_icon('stop'))
             self.config_button.show()
             self.btn_pause_camera.show()
-            self.btn_pause_camera.setStyleSheet(
-                "background-color: grey; color: white; font-size: 12px; padding: 10px; border-radius: 10px;"
-            )
+            self.btn_pause_camera.setStyleSheet(self.button_style_secondary_12)
         else:
             logger.info("Dialog cancelled")
 
@@ -1493,14 +1567,12 @@ class Ui_MainWindow2(QMainWindow):
             self.remove_panorama_button.setText("Panorama Hide")
             self.remove_panorama_button.setIcon(get_icon("invisible"))
 
-            self.remove_panorama_button.setStyleSheet(
-                "background-color: red; color: white; font-size: 12px; padding: 10px; border-radius: 10px;")
+            self.remove_panorama_button.setStyleSheet(self.button_style_danger_12)
             self.worker.change_panorama_show(False)
         else:
             self.remove_panorama_button.setText("Panorama Show")
             self.remove_panorama_button.setIcon(get_icon("visible"))
-            self.remove_panorama_button.setStyleSheet(
-                "background-color: green; color: white; font-size: 12px; padding: 10px; border-radius: 10px;")
+            self.remove_panorama_button.setStyleSheet(self.button_style_success_12)
             self.worker.change_panorama_show(True)
 
     def set_limit_anypoint_view(self):
