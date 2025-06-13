@@ -26,11 +26,13 @@ jobs:
           pyinstaller video-conference-using-fisheye.spec
 
       - name: Create a new Git tag
+        id: create_tag
         run: |
           # Create a new tag based on the current commit SHA or version number
-          TAG_NAME="v1.0.0-${{ github.run_number }}"  # You can modify this tag format as needed
+          $TAG_NAME="v1.0.0-${{ github.run_number }}"  # Modify as needed
           git tag $TAG_NAME  # Create the tag
           git push origin $TAG_NAME  # Push the tag to GitHub
+          echo "tag_name=$TAG_NAME" >> $GITHUB_ENV  # Set the tag_name as an environment variable
 
       - name: Create GitHub Release and Upload .exe
         uses: softprops/action-gh-release@v1
@@ -38,4 +40,4 @@ jobs:
           files: dist/FisheyeVideoConferenceSystem.exe  # Path to your .exe file
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}  # Use the GitHub token to authenticate
-          TAG_NAME: ${{ github.ref }}  # Pass the tag name
+          TAG_NAME: ${{ env.tag_name }}  # Use the tag_name from the environment variable
