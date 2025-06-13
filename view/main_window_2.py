@@ -1047,6 +1047,8 @@ class Ui_MainWindow2(QMainWindow):
         elif view_mode == "presentation_mode":
             index_view = self.worker.default_view_presentation
             index_view += 1
+        elif view_mode == "patrol_mode":
+            index_view = 1
         else:
             return None
 
@@ -1070,6 +1072,8 @@ class Ui_MainWindow2(QMainWindow):
         elif view_mode == "presentation_mode":
             index_view = self.worker.default_view_presentation
             index_view += 1
+        elif view_mode == "patrol_mode":
+            index_view = 1
         else:
             return None
 
