@@ -1359,7 +1359,7 @@ class Ui_MainWindow2(QMainWindow):
                     self.device_list_widget.update_device_list(1)
                 elif view_mode == "discussion_mode":
                     self.horizontal_slider.hide()
-                    self.vertical_slider.show()
+                    self.cek_panorama_show()
                     self.config_button.show()
                     self.identify_camera_button.show()
                     self.remove_panorama_button.show()
@@ -1604,6 +1604,20 @@ class Ui_MainWindow2(QMainWindow):
             self.remove_panorama_button.setStyleSheet(self.button_style_success_12)
             self.worker.change_panorama_show(True)
             self.vertical_slider.show()
+
+    def cek_panorama_show(self):
+        check = self.worker.get_panorama_show_value()
+        if check:
+            self.remove_panorama_button.setText("Panorama Show")
+            self.remove_panorama_button.setIcon(get_icon("visible"))
+            self.remove_panorama_button.setStyleSheet(self.button_style_success_12)
+            self.vertical_slider.show()
+        else:
+            self.remove_panorama_button.setText("Panorama Hide")
+            self.remove_panorama_button.setIcon(get_icon("invisible"))
+
+            self.remove_panorama_button.setStyleSheet(self.button_style_danger_12)
+            self.vertical_slider.hide()
 
     def set_limit_anypoint_view(self):
         new_limit = int(self.limit_dropdown.currentText())
