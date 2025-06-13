@@ -33,6 +33,7 @@ jobs:
           git tag $TAG_NAME  # Create the tag
           git push origin $TAG_NAME  # Push the tag to GitHub
           echo "TAG_NAME=$TAG_NAME" >> $GITHUB_ENV  # Set the tag_name as an environment variable
+          echo "::set-output name=tag_name::$TAG_NAME"  # Explicitly set the tag name as an output
 
       - name: Create GitHub Release and Upload .exe
         uses: softprops/action-gh-release@v1
@@ -40,4 +41,4 @@ jobs:
           files: dist/FisheyeVideoConferenceSystem.exe  # Path to your .exe file
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}  # Use the GitHub token to authenticate
-          TAG_NAME: ${{ env.TAG_NAME }}  # Use the tag_name from the environment variable
+          TAG_NAME: ${{ steps.create_tag.outputs.tag_name }}  # Use the tag_name from the previous step's output
