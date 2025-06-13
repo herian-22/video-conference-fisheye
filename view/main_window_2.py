@@ -1313,6 +1313,7 @@ class Ui_MainWindow2(QMainWindow):
                 self.limit_dropdown.hide()
                 self.vertical_slider.hide()
                 self.horizontal_slider.hide()
+                self.remove_panorama_button.hide()
                 self.btn_original_mode.setDisabled(True)
                 self.btn_discussion_mode.setDisabled(True)
                 self.btn_global_mode.setDisabled(True)
@@ -1596,11 +1597,13 @@ class Ui_MainWindow2(QMainWindow):
 
             self.remove_panorama_button.setStyleSheet(self.button_style_danger_12)
             self.worker.change_panorama_show(False)
+            self.vertical_slider.hide()
         else:
             self.remove_panorama_button.setText("Panorama Show")
             self.remove_panorama_button.setIcon(get_icon("visible"))
             self.remove_panorama_button.setStyleSheet(self.button_style_success_12)
             self.worker.change_panorama_show(True)
+            self.vertical_slider.show()
 
     def set_limit_anypoint_view(self):
         new_limit = int(self.limit_dropdown.currentText())
