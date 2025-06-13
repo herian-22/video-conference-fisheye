@@ -1,3 +1,6 @@
+# This workflow builds a Python application on Windows and creates a GitHub Release.
+# It triggers on every push to the 'pyside-development' branch.
+
 name: Fisheye Video Conference System
 
 on:
@@ -6,39 +9,53 @@ on:
       - pyside-development
 
 jobs:
-  build:
+  build-and-release:
+    # The job will run on the latest available Windows runner.
     runs-on: windows-latest
 
     steps:
+      # Step 1: Check out the repository code so the workflow can access it.
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      # Step 2: Set up the specified Python version.
       - name: Set up Python
         uses: actions/setup-python@v4
         with:
           python-version: '3.9.13'
 
+      # Step 3: Install the project's dependencies from requirements.txt.
       - name: Install dependencies
-        run: python -m pip install --upgrade pip && pip install --no-cache-dir -r requirements.txt
+        run: |
+          python -m pip install --upgrade pip
+          pip install --no-cache-dir -r requirements.txt
+        shell: pwsh
 
+      # Step 4: Build the executable using PyInstaller and the provided spec file.
       - name: Build with PyInstaller
-        run: |
-          pyinstaller video-conference-using-fisheye.spec
+        run: pyinstaller video-conference-using-fisheye.spec
+        shell: pwsh
 
-      - name: Create a new Git tag
-        id: create_tag
-        run: |
-          # Create a new tag based on the current commit SHA or version number
-          $TAG_NAME="v1.0.0-${{ github.run_number }}"  # Correct PowerShell syntax
-          git tag $TAG_NAME  # Create the tag
-          git push origin $TAG_NAME  # Push the tag to GitHub
-          echo "TAG_NAME=$TAG_NAME" >> $GITHUB_ENV  # Set the tag_name as an environment variable
-          echo "::set-output name=tag_name::$TAG_NAME"  # Explicitly set the tag name as an output
+      # Step 5: Generate the tag name for the new release.
+      # The tag name will be like 'v1.0.1', 'v1.0.2', etc., based on the run number.
+      - name: Generate Tag Name
+        id: generate_tag
+        run: echo "TAG_NAME=v1.0.${{ github.run_number }}" >> $env:GITHUB_ENV
+        shell: pwsh
 
-      - name: Create GitHub Release and Upload .exe
-        uses: softprops/action-gh-release@v1
+      # Step 6: Create a new GitHub Release and upload the built .exe file.
+      # The action 'softprops/action-gh-release' handles both creating the tag and the release.
+      - name: Create GitHub Release and Upload Artifact
+        uses: softprops/action-gh-release@v2
         with:
-          files: dist/FisheyeVideoConferenceSystem.exe  # Path to your .exe file
+          # The files to include in the release.
+          files: dist/FisheyeVideoConferenceSystem.exe
+          # The name of the tag to create, taken from the previous step.
+          tag_name: ${{ env.TAG_NAME }}
+          # You can optionally create a more descriptive body for the release notes.
+          body: |
+            Automated release for build #${{ github.run_number }}.
+            Commit: ${{ github.sha }}
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}  # Use the GitHub token to authenticate
-          TAG_NAME: ${{ steps.create_tag.outputs.tag_name }}  # Use the tag_name from the previous step's output
+          # The GITHUB_TOKEN is required to authorize the action to create a release.
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
