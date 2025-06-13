@@ -28,7 +28,7 @@ jobs:
       - name: Create a new Git tag
         run: |
           # Create a new tag based on the current commit SHA or version number
-          TAG_NAME="v1.0.0-${{ github.run_number }}"  # You can modify this tag format as needed
+          $TAG_NAME = "v1.0.0-${{ github.run_number }}" # You can modify this tag format as needed
           git tag $TAG_NAME  # Create the tag
           git push origin $TAG_NAME  # Push the tag to GitHub
 
