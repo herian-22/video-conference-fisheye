@@ -31,6 +31,7 @@ class VirtualCameraWorker(QThread):
     def __init__(self, device, view, parent=None):
         super().__init__(parent)
         # self.camera_parameter = camera_parameter  #change with real value all parameters to self.moildev
+        self.last_frame = None
         self.update_alpha_beta_zoom_rotation = None
         self.crop_value = None
         self.current_frame = None
@@ -141,13 +142,16 @@ class VirtualCameraWorker(QThread):
                     if self.virtual_status:
                         processed_frame = self.process_frame(frame)
                         self.put_icon_by_view(processed_frame)
+                        self.last_frame = processed_frame
                     else:
-                        icon = get_icon("moil", "path")  # Get QIcon from your function
-                        canvas = self.create_canvas_with_svg(icon)
+                        # icon = get_icon("moil", "path")  # Get QIcon from your function
+                        # canvas = self.create_canvas_with_svg(icon)
+                        #
+                        # # Resize to canvas size
+                        # processed_frame = cv2.resize(canvas, (self.canvas_width, self.canvas_height),
+                        #                              interpolation=cv2.INTER_LINEAR)
+                        processed_frame = self.last_frame
 
-                        # Resize to canvas size
-                        processed_frame = cv2.resize(canvas, (self.canvas_width, self.canvas_height),
-                                                     interpolation=cv2.INTER_LINEAR)
                     cam.send(processed_frame)
                     cam.sleep_until_next_frame()
 
@@ -1090,6 +1094,7 @@ class VirtualCameraWorker(QThread):
 
                 selected_point_transformation = view_config["selected_point_transformation"]
                 if selected_point_transformation:
+                    anypoint_view_original = anypoint_view
                     anypoint_view = self.perspective_transform(selected_point_transformation, anypoint_view)
                 # Tentukan dimensi target untuk area 25%
                 target_width = self.canvas_width
@@ -1106,6 +1111,24 @@ class VirtualCameraWorker(QThread):
                     custom_x_offset=None,  # Otomatis di tengah horizontal
                     custom_y_offset=None,  # Otomatis di tengah vertikal
                 )
+                if selected_point_transformation:
+                    # Hitung rasio aspek dari gambar asli
+                    original_aspect_ratio = anypoint_view_original.shape[1] / anypoint_view_original.shape[0]
+
+                    # Tentukan ukuran untuk mini-map berdasarkan rasio tersebut
+                    mini_map_width = target_width // 4  # Sesuaikan ini dengan preferensimu
+                    mini_map_height = int(mini_map_width / original_aspect_ratio)
+
+                    # Pastikan mini-map tidak melebihi tinggi canvas yang tersedia
+                    if mini_map_height > target_height // 4:
+                        mini_map_height = target_height // 4
+                        mini_map_width = int(mini_map_height * original_aspect_ratio)
+
+                    # Resize gambar untuk mini-map
+                    mini_map = cv2.resize(anypoint_view_original, (mini_map_width, mini_map_height))
+
+                    # Tempatkan mini-map di pojok kanan atas pada canvas yang sudah disesuaikan
+                    canvas[0:mini_map_height, target_width - mini_map_width:target_width] = mini_map
 
                 # Tampilkan canvas
                 processed_frame = canvas

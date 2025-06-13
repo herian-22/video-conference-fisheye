@@ -755,6 +755,11 @@ class Ui_MainWindow2(QMainWindow):
             QPushButton:pressed {
                 background-color: #00735C;
             }
+            QPushButton:disabled {
+        background-color: #B0B0B0;  # Light gray color when disabled
+        color: #707070;  # Darker text color when disabled
+        border: 2px solid #A0A0A0;  # Slightly darker border
+    }
             """)
             if callback:
                 btn.clicked.connect(callback)
@@ -1304,10 +1309,21 @@ class Ui_MainWindow2(QMainWindow):
                 self.limit_dropdown.hide()
                 self.vertical_slider.hide()
                 self.horizontal_slider.hide()
+                self.btn_original_mode.setDisabled(True)
+                self.btn_discussion_mode.setDisabled(True)
+                self.btn_global_mode.setDisabled(True)
+                self.btn_patrol_mode.setDisabled(True)
+                self.btn_presentation.setDisabled(True)
             else:
                 self.worker.virtual_status = True
                 self.btn_pause_camera.setText(" PAUSE CAMERA")
                 self.btn_pause_camera.setIcon(get_icon('pause'))
+
+                self.btn_original_mode.setDisabled(False)
+                self.btn_discussion_mode.setDisabled(False)
+                self.btn_global_mode.setDisabled(False)
+                self.btn_patrol_mode.setDisabled(False)
+                self.btn_presentation.setDisabled(False)
                 view_mode = self.worker.view_mode
                 if view_mode is None:
                     self.vertical_slider.hide()
