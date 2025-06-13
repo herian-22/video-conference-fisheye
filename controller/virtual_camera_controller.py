@@ -707,7 +707,7 @@ class VirtualCameraWorker(QThread):
         # Place the padded view on the canvas
         canvas[y_start:y_start + target_height, x_start:x_start + target_width] = padded_view
 
-    def generate_grid_layout(self, canvas, views, grid_width, grid_height, start_x=0, start_y=0):
+    def generate_grid_layout(self, canvas, views, grid_width, grid_height, start_x=0, start_y=0, anypoint_views=None):
         """
         Generate a grid layout for multiple views on the canvas with detection and padding for mouth openness.
         """
@@ -729,6 +729,34 @@ class VirtualCameraWorker(QThread):
             "views_count": len(views)
         }
 
+        def check_transformation():
+            if selected_point_transformation:
+                # Hitung rasio aspek dari gambar asli
+                original_aspect_ratio = anypoint_views[idx].shape[1] / anypoint_views[idx].shape[0]
+
+                # Tentukan ukuran untuk mini-map berdasarkan rasio tersebut
+                mini_map_width = each_width // 4  # Sesuaikan ini dengan preferensimu
+                mini_map_height = int(mini_map_width / original_aspect_ratio)
+
+                # Pastikan mini-map tidak melebihi tinggi canvas yang tersedia
+                if mini_map_height > each_height // 4:
+                    mini_map_height = each_height // 4
+                    mini_map_width = int(mini_map_height * original_aspect_ratio)
+
+                # Resize gambar untuk mini-map
+                mini_map = cv2.resize(anypoint_views[idx], (mini_map_width, mini_map_height))
+                # Tentukan posisi x, y untuk meletakkan mini-map
+                x_start = start_x + each_width * (idx % cols)
+                y_start = start_y + each_height * (idx // cols)
+
+                # Tentukan posisi mini-map dengan memperhatikan x_start dan y_start
+                mini_map_x = x_start + each_width - mini_map_width - 1  # Tambahkan margin 1px ke kanan
+                mini_map_y = y_start + 1  # Tambahkan margin 1px ke atas
+
+                # Tempatkan mini-map di pojok kanan atas pada canvas yang sudah disesuaikan
+                canvas[mini_map_y:mini_map_y + mini_map_height, mini_map_x:mini_map_x + mini_map_width] = mini_map
+
+
         for idx, view in enumerate(views):
             mouth_open_detected = False
             row = idx // cols
@@ -736,10 +764,14 @@ class VirtualCameraWorker(QThread):
             x_start = start_x + each_width * col
             y_start = start_y + each_height * row
 
+            view_config = self.views_config[idx + 1]
+            selected_point_transformation = view_config["selected_point_transformation"]
+
             # Skip detection if it was detected in the last 1 seconds
             if idx in self.last_detection_time and current_time - self.last_detection_time[idx] < 1:
                 self.place_view_on_canvas(canvas, view, x_start, y_start, each_width, each_height,
                                           padding_color=(0, 255, 0))
+                check_transformation()
                 continue  # Skip detection if under the 3-second threshold
 
             frame_height, frame_width = view.shape[:2]
@@ -749,7 +781,6 @@ class VirtualCameraWorker(QThread):
 
             # Process frame with MediaPipe Face Mesh
             results = self.face_mesh.process(rgb_frame)
-
             if results.multi_face_landmarks:
                 for face_landmarks in results.multi_face_landmarks:
                     # Extract lip landmark positions
@@ -773,8 +804,11 @@ class VirtualCameraWorker(QThread):
                 self.last_detection_time[idx] = current_time
                 self.place_view_on_canvas(canvas, view, x_start, y_start, each_width, each_height,
                                           padding_color=(0, 255, 0))  # Green for open mouth
+                check_transformation()
+
             else:
                 self.place_view_on_canvas(canvas, view, x_start, y_start, each_width, each_height)  # Default padding
+                check_transformation()
 
     def add_icon_to_canvas(self, canvas, icon_path, x_offset=20, y_offset=20, icon_width=25, icon_height=25):
         """
@@ -971,19 +1005,19 @@ class VirtualCameraWorker(QThread):
                     self.place_view_on_canvas(canvas, remapped_view, 0, 0, self.canvas_width, panorama_height)
                     # Anypoint views at bottom
                     if len(self.maps) > 0:
-                        remapped_views = self.anypoint_process_show(self.maps, frame)
+                        remapped_views, anypoint_views = self.anypoint_process_show(self.maps, frame)
                         self.add_text_each_remapped(remapped_views)
 
                         # Generate grid layout for anypoint views
                         anypoint_height = int(self.canvas_height * anypoint_height)
                         self.generate_grid_layout(canvas, remapped_views, self.canvas_width, anypoint_height,
-                                                  start_y=panorama_height)
+                                                  start_y=panorama_height, anypoint_views=anypoint_views)
                 else:
                     # Anypoint views fill all canvas
                     if len(self.maps) > 0:
-                        remapped_views = self.anypoint_process_show(self.maps, frame)
+                        remapped_views, anypoint_views = self.anypoint_process_show(self.maps, frame)
                         self.add_text_each_remapped(remapped_views)
-                        self.generate_grid_layout(canvas, remapped_views, self.canvas_width, self.canvas_height)
+                        self.generate_grid_layout(canvas, remapped_views, self.canvas_width, self.canvas_height, anypoint_views=anypoint_views)
 
                 processed_frame = cv2.resize(canvas, (self.canvas_width, self.canvas_height),
                                              interpolation=cv2.INTER_LINEAR)
@@ -1004,6 +1038,7 @@ class VirtualCameraWorker(QThread):
 
                 selected_point_transformation = view_config["selected_point_transformation"]
                 if selected_point_transformation:
+                    anypoint_view_original = anypoint_view
                     anypoint_view = self.perspective_transform(selected_point_transformation, anypoint_view)
 
                 # split ratio horizontal slider
@@ -1028,6 +1063,28 @@ class VirtualCameraWorker(QThread):
                     custom_x_offset=None,  # Otomatis di tengah horizontal
                     custom_y_offset=None,  # Otomatis di tengah vertikal
                 )
+                if selected_point_transformation:
+                    # Hitung rasio aspek dari gambar asli
+                    original_aspect_ratio = anypoint_view_original.shape[1] / anypoint_view_original.shape[0]
+
+                    # Tentukan ukuran untuk mini-map berdasarkan rasio tersebut
+                    mini_map_width = target_width // 4  # Sesuaikan ini dengan preferensimu
+                    mini_map_height = int(mini_map_width / original_aspect_ratio)
+
+                    # Pastikan mini-map tidak melebihi tinggi canvas yang tersedia
+                    if mini_map_height > target_height // 4:
+                        mini_map_height = target_height // 4
+                        mini_map_width = int(mini_map_height * original_aspect_ratio)
+
+                    # Resize gambar untuk mini-map
+                    mini_map = cv2.resize(anypoint_view_original, (mini_map_width, mini_map_height))
+
+                    # Tentukan posisi mini-map dengan margin 1px
+                    mini_map_x = target_width - mini_map_width - 1  # 1px margin dari sisi kanan
+                    mini_map_y = 1  # 1px margin dari sisi atas
+
+                    # Tempatkan mini-map pada canvas dengan 1px jarak
+                    canvas[mini_map_y:mini_map_y + mini_map_height, mini_map_x:mini_map_x + mini_map_width] = mini_map
 
                 # Bagian 75% untuk panorama
                 map_x, map_y = self.maps_pano[0]
@@ -1127,8 +1184,12 @@ class VirtualCameraWorker(QThread):
                     # Resize gambar untuk mini-map
                     mini_map = cv2.resize(anypoint_view_original, (mini_map_width, mini_map_height))
 
-                    # Tempatkan mini-map di pojok kanan atas pada canvas yang sudah disesuaikan
-                    canvas[0:mini_map_height, target_width - mini_map_width:target_width] = mini_map
+                    # Tentukan posisi mini-map dengan margin 1px
+                    mini_map_x = target_width - mini_map_width - 1  # 1px margin dari sisi kanan
+                    mini_map_y = 1  # 1px margin dari sisi atas
+
+                    # Tempatkan mini-map pada canvas dengan 1px jarak
+                    canvas[mini_map_y:mini_map_y + mini_map_height, mini_map_x:mini_map_x + mini_map_width] = mini_map
 
                 # Tampilkan canvas
                 processed_frame = canvas
@@ -1142,6 +1203,7 @@ class VirtualCameraWorker(QThread):
     def anypoint_process_show(self, anypoint_maps, frame):
         # Proses anypoint_maps menggunakan indeks dari anypoint_maps
         remapped_views = []
+        anypoint_views = []
 
         for idx, (map_x, map_y) in enumerate(anypoint_maps[:self.limit_anypoint_show]):
             # Ambil konfigurasi view berdasarkan indeks (menggunakan idx dari anypoint_maps)
@@ -1151,6 +1213,7 @@ class VirtualCameraWorker(QThread):
             if selected_point_transformation:
                 anypoint_frame = cv2.remap(frame, map_x, map_y,
                                            interpolation=cv2.INTER_LINEAR)
+                anypoint_views.append(anypoint_frame)
                 remapped_view = self.perspective_transform(view_config["selected_point_transformation"], anypoint_frame)
             else:
 
@@ -1159,10 +1222,12 @@ class VirtualCameraWorker(QThread):
                     rotate_frame = MoilUtils.rotate_image(frame.copy(), rotation_angle)
                     remapped_view = cv2.remap(rotate_frame, map_x, map_y,
                                               interpolation=cv2.INTER_LINEAR)
+                    anypoint_views.append(remapped_view)
                 else:
                     # Lakukan remapping pada current_frame yang telah diputar
                     remapped_view = cv2.remap(frame, map_x, map_y,
                                           interpolation=cv2.INTER_LINEAR)
+                    anypoint_views.append(remapped_view)
 
             # Optional: Flip the remapped view
             if view_config.get("horizontal_flip", False):
@@ -1173,7 +1238,7 @@ class VirtualCameraWorker(QThread):
             # Menambahkan remapped_view ke dalam list remapped_views
             remapped_views.append(remapped_view)
 
-        return remapped_views
+        return remapped_views, anypoint_views
 
     def perspective_transform(self, selected_point, anypoint_frame):
         points = selected_point
