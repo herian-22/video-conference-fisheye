@@ -5,7 +5,7 @@ from models.cache_model import get_cache_dir
 import os
 import cv2
 import numpy as np
-from PySide6.QtGui import QFont
+from PySide6.QtGui import QFont, QShortcut
 from PySide6.QtWidgets import (
     QApplication, QMainWindow, QGridLayout, QStackedWidget, QComboBox, QScrollArea, QMenu, QFileDialog, QSlider, QDialog, QProgressBar
 )
@@ -138,10 +138,13 @@ class DeviceListWidget(QWidget):
                 index = parent_layout.indexOf(self)
                 logger.info(f"Card ke-{index + 1} dipilih")
                 dialog = CameraSettingsForm(self, (index + 1), self.worker)
+                self.worker.virtual_status = False
                 if dialog.exec():
                     logger.info("Dialog closed with OK")
+                    self.worker.virtual_status = True
                 else:
                     logger.info("Dialog canceled")
+                    self.worker.virtual_status = True
 
         def set_associated_map(self, map_data):
             self.associated_map = map_data
@@ -935,13 +938,17 @@ class Ui_MainWindow2(QMainWindow):
     def show_camera_setting_action(self, index):
         if index < 0:
             dialog = PanoramaConfiguration(self, self.worker)
+            self.worker.virtual_status = False
         else:
             dialog = CameraSettingsForm(self, index + 1, self.worker)
+            self.worker.virtual_status = False
 
         if dialog.exec():
-            logger.info("Dialog ditutup dengan OK.")
+            logger.info("Dialog Camera Setting ditutup dengan OK.")
+            self.worker.virtual_status = True
         else:
-            logger.info("Dialog dibatalkan.")
+            logger.info("Dialog Camera Setting dibatalkan.")
+            self.worker.virtual_status = True
 
     def delete_cache_when_reset(self, index):
         """Delete the selected_point_transformation and save it to the cache file."""
@@ -967,9 +974,16 @@ class Ui_MainWindow2(QMainWindow):
     def show_transformation_dialog(self, index_view):
         if self.worker.isRunning():
             dialog = DialogTransformation(parent=self, index=index_view, worker=self.worker)
-            dialog.exec()
+            self.worker.virtual_status = False
         else:
             logger.info("Tidak ada perangkat untuk konfigurasi transformasi.")
+
+        if dialog.exec():
+            logger.info("Dialog Transformation ditutup dengan OK.")
+            self.worker.virtual_status = True
+        else:
+            logger.info("Dialog Transformation dibatalkan.")
+            self.worker.virtual_status = True
             
     def save_video_image_as(self, index_view):
         if index_view < 0:
@@ -1215,20 +1229,15 @@ class Ui_MainWindow2(QMainWindow):
     def show_panorama_config(self):
         """Show the panorama configuration dialog"""
         dialog = PanoramaConfiguration(self, self.worker)
+        self.worker.virtual_status = False
         if dialog.exec():
+            self.worker.virtual_status = True
             values = dialog.get_values()
             logger.info("Panorama configuration values:", values)
-            # Di sini Anda bisa menambahkan logika untuk memproses nilai-nilai yang diinput
-            # if hasattr(self, 'worker') and self.worker.isRunning():
-            #     # Contoh: mengirim nilai ke worker
-            #     self.worker.update_panorama_config(
-            #         alpha=values['alpha'],
-            #         beta=values['beta'],
-            #         top=values['top'],
-            #         bottom=values['btm'],
-            #         left=values['left'],
-            #         right=values['right']
-            #     )
+        else:
+            logger.info("Panorama Config dibatalkan.")
+            self.worker.virtual_status = True
+
     
     def show_camera_information(self):
         dialog = CameraInformationDialog(self.device_name, self.start_time, self.worker, self)
@@ -1706,3 +1715,8 @@ class Ui_MainWindow2(QMainWindow):
             cv2.polylines(image, np.int32([points3]), False, (0, 255, 0), line)
             cv2.polylines(image, np.int32([points4]), False, (0, 255, 0), line)
             return image
+
+    def create_shortcuts(self):
+        # Shortcut 1: Ctrl+Q untuk keluar
+        shortcut_exit = QShortcut(Qt.CTRL + Qt.Key_Q, self)
+        shortcut_exit.activated.connect(self.close)
