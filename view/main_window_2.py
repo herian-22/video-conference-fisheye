@@ -76,29 +76,17 @@ class DeviceListWidget(QWidget):
             self.setting_button.setIcon(get_icon("configuration_dark"))
             self.setting_button.clicked.connect(self.show_camera_setting)
 
-            self.lock_button = QPushButton()
-            self.lock_button.setToolTip("Release AI View")
-            self.lock_button.setCheckable(True)
+            self.play_button = QPushButton()
+            self.play_button.setToolTip("Pause")
+            self.play_button.setCheckable(True)
 
-            self.icon_open = get_icon("lock_open")
-            self.icon_close = get_icon("lock_close")
-            self.lock_button.setIconSize(QSize(18, 18))
-            self.lock_button.setIcon(self.icon_open)
-            self.lock_button.toggled.connect(self.toggle_lock)
+            self.icon_pause = get_icon("pause_dark")
+            self.icon_play = get_icon("play_dark")
+            self.play_button.setIconSize(QSize(18, 18))
+            self.play_button.setIcon(self.icon_pause)
+            self.play_button.toggled.connect(self.toggle_lock)
 
-            # self.lock_button.setStyleSheet("""
-            #     QPushButton {
-            #         background-color: white;
-            #         color: black;
-            #         font-size: 12px;
-            #         border-radius: 5px;
-            #     }
-            #     QPushButton:hover {
-            #         background-color: #eeeeee;
-            #     }
-            # """)
-
-            for button in [self.up_button, self.down_button, self.setting_button, self.lock_button]:
+            for button in [self.play_button, self.up_button, self.down_button, self.setting_button]:
                 button.setFixedSize(40, 30)
                 button.setStyleSheet("""
                     QPushButton {
@@ -112,7 +100,7 @@ class DeviceListWidget(QWidget):
                     }
                 """)
                 top_layout.addWidget(button, alignment=Qt.AlignRight)
-            top_layout.addWidget(self.lock_button)
+            top_layout.addWidget(self.play_button)
 
             self.up_button.clicked.connect(lambda: self.moved_up.emit(self.objectName()))
             self.down_button.clicked.connect(lambda: self.moved_down.emit(self.objectName()))
@@ -155,11 +143,11 @@ class DeviceListWidget(QWidget):
         
         def toggle_lock(self, checked):
             if checked:
-                self.lock_button.setIcon(self.icon_close)
-                self.lock_button.setToolTip("Lock AI View")
-            else:
-                self.lock_button.setIcon(self.icon_open)
-                self.lock_button.setToolTip("Release AI View")
+                self.play_button.setIcon(self.icon_play)
+                self.play_button.setToolTip("Play")
+            else:               
+                self.play_button.setIcon(self.icon_pause)
+                self.play_button.setToolTip("Pause")
 
     def __init__(self, parent=None, limit=2):
         super().__init__(parent)

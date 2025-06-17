@@ -51,6 +51,9 @@ ICONS = {
     "right_dark": os.path.join(ICON_DIR, "arrow_right_dark.svg"),
     "left_dark": os.path.join(ICON_DIR, "arrow_left_dark.svg"),
     "configuration_dark": os.path.join(ICON_DIR, "configuration_dark.svg"),
+    "play_dark": os.path.join(ICON_DIR, "play_dark.svg"),
+    "pause_dark": os.path.join(ICON_DIR, "pause_dark.svg"),
+
     
     # card icon
     "lock_open": os.path.join(ICON_DIR,"lock_open.svg"), 
