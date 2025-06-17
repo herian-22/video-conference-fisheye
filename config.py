@@ -55,9 +55,11 @@ ICONS = {
     "pause_dark": os.path.join(ICON_DIR, "pause_dark.svg"),
 
     
-    # card icon
+    # lock icons
     "lock_open": os.path.join(ICON_DIR,"lock_open.svg"), 
     "lock_close": os.path.join(ICON_DIR,"lock_close.svg"),
+    "lock_open_dark": os.path.join(ICON_DIR,"lock_open_dark.svg"), 
+    "lock_close_dark": os.path.join(ICON_DIR,"lock_close_dark.svg"),
 
     # flip icon
     "flip_v": os.path.join(ICON_DIR, "flip_vertical.svg"),

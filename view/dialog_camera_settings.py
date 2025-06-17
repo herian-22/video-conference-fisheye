@@ -197,7 +197,7 @@ class CameraSettingsForm(QDialog):
                     border-color: white;
                     }
                 QDoubleSpinBox QAbstractItemView {
-                    selection-background-color: ;
+                    selection-background-color: transparent ;
                     }
                     """)
 
@@ -228,7 +228,7 @@ class CameraSettingsForm(QDialog):
                     border-color: white;
                     }
                 QDoubleSpinBox QAbstractItemView {
-                    selection-background-color: ;
+                    selection-background-color: transparent ;
                     }
                     """)
 
@@ -341,31 +341,81 @@ class CameraSettingsForm(QDialog):
                         background-color: #CC0000;  /* Darker red when pressed */
                     }
                     """
-        # Tombol Flip Horizontal
+        
+
+        # Play/Pause Button
+        self.play_button = QPushButton("Pause")
+        self.play_button.setIcon(get_icon("pause"))
+        self.play_button.setStyleSheet(button_style_primary)
+        self.play_button.setCheckable(True)
+        self.play_button.toggled.connect(self.toggle_play)
+
+        # Flip Horizontal Button
         self.flip_h_button = QPushButton("Flip Horizontal")
         self.flip_h_button.setIcon(get_icon("flip_h"))
         self.flip_h_button.setStyleSheet(button_style_primary)
         self.flip_h_button.clicked.connect(self.flip_horizontal)
 
-        # Tombol Flip Vertical
+        # Flip Vertical Button
         self.flip_v_button = QPushButton("Flip Vertical")
         self.flip_v_button.setIcon(get_icon("flip_v"))
         self.flip_v_button.setStyleSheet(button_style_primary)
         self.flip_v_button.clicked.connect(self.flip_vertical)
 
-        # Tombol Flip Reset
+        # Reset Flip Button
         self.flip_reset_button = QPushButton("Reset Flip")
         self.flip_reset_button.setIcon(get_icon("refresh"))
         self.flip_reset_button.setStyleSheet(button_style_danger)
         self.flip_reset_button.clicked.connect(self.flip_reset)
 
+        # Lock AI Button
+        self.lock_ai_button = QPushButton("Lock AI")
+        self.lock_ai_button.setIcon(get_icon("lock_open_dark"))
+        self.lock_ai_button.setStyleSheet(button_style_primary)
+        self.lock_ai_button.setCheckable(True)
+        self.lock_ai_button.toggled.connect(self.toggle_lock)
+
+        # OK button
+        self.ok_button = QPushButton("OK")
+        self.ok_button.setFixedWidth(100)
+        self.ok_button.setStyleSheet(button_style_primary)
+        self.ok_button.clicked.connect(self.accept)
+        # button_layout.addWidget(self.ok_button)
+
+        # Cancel button
+        self.cancel_button = QPushButton("Cancel")
+        self.cancel_button.setFixedWidth(100)
+        self.cancel_button.setStyleSheet(button_style_primary)
+        self.cancel_button.clicked.connect(self.reject)
+        # button_layout.addWidget(self.cancel_button)
+
         # Tambahkan tombol ke layout
+        button_layout.addWidget(self.play_button)
         button_layout.addWidget(self.flip_h_button)
         button_layout.addWidget(self.flip_v_button)
         button_layout.addWidget(self.flip_reset_button)
+        button_layout.addWidget(self.lock_ai_button)
         button_layout.addStretch()
+        button_layout.addWidget(self.cancel_button)
+        button_layout.addWidget(self.ok_button)
         # Tambahkan layout tombol ke main layout
         main_layout.addLayout(button_layout)
+
+    def toggle_play(self, checked):
+        if checked:
+            self.play_button.setIcon(get_icon("start"))
+            self.play_button.setText("Play")
+        else:               
+            self.play_button.setIcon(get_icon("pause"))
+            self.play_button.setText("Pause")
+
+    def toggle_lock(self, checked):
+        if checked:
+            self.lock_ai_button.setIcon(get_icon("lock_close_dark"))
+            self.lock_ai_button.setText("Unlock AI")
+        else:               
+            self.lock_ai_button.setIcon(get_icon("lock_open_dark"))
+            self.lock_ai_button.setText("Lock AI")
 
     def flip_horizontal(self):
         self.worker.update_json_flip(self.index, horizontal_flip=True)

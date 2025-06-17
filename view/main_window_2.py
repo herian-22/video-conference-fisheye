@@ -84,7 +84,7 @@ class DeviceListWidget(QWidget):
             self.icon_play = get_icon("play_dark")
             self.play_button.setIconSize(QSize(18, 18))
             self.play_button.setIcon(self.icon_pause)
-            self.play_button.toggled.connect(self.toggle_lock)
+            self.play_button.toggled.connect(self.toggle_play)
 
             for button in [self.play_button, self.up_button, self.down_button, self.setting_button]:
                 button.setFixedSize(40, 30)
@@ -141,7 +141,7 @@ class DeviceListWidget(QWidget):
             self.worker = worker
 
         
-        def toggle_lock(self, checked):
+        def toggle_play(self, checked):
             if checked:
                 self.play_button.setIcon(self.icon_play)
                 self.play_button.setToolTip("Play")
