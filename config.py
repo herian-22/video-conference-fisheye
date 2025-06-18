@@ -64,7 +64,11 @@ ICONS = {
 
     # flip icon
     "flip_v": os.path.join(ICON_DIR, "flip_vertical.svg"),
-    "flip_h": os.path.join(ICON_DIR, "flip_horizontal.svg")
+    "flip_h": os.path.join(ICON_DIR, "flip_horizontal.svg"),
+
+    # icon
+    "download": os.path.join(ICON_DIR, "download.svg"),
+    "transform": os.path.join(ICON_DIR, "transform.svg")
 }
 
 def get_icon(name, select="icon"):

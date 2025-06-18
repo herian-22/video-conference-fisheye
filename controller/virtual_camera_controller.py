@@ -895,7 +895,8 @@ class VirtualCameraWorker(QThread):
 
             view_config = self.views_config[idx + 1]
             selected_point_transformation = view_config["selected_point_transformation"]
-
+            if self.set_identify_show:
+                self.add_text_each_remapped(idx, view)
             # Skip detection if it was detected in the last 1 seconds
             if idx in self.last_detection_time and current_time - self.last_detection_time[idx] < 1:
                 self.place_view_on_canvas(canvas, view, x_start, y_start, each_width, each_height,
@@ -1149,7 +1150,6 @@ class VirtualCameraWorker(QThread):
                     # Anypoint views at bottom
                     if len(self.maps) > 0:
                         remapped_views, anypoint_views = self.anypoint_process_show(self.maps, frame)
-                        self.add_text_each_remapped(remapped_views)
 
                         # Generate grid layout for anypoint views
                         anypoint_height = int(self.canvas_height * anypoint_height)
@@ -1159,7 +1159,6 @@ class VirtualCameraWorker(QThread):
                     # Anypoint views fill all canvas
                     if len(self.maps) > 0:
                         remapped_views, anypoint_views = self.anypoint_process_show(self.maps, frame)
-                        self.add_text_each_remapped(remapped_views)
                         self.generate_grid_layout(canvas, remapped_views, self.canvas_width, self.canvas_height, anypoint_views=anypoint_views)
 
                 processed_frame = cv2.resize(canvas, (self.canvas_width, self.canvas_height),
@@ -1443,59 +1442,56 @@ class VirtualCameraWorker(QThread):
         warped = cv2.warpPerspective(anypoint_frame, matrix, (max_width, max_height), borderValue=(0, 0, 0))
         return warped
 
-    def add_text_each_remapped(self, remapped_views):
-        # Add text to each remapped view
-        if self.set_identify_show == True:
-            for idx, view in enumerate(remapped_views):
-                label = f"V I E W   {idx + 1}"  # Example label, you can customize the text
-                # Define text properties
-                font = cv2.FONT_HERSHEY_SIMPLEX
-                font_scale = 0.6  # Approximate to 16px
-                font_thickness = 2
-                text_color = (255, 255, 255)  # White
-                card_color = (181, 191, 0)  # #00BFA5 in BGR
-                border_radius = 10  # Border radius 10px
+    def add_text_each_remapped(self, idx, view):
+            label = f"V I E W   {idx + 1}"
+            # Define text properties
+            font = cv2.FONT_HERSHEY_SIMPLEX
+            font_scale = 0.6  # Approximate to 16px
+            font_thickness = 2
+            text_color = (255, 255, 255)  # White
+            card_color = (181, 191, 0)  # #00BFA5 in BGR
+            border_radius = 10  # Border radius 10px
 
-                # Get text size
-                (text_width, text_height), baseline = cv2.getTextSize(label, font, font_scale, font_thickness)
+            # Get text size
+            (text_width, text_height), baseline = cv2.getTextSize(label, font, font_scale, font_thickness)
 
-                # Define card size with padding
-                padding = 10
-                card_width = text_width + 2 * padding
-                card_height = text_height + 2 * padding
+            # Define card size with padding
+            padding = 10
+            card_width = text_width + 2 * padding
+            card_height = text_height + 2 * padding
 
-                # Calculate center positions
-                x_center = view.shape[1] // 2
-                y_center = view.shape[0] // 2
+            # Calculate center positions
+            x_center = view.shape[1] // 2
+            y_center = view.shape[0] // 2
 
-                # Top-left and bottom-right corners of the card
-                top_left = (x_center - card_width // 2, y_center - card_height // 2)
-                bottom_right = (x_center + card_width // 2, y_center + card_height // 2)
+            # Top-left and bottom-right corners of the card
+            top_left = (x_center - card_width // 2, y_center - card_height // 2)
+            bottom_right = (x_center + card_width // 2, y_center + card_height // 2)
 
-                # Draw rounded rectangle (custom function)
-                def draw_rounded_rectangle(img, top_left, bottom_right, radius, color, thickness):
-                    x1, y1 = top_left
-                    x2, y2 = bottom_right
+            # Draw rounded rectangle (custom function)
+            def draw_rounded_rectangle(img, top_left, bottom_right, radius, color, thickness):
+                x1, y1 = top_left
+                x2, y2 = bottom_right
 
-                    # Draw four circles at corners
-                    cv2.circle(img, (x1 + radius, y1 + radius), radius, color, -1)
-                    cv2.circle(img, (x2 - radius, y1 + radius), radius, color, -1)
-                    cv2.circle(img, (x1 + radius, y2 - radius), radius, color, -1)
-                    cv2.circle(img, (x2 - radius, y2 - radius), radius, color, -1)
+                # Draw four circles at corners
+                cv2.circle(img, (x1 + radius, y1 + radius), radius, color, -1)
+                cv2.circle(img, (x2 - radius, y1 + radius), radius, color, -1)
+                cv2.circle(img, (x1 + radius, y2 - radius), radius, color, -1)
+                cv2.circle(img, (x2 - radius, y2 - radius), radius, color, -1)
 
-                    # Draw four rectangles to fill the edges
-                    cv2.rectangle(img, (x1 + radius, y1), (x2 - radius, y2), color, -1)
-                    cv2.rectangle(img, (x1, y1 + radius), (x2, y2 - radius), color, -1)
+                # Draw four rectangles to fill the edges
+                cv2.rectangle(img, (x1 + radius, y1), (x2 - radius, y2), color, -1)
+                cv2.rectangle(img, (x1, y1 + radius), (x2, y2 - radius), color, -1)
 
-                # Draw rounded card background
-                draw_rounded_rectangle(view, top_left, bottom_right, border_radius, card_color, -1)
+            # Draw rounded card background
+            draw_rounded_rectangle(view, top_left, bottom_right, border_radius, card_color, -1)
 
-                # Calculate text position inside the card
-                text_x = x_center - text_width // 2
-                text_y = y_center + text_height // 2
+            # Calculate text position inside the card
+            text_x = x_center - text_width // 2
+            text_y = y_center + text_height // 2
 
-                # Draw text on card
-                cv2.putText(view, label, (text_x, text_y), font, font_scale, text_color, font_thickness)
+            # Draw text on card
+            cv2.putText(view, label, (text_x, text_y), font, font_scale, text_color, font_thickness)
 
     def change_default_view_presentation(self, index):
         self.default_view_presentation = index
