@@ -326,13 +326,19 @@ class PanoramaConfiguration(QDialog):
             return
 
         map_x_data, map_y_data = self.maps[0]
+        view_config = self.views_config[0]
+        pause_view = view_config["pause_view"]
+
+        if pause_view:
+            frame = self.worker.get_saved_original_pause_view(0)
 
         # Terapkan transformasi peta (remap)
         processed_frame = cv2.remap(frame, map_x_data, map_y_data, interpolation=cv2.INTER_LINEAR)
+
         processed_frame = cv2.resize(processed_frame,
                                      (processed_frame.shape[1] * 2, processed_frame.shape[0]),
                                      interpolation=cv2.INTER_LINEAR)
-        view_config = self.views_config[0]
+
         if view_config.get("horizontal_flip", False):
             processed_frame = cv2.flip(processed_frame, 1)  # Flip horizontally
         if view_config.get("vertical_flip", False):
