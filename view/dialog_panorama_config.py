@@ -49,77 +49,63 @@ class PanoramaConfiguration(QDialog):
         # Add the image label to the layout
         main_layout.addWidget(self.image_label)
 
-        # Main configuration group box that includes Alpha Max
-        config_groupbox = QGroupBox("Configuration Settings")
+        # Input Controls in One Row
+        controls_layout = QHBoxLayout()
+        controls_layout.setSpacing(15)
+        controls_layout.setContentsMargins(15, 10, 15, 10)
 
-        # Creating the main layout for this section
-        config_layout = QVBoxLayout()
+        # Helper Function to create label + spinbox widget
+        def create_labeled_spinbox(label_text, spinbox):
+            widget = QWidget()
+            layout = QVBoxLayout()
+            layout.setContentsMargins(0, 0, 0, 0)
+            layout.setSpacing(2)
 
-        # Alpha Max section within the configuration settings
-        alpha_max_layout = QHBoxLayout()
-        alpha_max_layout.setSpacing(20)
-        alpha_max_layout.setContentsMargins(20, 10, 20, 10)  # Increased margins
+            label = QLabel(label_text)
+            label.setAlignment(Qt.AlignCenter)
+            label.setStyleSheet("font-size: 12px; font-weight: bold;")
 
-        alpha_max_layout.addWidget(QLabel("Alpha Max:"))
+            spinbox.setAlignment(Qt.AlignCenter)
+            spinbox.setMinimumWidth(80)
+
+            layout.addWidget(label)
+            layout.addWidget(spinbox)
+            widget.setLayout(layout)
+            return widget
+
+        # Initialize all spinboxes
         self.alphamax_spin = QDoubleSpinBox()
+        self.alpha_spin = QDoubleSpinBox()
+        self.beta_spin = QDoubleSpinBox()
+        self.crop_top_spin = QDoubleSpinBox()
+        self.crop_btm_spin = QDoubleSpinBox()
+        self.crop_left_spin = QDoubleSpinBox()
+        self.crop_right_spin = QDoubleSpinBox()
+
+        # Set ranges and steps
         self.alphamax_spin.setRange(0.0, 360.0)
         self.alphamax_spin.setSingleStep(1.0)
-        alpha_max_layout.addWidget(self.alphamax_spin)
-        config_layout.addLayout(alpha_max_layout)
 
-        # Configuration grid layout - 3 columns x 2 rows
-        grid_layout = QGridLayout()
-        grid_layout.setHorizontalSpacing(20)  # Increased horizontal spacing
-        grid_layout.setVerticalSpacing(20)  # Increased vertical spacing
-        grid_layout.setContentsMargins(20, 10, 20, 10)  # Increased margins
-
-        # First row - Alpha, Crop settings
-        grid_layout.addWidget(QLabel("Alpha:"), 0, 0)
-        self.alpha_spin = QDoubleSpinBox()
         self.alpha_spin.setRange(0.0, 360.0)
         self.alpha_spin.setSingleStep(0.5)
-        grid_layout.addWidget(self.alpha_spin, 0, 1)
 
-        grid_layout.addWidget(QLabel("Crop Top:"), 0, 2)
-        self.crop_top_spin = QDoubleSpinBox()
-        self.crop_top_spin.setRange(0.0, 99.0)
-        self.crop_top_spin.setSingleStep(1.0)
-        grid_layout.addWidget(self.crop_top_spin, 0, 3)
-
-        grid_layout.addWidget(QLabel("Crop Right:"), 0, 4)
-        self.crop_right_spin = QDoubleSpinBox()
-        self.crop_right_spin.setRange(0.0, 99.0)
-        self.crop_right_spin.setSingleStep(1.0)
-        grid_layout.addWidget(self.crop_right_spin, 0, 5)
-
-        # Second row - Beta, Crop settings
-        grid_layout.addWidget(QLabel("Beta:"), 1, 0)
-        self.beta_spin = QDoubleSpinBox()
         self.beta_spin.setRange(0.0, 360.0)
         self.beta_spin.setSingleStep(0.5)
-        grid_layout.addWidget(self.beta_spin, 1, 1)
 
-        grid_layout.addWidget(QLabel("Crop Btm:"), 1, 2)
-        self.crop_btm_spin = QDoubleSpinBox()
-        self.crop_btm_spin.setRange(0.0, 99.0)
-        self.crop_btm_spin.setSingleStep(1.0)
-        grid_layout.addWidget(self.crop_btm_spin, 1, 3)
+        for spin in [self.crop_top_spin, self.crop_btm_spin, self.crop_left_spin, self.crop_right_spin]:
+            spin.setRange(0.0, 99.0)
+            spin.setSingleStep(1.0)
 
-        grid_layout.addWidget(QLabel("Crop Left:"), 1, 4)
-        self.crop_left_spin = QDoubleSpinBox()
-        self.crop_left_spin.setRange(0.0, 99.0)
-        self.crop_left_spin.setSingleStep(1.0)
-        grid_layout.addWidget(self.crop_left_spin, 1, 5)
+        # Add widgets to layout
+        controls_layout.addWidget(create_labeled_spinbox("Alpha Max", self.alphamax_spin))
+        controls_layout.addWidget(create_labeled_spinbox("Alpha", self.alpha_spin))
+        controls_layout.addWidget(create_labeled_spinbox("Beta", self.beta_spin))
+        controls_layout.addWidget(create_labeled_spinbox("Top", self.crop_top_spin))
+        controls_layout.addWidget(create_labeled_spinbox("Bottom", self.crop_btm_spin))
+        controls_layout.addWidget(create_labeled_spinbox("Left", self.crop_left_spin))
+        controls_layout.addWidget(create_labeled_spinbox("Right", self.crop_right_spin))
 
-        # Add the grid layout inside the group box
-        config_layout.addLayout(grid_layout)
-
-        # Final adjustments to the group box layout
-        config_groupbox.setLayout(config_layout)
-
-        # Add the group box to the main layout
-        main_layout.addWidget(config_groupbox)
-        main_layout.addStretch()  # Push everything up
+        main_layout.addLayout(controls_layout)
 
         button_style_primary = """
                     QPushButton {
@@ -196,13 +182,12 @@ class PanoramaConfiguration(QDialog):
 
         self.setStyleSheet("""
             QSpinBox, QDoubleSpinBox {
-                background-color: white;
-                color: black;
-                border-radius: 4px;
-                padding: 6px;
-                min-width: 100px; 
-                min-height: 20px;
+                background: #2A3240;
+                color: white;
                 font-size: 12px;
+                padding: 6px; 
+                border-radius: 5px;
+                border-color: #2A3240;
             }
             QPushButton {
                 background-color: #00BFA5;
@@ -218,6 +203,7 @@ class PanoramaConfiguration(QDialog):
                 font-size: 13px;
             }
         """)
+
         self.load_initial_values()
         self.update_pano_input_fields_from_controller()
         self.update_maps_panorama()
