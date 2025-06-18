@@ -40,6 +40,7 @@ class PanoramaConfiguration(QDialog):
             padding-top: 10px;
         """)
         main_layout.addWidget(title_label)
+        main_layout.addStretch()
         main_layout.addSpacing(5)  # Add extra space after title
 
         # Create the QLabel and set its alignment and style
@@ -48,6 +49,7 @@ class PanoramaConfiguration(QDialog):
         self.image_label.setStyleSheet("margin-bottom: 15px;")
         # Add the image label to the layout
         main_layout.addWidget(self.image_label)
+        main_layout.addStretch()
 
         # Input Controls in One Row
         controls_layout = QHBoxLayout()
@@ -106,6 +108,7 @@ class PanoramaConfiguration(QDialog):
         controls_layout.addWidget(create_labeled_spinbox("Right", self.crop_right_spin))
 
         main_layout.addLayout(controls_layout)
+        main_layout.addStretch()
 
         button_style_primary = """
                     QPushButton {
