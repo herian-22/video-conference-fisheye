@@ -143,6 +143,14 @@ class PanoramaConfiguration(QDialog):
         button_layout = QHBoxLayout()
         button_layout.setSpacing(15)  # Space between buttons
 
+        # Play/Pause Button
+        self.play_button = QPushButton("Pause")
+        self.play_button.setIcon(get_icon("pause"))
+        self.play_button.setStyleSheet(button_style_primary)
+        self.play_button.setCheckable(True)
+        self.play_button.toggled.connect(self.toggle_play)
+        button_layout.addWidget(self.play_button)
+
         # Tombol Flip Horizontal
         self.flip_h_button = QPushButton("Flip Horizontal")
         self.flip_h_button.setIcon(get_icon("flip_h"))
@@ -214,6 +222,14 @@ class PanoramaConfiguration(QDialog):
         self.crop_btm_spin.valueChanged.connect(self.on_input_changed)
         self.crop_right_spin.valueChanged.connect(self.on_input_changed)
         self.crop_left_spin.valueChanged.connect(self.on_input_changed)
+
+    def toggle_play(self, checked):
+        if checked:
+            self.play_button.setIcon(get_icon("start"))
+            self.play_button.setText("Play")
+        else:               
+            self.play_button.setIcon(get_icon("pause"))
+            self.play_button.setText("Pause")
 
     def flip_horizontal(self):
         self.worker.update_json_flip(0, horizontal_flip=True)
