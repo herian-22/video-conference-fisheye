@@ -220,9 +220,14 @@ class DialogTransformation(QDialog):
 
         map_x_data, map_y_data = self.maps[self.index]
 
+        view_config = self.worker.views_config[self.index + 1]
+        pause_view = view_config["pause_view"]
+
+        if pause_view:
+            frame = self.worker.get_saved_original_pause_view(self.index + 1)
+
         processed_frame = cv2.remap(frame, map_x_data, map_y_data, interpolation=cv2.INTER_LINEAR)
 
-        view_config = self.worker.views_config[self.index + 1]
         if view_config.get("horizontal_flip", False):
             processed_frame = cv2.flip(processed_frame, 1)  # Flip horizontally
         if view_config.get("vertical_flip", False):
