@@ -191,10 +191,12 @@ class DialogTransformation(QDialog):
         button_layout = QHBoxLayout()
 
         self.reset_button = QPushButton("Reset")
+        self.reset_button.setStyleSheet("background-color: #00BFA5; color: white; font-size: 12px; font-weight: bold; padding: 10px; border-radius: 10px;")
         self.reset_button.clicked.connect(self.reset_points)
         button_layout.addWidget(self.reset_button)
 
         self.save_button = QPushButton("Save")
+        self.save_button.setStyleSheet("background-color: #00BFA5; color: white; font-size: 12px; font-weight: bold; padding: 10px; border-radius: 10px;")
         self.save_button.clicked.connect(self.save_points)
         button_layout.addWidget(self.save_button)
         
