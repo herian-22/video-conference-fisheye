@@ -24,6 +24,7 @@ from PySide6.QtCore import Qt, Signal
 import logging
 
 from view.InteractiveVideoLabel import InteractiveVideoLabel
+from view.dialog_transformation import DialogTransformation
 
 logger = logging.getLogger(__name__)
 
@@ -368,6 +369,12 @@ class CameraSettingsForm(QDialog):
         self.flip_reset_button.setStyleSheet(button_style_danger)
         self.flip_reset_button.clicked.connect(self.flip_reset)
 
+        # Transformation Button
+        self.transformation_button = QPushButton("Transformation")
+        self.transformation_button.setIcon(get_icon("transformation"))
+        self.transformation_button.setStyleSheet(button_style_primary)
+        # self.transformation_button.clicked.connect(self.show_transformation_dialog(idx))
+
         # Lock AI Button
         self.lock_ai_button = QPushButton("Lock AI")
         self.lock_ai_button.setIcon(get_icon("lock_open_dark"))
@@ -394,10 +401,11 @@ class CameraSettingsForm(QDialog):
         button_layout.addWidget(self.flip_h_button)
         button_layout.addWidget(self.flip_v_button)
         button_layout.addWidget(self.flip_reset_button)
+        button_layout.addWidget(self.transformation_button)
         button_layout.addWidget(self.lock_ai_button)
         button_layout.addStretch()
-        button_layout.addWidget(self.cancel_button)
-        button_layout.addWidget(self.ok_button)
+        # button_layout.addWidget(self.cancel_button)
+        # button_layout.addWidget(self.ok_button)
         # Tambahkan layout tombol ke main layout
         main_layout.addLayout(button_layout)
 
@@ -780,6 +788,20 @@ class CameraSettingsForm(QDialog):
             logger.debug(f"Problematic stylesheet: {style}")
             # Fallback to basic style
             widget.setStyleSheet("")
+
+    # def show_transformation_dialog(self, index_view):
+    #     if self.worker.isRunning():
+    #         dialog = DialogTransformation(parent=self, index=index_view, worker=self.worker)
+    #         self.worker.virtual_status = False
+    #     else:
+    #         logger.info("Tidak ada perangkat untuk konfigurasi transformasi.")
+
+    #     if dialog.exec():
+    #         logger.info("Dialog Transformation ditutup dengan OK.")
+    #         self.worker.virtual_status = True
+    #     else:
+    #         logger.info("Dialog Transformation dibatalkan.")
+    #         self.worker.virtual_status = True
 
 
 class ClickableLabel(QLabel):

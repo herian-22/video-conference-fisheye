@@ -37,6 +37,7 @@ ICONS = {
     "pause": os.path.join(ICON_DIR, "pause.svg"),
     "refresh": os.path.join(ICON_DIR, "refresh.svg"),
     "configuration": os.path.join(ICON_DIR, "configuration.svg"),
+    "transformation": os.path.join(ICON_DIR, "transformation.svg"),
 
     # navigation icon
     "up": os.path.join(ICON_DIR, "arrow_up.svg"),
