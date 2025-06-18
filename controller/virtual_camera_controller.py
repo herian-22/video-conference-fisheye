@@ -31,6 +31,7 @@ class VirtualCameraWorker(QThread):
     def __init__(self, device, view, parent=None):
         super().__init__(parent)
         # self.camera_parameter = camera_parameter  #change with real value all parameters to self.moildev
+        self.cached_images = {}
         self.last_frame = None
         self.update_alpha_beta_zoom_rotation = None
         self.crop_value = None
@@ -433,6 +434,83 @@ class VirtualCameraWorker(QThread):
         except json.JSONDecodeError:
             logger.error("Error: File cache/views_config.json tidak valid.")
 
+    def save_delete_image(self, image_number, status):
+        """Menyimpan gambar dengan nama dinamis berdasarkan nomor yang diberikan."""
+        # Memastikan direktori cache ada
+        cache_dir = os.path.join(get_cache_dir(), "cache")
+        if not os.path.exists(cache_dir):
+            os.makedirs(cache_dir)
+
+        # Menentukan path file gambar berdasarkan nomor yang diberikan
+        image_path = os.path.join(cache_dir, f"original_view_{image_number}.png")
+
+        # Jika status True, simpan gambar
+        if status:
+            # Pastikan current_frame adalah array NumPy (biasanya diambil dari video atau kamera)
+            if isinstance(self.current_frame, np.ndarray):
+                # Menyimpan gambar menggunakan OpenCV
+                cv2.imwrite(image_path, self.current_frame)
+                logger.info(f"Image saved as {image_path}")
+            else:
+                logger.error("Error: current_frame is not a valid NumPy array.")
+
+        # Jika status False, hapus gambar
+        else:
+            if os.path.exists(image_path):
+                os.remove(image_path)
+                del self.cached_images[image_number]
+                logger.info(f"Image deleted: {image_path}")
+            else:
+                logger.error(f"Error: {image_path} does not exist.")
+
+    def update_json_pause_resume_view(self, index, status):
+        """Update JSON data untuk index tertentu lalu regenerasi maps."""
+        cache_file = os.path.join(get_cache_dir(), "cache/views_config.json")
+
+        # Cek apakah file cache ada
+        if not os.path.exists(cache_file):
+            logger.error("Error: File cache/views_config.json tidak ditemukan.")
+            return
+
+        if index < 0:
+            index = 0
+
+        try:
+            # Baca JSON dari file
+            with open(cache_file, "r") as file:
+                config_data = json.load(file)
+
+            # Toggle vertical_flip (True becomes False, False becomes True)
+            if status is not None:
+                config_data["views_config"][index]["pause_view"] = status  # Toggle the value
+
+            # Simpan perubahan kembali ke file JSON
+            with open(cache_file, "w") as file:
+                json.dump(config_data, file, indent=4)
+
+            self.reload_views_config()
+            self.save_delete_image(index, status)
+
+        except json.JSONDecodeError:
+            logger.error("Error: File cache/views_config.json tidak valid.")
+
+    def get_saved_original_pause_view(self, index):
+        if self.cached_images is None:
+            self.cached_images = {}
+
+        # Cek apakah gambar sudah ada di cache
+        if index in self.cached_images:
+            return self.cached_images[index]
+
+        cache_dir = os.path.join(get_cache_dir(), "cache")
+        image_path = os.path.join(cache_dir, f"original_view_{index}.png")
+        frame = cv2.imread(image_path)
+        if frame is not None and frame.size > 0:
+            self.cached_images[index] = frame
+            return frame
+
+        return self.current_frame
+
     def update_json_and_generate_map(self, index, alpha, beta, zoom, rotation_angle=0):
         """Update JSON data untuk index tertentu lalu regenerasi maps."""
         cache_file = os.path.join(get_cache_dir(), "cache/views_config.json")
@@ -547,6 +625,7 @@ class VirtualCameraWorker(QThread):
                 "selected_point_transformation": view["selected_point_transformation"],
                 "vertical_flip": view["vertical_flip"],
                 "horizontal_flip": view["horizontal_flip"],
+                "pause_view": view["pause_view"],
             }
             for view in config_data["views_config"]
         ]
@@ -944,13 +1023,20 @@ class VirtualCameraWorker(QThread):
 
                 panorama_maps = [maps_pano for i, maps_pano in enumerate(self.maps_pano)]
                 map_x, map_y = panorama_maps[0]
+                view_config = self.views_config[0]
+                pause_view = view_config["pause_view"]
+
+                if pause_view:
+                    frame = self.get_saved_original_pause_view(0)
+                else:
+                    frame = self.current_frame
 
                 pano_view = cv2.remap(frame, map_x, map_y, interpolation=cv2.INTER_CUBIC)
 
                 remapped_view = cv2.resize(pano_view,
                                            (pano_view.shape[1] * 2, pano_view.shape[0]),
                                            interpolation=cv2.INTER_LINEAR)
-                view_config = self.views_config[0]
+
                 if view_config.get("horizontal_flip", False):
                     remapped_view = cv2.flip(remapped_view, 1)  # Flip horizontally
                 if view_config.get("vertical_flip", False):
@@ -988,13 +1074,20 @@ class VirtualCameraWorker(QThread):
                     anypoint_height = round(anypoint_height, 2)
                     # Panorama at top
                     map_x, map_y = self.maps_pano[0]
-                    pano_view = cv2.remap(frame, map_x, map_y, interpolation=cv2.INTER_LINEAR)
+                    view_config = self.views_config[0]
+                    pause_view = view_config["pause_view"]
+                    if pause_view:
+                        frame_pano = self.get_saved_original_pause_view(0)
+                    else:
+                        frame_pano = self.current_frame
+
+                    pano_view = cv2.remap(frame_pano, map_x, map_y, interpolation=cv2.INTER_LINEAR)
                     # Resize the remapped panorama view to double its width
+
                     remapped_view = cv2.resize(pano_view,
                                                (pano_view.shape[1] * 2, pano_view.shape[0]),
                                                interpolation=cv2.INTER_LINEAR)
 
-                    view_config = self.views_config[0]
                     if view_config.get("horizontal_flip", False):
                         remapped_view = cv2.flip(remapped_view, 1)  # Flip horizontally
                     if view_config.get("vertical_flip", False):
@@ -1028,8 +1121,14 @@ class VirtualCameraWorker(QThread):
 
                 # Bagian 25% untuk anypoint_maps
                 map_x, map_y = self.maps[0]
-                anypoint_view = cv2.remap(frame, map_x, map_y, interpolation=cv2.INTER_CUBIC)
                 view_config = self.views_config[1]
+                pause_view = view_config["pause_view"]
+                if pause_view:
+                    frame = self.get_saved_original_pause_view(1)
+                else:
+                    frame = self.current_frame
+
+                anypoint_view = cv2.remap(frame, map_x, map_y, interpolation=cv2.INTER_CUBIC)
 
                 if view_config.get("horizontal_flip", False):
                     anypoint_view = cv2.flip(anypoint_view, 1)  # Flip horizontally
@@ -1088,11 +1187,16 @@ class VirtualCameraWorker(QThread):
 
                 # Bagian 75% untuk panorama
                 map_x, map_y = self.maps_pano[0]
+                view_config = self.views_config[0]
+                pause_view = view_config["pause_view"]
+                if pause_view:
+                    frame = self.get_saved_original_pause_view(0)
+                else:
+                    frame = self.current_frame
                 pano_view = cv2.remap(frame, map_x, map_y, interpolation=cv2.INTER_CUBIC)
                 remapped_view = cv2.resize(pano_view, (pano_view.shape[1] * 2, pano_view.shape[0]),
                                            interpolation=cv2.INTER_LINEAR)
 
-                view_config = self.views_config[0]
                 if view_config.get("horizontal_flip", False):
                     remapped_view = cv2.flip(remapped_view, 1)  # Flip horizontally
                 if view_config.get("vertical_flip", False):
@@ -1141,9 +1245,15 @@ class VirtualCameraWorker(QThread):
                 canvas = np.zeros((self.canvas_height, self.canvas_width, 3), dtype=np.uint8)
                 anypoint_maps = [maps for i, maps in enumerate(self.maps)]
                 map_x, map_y = anypoint_maps[self.default_view_presentation]
+                view_config = self.views_config[self.default_view_presentation + 1]
+                pause_view = view_config["pause_view"]
+                if pause_view:
+                    frame = self.get_saved_original_pause_view(self.default_view_presentation + 1)
+                else:
+                    frame = self.current_frame
+
                 anypoint_view = cv2.remap(frame, map_x, map_y, interpolation=cv2.INTER_CUBIC)
 
-                view_config = self.views_config[self.default_view_presentation + 1]
                 if view_config.get("horizontal_flip", False):
                     anypoint_view = cv2.flip(anypoint_view, 1)  # Flip horizontally
                 if view_config.get("vertical_flip", False):
@@ -1210,6 +1320,12 @@ class VirtualCameraWorker(QThread):
             view_config = self.views_config[idx + 1]  # Menggunakan idx untuk mengambil konfigurasi terkait
             rotation_angle = view_config["rotation_angle"]
             selected_point_transformation = view_config["selected_point_transformation"]
+            pause_view = view_config["pause_view"]
+            if pause_view:
+                frame = self.get_saved_original_pause_view(idx+1)
+            else:
+                frame = self.current_frame
+
             if selected_point_transformation:
                 anypoint_frame = cv2.remap(frame, map_x, map_y,
                                            interpolation=cv2.INTER_LINEAR)

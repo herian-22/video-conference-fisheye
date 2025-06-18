@@ -900,15 +900,28 @@ class Ui_MainWindow2(QMainWindow):
         save_action = context_menu.addAction("Save Image As")
         save_action.triggered.connect(lambda checked=False, idx=index_view: self.save_video_image_as(idx))
 
+        if index_view < 0:
+            index_view = -1
+        view_config = self.worker.views_config[index_view + 1]
+        pause_view = view_config["pause_view"]
+
         if view_mode is not None:  # Memastikan view_mode tidak None
-            open_view_action = context_menu.addAction("Configuration View")
+            if pause_view:
+                pause_view_action = context_menu.addAction("Resume View")
+                pause_view_action.triggered.connect(
+                    lambda checked=False, idx=index_view: self.pause_resume_specific_view(idx, False))
+            else:
+                pause_view_action = context_menu.addAction("Pause View")
+                pause_view_action.triggered.connect(
+                    lambda checked=False, idx=index_view: self.pause_resume_specific_view(idx, True))
+
+            open_view_action = context_menu.addAction("Configuration View Setting")
             open_view_action.triggered.connect(lambda checked=False, idx=index_view: self.show_camera_setting_action(idx))
 
         if index_view >= 0:
-            transform_action = context_menu.addAction("Dialog Transformation")
+            transform_action = context_menu.addAction("Adjust Perspective Transformation")
             transform_action.triggered.connect(lambda checked=False, idx=index_view: self.show_transformation_dialog(idx))
 
-        view_config = self.worker.views_config[index_view + 1]
         selected_point_transformation = view_config["selected_point_transformation"]
         if selected_point_transformation:
             # Tambah action Dialog Transformation
@@ -917,10 +930,10 @@ class Ui_MainWindow2(QMainWindow):
                 lambda checked=False: self.delete_cache_when_reset(index_view)
             )
         if view_mode is not None:
-            flip_horizontal_action = context_menu.addAction("Flip Horizontal")
+            flip_horizontal_action = context_menu.addAction("Flip Horizontally")
             flip_horizontal_action.triggered.connect(lambda checked=False, idx=index_view: self.flip_horizontal(idx))
 
-            flip_vertical_action = context_menu.addAction("Flip Vertical")
+            flip_vertical_action = context_menu.addAction("Flip Vertically")
             flip_vertical_action.triggered.connect(lambda checked=False, idx=index_view: self.flip_vertical(idx))
 
             if index_view < 0:
@@ -929,7 +942,7 @@ class Ui_MainWindow2(QMainWindow):
             vertical, horizontal = flip_configuration["vertical_flip"], flip_configuration["horizontal_flip"]
 
             if horizontal or vertical:
-                flip_vertical_action = context_menu.addAction("Reset Flip")
+                flip_vertical_action = context_menu.addAction("Reset Image Orientation")
                 flip_vertical_action.triggered.connect(lambda checked=False, idx=index_view: self.reset_flip(idx))
 
         # Show the context menu
@@ -1020,6 +1033,9 @@ class Ui_MainWindow2(QMainWindow):
             if file_path:
                 # Save the pixmap to the selected file path without any scaling (original resolution)
                 pixmap.save(file_path)
+
+    def pause_resume_specific_view(self, index_view, status=False):
+        self.worker.update_json_pause_resume_view(index_view+1, status)
 
     def flip_horizontal(self, index_view):
         self.worker.update_json_flip(index_view+1, horizontal_flip=True)

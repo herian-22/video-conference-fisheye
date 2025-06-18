@@ -7,7 +7,8 @@
       "rotation_angle": 0,
       "selected_point_transformation": [],
       "vertical_flip": false,
-      "horizontal_flip": false
+      "horizontal_flip": false,
+      "pause_view": false
     },
     {
       "type": "anypoint",
@@ -16,7 +17,8 @@
       "rotation_angle": 0,
       "selected_point_transformation": [],
       "vertical_flip": false,
-      "horizontal_flip": false
+      "horizontal_flip": false,
+      "pause_view": false
     },
     {
       "type": "anypoint",
@@ -25,7 +27,8 @@
       "rotation_angle": 0,
       "selected_point_transformation": [],
       "vertical_flip": false,
-      "horizontal_flip": false
+      "horizontal_flip": false,
+      "pause_view": false
     },
     {
       "type": "anypoint",
@@ -34,7 +37,8 @@
       "rotation_angle": 0,
       "selected_point_transformation": [],
       "vertical_flip": false,
-      "horizontal_flip": false
+      "horizontal_flip": false,
+      "pause_view": false
     },
     {
       "type": "anypoint",
@@ -43,7 +47,8 @@
       "rotation_angle": 0,
       "selected_point_transformation": [],
       "vertical_flip": false,
-      "horizontal_flip": false
+      "horizontal_flip": false,
+      "pause_view": false
     },
     {
       "type": "anypoint",
@@ -52,7 +57,8 @@
       "rotation_angle": 0,
       "selected_point_transformation": [],
       "vertical_flip": false,
-      "horizontal_flip": false
+      "horizontal_flip": false,
+      "pause_view": false
     },
     {
       "type": "anypoint",
@@ -61,7 +67,8 @@
       "rotation_angle": 0,
       "selected_point_transformation": [],
       "vertical_flip": false,
-      "horizontal_flip": false
+      "horizontal_flip": false,
+      "pause_view": false
     },
     {
       "type": "anypoint",
@@ -70,7 +77,8 @@
       "rotation_angle": 0,
       "selected_point_transformation": [],
       "vertical_flip": false,
-      "horizontal_flip": false
+      "horizontal_flip": false,
+      "pause_view": false
     },
     {
       "type": "anypoint",
@@ -79,7 +87,8 @@
       "rotation_angle": 0,
       "selected_point_transformation": [],
       "vertical_flip": false,
-      "horizontal_flip": false
+      "horizontal_flip": false,
+      "pause_view": false
     }
   ],
   "placement_camera" : "UP",
