@@ -257,13 +257,67 @@ class DialogTransformation(QDialog):
 
 
     def reset_points(self):
-        reply = QMessageBox.question(
-            self,
-            "Confirm Reset",
-            "Are you sure you want to reset the transformation points?",
-            QMessageBox.Yes | QMessageBox.No,
-            QMessageBox.No
-        )
+        # Buat message box terpisah agar bisa di-style
+        msg_box = QMessageBox()
+        msg_box.setWindowTitle("Confirm Reset")
+        msg_box.setText("Are you sure you want to reset the transformation points?")
+        msg_box.setIcon(QMessageBox.Question)
+        msg_box.setStandardButtons(QMessageBox.Yes | QMessageBox.No)
+        msg_box.setDefaultButton(QMessageBox.No)
+        
+        # Style untuk message box
+        # msg_box.setStyleSheet("""
+        #     QMessageBox {
+        #         background-color: #f5f5f5;
+        #         font-family: 'Segoe UI', Arial, sans-serif;
+        #         font-size: 14px;
+        #     }
+        #     QMessageBox QLabel {
+        #         color: #333333;
+        #     }
+        # """)
+        
+        # Akses tombol Yes dan No
+        yes_button = msg_box.button(QMessageBox.Yes)
+        no_button = msg_box.button(QMessageBox.No)
+        
+        # Style untuk tombol Yes
+        yes_button.setStyleSheet("""
+            QPushButton {
+                background-color: #00BFA5;
+                color: white;
+                border-radius: 4px;
+                padding: 6px 12px;
+                min-width: 80px;
+                font-weight: bold;
+            }
+            QPushButton:hover {
+                background-color: #008E76;
+            }
+            QPushButton:pressed {
+                background-color: #008E76;
+            }
+        """)
+        
+        # Style untuk tombol No
+        no_button.setStyleSheet("""
+            QPushButton {
+                background-color: #00BFA5;
+                color: white;
+                border-radius: 4px;
+                padding: 6px 12px;
+                min-width: 80px;
+                font-weight: bold;
+            }
+            QPushButton:hover {
+                background-color: #008E76;
+            }
+            QPushButton:pressed {
+                background-color:#008E76;
+            }
+        """)
+        
+        reply = msg_box.exec()
 
         if reply == QMessageBox.Yes:
             # Reset ke posisi default
@@ -322,13 +376,54 @@ class DialogTransformation(QDialog):
             logger.error(f"Error saving updated selected_point_transformation to cache: {e}")
 
     def save_points(self):
-        reply = QMessageBox.question(
-            self,
-            "Confirm Save",
-            "Are you sure you want to save the transformation point?",
-            QMessageBox.Yes | QMessageBox.No,
-            QMessageBox.No
-        )
+        msg_box = QMessageBox()
+        msg_box.setWindowTitle("Confirm Save")
+        msg_box.setText("Are you sure you want to save the transformation point?")
+        msg_box.setStandardButtons(QMessageBox.Yes | QMessageBox.No)
+        msg_box.setDefaultButton(QMessageBox.No)
+        
+        # Atur CSS untuk seluruh message box
+        # msg_box.setStyleSheet("""
+        #     QMessageBox {
+        #         background-color: #f0f0f0;
+        #         font-family: Arial;
+        #         font-size: 14px;
+        #     }
+        # """)
+        
+        # Akses tombol-tombolnya
+        yes_button = msg_box.button(QMessageBox.Yes)
+        no_button = msg_box.button(QMessageBox.No)
+        
+        # Atur CSS khusus untuk tombol Yes
+        yes_button.setStyleSheet("""
+            QPushButton {
+                background-color: #00BFA5;
+                color: white;
+                border-radius: 5px;
+                padding: 8px 16px;
+                min-width: 80px;
+            }
+            QPushButton:hover {
+                background-color: #008E76;
+            }
+        """)
+        
+        # Atur CSS khusus untuk tombol No
+        no_button.setStyleSheet("""
+            QPushButton {
+                background-color: #00BFA5;
+                color: white;
+                border-radius: 5px;
+                padding: 8px 16px;
+                min-width: 80px;
+            }
+            QPushButton:hover {
+                background-color: #008E76;
+            }
+        """)
+        
+        reply = msg_box.exec()
 
         if reply == QMessageBox.Yes:
             self.update_cache()
