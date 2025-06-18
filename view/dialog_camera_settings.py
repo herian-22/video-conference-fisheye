@@ -48,7 +48,7 @@ class CameraSettingsForm(QDialog):
 
         # Judul
         title_label = QLabel(f"View {index} Settings")
-        title_label.setStyleSheet("color: white; font-size: 18px; font-weight: bold; text-align: center;")
+        title_label.setStyleSheet("""color: white; font-size: 18px; font-weight: bold; text-align: center;""")
         title_label.setAlignment(Qt.AlignCenter)
         main_layout.addWidget(title_label)
         self.setWindowIcon(get_icon("moil"))
@@ -63,13 +63,13 @@ class CameraSettingsForm(QDialog):
         anypoint_layout.setSpacing(5)
 
         anypoint_label = QLabel("Anypoint View")
-        anypoint_label.setStyleSheet("color: white; font-size: 14px; font-weight: bold;")
+        anypoint_label.setStyleSheet("""color: white; font-size: 14px; font-weight: bold;""")
         anypoint_label.setAlignment(Qt.AlignCenter)
         anypoint_label.setFixedHeight(30)
 
         self.anypoint_video = QLabel("Anypoint View Placeholder")
         self.anypoint_video = InteractiveVideoLabel(self)
-        self.anypoint_video.setStyleSheet("background-color: #d3d3d3; border: 1px solid #000;")
+        self.anypoint_video.setStyleSheet("""background-color: #d3d3d3; border: 1px solid #000;""")
         self.anypoint_video.setFixedSize(640, 480)
         self.anypoint_video.setAlignment(Qt.AlignCenter)
 
@@ -93,14 +93,14 @@ class CameraSettingsForm(QDialog):
         original_layout.setSpacing(10)
 
         original_label = QLabel("Original View")
-        original_label.setStyleSheet("color: white; font-size: 14px; font-weight: bold;")
+        original_label.setStyleSheet("""color: white; font-size: 14px; font-weight: bold;""")
         original_label.setAlignment(Qt.AlignCenter)
         original_label.setContentsMargins(0, 0, 0, 0)
         original_label.setFixedHeight(20)
 
         self.original_video = QLabel("Original View Placeholder")
         self.original_video = ClickableLabel()  # Menggunakan QLabel yang bisa diklik
-        self.original_video.setStyleSheet("background-color: #d3d3d3; border: 1px solid #000;")
+        self.original_video.setStyleSheet("""background-color: #d3d3d3; border: 1px solid #000;""")
         self.original_video.setFixedSize(320, 240)
         self.original_video.setAlignment(Qt.AlignCenter)
         self.original_video.setScaledContents(True)
@@ -127,7 +127,7 @@ class CameraSettingsForm(QDialog):
         alpha_layout = QHBoxLayout()
         alpha_layout.setSpacing(5)  # Kurangi jarak antar elemen
         alpha_label = QLabel("alpha:")
-        alpha_label.setStyleSheet("font-size: 12px; padding: 2px; margin: 0px; font-weight: 800;")
+        alpha_label.setStyleSheet("""font-size: 12px; padding: 2px; margin: 0px; font-weight: 800;""")
         alpha_label.setMaximumWidth(50)
         self.alpha_input.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
         self.alpha_input.setFixedWidth(90)
@@ -152,7 +152,7 @@ class CameraSettingsForm(QDialog):
         beta_layout = QHBoxLayout()
         beta_layout.setSpacing(5)
         beta_label = QLabel("beta:")
-        beta_label.setStyleSheet("font-size: 12px; padding: 2px; margin: 0px; font-weight: 800;")
+        beta_label.setStyleSheet("""font-size: 12px; padding: 2px; margin: 0px; font-weight: 800;""")
         beta_label.setMaximumWidth(50)
         self.beta_input.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
         self.beta_input.setFixedWidth(90)
@@ -179,7 +179,7 @@ class CameraSettingsForm(QDialog):
         zoom_layout = QHBoxLayout()
         zoom_layout.setSpacing(5)
         zoom_label = QLabel("zoom:")
-        zoom_label.setStyleSheet("font-size: 12px; padding: 2px; margin: 0px; font-weight: 800;")
+        zoom_label.setStyleSheet("""font-size: 12px; padding: 2px; margin: 0px; font-weight: 800;""")
         zoom_label.setMaximumWidth(50)
         self.alpha_input.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
         self.zoom_input.setFixedWidth(90)
@@ -210,7 +210,7 @@ class CameraSettingsForm(QDialog):
         rotate_layout = QHBoxLayout()
         rotate_layout.setSpacing(5)
         rotate_label = QLabel("rotate:")
-        rotate_label.setStyleSheet("font-size: 12px; padding: 2px; margin: 0px; font-weight: 800;")
+        rotate_label.setStyleSheet("""font-size: 12px; padding: 2px; margin: 0px; font-weight: 800;""")
         rotate_label.setMaximumWidth(50)
         self.rotate_input.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
         self.rotate_input.setFixedWidth(90)
@@ -246,27 +246,27 @@ class CameraSettingsForm(QDialog):
         up_button.setIcon(get_icon("up"))
         up_button.setIconSize(QSize(30, 30))
         up_button.setStyleSheet(
-            "background-color: #00BFA5; color: white; font-size: 24px; padding: 10px; border-radius: 4px;")
+            """background-color: #00BFA5; color: white; font-size: 24px; padding: 10px; border-radius: 4px;""")
         down_button = QPushButton()
         down_button.setIcon(get_icon("down"))
         down_button.setIconSize(QSize(30, 30))
         down_button.setStyleSheet(
-            "background-color: #00BFA5; color: white; font-size: 24px; padding: 4px; border-radius: 4px;")
+            """background-color: #00BFA5; color: white; font-size: 24px; padding: 4px; border-radius: 4px;""")
         left_button = QPushButton()
         left_button.setIcon(get_icon("left"))
         left_button.setIconSize(QSize(30, 30))
         left_button.setStyleSheet(
-            "background-color: #00BFA5; color: white; font-size: 16px; padding: 10px; border-radius: 4px;")
+            """background-color: #00BFA5; color: white; font-size: 16px; padding: 10px; border-radius: 4px;""")
         right_button = QPushButton()
         right_button.setIcon(get_icon("right"))
         right_button.setIconSize(QSize(30, 30))
         right_button.setStyleSheet(
-            "background-color: #00BFA5; color: white; font-size: 16px; padding: 10px; border-radius: 4px;")
+            """background-color: #00BFA5; color: white; font-size: 16px; padding: 10px; border-radius: 4px;""")
         center_button = QPushButton()
         center_button.setIcon(get_icon("center"))
         center_button.setIconSize(QSize(20,20))
         center_button.setStyleSheet(
-            "background-color: #00BFA5; color: white; font-size: 16px; padding: 10px; border-radius: 4px;")
+            """background-color: #00BFA5; color: white; font-size: 16px; padding: 10px; border-radius: 4px;""")
 
         for button in [up_button, down_button, left_button, right_button, center_button]:
             button.setFixedSize(35, 35)
@@ -335,10 +335,10 @@ class CameraSettingsForm(QDialog):
                         border-radius: 10px;
                     }
                      QPushButton:hover {
-                        background-color: #FF4C4C;  /* Lighter red when hovered */
+                        background-color: #FF4C4C;
                     }
                     QPushButton:pressed {
-                        background-color: #CC0000;  /* Darker red when pressed */
+                        background-color: #CC0000;
                     }
                     """
         
@@ -771,6 +771,15 @@ class CameraSettingsForm(QDialog):
         self.reject()
         event.accept()
 
+
+    def safe_set_stylesheet(widget, style):
+        try:
+            widget.setStyleSheet(style)
+        except Exception as e:
+            logger.error(f"Error setting stylesheet for {widget.objectName()}: {e}")
+            logger.debug(f"Problematic stylesheet: {style}")
+            # Fallback to basic style
+            widget.setStyleSheet("")
 
 
 class ClickableLabel(QLabel):
