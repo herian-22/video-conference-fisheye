@@ -373,7 +373,7 @@ class CameraSettingsForm(QDialog):
         self.transformation_button = QPushButton("Transformation")
         self.transformation_button.setIcon(get_icon("transformation"))
         self.transformation_button.setStyleSheet(button_style_primary)
-        # self.transformation_button.clicked.connect(self.show_transformation_dialog(idx))
+        self.transformation_button.clicked.connect(lambda: self.show_transformation_dialog(index))
 
         # Lock AI Button
         self.lock_ai_button = QPushButton("Lock AI")
@@ -789,19 +789,19 @@ class CameraSettingsForm(QDialog):
             # Fallback to basic style
             widget.setStyleSheet("")
 
-    # def show_transformation_dialog(self, index_view):
-    #     if self.worker.isRunning():
-    #         dialog = DialogTransformation(parent=self, index=index_view, worker=self.worker)
-    #         self.worker.virtual_status = False
-    #     else:
-    #         logger.info("Tidak ada perangkat untuk konfigurasi transformasi.")
+    def show_transformation_dialog(self, index_view):
+        if self.worker.isRunning():
+            dialog = DialogTransformation(parent=self, index=index_view, worker=self.worker)
+            self.worker.virtual_status = False
+        else:
+            logger.info("Tidak ada perangkat untuk konfigurasi transformasi.")
 
-    #     if dialog.exec():
-    #         logger.info("Dialog Transformation ditutup dengan OK.")
-    #         self.worker.virtual_status = True
-    #     else:
-    #         logger.info("Dialog Transformation dibatalkan.")
-    #         self.worker.virtual_status = True
+        if dialog.exec():
+            logger.info("Dialog Transformation ditutup dengan OK.")
+            self.worker.virtual_status = True
+        else:
+            logger.info("Dialog Transformation dibatalkan.")
+            self.worker.virtual_status = True
 
 
 class ClickableLabel(QLabel):
