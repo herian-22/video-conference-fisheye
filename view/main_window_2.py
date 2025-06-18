@@ -216,6 +216,8 @@ class DeviceListWidget(QWidget):
             if self.worker:
                 self.worker.maps[current_index], self.worker.maps[new_index] = self.worker.maps[new_index], self.worker.maps[current_index]
                 self.update_json_order(current_index, new_index)
+            for i, card in enumerate(self.cards):
+                card.label.setText(f"VIEW {i + 1}")
             self.reset_device_list()
 
     def dragEnterEvent(self, event):
@@ -247,6 +249,10 @@ class DeviceListWidget(QWidget):
                     map_data = self.worker.maps.pop(old_index)
                     self.worker.maps.insert(new_index, map_data)
                     self.update_json_order(old_index, new_index)
+
+                    # Update labels after rearranging the cards
+                for i, card in enumerate(self.cards):
+                    card.label.setText(f"VIEW {i + 1}")
                 self.reset_device_list()
 
             event.accept()
@@ -888,11 +894,11 @@ class Ui_MainWindow2(QMainWindow):
             }
         """)
 
-        camera_info_action = context_menu.addAction("Camera Information")
+        camera_info_action = context_menu.addAction(get_icon("identify"), "Camera Information")
         camera_info_action.triggered.connect(self.show_camera_information)
 
         # Add "Save Image As" action to the menu
-        save_action = context_menu.addAction("Save Image As")
+        save_action = context_menu.addAction(get_icon("download"), "Save Image As")
         save_action.triggered.connect(lambda checked=False, idx=index_view: self.save_video_image_as(idx))
 
         if index_view < 0:
@@ -902,33 +908,33 @@ class Ui_MainWindow2(QMainWindow):
 
         if view_mode is not None:  # Memastikan view_mode tidak None
             if pause_view:
-                pause_view_action = context_menu.addAction("Resume View")
+                pause_view_action = context_menu.addAction(get_icon("start"), "Resume View")
                 pause_view_action.triggered.connect(
                     lambda checked=False, idx=index_view: self.pause_resume_specific_view(idx, False))
             else:
-                pause_view_action = context_menu.addAction("Pause View")
+                pause_view_action = context_menu.addAction(get_icon("pause"), "Pause View")
                 pause_view_action.triggered.connect(
                     lambda checked=False, idx=index_view: self.pause_resume_specific_view(idx, True))
 
-            open_view_action = context_menu.addAction("Configuration View Setting")
+            open_view_action = context_menu.addAction(get_icon("configuration"), "Configuration View Setting")
             open_view_action.triggered.connect(lambda checked=False, idx=index_view: self.show_camera_setting_action(idx))
 
         if index_view >= 0:
-            transform_action = context_menu.addAction("Adjust Perspective Transformation")
+            transform_action = context_menu.addAction(get_icon("transform"), "Adjust Perspective Transformation")
             transform_action.triggered.connect(lambda checked=False, idx=index_view: self.show_transformation_dialog(idx))
 
         selected_point_transformation = view_config["selected_point_transformation"]
         if selected_point_transformation:
             # Tambah action Dialog Transformation
-            transform_reset_action = context_menu.addAction("Reset Perspective Transformation")
+            transform_reset_action = context_menu.addAction(get_icon("refresh"), "Reset Perspective Transformation")
             transform_reset_action.triggered.connect(
                 lambda checked=False: self.delete_cache_when_reset(index_view)
             )
         if view_mode is not None:
-            flip_horizontal_action = context_menu.addAction("Flip Horizontally")
+            flip_horizontal_action = context_menu.addAction(get_icon("flip_h"), "Flip Horizontally")
             flip_horizontal_action.triggered.connect(lambda checked=False, idx=index_view: self.flip_horizontal(idx))
 
-            flip_vertical_action = context_menu.addAction("Flip Vertically")
+            flip_vertical_action = context_menu.addAction(get_icon("flip_v"), "Flip Vertically")
             flip_vertical_action.triggered.connect(lambda checked=False, idx=index_view: self.flip_vertical(idx))
 
             if index_view < 0:
@@ -937,7 +943,7 @@ class Ui_MainWindow2(QMainWindow):
             vertical, horizontal = flip_configuration["vertical_flip"], flip_configuration["horizontal_flip"]
 
             if horizontal or vertical:
-                flip_vertical_action = context_menu.addAction("Reset Image Orientation")
+                flip_vertical_action = context_menu.addAction(get_icon("refresh"), "Reset Image Orientation")
                 flip_vertical_action.triggered.connect(lambda checked=False, idx=index_view: self.reset_flip(idx))
 
         # Show the context menu
