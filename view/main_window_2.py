@@ -271,11 +271,18 @@ class DeviceListWidget(QWidget):
             with open(json_file, "r") as file:
                 config_data = json.load(file)
             views_config = config_data.get("views_config", [])
+
+            # Ensure the indices are valid
             if 0 <= old_index < len(views_config) and 0 <= new_index < len(views_config):
-                moved_item = views_config.pop(old_index)
-                views_config.insert(new_index, moved_item)
+                # Swap the items at old_index and new_index
+                views_config[old_index], views_config[new_index] = views_config[new_index], views_config[old_index]
+
+                # Save the updated config data back to the file
                 with open(json_file, "w") as file:
-                    json.dump(config_data, file, indent=4)
+                    json.dump(config_data, file, indent=5)
+                logger.info(f"Successfully swapped items at indices {old_index} and {new_index}.")
+            else:
+                logger.error(f"Invalid indices: old_index={old_index}, new_index={new_index}")
         except Exception as e:
             logger.error(f"Error updating JSON: {e}")
 
@@ -1165,6 +1172,7 @@ class Ui_MainWindow2(QMainWindow):
                 if self.worker:
                     self.worker.maps[index_drag], self.worker.maps[index_drop] = \
                         self.worker.maps[index_drop], self.worker.maps[index_drag]
+                    self.worker.swap_cache_and_files_images(index_drag + 1, index_drop + 1)
                     self.device_list_widget.update_json_order(index_drag + 1, index_drop + 1)
                     self.worker.reload_views_config()
 

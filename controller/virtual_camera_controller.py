@@ -511,6 +511,56 @@ class VirtualCameraWorker(QThread):
 
         return self.current_frame
 
+    def swap_cache_and_files_images(self, drag, drop):
+        """Menukar data dalam cache dan menukar nama file fisik jika ada data dan file sebelumnya."""
+        # Cek apakah drag dan new ada di cache
+        if drag in self.cached_images:
+            if drop in self.cached_images:
+                # Jika new ada dalam cache, tukar data cache
+                logger.info(f"Swapping data between drag index {drag} and new index {drop}.")
+                temp_data = self.cached_images[drag]
+                self.cached_images[drag] = self.cached_images[drop]
+                self.cached_images[drop] = temp_data
+
+                # Tukar nama file jika ada
+                self.swap_files_image(drag, drop)
+            else:
+                # Jika new tidak ada dalam cache, muat file untuk new
+                logger.info(f" if drag Index {drop} does not exist in cache, replacing old index {drag}.")
+                self.cached_images[drop] = self.cached_images[drag]  # Menyimpan data old ke new
+                del self.cached_images[drag]  # Menghapus data old
+                self.swap_files_image(drag, drop)  # Tukar nama file
+        else:
+            if drop in self.cached_images:
+                # Jika drag tidak ada, tapi new ada, ganti data drag dengan new dan tukar nama file
+                logger.info(f"else drag Index {drag} does not exist in cache, but index {drop} does. Replacing and swapping files.")
+                self.cached_images[drag] = self.cached_images[drop]  # Menyimpan data new ke old
+                del self.cached_images[drop]
+                self.swap_files_image(drop, drag)  # Tukar nama file
+            else:
+                logger.error(f"Error: Neither {drag} nor {drop} exists in cache.")
+
+    def swap_files_image(self, old, new):
+        """Menukar nama file fisik untuk old dan new, jika file baru ada, tukar nama; jika tidak, ganti nama file old dengan new."""
+        cache_dir = os.path.join(get_cache_dir(), "cache")
+        old_image_path = os.path.join(cache_dir, f"original_view_{old}.png")
+        new_image_path = os.path.join(cache_dir, f"original_view_{new}.png")
+
+        # Jika kedua file ada, tukar nama file
+        if os.path.exists(new_image_path) and os.path.exists(old_image_path):
+            os.rename(new_image_path, old_image_path)
+            os.rename(old_image_path, new_image_path)
+
+            logger.info(f"Files swapped: {old_image_path} renamed to {new_image_path}, "
+                        f"{new_image_path} renamed to {old_image_path}.")
+
+        elif os.path.exists(old_image_path) and not os.path.exists(new_image_path):
+            # Jika file baru tidak ada, ganti nama file old menjadi new
+            os.rename(old_image_path, new_image_path)
+            logger.info(f"File renamed: {old_image_path} renamed to {new_image_path}.")
+        else:
+            logger.error(f"Error: File {old_image_path} does not exist or file {new_image_path} is missing.")
+
     def update_json_and_generate_map(self, index, alpha, beta, zoom, rotation_angle=0):
         """Update JSON data untuk index tertentu lalu regenerasi maps."""
         cache_file = os.path.join(get_cache_dir(), "cache/views_config.json")
