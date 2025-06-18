@@ -605,7 +605,7 @@ class CameraSettingsForm(QDialog):
             logger.info("Frame belum tersedia, menunggu data...")
             return
 
-        if self.maps is None :
+        if self.maps is None:
             logger.error(f"Error: self.maps tidak valid di luar batas.")
             return
 
@@ -614,6 +614,12 @@ class CameraSettingsForm(QDialog):
             return
 
         rotation_angle = self.views_config[self.index]["rotation_angle"]
+
+        pause_view = self.views_config[self.index]["pause_view"]
+
+        if pause_view:
+            frame = self.worker.get_saved_original_pause_view(self.index)
+
         if rotation_angle != 0:
             self.current_frame = MoilUtils.rotate_image(frame.copy(), rotation_angle)
         else:
