@@ -24,6 +24,7 @@ class VirtualCameraWorker(QThread):
     frame_processed = Signal(QPixmap)  # Signal to update the main window with frames
     error_signal = Signal(str)  # Signal to handle errors
     frame_original = Signal(object)
+    view_state_changed = Signal(int, bool)
 
     # moildev = Moildev.Moildev("models/util/camera_parameters.json", "twarm_usb210_c")
     moildev = Moildev.Moildev((resource_path('models/util/camera_parameters.json')), "syue_7730v1_7")
@@ -487,7 +488,8 @@ class VirtualCameraWorker(QThread):
             # Simpan perubahan kembali ke file JSON
             with open(cache_file, "w") as file:
                 json.dump(config_data, file, indent=4)
-
+            print(f"Worker: Mengubah status view index {index} menjadi {status}")
+            self.view_state_changed.emit(index, status)
             self.reload_views_config()
             self.save_delete_image(index, status)
 
