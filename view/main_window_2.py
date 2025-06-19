@@ -140,14 +140,23 @@ class DeviceListWidget(QWidget):
         def set_worker(self, worker):
             self.worker = worker
 
-        
         def toggle_play(self, checked):
-            if checked:
-                self.play_button.setIcon(self.icon_play)
-                self.play_button.setToolTip("Play")
-            else:               
-                self.play_button.setIcon(self.icon_pause)
-                self.play_button.setToolTip("Pause")
+            parent_layout = self.parent().layout()
+            view_mode = self.worker.view_mode
+            if view_mode is not None:
+                if parent_layout:
+                    index = parent_layout.indexOf(self)
+                    if checked:
+                        self.play_button.setIcon(self.icon_play)
+                        self.play_button.setToolTip("Play")
+                        self.pause_resume_specific_view(index_view=index, status=True)
+                    else:
+                        self.play_button.setIcon(self.icon_pause)
+                        self.play_button.setToolTip("Pause")
+                        self.pause_resume_specific_view(index_view=index, status=False)
+
+        def pause_resume_specific_view(self, index_view, status=False):
+            self.worker.update_json_pause_resume_view(index_view + 1, status)
 
     def __init__(self, parent=None, limit=2):
         super().__init__(parent)
