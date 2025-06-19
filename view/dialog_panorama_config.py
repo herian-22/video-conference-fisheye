@@ -23,6 +23,8 @@ class PanoramaConfiguration(QDialog):
         self.setWindowTitle("Panorama Configuration")
         self.worker = worker
         self.worker.frame_original.connect(self.update_frame_panorama)
+        self.view_config = self.worker.views_config[0]
+        self.pause_view = self.view_config["pause_view"]
 
         # Main layout
         main_layout = QVBoxLayout(self)
@@ -147,11 +149,8 @@ class PanoramaConfiguration(QDialog):
         button_layout.setSpacing(15)  # Space between buttons
 
         # Play/Pause Button
-        self.play_button = QPushButton("Pause")
-        self.play_button.setIcon(get_icon("pause"))
+        self.play_button = QPushButton()
         self.play_button.setStyleSheet(button_style_primary)
-        self.play_button.setCheckable(True)
-        self.play_button.toggled.connect(self.toggle_play)
         button_layout.addWidget(self.play_button)
 
         # Tombol Flip Horizontal
@@ -225,14 +224,44 @@ class PanoramaConfiguration(QDialog):
         self.crop_btm_spin.valueChanged.connect(self.on_input_changed)
         self.crop_right_spin.valueChanged.connect(self.on_input_changed)
         self.crop_left_spin.valueChanged.connect(self.on_input_changed)
+        self.update_play_button()
 
-    def toggle_play(self, checked):
-        if checked:
-            self.play_button.setIcon(get_icon("start"))
+    def update_play_button(self):
+        """
+        Function to update the Play/Pause button's
+        appearance based on the pause_view status
+        """
+        if self.pause_view:
             self.play_button.setText("Play")
-        else:               
-            self.play_button.setIcon(get_icon("pause"))
+            self.play_button.setIcon(get_icon("start"))
+        else:
             self.play_button.setText("Pause")
+            self.play_button.setIcon(get_icon("pause"))
+
+        self.play_button.clicked.connect(self.toggle_play_pause)
+
+    def toggle_play_pause(self):
+        """
+        Function to handle the Play/Pause button click event
+        It will call pause_resume_specific_view to toggle the status
+        """
+        if self.play_button.text() == "Play":
+            # Jika tombol Play diklik, ubah status tampilan ke 'resume'
+            self.pause_resume_specific_view(0, status=False)
+            self.play_button.setText("Pause")
+            self.play_button.setIcon(get_icon("pause"))
+        else:
+            # Jika tombol Pause diklik, ubah status tampilan ke 'pause'
+            self.pause_resume_specific_view(0, status=True)
+            self.play_button.setText("Play")
+            self.play_button.setIcon(get_icon("start"))
+
+    def pause_resume_specific_view(self, index_view, status=False):
+        """
+        Updates the pause/resume status of the view and updates the views_config
+        """
+        self.worker.update_json_pause_resume_view(index_view, status)
+        self.views_config = self.worker.views_config
 
     def flip_horizontal(self):
         self.worker.update_json_flip(0, horizontal_flip=True)
