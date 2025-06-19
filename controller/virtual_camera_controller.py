@@ -494,6 +494,36 @@ class VirtualCameraWorker(QThread):
         except json.JSONDecodeError:
             logger.error("Error: File cache/views_config.json tidak valid.")
 
+    def update_json_lock_ai(self, index, status):
+        """Update JSON data untuk index tertentu lalu regenerasi maps."""
+        cache_file = os.path.join(get_cache_dir(), "cache/views_config.json")
+
+        # Cek apakah file cache ada
+        if not os.path.exists(cache_file):
+            logger.error("Error: File cache/views_config.json tidak ditemukan.")
+            return
+
+        if index < 0:
+            index = 0
+
+        try:
+            # Baca JSON dari file
+            with open(cache_file, "r") as file:
+                config_data = json.load(file)
+
+            # Toggle vertical_flip (True becomes False, False becomes True)
+            if status is not None:
+                config_data["views_config"][index]["lock_ai_tracking"] = status  # Toggle the value
+
+            # Simpan perubahan kembali ke file JSON
+            with open(cache_file, "w") as file:
+                json.dump(config_data, file, indent=4)
+
+            self.reload_views_config()
+
+        except json.JSONDecodeError:
+            logger.error("Error: File cache/views_config.json tidak valid.")
+
     def get_saved_original_pause_view(self, index):
         if self.cached_images is None:
             self.cached_images = {}
@@ -676,6 +706,7 @@ class VirtualCameraWorker(QThread):
                 "vertical_flip": view["vertical_flip"],
                 "horizontal_flip": view["horizontal_flip"],
                 "pause_view": view["pause_view"],
+                "lock_ai_tracking": view["lock_ai_tracking"]
             }
             for view in config_data["views_config"]
         ]
