@@ -137,9 +137,6 @@ class VirtualCameraWorker(QThread):
                     self.current_frame = frame
                     self.frame_original.emit(frame)
 
-                    if self.status_face_tracker:
-                        self.face_tracker.receive_frame_from_virtualcam(frame)
-
                     if self.virtual_status:
                         processed_frame = self.process_frame(frame)
                         self.put_icon_by_view(processed_frame)
