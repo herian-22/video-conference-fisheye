@@ -17,18 +17,9 @@ class FaceTrackerDataProcessor(QThread):
         self.coords_with_index = {}
         self.last_check_time = time.time()
         self.limit = None
-        self.receive_limit_anypoint_from_virtualcam()
         self.frame = None
         self.running = False  # Initially, set the thread to not running
         self.model = None
-
-    def receive_frame_from_virtualcam(self, value):
-        """Slot to receive data from VirtualCameraWorker thread"""
-        self.frame = value  # Save the frame from VirtualCameraWorker
-
-    def receive_limit_anypoint_from_virtualcam(self):
-        """Slot to receive limit value from VirtualCameraWorker thread"""
-        self.limit = self.worker.limit_anypoint_show
 
     def start_processing(self):
         """Start processing the data"""
@@ -49,7 +40,6 @@ class FaceTrackerDataProcessor(QThread):
         """
         for index, (prev_x, prev_y, _) in self.coords_with_index.items():
             if (threshold_min <= (x - prev_x) <= threshold_max) and (threshold_min <= (y - prev_y) <= threshold_max):
-                logger.info(f"(x - prev_x) = {(x - prev_x)} | (y - prev_y) = {(y - prev_y)}")
                 return index
         return None
 
@@ -57,11 +47,18 @@ class FaceTrackerDataProcessor(QThread):
         """
         Get the first empty index from coords_with_index.
         """
+        views_config = self.worker.views_config
         # Loop through all the keys and check for missing indices
-        for i in range(1, len(self.coords_with_index) + 2):  # Check until the next possible index
+        for i in range(1, self.worker.limit_anypoint_show + 1):  # Check until the next possible index
             if i not in self.coords_with_index:
+                if not views_config[i]["lock_ai_tracking"] and not views_config[i]["pause_view"]:
+                    return i
+        # If no empty index
+        for i in range(1, self.worker.limit_anypoint_show + 1):
+            if not views_config[i]["lock_ai_tracking"] and not views_config[i]["pause_view"]:
                 return i
-        return 1  # If no empty index
+
+        return None
 
     def cleanup_old_data(self, timeout=2):
         """
@@ -78,10 +75,8 @@ class FaceTrackerDataProcessor(QThread):
         for key in keys_to_remove:
             del self.coords_with_index[key]
 
-        # Limit number of coordinates based on self.limit
-        logger.info(f"Limit={self.limit}")
-        if len(self.coords_with_index) > self.limit:
-            excess_keys = sorted(self.coords_with_index.keys())[:len(self.coords_with_index) - self.limit]
+        if len(self.coords_with_index) > self.worker.limit_anypoint_show:
+            excess_keys = sorted(self.coords_with_index.keys())[:len(self.coords_with_index) - self.worker.limit_anypoint_show]
             for key in excess_keys:
                 del self.coords_with_index[key]
 
@@ -97,7 +92,7 @@ class FaceTrackerDataProcessor(QThread):
         scale_y = original_height / resized_height
 
         # Detect objects using YOLO
-        results = self.model(resized_frame, conf=0.7, max_det=self.limit)
+        results = self.model(resized_frame, conf=0.7, max_det=self.worker.limit_anypoint_show)
 
         processed_data = []
         for result in results[0].boxes:
@@ -138,16 +133,14 @@ class FaceTrackerDataProcessor(QThread):
             if duplicate_index is None:
                 # Find the first empty index in coords_with_index
                 new_index = self.get_empty_index()
-
-                self.coords_with_index[new_index] = (midpoint_x, midpoint_y, current_time)
-                alpha, beta = self.moildev.get_alpha_beta(midpoint_x, midpoint_y)
-                zoom = self.calculate_zoom(box_width, box_height)
-                self.worker.update_json_and_generate_map(new_index, alpha, beta, zoom)
-                logger.info(f"New Coordinates: Index={new_index}, ({midpoint_x}, {midpoint_y}) -> Alpha: {alpha}, Beta: {beta}, Zoom: {zoom}")
+                if new_index is not None:
+                    self.coords_with_index[new_index] = (midpoint_x, midpoint_y, current_time)
+                    alpha, beta = self.moildev.get_alpha_beta(midpoint_x, midpoint_y)
+                    zoom = self.calculate_zoom(box_width, box_height)
+                    self.worker.update_json_and_generate_map(new_index, alpha, beta, zoom)
             else:
                 x, y, _ = self.coords_with_index[duplicate_index]
                 self.coords_with_index[duplicate_index] = (x, y, current_time)
-                logger.info(f"Duplicate Coordinates Found at Index={duplicate_index} -> Timestamp Updated.")
 
         self.cleanup_old_data()
 
@@ -172,7 +165,7 @@ class FaceTrackerDataProcessor(QThread):
                 from ultralytics import YOLO
                 self.model = YOLO(resource_path('models/util/yolo-custom.pt'))
                 self.importlibrary = False
-            self.process_frame(self.frame)
+            self.process_frame(self.worker.current_frame)
 
     def stop(self):
         """
