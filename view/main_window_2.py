@@ -184,21 +184,12 @@ class DeviceListWidget(QWidget):
             This updates both the UI and the backend worker state.
             """
             if self.worker is None or self.index == -1:
-                print("Error: Card tidak terinisialisasi dengan benar (worker atau index tidak ada).")
                 return
 
             # Toggle the state of pause_view
             new_state = not self.pause_view
-            self.set_pause_state(new_state)  # Update the button and internal state
-            print(f"toggle play : {self.index}")
+            self.set_pause_state(new_state)
             self.pause_resume_specific_view(self.index, status=new_state)  # Update backend status
-
-        def set_pause_state(self, is_paused):
-            """
-            Set the pause/play state and update the button's icon accordingly.
-            """
-            self.pause_view = is_paused  # Update the internal state
-            self.update_play_button_icon()  # Update the button's icon
 
         def pause_resume_specific_view(self, index_view, status=False):
             self.worker.update_json_pause_resume_view(index_view, status)
@@ -207,7 +198,6 @@ class DeviceListWidget(QWidget):
         """
         Slot ini dipanggil ketika worker memancarkan sinyal view_state_changed.
         """
-        print(f"ListWidget: Menerima sinyal - index {index} sekarang pause={new_status}")
         if 0 <= index <= len(self.cards):
             # Perintahkan kartu yang benar untuk memperbarui state-nya
             self.cards[index - 1].set_pause_state(new_status)
@@ -1226,6 +1216,8 @@ class Ui_MainWindow2(QMainWindow):
                     self.worker.swap_cache_and_files_images(index_drag + 1, index_drop + 1)
                     self.device_list_widget.update_json_order(index_drag + 1, index_drop + 1)
                     self.worker.reload_views_config()
+
+            self.device_list_widget.update_device_list(self.worker.limit_anypoint_show)
 
         elif view_mode == "presentation_mode":
             index_view = self.worker.default_view_presentation

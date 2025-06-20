@@ -488,7 +488,6 @@ class VirtualCameraWorker(QThread):
             # Simpan perubahan kembali ke file JSON
             with open(cache_file, "w") as file:
                 json.dump(config_data, file, indent=4)
-            print(f"Worker: Mengubah status view index {index} menjadi {status}")
             self.view_state_changed.emit(index, status)
             self.reload_views_config()
             self.save_delete_image(index, status)
