@@ -312,7 +312,6 @@ class VirtualCameraWorker(QThread):
     def change_limit_anypoint_show(self, value):
         """Update the view Panorama dynamically and mark parameters for refresh."""
         self.limit_anypoint_show = value
-        self.face_tracker.receive_limit_anypoint_from_virtualcam()
         self.view_parameters_dirty = True  # Mark parameters for refresh
         logger.info(f"Anypoint Show set to limit: {self.limit_anypoint_show}")
 
