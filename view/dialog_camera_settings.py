@@ -675,6 +675,9 @@ class CameraSettingsForm(QDialog):
 
         new_width, new_height = self.calculate_new_size(original_width, original_height, target_width, target_height)
         resized_frame = cv2.resize(processed_frame, (new_width, new_height), interpolation=cv2.INTER_LINEAR)
+        pause_view = self.views_config[self.index]["pause_view"]
+        if pause_view:
+            self.worker.put_icon_pause(resized_frame)
 
         rgb_frame = cv2.cvtColor(resized_frame, cv2.COLOR_BGR2RGB)
         bytes_per_line = 3 * new_width

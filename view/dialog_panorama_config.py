@@ -398,6 +398,9 @@ class PanoramaConfiguration(QDialog):
         # Resize frame agar sesuai dengan ukuran maksimal 1280x480
         resized_frame = cv2.resize(processed_frame, (new_width, new_height), interpolation=cv2.INTER_LINEAR)
 
+        if pause_view:
+            self.worker.put_icon_pause(resized_frame)
+
         # Konversi frame yang sudah di-resize ke format QImage (RGB)
         rgb_frame = cv2.cvtColor(resized_frame, cv2.COLOR_BGR2RGB)
         bytes_per_line = 3 * new_width

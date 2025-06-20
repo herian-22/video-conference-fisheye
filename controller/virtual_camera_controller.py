@@ -887,7 +887,6 @@ class VirtualCameraWorker(QThread):
                 # Tempatkan mini-map di pojok kanan atas pada canvas yang sudah disesuaikan
                 canvas[mini_map_y:mini_map_y + mini_map_height, mini_map_x:mini_map_x + mini_map_width] = mini_map
 
-
         for idx, view in enumerate(views):
             mouth_open_detected = False
             row = idx // cols
@@ -897,13 +896,17 @@ class VirtualCameraWorker(QThread):
 
             view_config = self.views_config[idx + 1]
             selected_point_transformation = view_config["selected_point_transformation"]
+            pause_view = view_config["pause_view"]
             if self.set_identify_show:
                 self.add_text_each_remapped(idx, view)
+
             # Skip detection if it was detected in the last 1 seconds
             if idx in self.last_detection_time and current_time - self.last_detection_time[idx] < 1:
                 self.place_view_on_canvas(canvas, view, x_start, y_start, each_width, each_height,
                                           padding_color=(0, 255, 0))
                 check_transformation()
+                if pause_view:
+                    self.put_icon_pause(canvas, x_start, y_start)
                 continue  # Skip detection if under the 3-second threshold
 
             frame_height, frame_width = view.shape[:2]
@@ -937,10 +940,34 @@ class VirtualCameraWorker(QThread):
                 self.place_view_on_canvas(canvas, view, x_start, y_start, each_width, each_height,
                                           padding_color=(0, 255, 0))  # Green for open mouth
                 check_transformation()
+                if pause_view:
+                    self.put_icon_pause(canvas, x_start, y_start)
 
             else:
                 self.place_view_on_canvas(canvas, view, x_start, y_start, each_width, each_height)  # Default padding
                 check_transformation()
+                if pause_view:
+                    self.put_icon_pause(canvas, x_start, y_start)
+
+    def put_icon_pause(self, canvas, x_start=0, y_start=0):
+        # Mendapatkan path ikon (gunakan fungsi yang telah Anda buat untuk mengambil path)
+        icon_image_path = get_icon("pause_png", "path")
+        icon_height, icon_width = 25, 25
+        # Muat gambar PNG/JPEG menggunakan OpenCV
+        icon_image = cv2.imread(icon_image_path, cv2.IMREAD_UNCHANGED)
+        resized_icon = cv2.resize(icon_image, (icon_height, icon_width), interpolation=cv2.INTER_AREA)
+
+        # Add the icon to the canvas
+        if resized_icon.shape[2] == 4:  # Check if the icon has an alpha channel
+            alpha_channel = resized_icon[:, :, 3] / 255.0
+            for c in range(3):  # Apply alpha blending for RGB channels
+                canvas[y_start:y_start + icon_height, x_start:x_start + icon_width, c] = (
+                        canvas[y_start:y_start + icon_height, x_start:x_start + icon_width, c] * (
+                               1 - alpha_channel) +
+                        resized_icon[:, :, c] * alpha_channel
+                )
+        else:
+            canvas[y_start:y_start + icon_height, x_start:x_start + icon_width] = resized_icon
 
     def add_icon_to_canvas(self, canvas, icon_path, x_offset=20, y_offset=20, icon_width=25, icon_height=25):
         """
@@ -1109,6 +1136,9 @@ class VirtualCameraWorker(QThread):
                 self.place_view_on_canvas(canvas, remapped_right, 0, self.frame_height, self.canvas_width,
                                           self.frame_height)
 
+                if pause_view:
+                    self.put_icon_pause(canvas)
+
                 # Ensure that the `canvas` now contains the images placed properly
                 processed_frame = canvas  # Final processed frame
                 return processed_frame
@@ -1149,6 +1179,8 @@ class VirtualCameraWorker(QThread):
                     # Resize panorama to fit 25% of canvas height
                     panorama_height = int(self.canvas_height * ratio_panorama_height)
                     self.place_view_on_canvas(canvas, remapped_view, 0, 0, self.canvas_width, panorama_height)
+                    if pause_view:
+                        self.put_icon_pause(canvas)
                     # Anypoint views at bottom
                     if len(self.maps) > 0:
                         remapped_views, anypoint_views = self.anypoint_process_show(self.maps, frame)
@@ -1236,6 +1268,9 @@ class VirtualCameraWorker(QThread):
                     # Tempatkan mini-map pada canvas dengan 1px jarak
                     canvas[mini_map_y:mini_map_y + mini_map_height, mini_map_x:mini_map_x + mini_map_width] = mini_map
 
+                if pause_view:
+                    self.put_icon_pause(canvas)
+
                 # Bagian 75% untuk panorama
                 map_x, map_y = self.maps_pano[0]
                 view_config = self.views_config[0]
@@ -1287,6 +1322,8 @@ class VirtualCameraWorker(QThread):
                     custom_x_offset=None,
                     custom_y_offset=custom_y_offset,
                 )
+                if pause_view:
+                    self.put_icon_pause(canvas, x_start=int(self.canvas_width * ratio_anypoint_width))
 
                 # Tampilkan canvas
                 processed_frame = canvas
@@ -1352,6 +1389,9 @@ class VirtualCameraWorker(QThread):
                     # Tempatkan mini-map pada canvas dengan 1px jarak
                     canvas[mini_map_y:mini_map_y + mini_map_height, mini_map_x:mini_map_x + mini_map_width] = mini_map
 
+
+                if pause_view:
+                    self.put_icon_pause(canvas)
                 # Tampilkan canvas
                 processed_frame = canvas
                 return processed_frame
