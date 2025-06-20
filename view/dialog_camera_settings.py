@@ -313,7 +313,7 @@ class CameraSettingsForm(QDialog):
         button_layout = QHBoxLayout()
         button_layout.setSpacing(10)
 
-        button_style_primary = """
+        self.button_style_primary = """
             QPushButton {
                 background-color: #00BFA5;
                 color: white;
@@ -329,7 +329,7 @@ class CameraSettingsForm(QDialog):
             }
             """
 
-        button_style_danger = """
+        self.button_style_danger = """
                     QPushButton {
                         background-color: red;
                         color: white;
@@ -353,45 +353,44 @@ class CameraSettingsForm(QDialog):
         # Flip Horizontal Button
         self.flip_h_button = QPushButton("Flip Horizontal")
         self.flip_h_button.setIcon(get_icon("flip_h"))
-        self.flip_h_button.setStyleSheet(button_style_primary)
+        self.flip_h_button.setStyleSheet(self.button_style_primary)
         self.flip_h_button.clicked.connect(self.flip_horizontal)
 
         # Flip Vertical Button
         self.flip_v_button = QPushButton("Flip Vertical")
         self.flip_v_button.setIcon(get_icon("flip_v"))
-        self.flip_v_button.setStyleSheet(button_style_primary)
+        self.flip_v_button.setStyleSheet(self.button_style_primary)
         self.flip_v_button.clicked.connect(self.flip_vertical)
 
         # Reset Flip Button
         self.flip_reset_button = QPushButton("Reset Flip")
         self.flip_reset_button.setIcon(get_icon("refresh"))
-        self.flip_reset_button.setStyleSheet(button_style_danger)
+        self.flip_reset_button.setStyleSheet(self.button_style_danger)
         self.flip_reset_button.clicked.connect(self.flip_reset)
 
         # Transformation Button
         self.transformation_button = QPushButton("Transformation")
         self.transformation_button.setIcon(get_icon("transformation"))
-        self.transformation_button.setStyleSheet(button_style_primary)
+        self.transformation_button.setStyleSheet(self.button_style_primary)
         self.transformation_button.clicked.connect(lambda: self.show_transformation_dialog(index-1))
 
         # Lock AI Button
         self.lock_ai_button = QPushButton("Lock AI")
         self.lock_ai_button.setIcon(get_icon("lock_open_dark"))
-        self.lock_ai_button.setStyleSheet(button_style_primary)
-        self.lock_ai_button.setCheckable(True)
-        self.lock_ai_button.toggled.connect(self.toggle_lock)
+        self.lock_ai_button.setStyleSheet(self.button_style_primary)
+        self.lock_ai_button.clicked.connect(self.toggle_lock)
 
         # OK button
         self.ok_button = QPushButton("OK")
         self.ok_button.setFixedWidth(100)
-        self.ok_button.setStyleSheet(button_style_primary)
+        self.ok_button.setStyleSheet(self.button_style_primary)
         self.ok_button.clicked.connect(self.accept)
         # button_layout.addWidget(self.ok_button)
 
         # Cancel button
         self.cancel_button = QPushButton("Cancel")
         self.cancel_button.setFixedWidth(100)
-        self.cancel_button.setStyleSheet(button_style_primary)
+        self.cancel_button.setStyleSheet(self.button_style_primary)
         self.cancel_button.clicked.connect(self.reject)
         # button_layout.addWidget(self.cancel_button)
 
@@ -408,6 +407,7 @@ class CameraSettingsForm(QDialog):
         # Tambahkan layout tombol ke main layout
         self.update_play_button()
         main_layout.addLayout(button_layout)
+        self.check_toggle_lock()
 
     def update_play_button(self):
         """
@@ -446,13 +446,31 @@ class CameraSettingsForm(QDialog):
         self.worker.update_json_pause_resume_view(index_view, status)
         self.views_config = self.worker.views_config
 
-    def toggle_lock(self, checked):
-        if checked:
+    def toggle_lock(self):
+        checked = self.views_config[self.index]["lock_ai_tracking"]
+        if not checked:
             self.lock_ai_button.setIcon(get_icon("lock_close_dark"))
             self.lock_ai_button.setText("Unlock AI")
+            self.lock_ai_button.setStyleSheet(self.button_style_danger)
+            self.worker.update_json_lock_ai(self.index, True)
+            self.views_config = self.worker.views_config
         else:               
             self.lock_ai_button.setIcon(get_icon("lock_open_dark"))
             self.lock_ai_button.setText("Lock AI")
+            self.lock_ai_button.setStyleSheet(self.button_style_primary)
+            self.worker.update_json_lock_ai(self.index, False)
+            self.views_config = self.worker.views_config
+
+    def check_toggle_lock(self):
+        checked = self.views_config[self.index]["lock_ai_tracking"]
+        if checked:
+            self.lock_ai_button.setIcon(get_icon("lock_close_dark"))
+            self.lock_ai_button.setText("Unlock AI")
+            self.lock_ai_button.setStyleSheet(self.button_style_danger)
+        else:
+            self.lock_ai_button.setIcon(get_icon("lock_open_dark"))
+            self.lock_ai_button.setText("Lock AI")
+            self.lock_ai_button.setStyleSheet(self.button_style_primary)
 
     def flip_horizontal(self):
         self.worker.update_json_flip(self.index, horizontal_flip=True)

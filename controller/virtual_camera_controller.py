@@ -138,9 +138,6 @@ class VirtualCameraWorker(QThread):
                     self.current_frame = frame
                     self.frame_original.emit(frame)
 
-                    if self.status_face_tracker:
-                        self.face_tracker.receive_frame_from_virtualcam(frame)
-
                     if self.virtual_status:
                         processed_frame = self.process_frame(frame)
                         self.put_icon_by_view(processed_frame)
@@ -316,7 +313,6 @@ class VirtualCameraWorker(QThread):
     def change_limit_anypoint_show(self, value):
         """Update the view Panorama dynamically and mark parameters for refresh."""
         self.limit_anypoint_show = value
-        self.face_tracker.receive_limit_anypoint_from_virtualcam()
         self.view_parameters_dirty = True  # Mark parameters for refresh
         logger.info(f"Anypoint Show set to limit: {self.limit_anypoint_show}")
 
@@ -491,6 +487,36 @@ class VirtualCameraWorker(QThread):
             self.view_state_changed.emit(index, status)
             self.reload_views_config()
             self.save_delete_image(index, status)
+
+        except json.JSONDecodeError:
+            logger.error("Error: File cache/views_config.json tidak valid.")
+
+    def update_json_lock_ai(self, index, status):
+        """Update JSON data untuk index tertentu lalu regenerasi maps."""
+        cache_file = os.path.join(get_cache_dir(), "cache/views_config.json")
+
+        # Cek apakah file cache ada
+        if not os.path.exists(cache_file):
+            logger.error("Error: File cache/views_config.json tidak ditemukan.")
+            return
+
+        if index < 0:
+            index = 0
+
+        try:
+            # Baca JSON dari file
+            with open(cache_file, "r") as file:
+                config_data = json.load(file)
+
+            # Toggle vertical_flip (True becomes False, False becomes True)
+            if status is not None:
+                config_data["views_config"][index]["lock_ai_tracking"] = status  # Toggle the value
+
+            # Simpan perubahan kembali ke file JSON
+            with open(cache_file, "w") as file:
+                json.dump(config_data, file, indent=4)
+
+            self.reload_views_config()
 
         except json.JSONDecodeError:
             logger.error("Error: File cache/views_config.json tidak valid.")
@@ -677,6 +703,7 @@ class VirtualCameraWorker(QThread):
                 "vertical_flip": view["vertical_flip"],
                 "horizontal_flip": view["horizontal_flip"],
                 "pause_view": view["pause_view"],
+                "lock_ai_tracking": view["lock_ai_tracking"]
             }
             for view in config_data["views_config"]
         ]
