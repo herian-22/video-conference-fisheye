@@ -34,6 +34,20 @@ class DeviceListWidget(QWidget):
     moved_up = Signal(str)
     moved_down = Signal(str)
 
+    def __init__(self, parent=None, limit=2):
+        super().__init__(parent)
+        self.worker = None
+        self.limit = limit
+        self.setAcceptDrops(True)
+        self.cards = []
+
+        self.main_layout = QVBoxLayout(self)
+        self.main_layout.setContentsMargins(10, 10, 30, 10)
+        self.main_layout.setSpacing(15)
+
+        self.update_device_list(limit)
+        self.main_layout.addStretch()
+
     class DeviceCard(QFrame):
         moved_up = Signal(str)
         moved_down = Signal(str)
@@ -41,6 +55,9 @@ class DeviceListWidget(QWidget):
         def __init__(self, name, parent=None, worker=None):
             super().__init__(parent)
             self.worker = worker
+            self.index = -1
+            self.pause_view = None
+            self.view_config = None
             self.setObjectName(name)
             self.associated_map = None
             self.setStyleSheet("""
@@ -77,14 +94,8 @@ class DeviceListWidget(QWidget):
             self.setting_button.clicked.connect(self.show_camera_setting)
 
             self.play_button = QPushButton()
-            self.play_button.setToolTip("Pause")
-            self.play_button.setCheckable(True)
-
-            self.icon_pause = get_icon("pause_dark")
-            self.icon_play = get_icon("play_dark")
             self.play_button.setIconSize(QSize(18, 18))
-            self.play_button.setIcon(self.icon_pause)
-            self.play_button.toggled.connect(self.toggle_play)
+            self.play_button.clicked.connect(self.toggle_play)
 
             for button in [self.play_button, self.up_button, self.down_button, self.setting_button]:
                 button.setFixedSize(40, 30)
@@ -104,7 +115,6 @@ class DeviceListWidget(QWidget):
 
             self.up_button.clicked.connect(lambda: self.moved_up.emit(self.objectName()))
             self.down_button.clicked.connect(lambda: self.moved_down.emit(self.objectName()))
-
             layout.addLayout(top_layout)
 
         def mousePressEvent(self, event):
@@ -137,45 +147,81 @@ class DeviceListWidget(QWidget):
         def set_associated_map(self, map_data):
             self.associated_map = map_data
 
-        def set_worker(self, worker):
+        def set_worker_and_index(self, worker, index):
+            """Set the worker, index, and initial state for the play/pause button."""
             self.worker = worker
+            self.index = index + 1
 
-        
-        def toggle_play(self, checked):
-            if checked:
-                self.play_button.setIcon(self.icon_play)
-                self.play_button.setToolTip("Play")
-            else:               
-                self.play_button.setIcon(self.icon_pause)
-                self.play_button.setToolTip("Pause")
+            if self.worker:
+                self.play_button.setEnabled(True)
+                # Read initial config from the worker
+                self.view_config = self.worker.views_config[self.index]
+                initial_pause_state = self.view_config.get("pause_view", True)
+                self.set_pause_state(initial_pause_state)  # Set initial state based on worker config
+            else:
+                self.play_button.setEnabled(False)
 
-    def __init__(self, parent=None, limit=2):
-        super().__init__(parent)
-        self.worker = None
-        self.limit = limit
-        self.setAcceptDrops(True)
-        self.cards = []
+        def set_pause_state(self, is_paused):
+            """
+            Mengatur status internal dan langsung memperbarui ikon tombol.
+            Ini akan dipanggil oleh ListWidget atau saat inisialisasi.
+            """
+            self.pause_view = is_paused
+            self.update_play_button_icon()
 
-        self.main_layout = QVBoxLayout(self)
-        self.main_layout.setContentsMargins(10, 10, 30, 10)
-        self.main_layout.setSpacing(15)
+        def update_play_button_icon(self):
+            """Update the play/pause button's icon based on the pause_view state."""
+            if self.pause_view:
+                self.play_button.setIcon(get_icon("play_dark"))
+                self.play_button.setToolTip("Play View")
+            else:
+                self.play_button.setIcon(get_icon("pause_dark"))
+                self.play_button.setToolTip("Pause View")
 
-        self.update_device_list(limit)
-        self.main_layout.addStretch()
+        def toggle_play(self):
+            """
+            Toggle between pause and play states.
+            This updates both the UI and the backend worker state.
+            """
+            if self.worker is None or self.index == -1:
+                return
+
+            # Toggle the state of pause_view
+            new_state = not self.pause_view
+            self.set_pause_state(new_state)
+            self.pause_resume_specific_view(self.index, status=new_state)  # Update backend status
+
+        def pause_resume_specific_view(self, index_view, status=False):
+            self.worker.update_json_pause_resume_view(index_view, status)
+
+    def _on_view_state_changed(self, index, new_status):
+        """
+        Slot ini dipanggil ketika worker memancarkan sinyal view_state_changed.
+        """
+        if 0 <= index <= len(self.cards):
+            # Perintahkan kartu yang benar untuk memperbarui state-nya
+            self.cards[index - 1].set_pause_state(new_status)
 
     def update_device_list(self, limit):
+        # Remove excess cards if limit is reduced
         if limit < len(self.cards):
             for card in self.cards[limit:]:
                 self.main_layout.removeWidget(card)
                 card.setParent(None)
             self.cards = self.cards[:limit]
 
+        # Add new cards if limit is increased
         for i in range(len(self.cards), limit):
-            card = self.DeviceCard(f"VIEW {i + 1}", self, worker=self.worker)
+            card = self.DeviceCard(f"VIEW {i + 1}", self, self.worker)
             card.moved_up.connect(self.move_card_up)
             card.moved_down.connect(self.move_card_down)
             self.main_layout.insertWidget(i, card)
             self.cards.append(card)
+
+        # Update pause/play button for all cards
+        for i, card in enumerate(self.cards):
+            if self.worker:
+                card.set_worker_and_index(self.worker, i)  # Ensure the button reflects the correct state
 
         # Remove old stretches and add one at the end
         while self.main_layout.count() > len(self.cards):
@@ -188,10 +234,11 @@ class DeviceListWidget(QWidget):
 
     def set_worker(self, worker):
         self.worker = worker
+        self.worker.view_state_changed.connect(self._on_view_state_changed)
         for i, card in enumerate(self.cards):
             if i < len(worker.maps):
                 card.set_associated_map(worker.maps[i])
-            card.set_worker(worker)
+            card.set_worker_and_index(worker, i)
 
     def reset_device_list(self):
         for card in self.cards:
@@ -1169,6 +1216,8 @@ class Ui_MainWindow2(QMainWindow):
                     self.worker.swap_cache_and_files_images(index_drag + 1, index_drop + 1)
                     self.device_list_widget.update_json_order(index_drag + 1, index_drop + 1)
                     self.worker.reload_views_config()
+
+            self.device_list_widget.update_device_list(self.worker.limit_anypoint_show)
 
         elif view_mode == "presentation_mode":
             index_view = self.worker.default_view_presentation
