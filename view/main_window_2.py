@@ -208,7 +208,7 @@ class DeviceListWidget(QWidget):
         Slot ini dipanggil ketika worker memancarkan sinyal view_state_changed.
         """
         print(f"ListWidget: Menerima sinyal - index {index} sekarang pause={new_status}")
-        if 0 <= index < len(self.cards):
+        if 0 <= index <= len(self.cards):
             # Perintahkan kartu yang benar untuk memperbarui state-nya
             self.cards[index - 1].set_pause_state(new_status)
 
