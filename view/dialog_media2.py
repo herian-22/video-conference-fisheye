@@ -19,7 +19,7 @@ class MediaSourceDialog2(QDialog):
         self.controller = controller
         self.setWindowTitle("Select Media Source")
         self.setWindowIcon(get_icon("moil"))
-        self.resize(600, 300)  
+        self.setFixedSize(600, 300)  
 
         # Variables to store data
         self.selected_source = None
