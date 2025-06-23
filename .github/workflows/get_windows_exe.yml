@@ -19,7 +19,7 @@ jobs:
         uses: actions/checkout@v4
 
       # Step 2: Set up the specified Python version.
-      - name: Set up Python
+      - name: Set up Python 3.9.13
         uses: actions/setup-python@v4
         with:
           python-version: '3.9.13'
@@ -31,25 +31,30 @@ jobs:
           pip install --no-cache-dir -r requirements.txt
         shell: pwsh
 
-      # Step 4: Build the executable using PyInstaller and the provided spec file.
-      - name: Build with PyInstaller
-        run: pyinstaller video-conference-using-fisheye.spec
-        shell: pwsh
-
-      # Step 5: Generate the tag name for the new release.
+      # Step 4: Generate the tag name for the new release.
       # The tag name will be like 'v1.0.1', 'v1.0.2', etc., based on the run number.
       - name: Generate Tag Name
         id: generate_tag
         run: echo "TAG_NAME=v1.0.${{ github.run_number }}" >> $env:GITHUB_ENV
         shell: pwsh
 
-      # Step 6: Create a new GitHub Release and upload the built .exe file.
+      # Step 5: Update version.txt with the version number
+      - name: Update version.txt
+        run: echo "${{ env.TAG_NAME }}" > version.txt
+        shell: pwsh
+
+      # Step 6: Build the executable using PyInstaller and the provided spec file.
+      - name: Build with PyInstaller
+        run: pyinstaller video-conference-using-fisheye.spec
+        shell: pwsh
+
+      # Step 7: Create a new GitHub Release and upload the built .exe file.
       # The action 'softprops/action-gh-release' handles both creating the tag and the release.
       - name: Create GitHub Release and Upload Artifact
         uses: softprops/action-gh-release@v2
         with:
           # The files to include in the release.
-          files: dist/FisheyeVideoConferenceSystem.exe
+          files: dist/FisheyeVideoConferenceSystem-${{ env.TAG_NAME }}.exe
           # The name of the tag to create, taken from the previous step.
           tag_name: ${{ env.TAG_NAME }}
           # You can optionally create a more descriptive body for the release notes.
