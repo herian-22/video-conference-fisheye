@@ -1,5 +1,6 @@
 import os
 import datetime
+import sys
 
 from PySide6.QtGui import QCloseEvent
 from PySide6.QtWidgets import QDialog, QVBoxLayout, QLabel, QPushButton, QHBoxLayout, QFormLayout, QFrame
@@ -7,9 +8,39 @@ from PySide6.QtCore import Qt
 from config import get_icon
 
 
+def get_app_version():
+    """
+    Membaca versi dari file version.txt.
+    Menangani path baik dalam mode development maupun saat sudah menjadi .exe.
+    """
+    try:
+        # Menentukan path dasar. Jika dijalankan sebagai .exe dari PyInstaller,
+        # sys._MEIPASS akan berisi path ke direktori sementara.
+        if getattr(sys, 'frozen', False):
+            # Berjalan sebagai bundled app (.exe)
+            base_path = sys._MEIPASS
+        else:
+            # Berjalan sebagai skrip biasa
+            base_path = os.path.dirname(os.path.abspath(__file__))
+
+        version_file_path = os.path.join(base_path, 'version.txt')
+
+        with open(version_file_path, 'r') as f:
+            # .strip() untuk menghapus spasi atau baris baru yang tidak diinginkan
+            version = f.read().strip()
+            return version
+
+    except FileNotFoundError:
+        return "v?.?.?"  # Versi default jika file tidak ditemukan
+    except Exception as e:
+        print(f"Error reading version file: {e}")
+        return "error"
+
+
 class CameraInformationDialog(QDialog):
     def __init__(self, camera_name, start_time, worker, parent=None):
         super().__init__(parent)
+        app_version = get_app_version()
         self.camera_name = camera_name
         self.worker = worker
         self.moildev = worker.moildev
@@ -50,15 +81,6 @@ class CameraInformationDialog(QDialog):
         open_time_str = self.start_time.strftime("%Y-%m-%d %H:%M:%S")
         current_user = os.getlogin()
 
-        try:
-            with open("version.txt", "r") as f:
-                version = f.read().strip()
-                # Jika version kosong, ganti dengan "Unknown"
-                version = version if version else "Unknown"
-        except FileNotFoundError:
-            # Jika file version.txt tidak ditemukan, set version menjadi "Unknown"
-            version = "Unknown"
-
         info_data = [
             ("Camera Model", self.camera_name),
             ("Camera Parameters", self.moildev.camera_name),
@@ -66,7 +88,7 @@ class CameraInformationDialog(QDialog):
             ("Resolution", f"{self.moildev.image_width} x {self.moildev.image_height}"),
             ("Open Time", open_time_str),
             ("User", current_user),
-            ("Version", version)
+            ("Version", app_version)
         ]
 
         # Add data to the form layout
