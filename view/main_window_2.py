@@ -14,6 +14,7 @@ from config import get_icon
 from models.dialog_media_model import DialogMediaModel
 from view.InteractiveVideoLabel import InteractiveVideoLabel
 from view.dialog_media import MediaSourceDialog
+from view.dialog_media2 import MediaSourceDialog2
 from controller.virtual_camera_controller import VirtualCameraWorker
 from view.loader import CircularLoader
 from PySide6.QtGui import QDrag, QPixmap
@@ -1495,7 +1496,7 @@ class Ui_MainWindow2(QMainWindow):
                 logger.info(f"Device {cached_device} sudah dicabut, hapus dari cache.")
                 self.camera_cache.pop(cached_device, None)
 
-        dialog = MediaSourceDialog(self.controller, self)
+        dialog = MediaSourceDialog2(self.controller, self)
         if dialog.exec():  # jika dialog di-accept
             selected_values = dialog.get_selected_values()
             selected_name = dialog.get_selected_name()
