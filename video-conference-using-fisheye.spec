@@ -3,10 +3,6 @@ import mediapipe
 import os
 mediapipe_modules = os.path.join(os.path.dirname(mediapipe.__file__), 'modules')
 
-with open("version.txt", "r") as f:
-    version = f.read().strip()
-
-
 a = Analysis(
     ['main.py'],
     pathex=[],
@@ -24,7 +20,6 @@ a = Analysis(
     excludes=[],
     noarchive=False,
     optimize=0,
-    version=version,
 )
 pyz = PYZ(a.pure)
 
@@ -35,7 +30,6 @@ exe = EXE(
     a.datas,
     [],
     name='FisheyeVideoConferenceSystem',
-    version=version,
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
