@@ -1,3 +1,4 @@
+import json
 import os
 from PySide6.QtWidgets import (
     QDialog, QVBoxLayout, QLabel, QPushButton, QHBoxLayout,
@@ -6,7 +7,7 @@ from PySide6.QtWidgets import (
 )
 from PySide6.QtGui import QFont, QCloseEvent
 from PySide6.QtCore import Qt
-from config import get_icon
+from config import get_icon, resource_path
 from view.dialog_parameter_configuration import ParameterConfigurationDialog
 import logging
 
@@ -50,7 +51,6 @@ class MediaSourceDialog2(QDialog):
 
         source_hbox = QHBoxLayout()
         source_hbox.addWidget(source_label)
-        source_hbox.addStretch()
         source_hbox.addWidget(self.source_selector)
         self.main_layout.addLayout(source_hbox)
 
@@ -78,8 +78,9 @@ class MediaSourceDialog2(QDialog):
         self.param_label = QLabel("Camera Parameter:")
         self.param_label.setAlignment(Qt.AlignLeft | Qt.AlignVCenter)
 
+        self.load_parameters_from_json()
         self.param_combo = QComboBox()
-        self.param_combo.addItems(["Default", "Custom"])
+        self.param_combo.addItems(self.parameters)
         self.param_combo.setFixedWidth(200)
         self.param_combo.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Fixed)
         
@@ -173,6 +174,7 @@ class MediaSourceDialog2(QDialog):
 
         self.form_layout.addLayout(device_id_layout, 0, 0)
         self.camera_widgets.extend([self.device_id_label, self.device_id_combo, self.refresh_button])
+        self.populate_camera_devices(refresh=True)
 
     def populate_camera_devices(self, refresh=False):
         if refresh:
@@ -225,7 +227,7 @@ class MediaSourceDialog2(QDialog):
             self, 
             "Select Media File", 
             "", 
-            "Media Files (*.mp4 *.avi *.mov *.mkv);;All Files (*)"
+            "Images (*.png *.jpg *.jpeg *.bmp *.gif);;Videos (*.mp4 *.avi *.mov *.mkv)"
         )
         if file_path:
             self.media_path_input.setText(file_path)
@@ -260,8 +262,7 @@ class MediaSourceDialog2(QDialog):
             return {
                 **base_data,
                 "source": "camera",
-                "device_index": self.camera_device_index,
-                "camera_type": self.type_cam_combo.currentText()
+                "device_index": self.camera_device_index
             }
         elif self.selected_source == "Load Media":
             return {
@@ -269,6 +270,21 @@ class MediaSourceDialog2(QDialog):
                 "source": "media",
                 "media_path": self.media_path,
             }
+
+    def load_parameters_from_json(self):
+        # Membaca data dari file JSON
+        try:
+            with open(resource_path("models/util/camera_parameters.json"), "r") as file:
+                data = json.load(file)
+                # Mengambil kunci dari data
+                keys = list(data.keys())
+
+                # Mengurutkan kunci (index) secara alfabetis
+                sorted_keys = sorted(keys)
+                self.parameters = sorted_keys
+        except Exception as e:
+            print(f"Error reading JSON file: {e}")
+            self.parameters = ["Gagal Load Parameter"]  # Fallback jika gagal membaca JSON
 
     def closeEvent(self, event: QCloseEvent):
         self.reject()
