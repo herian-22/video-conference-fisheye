@@ -431,6 +431,7 @@ class Ui_MainWindow2(QMainWindow):
         self.loader.hide()
         self.loading_dialog = LoadingDialog()
         self.loading_dialog.hide()
+        self.show_loader()
 
         # Main window setup
         MainWindow.setObjectName("MainWindow")
@@ -1783,4 +1784,13 @@ class Ui_MainWindow2(QMainWindow):
             cv2.polylines(image, np.int32([points3]), False, (0, 255, 0), line)
             cv2.polylines(image, np.int32([points4]), False, (0, 255, 0), line)
             return image
+    
+    def show_loader(self):
+        """Menampilkan loader di tengah layar."""
+        self.loader.move(self.geometry().center() - self.loader.rect().center())
+        self.loader.show()
+        QApplication.processEvents()  # Memastikan UI update segera
 
+    def hide_loader(self):
+        """Menyembunyikan loader."""
+        self.loader.hide()

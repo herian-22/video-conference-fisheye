@@ -19,6 +19,7 @@ class MediaSourceDialog2(QDialog):
         self.controller = controller
         self.setWindowTitle("Select Media Source")
         self.setWindowIcon(get_icon("moil"))
+        self.resize(600, 300)  
 
         # Variables to store data
         self.selected_source = None
@@ -39,18 +40,18 @@ class MediaSourceDialog2(QDialog):
 
         # Dropdown "Select Media"
         source_label = QLabel("Media Source:")
-        source_label.setAlignment(Qt.AlignLeft)
+        source_label.setAlignment(Qt.AlignLeft | Qt.AlignVCenter)
 
         self.source_selector = QComboBox()
         self.source_selector.addItems(["Open Camera", "Load Media"])
         self.source_selector.currentIndexChanged.connect(self.update_form)
-        self.source_selector.setFixedWidth(250)
+        self.source_selector.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Fixed)
+        self.source_selector.setFixedWidth(315)
 
         source_hbox = QHBoxLayout()
         source_hbox.addWidget(source_label)
-        source_hbox.addSpacerItem(QSpacerItem(20, 0, QSizePolicy.Fixed, QSizePolicy.Minimum))
-        source_hbox.addWidget(self.source_selector)
         source_hbox.addStretch()
+        source_hbox.addWidget(self.source_selector)
         self.main_layout.addLayout(source_hbox)
 
         # Add vertical spacer
@@ -59,39 +60,41 @@ class MediaSourceDialog2(QDialog):
         # Container for dynamic form
         self.form_container = QWidget()
         self.form_layout = QGridLayout()
-        self.form_layout.setContentsMargins(10, 10, 10, 10)
-        self.form_layout.setHorizontalSpacing(10)
-        self.form_layout.setVerticalSpacing(10)
+        self.form_layout.setContentsMargins(0, 0, 0, 0)
+        self.form_layout.setHorizontalSpacing(15)
+        self.form_layout.setVerticalSpacing(15)
         self.form_container.setLayout(self.form_layout)
         self.main_layout.addWidget(self.form_container)
-
-        # Parameter section (top of form)
-        self.param_label = QLabel("Camera Parameter:")
-        self.param_label.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
-        
-        self.param_combo = QComboBox()
-        self.param_combo.addItems(["Default", "Custom"])
-        
-        self.config_button = QPushButton("Configure")
-        self.config_button.setFixedWidth(100)
-        self.config_button.clicked.connect(self.on_config_clicked)
-
-        param_hbox = QHBoxLayout()
-        param_hbox.addWidget(self.param_combo)
-        param_hbox.addSpacerItem(QSpacerItem(10, 0, QSizePolicy.Fixed, QSizePolicy.Minimum))
-        param_hbox.addWidget(self.config_button)
-        param_hbox.setSpacing(10)
-
-        self.form_layout.addWidget(self.param_label, 0, 0)
-        self.form_layout.addLayout(param_hbox, 0, 1)
 
         # Widget storage for toggle visibility
         self.camera_widgets = []
         self.media_widgets = []
 
         # Create forms for each mode
-        self._create_camera_form(row_start=1)
-        self._create_media_form(row_start=1)
+        self._create_camera_form()
+        self._create_media_form()
+
+        # Parameter section
+        self.param_label = QLabel("Camera Parameter:")
+        self.param_label.setAlignment(Qt.AlignLeft | Qt.AlignVCenter)
+
+        self.param_combo = QComboBox()
+        self.param_combo.addItems(["Default", "Custom"])
+        self.param_combo.setFixedWidth(200)
+        self.param_combo.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Fixed)
+        
+        self.config_button = QPushButton("Configure")
+        self.config_button.setFixedWidth(100)
+        self.config_button.clicked.connect(self.on_config_clicked)
+
+        param_hbox = QHBoxLayout()
+        param_hbox.addWidget(self.param_label)
+        param_hbox.addStretch()
+        param_hbox.addWidget(self.param_combo)
+        param_hbox.addWidget(self.config_button)
+        param_hbox.setSpacing(15)
+
+        self.main_layout.addLayout(param_hbox)
 
         # Initialize view
         self.update_form()
@@ -145,33 +148,15 @@ class MediaSourceDialog2(QDialog):
         for widget in self.camera_widgets:
             widget.setVisible(False)
             
-    def _create_camera_form(self, row_start=1):
-        row = row_start
-
-        # Type Cam - with added spacing
-        self.type_cam_label = QLabel("Camera Type:")
-        self.type_cam_label.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
-        
-        self.type_cam_combo = QComboBox()
-        self.type_cam_combo.addItems(["USB", "CSI", "IP"])
-        
-        # Add vertical spacer above camera type
-        self.form_layout.addItem(QSpacerItem(10, 10, QSizePolicy.Minimum, QSizePolicy.Fixed), row, 0, 1, 2)
-        row += 1
-        
-        self.form_layout.addWidget(self.type_cam_label, row, 0)
-        self.form_layout.addWidget(self.type_cam_combo, row, 1)
-        self.camera_widgets.extend([self.type_cam_label, self.type_cam_combo])
-        
-        # Add vertical spacer below camera type
-        self.form_layout.addItem(QSpacerItem(20, 10, QSizePolicy.Minimum, QSizePolicy.Fixed), row+1, 0, 1, 2)
-        row += 2
-
-        # Device ID (rest remains the same)
+    def _create_camera_form(self):
+        # Device ID
         self.device_id_label = QLabel("Device:")
-        self.device_id_label.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
-        
+        self.device_id_label.setAlignment(Qt.AlignLeft| Qt.AlignVCenter)
+        self.device_id_label.setFixedWidth(120)
+
         self.device_id_combo = QComboBox()
+        self.device_id_combo.setFixedWidth(270)
+        self.device_id_combo.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Fixed)
         
         self.refresh_button = QPushButton()
         self.refresh_button.setIcon(get_icon("refresh"))
@@ -180,17 +165,14 @@ class MediaSourceDialog2(QDialog):
         self.refresh_button.clicked.connect(lambda: self.populate_camera_devices(refresh=True))
 
         device_id_layout = QHBoxLayout()
+        device_id_layout.addWidget(self.device_id_label)
+        device_id_layout.addStretch()
         device_id_layout.addWidget(self.device_id_combo)
-        device_id_layout.addSpacerItem(QSpacerItem(10, 0, QSizePolicy.Fixed, QSizePolicy.Minimum))
         device_id_layout.addWidget(self.refresh_button)
-        device_id_layout.setSpacing(5)
+        device_id_layout.setSpacing(15)
 
-        self.form_layout.addWidget(self.device_id_label, row, 0)
-        self.form_layout.addLayout(device_id_layout, row, 1)
+        self.form_layout.addLayout(device_id_layout, 0, 0)
         self.camera_widgets.extend([self.device_id_label, self.device_id_combo, self.refresh_button])
-
-        # Populate camera devices
-        self.populate_camera_devices()
 
     def populate_camera_devices(self, refresh=False):
         if refresh:
@@ -203,13 +185,12 @@ class MediaSourceDialog2(QDialog):
         else:
             self.device_id_combo.addItem("No cameras detected", -1)
 
-    def _create_media_form(self, row_start=1):
-        row = row_start
-
+    def _create_media_form(self):
         # Media Path
         self.media_path_label = QLabel("File Path:")
-        self.media_path_label.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
-        
+        self.media_path_label.setAlignment(Qt.AlignLeft | Qt.AlignVCenter)
+        self.media_path_label.setFixedWidth(120)
+
         self.media_path_input = QLineEdit()
         self.media_path_input.setPlaceholderText("Select or enter file path...")
         self.media_path_input.setStyleSheet("""
@@ -222,19 +203,21 @@ class MediaSourceDialog2(QDialog):
                 border: 1px solid #444;
             }
         """)
+        self.media_path_input.setFixedWidth(200)
+        self.media_path_input.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Fixed)
         
         self.open_file_button = QPushButton("Browse...")
         self.open_file_button.setFixedWidth(100)
         self.open_file_button.clicked.connect(self.on_open_file_clicked)
 
         media_path_layout = QHBoxLayout()
+        media_path_layout.addWidget(self.media_path_label)
+        media_path_layout.addStretch()
         media_path_layout.addWidget(self.media_path_input)
-        media_path_layout.addSpacerItem(QSpacerItem(10, 0, QSizePolicy.Fixed, QSizePolicy.Minimum))
         media_path_layout.addWidget(self.open_file_button)
-        media_path_layout.setSpacing(5)
+        media_path_layout.setSpacing(15)
 
-        self.form_layout.addWidget(self.media_path_label, row, 0)
-        self.form_layout.addLayout(media_path_layout, row, 1)
+        self.form_layout.addLayout(media_path_layout, 0, 0)
         self.media_widgets.extend([self.media_path_label, self.media_path_input, self.open_file_button])
 
     def on_open_file_clicked(self):

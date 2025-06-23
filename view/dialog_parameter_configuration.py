@@ -115,20 +115,20 @@ class ParameterConfigurationDialog(QDialog):
         button_layout.setSpacing(15)
         button_layout.setAlignment(Qt.AlignRight)
 
-        self.save_button = QPushButton("Save")
+        self.save_button = QPushButton("Apply")
         self.save_button.setFixedWidth(100)
-        self.save_button.clicked.connect(self.on_save_clicked)
+        self.save_button.clicked.connect(self.on_apply_clicked)
 
-        self.cancel_button = QPushButton("Cancel")
-        self.cancel_button.setFixedWidth(100)
-        self.cancel_button.clicked.connect(self.reject)
+        # self.cancel_button = QPushButton("Cancel")
+        # self.cancel_button.setFixedWidth(100)
+        # self.cancel_button.clicked.connect(self.reject)
 
         button_layout.addWidget(self.save_button)
-        button_layout.addWidget(self.cancel_button)
+        # button_layout.addWidget(self.cancel_button)
 
         self.main_layout.addLayout(button_layout)
 
-    def on_save_clicked(self):
+    def on_apply_clicked(self):
         # Here you would implement the save functionality
         logger.info("Saving parameter configuration")
         self.accept()
