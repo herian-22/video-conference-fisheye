@@ -10,7 +10,6 @@ on:
 
 jobs:
   build-and-release:
-    # The job will run on the latest available Windows runner.
     runs-on: windows-latest
 
     steps:
@@ -45,22 +44,17 @@ jobs:
 
       # Step 6: Build the executable using PyInstaller and the provided spec file.
       - name: Build with PyInstaller
-        run: pyinstaller video-conference-using-fisheye.spec
+        run: pyinstaller --distpath dist --name FisheyeVideoConferenceSystem-${{ env.TAG_NAME }} video-conference-using-fisheye.spec
         shell: pwsh
 
-      # Step 7: Create a new GitHub Release and upload the built .exe file.
-      # The action 'softprops/action-gh-release' handles both creating the tag and the release.
+      # Step 7: Create GitHub Release and upload the built .exe file.
       - name: Create GitHub Release and Upload Artifact
         uses: softprops/action-gh-release@v2
         with:
-          # The files to include in the release.
-          files: dist/FisheyeVideoConferenceSystem.exe
-          # The name of the tag to create, taken from the previous step.
+          files: dist/FisheyeVideoConferenceSystem-${{ env.TAG_NAME }}.exe
           tag_name: ${{ env.TAG_NAME }}
-          # You can optionally create a more descriptive body for the release notes.
           body: |
             Automated release for build #${{ github.run_number }}.
             Commit: ${{ github.sha }}
         env:
-          # The GITHUB_TOKEN is required to authorize the action to create a release.
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
