@@ -6,7 +6,29 @@ from PySide6.QtGui import QCloseEvent
 from PySide6.QtWidgets import QDialog, QVBoxLayout, QLabel, QPushButton, QHBoxLayout, QFormLayout, QFrame
 from PySide6.QtCore import Qt
 from config import get_icon
+import subprocess
+import logging
+logger = logging.getLogger(__name__)
 
+
+def get_latest_tag():
+    try:
+        # Mengambil tag yang mengarah ke commit saat ini
+        result = subprocess.check_output(
+            ["git", "tag", "--points-at", "HEAD"],
+            stderr=subprocess.STDOUT
+        ).decode().strip()
+
+        if result:
+            tags = result.splitlines()
+            # Jika ada lebih dari satu tag, ambil yang terakhir (berdasarkan urutan output)
+            latest_tag = tags[-1]
+            return latest_tag
+        else:
+            return None  # Tidak ada tag di commit ini
+    except subprocess.CalledProcessError as e:
+        logger.error("Error:", e.output.decode())
+        return None
 
 def get_app_version():
     """
@@ -19,21 +41,19 @@ def get_app_version():
         if getattr(sys, 'frozen', False):
             # Berjalan sebagai bundled app (.exe)
             base_path = sys._MEIPASS
+            version_file_path = os.path.join(base_path, 'version.txt')
+            with open(version_file_path, 'r') as f:
+                version = f.read().strip()
+                return version
         else:
             # Berjalan sebagai skrip biasa
-            base_path = os.path.dirname(os.path.abspath(__file__))
-
-        version_file_path = os.path.join(base_path, 'version.txt')
-
-        with open(version_file_path, 'r') as f:
-            # .strip() untuk menghapus spasi atau baris baru yang tidak diinginkan
-            version = f.read().strip()
+            version = get_latest_tag()
             return version
 
     except FileNotFoundError:
-        return "v?.?.?"  # Versi default jika file tidak ditemukan
+        return "Unknown"  # Versi default jika file tidak ditemukan
     except Exception as e:
-        print(f"Error reading version file: {e}")
+        logger.error(f"Error reading version file: {e}")
         return "error"
 
 
