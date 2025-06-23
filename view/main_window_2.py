@@ -1783,7 +1783,3 @@ class Ui_MainWindow2(QMainWindow):
             cv2.polylines(image, np.int32([points4]), False, (0, 255, 0), line)
             return image
 
-    def create_shortcuts(self):
-        # Shortcut 1: Ctrl+Q untuk keluar
-        shortcut_exit = QShortcut(Qt.CTRL + Qt.Key_Q, self)
-        shortcut_exit.activated.connect(self.close)
