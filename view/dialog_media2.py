@@ -17,6 +17,7 @@ logger = logging.getLogger(__name__)
 class MediaSourceDialog2(QDialog):
     def __init__(self, controller, parent=None):
         super().__init__(parent)
+        self.data = None
         self.controller = controller
         self.setWindowTitle("Select Media Source")
         self.setWindowIcon(get_icon("moil"))
@@ -233,7 +234,8 @@ class MediaSourceDialog2(QDialog):
             self.media_path_input.setText(file_path)
 
     def on_config_clicked(self):
-        dialog = ParameterConfigurationDialog(self)
+        get_selected_param = self.param_combo.currentText()
+        dialog = ParameterConfigurationDialog(self, self.parameters, get_selected_param, self.data)
         if dialog.exec() == QDialog.Accepted:
             logger.info("Parameter configuration saved")
         else:
@@ -275,9 +277,9 @@ class MediaSourceDialog2(QDialog):
         # Membaca data dari file JSON
         try:
             with open(resource_path("models/util/camera_parameters.json"), "r") as file:
-                data = json.load(file)
+                self.data = json.load(file)
                 # Mengambil kunci dari data
-                keys = list(data.keys())
+                keys = list(self.data.keys())
 
                 # Mengurutkan kunci (index) secara alfabetis
                 sorted_keys = sorted(keys)

@@ -12,10 +12,14 @@ logger = logging.getLogger(__name__)
 
 
 class ParameterConfigurationDialog(QDialog):
-    def __init__(self, parent=None):
+    def __init__(self, parent=None, list_parameters=None, selected_parameters=None, data_parameters=None):
         super().__init__(parent)
+        self.parameters_field = {}
+        self.data_parameters = data_parameters
         self.setWindowTitle("Camera Parameter Configuration")
         self.setWindowIcon(get_icon("moil"))
+        self.list_parameters = list_parameters
+        self.selected_parameters = selected_parameters
         
         # Main layout
         self.main_layout = QVBoxLayout(self)
@@ -30,6 +34,7 @@ class ParameterConfigurationDialog(QDialog):
 
         # Parameter dropdown
         self._add_parameter_dropdown()
+        self.selected_parameter()
 
         # Parameters grid
         self._add_parameters_grid()
@@ -52,7 +57,7 @@ class ParameterConfigurationDialog(QDialog):
         
         param_label = QLabel("Parameters:")
         self.param_combo = QComboBox()
-        self.param_combo.addItems(["axis_m304@p", "Custom 1", "Custom 2"])  # Example parameters
+        self.param_combo.addItems(self.list_parameters)  # Example parameters
         self.param_combo.setFixedWidth(200)
         
         param_layout.addWidget(param_label)
@@ -61,6 +66,9 @@ class ParameterConfigurationDialog(QDialog):
         
         self.main_layout.addLayout(param_layout)
 
+    def selected_parameter(self):
+        self.param_combo.setCurrentText(self.selected_parameters)
+
     def _add_parameters_grid(self):
         # Create a container widget with grid layout
         container = QWidget()
@@ -68,34 +76,36 @@ class ParameterConfigurationDialog(QDialog):
         self.grid_layout.setContentsMargins(10, 10, 10, 10)
         self.grid_layout.setHorizontalSpacing(15)
         self.grid_layout.setVerticalSpacing(10)
-
+        data = self.data_parameters[self.selected_parameters]
         # Add parameter fields (8 rows, 2 columns)
-        self._add_parameter_field(0, 0, "Camera Name", "axis_m304@p")
-        self._add_parameter_field(0, 1, "image Width", "2800")
-        self._add_parameter_field(1, 0, "Camera FoV", "185")
-        self._add_parameter_field(1, 1, "image Height", "2880")
-        self._add_parameter_field(2, 0, "Sensor Width", "1")
-        self._add_parameter_field(2, 1, "Parameter 0", "0")
-        self._add_parameter_field(3, 0, "Sensor Height", "1")
-        self._add_parameter_field(3, 1, "Parameter 1", "0")
-        self._add_parameter_field(4, 0, "Center X", "1440")
-        self._add_parameter_field(4, 1, "Parameter 2", "-8.5773")
-        self._add_parameter_field(5, 0, "Center Y", "1440")
-        self._add_parameter_field(5, 1, "Parameter 3", "-16.531")
-        self._add_parameter_field(6, 0, "Ratio", "1")
-        self._add_parameter_field(6, 1, "Parameter 4", "-4.9915")
-        self._add_parameter_field(7, 0, "CaliD Ratio", "6")
-        self._add_parameter_field(7, 1, "Parameter 5", "147.64")
+        self._add_parameter_field(0, 0, "Camera Name", data["cameraName"])
+        self._add_parameter_field(0, 1, "image Width", data["imageWidth"])
+        self._add_parameter_field(1, 0, "Camera FoV", data["cameraFov"])
+        self._add_parameter_field(1, 1, "image Height", data["imageHeight"])
+        self._add_parameter_field(2, 0, "Sensor Width", data["cameraSensorWidth"])
+        self._add_parameter_field(2, 1, "Parameter 0", data["parameter0"])
+        self._add_parameter_field(3, 0, "Sensor Height", data["cameraSensorHeight"])
+        self._add_parameter_field(3, 1, "Parameter 1", data["parameter1"])
+        self._add_parameter_field(4, 0, "Center X", data["iCx"])
+        self._add_parameter_field(4, 1, "Parameter 2", data["parameter2"])
+        self._add_parameter_field(5, 0, "Center Y", data["iCy"])
+        self._add_parameter_field(5, 1, "Parameter 3", data["parameter3"])
+        self._add_parameter_field(6, 0, "Ratio", data["ratio"])
+        self._add_parameter_field(6, 1, "Parameter 4", data["parameter4"])
+        self._add_parameter_field(7, 0, "Calibration Ratio", data["calibrationRatio"])
+        self._add_parameter_field(7, 1, "Parameter 5", data["parameter5"])
 
         # Add container to main layout
         self.main_layout.addWidget(container)
 
-    def _add_parameter_field(self, row, col, label_text, placeholder=""):
+    def _add_parameter_field(self, row, col, label_text, value=""):
         label = QLabel(label_text + ":")
         label.setAlignment(Qt.AlignRight)
         
         line_edit = QLineEdit()
-        line_edit.setPlaceholderText(placeholder)
+        value = str(value)
+        line_edit.setReadOnly(True)
+        line_edit.setPlaceholderText(value)
         line_edit.setStyleSheet("""
             QLineEdit {
                 background-color: #2A3240;
@@ -106,7 +116,8 @@ class ParameterConfigurationDialog(QDialog):
                 border: 1px solid #444;
             }
         """)
-        
+        formatted_label = label_text.lower().replace(" ", "_")
+        self.parameters_field[formatted_label] = line_edit
         self.grid_layout.addWidget(label, row, col*2)
         self.grid_layout.addWidget(line_edit, row, col*2+1)
 
