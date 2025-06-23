@@ -47,11 +47,26 @@ jobs:
         run: pyinstaller video-conference-using-fisheye.spec
         shell: pwsh
 
-      # Step 7: Create GitHub Release and upload the built .exe file.
+      # Step 7 Ubah nama file .exe yang sudah di-build
+      - name: Rename Executable
+        run: |
+          # Tentukan path asli dan path baru
+          $originalPath = "dist/FisheyeVideoConferenceSystem.exe"
+          $newPath = "dist/FisheyeVideoConferenceSystem-${{ env.TAG_NAME }}.exe"
+          
+          # Lakukan proses rename
+          Rename-Item -Path $originalPath -NewName $newPath
+          
+          # Simpan path baru ke environment variable agar bisa digunakan di langkah selanjutnya
+          echo "ARTIFACT_PATH=$newPath" >> $env:GITHUB_ENV
+        shell: pwsh
+
+      # Step 8 Buat Rilis dan Unggah file yang sudah di-rename
       - name: Create GitHub Release and Upload Artifact
         uses: softprops/action-gh-release@v2
         with:
-          files: dist/FisheyeVideoConferenceSystem.exe
+          # Panggil path artefak dari environment variable yang dibuat di langkah sebelumnya
+          files: ${{ env.ARTIFACT_PATH }}
           tag_name: ${{ env.TAG_NAME }}
           body: |
             Automated release for build #${{ github.run_number }}.
