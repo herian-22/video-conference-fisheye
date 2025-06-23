@@ -50,13 +50,23 @@ class CameraInformationDialog(QDialog):
         open_time_str = self.start_time.strftime("%Y-%m-%d %H:%M:%S")
         current_user = os.getlogin()
 
+        try:
+            with open("version.txt", "r") as f:
+                version = f.read().strip()
+                # Jika version kosong, ganti dengan "Unknown"
+                version = version if version else "Unknown"
+        except FileNotFoundError:
+            # Jika file version.txt tidak ditemukan, set version menjadi "Unknown"
+            version = "Unknown"
+
         info_data = [
             ("Camera Model", self.camera_name),
             ("Camera Parameters", self.moildev.camera_name),
             ("Camera FoV", f"{self.moildev.camera_fov}°"),
             ("Resolution", f"{self.moildev.image_width} x {self.moildev.image_height}"),
             ("Open Time", open_time_str),
-            ("User", current_user)
+            ("User", current_user),
+            ("Version", version)
         ]
 
         # Add data to the form layout
