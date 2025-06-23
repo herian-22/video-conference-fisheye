@@ -25,9 +25,18 @@ def get_latest_tag():
             latest_tag = tags[-1]
             return latest_tag
         else:
-            return None  # Tidak ada tag di commit ini
+            # Jika tidak ada tag di commit ini, ambil tag terakhir sebelum commit ini
+            result = subprocess.check_output(
+                ["git", "describe", "--tags", "--abbrev=0"],
+                stderr=subprocess.STDOUT
+            ).decode().strip()
+
+            if result:
+                return result  # Tag terakhir sebelum commit ini
+            else:
+                return None  # Tidak ada tag yang ditemukan di repositori
     except subprocess.CalledProcessError as e:
-        logger.error("Error:", e.output.decode())
+        logger.error("Error: %s", e.output.decode())
         return None
 
 def get_app_version():
