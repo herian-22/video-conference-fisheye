@@ -11,7 +11,8 @@ a = Analysis(
         (mediapipe_modules, 'mediapipe/modules'),
         ('assets/icons', 'assets/icons'),
         ('models/util', 'models/util'),
-        ('assets', 'assets')
+        ('assets', 'assets'),
+        ('version.txt', '.')
     ],
     hiddenimports=[],
     hookspath=[],
