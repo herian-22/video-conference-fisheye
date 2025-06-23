@@ -54,7 +54,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           # The files to include in the release.
-          files: dist/FisheyeVideoConferenceSystem-${{ env.TAG_NAME }}.exe
+          files: dist/FisheyeVideoConferenceSystem.exe
           # The name of the tag to create, taken from the previous step.
           tag_name: ${{ env.TAG_NAME }}
           # You can optionally create a more descriptive body for the release notes.
