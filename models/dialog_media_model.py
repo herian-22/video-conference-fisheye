@@ -1,6 +1,9 @@
 import os
 import cv2
+import json
 import platform
+from config import resource_path
+from models.cache_model import get_cache_dir
 import logging
 logger = logging.getLogger(__name__)
 
@@ -13,9 +16,17 @@ elif platform.system() == 'Darwin':  # MacOS
 
 class DialogMediaModel:
     def __init__(self):
+        self.current_media_parameters = None
+        self.cache_media_path = None
+        self.current_camera_parameters = None
+        self.data = None
+        self.camera_parameters = None
         self.path_file = os.path.dirname(os.path.realpath(__file__))
         self.available_cameras = []  # To store detected cameras
         self._detected = False  # Detect cameras during initialization
+        self.cache_path = os.path.join(get_cache_dir(), "cache/views_config.json")
+        self.load_parameters_from_json()
+        self.load_camera_parameters_cache_from_json()
 
     def detect_cameras(self, force_refresh=False):
         """Detect available cameras on the system and their indices."""
@@ -75,3 +86,91 @@ class DialogMediaModel:
                 else:
                     logger.error(f"Failed to open camera at index {video_index} ({device.localizedName()})")
                 video_index += 1  # Increment only for valid video devices
+
+    def load_parameters_from_json(self):
+        # Membaca data dari file JSON
+        try:
+            with open(resource_path("models/util/camera_parameters.json"), "r") as file:
+                self.data = json.load(file)
+                self.camera_parameters = {
+                    key: self.data[key]
+                    for key in sorted(self.data.keys())
+                }
+        except Exception as e:
+            logger.error(f"Error reading JSON file: {e}")
+            self.camera_parameters = {}
+
+    def load_camera_parameters_cache_from_json(self):
+        model_path = resource_path('models/util/views_config.json')
+
+        # Cek apakah file di cache ada
+        if os.path.exists(self.cache_path):
+            # Load dari cache
+            with open(self.cache_path, "r") as file:
+                config_data = json.load(file)
+        else:
+            # Load dari model jika cache tidak ada
+            with open(model_path, "r") as file:
+                config_data = json.load(file)
+
+            # Pastikan folder cache ada sebelum menyimpan file
+            os.makedirs(os.path.dirname(self.cache_path), exist_ok=True)
+
+            # Simpan ke cache untuk penggunaan berikutnya
+            with open(self.cache_path, "w") as file:
+                json.dump(config_data, file, indent=4)
+
+        self.current_camera_parameters = config_data["camera_parameters"]
+        self.current_media_parameters = config_data["media_parameters"]
+        self.cache_media_path = config_data["media_path"]
+
+    def update_camera_parameters_cache_from_json(self, params):
+        try:
+            with open(self.cache_path, "r") as file:
+                data = json.load(file)  # Load data JSON
+        except FileNotFoundError:
+            logger.error("File cache tidak ditemukan!")
+            return
+        except json.JSONDecodeError:
+            logger.error("File cache memiliki format JSON yang tidak valid!")
+            return
+        data["camera_parameters"] = params
+        # Simpan kembali file JSON yang sudah diperbarui
+        with open(self.cache_path, "w") as file:
+            json.dump(data, file, indent=4)
+        self.current_camera_parameters = params
+
+    def update_media_parameters_cache_from_json(self, params, media):
+        try:
+            with open(self.cache_path, "r") as file:
+                data = json.load(file)  # Load data JSON
+        except FileNotFoundError:
+            logger.error("File cache tidak ditemukan!")
+            return
+        except json.JSONDecodeError:
+            logger.error("File cache memiliki format JSON yang tidak valid!")
+            return
+
+        # Memeriksa apakah file media ada di sistem
+        if not os.path.exists(data.get("media_path", "")):
+            logger.warning(f"File media tidak ditemukan: {data.get('media_path')}, mengubah nilai menjadi ''.")
+            data["media_path"] = ""  # Mengubah nilai menjadi string kosong jika file tidak ditemukan
+
+        data["media_parameters"] = params
+        data["media_path"] = media
+
+        # Simpan kembali file JSON yang sudah diperbarui
+        try:
+            with open(self.cache_path, "w") as file:
+                json.dump(data, file, indent=4)
+        except IOError as e:
+            logger.error(f"Gagal menyimpan file cache: {e}")
+            return
+
+        self.current_media_parameters = params
+        self.cache_media_path = media
+
+    def get_camera_names(self):
+        """Get the list of camera names from parameters."""
+        return list(self.camera_parameters.keys())
+

@@ -14,6 +14,7 @@ from config import get_icon
 from models.dialog_media_model import DialogMediaModel
 from view.InteractiveVideoLabel import InteractiveVideoLabel
 from view.dialog_media import MediaSourceDialog
+from view.dialog_media2 import MediaSourceDialog2
 from controller.virtual_camera_controller import VirtualCameraWorker
 from view.loader import CircularLoader
 from PySide6.QtGui import QDrag, QPixmap
@@ -412,6 +413,7 @@ class LoadingDialog(QDialog):
 class Ui_MainWindow2(QMainWindow):
     def __init__(self):
         super().__init__()
+        self.params_cache = {}
         self.device_name = None
         self.loading_dialog = None
         self.loader = None
@@ -430,6 +432,7 @@ class Ui_MainWindow2(QMainWindow):
         self.loader.hide()
         self.loading_dialog = LoadingDialog()
         self.loading_dialog.hide()
+        self.show_loader()
 
         # Main window setup
         MainWindow.setObjectName("MainWindow")
@@ -1476,9 +1479,6 @@ class Ui_MainWindow2(QMainWindow):
                     self.ai_tracking.hide()
 
     def show_add_device_dialog(self):
-        if self.camera_cache is None:
-            self.camera_cache = {}
-
         if not self.media_dialog_controller:
             self.dialog_media_model = DialogMediaModel()
             self.media_dialog_controller = MediaDialogController(self.dialog_media_model)
@@ -1486,40 +1486,20 @@ class Ui_MainWindow2(QMainWindow):
 
         # Lakukan deteksi kamera terbaru dulu
         self.media_dialog_controller.model.detect_cameras(force_refresh=True)
-        current_devices = [index for index, name in self.media_dialog_controller.get_available_cameras()]
 
-        # Bersihkan cache dari device yang sudah tidak ada lagi
-        cached_devices = list(self.camera_cache.keys())
-        for cached_device in cached_devices:
-            if cached_device not in current_devices:
-                logger.info(f"Device {cached_device} sudah dicabut, hapus dari cache.")
-                self.camera_cache.pop(cached_device, None)
-
-        dialog = MediaSourceDialog(self.controller, self)
+        dialog = MediaSourceDialog2(self.controller, self)
         if dialog.exec():  # jika dialog di-accept
             selected_values = dialog.get_selected_values()
             selected_name = dialog.get_selected_name()
-            device = selected_values["device_index"]
+            params = selected_values["parameter"]
+            device = selected_values["media_path"]
+            source = selected_values["source"]
             self.device_name = selected_name["device_name"]
-
-            if device in self.camera_cache:
-                logger.info(f"Using cached data for device {device}")
-                self.controller.set_selected_values(device)
-                try:
-                    self.start_virtual_camera(device)
-                except Exception as e:
-                    logger.error(f"Error starting virtual camera from cache: {e}")
-                    self.camera_cache.pop(device, None)  # hapus cache jika error
-            else:
-                # Simpan di cache hanya jika belum ada
-                self.controller.set_selected_values(device)
-                try:
-                    self.start_virtual_camera(device)
-                    self.camera_cache[device] = True  # Simpan data relevan (bisa diperluas)
-                except Exception as e:
-                    logger.error(f"Error starting virtual camera: {e}")
-                    self.camera_cache.pop(device, None)
-
+            self.controller.set_selected_values(params, device)
+            try:
+                self.start_virtual_camera(source, params, device)
+            except Exception as e:
+                logger.error(f"Error starting virtual camera from cache: {e}")
             # update tombol start/stop
             self.btn_start_camera.setText("STOP CAMERA")
             self.btn_start_camera.setStyleSheet(self.button_style_danger_12)
@@ -1531,9 +1511,9 @@ class Ui_MainWindow2(QMainWindow):
             logger.info("Dialog cancelled")
 
     # def start_virtual_camera(self, camera_parameter, device):
-    def start_virtual_camera(self, device):
+    def start_virtual_camera(self, source, parameters, device):
         """Start the virtual camera worker."""
-        self.worker = VirtualCameraWorker(device, None)
+        self.worker = VirtualCameraWorker(source, parameters, device, None)
 
         # Buat thread generate_maps dan hubungkan signal
         self.generate_maps_thread = GenerateMapsThread(self.worker)
@@ -1782,4 +1762,13 @@ class Ui_MainWindow2(QMainWindow):
             cv2.polylines(image, np.int32([points3]), False, (0, 255, 0), line)
             cv2.polylines(image, np.int32([points4]), False, (0, 255, 0), line)
             return image
+    
+    def show_loader(self):
+        """Menampilkan loader di tengah layar."""
+        self.loader.move(self.geometry().center() - self.loader.rect().center())
+        self.loader.show()
+        QApplication.processEvents()  # Memastikan UI update segera
 
+    def hide_loader(self):
+        """Menyembunyikan loader."""
+        self.loader.hide()
