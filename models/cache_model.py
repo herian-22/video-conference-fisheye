@@ -125,6 +125,9 @@ class CacheModel:
         # cek crop value
         if "crop_value" not in data:
             return invalid_and_delete("⚠️ Variabel crop_value tidak ditemukan.")
+        # cek camera parameters value
+        if "camera_parameters" not in data:
+            return invalid_and_delete("⚠️ Variabel camera_parameters tidak ditemukan.")
 
         logger.info("✅ Isi file cache sudah valid semua.")
         return True
