@@ -7,7 +7,7 @@ from PySide6.QtWidgets import (
 )
 from PySide6.QtGui import QFont, QCloseEvent
 from PySide6.QtCore import Qt
-from config import get_icon, resource_path
+from config import get_icon
 from view.dialog_parameter_configuration import ParameterConfigurationDialog
 import logging
 
@@ -17,6 +17,9 @@ logger = logging.getLogger(__name__)
 class MediaSourceDialog2(QDialog):
     def __init__(self, controller, parent=None):
         super().__init__(parent)
+        self.selected_device_index = None
+        self.selected_camera_name = None
+        self.selected_camera_parameter = None
         self.data = None
         self.controller = controller
         self.setWindowTitle("Select Media Source")
@@ -78,10 +81,7 @@ class MediaSourceDialog2(QDialog):
         # Parameter section
         self.param_label = QLabel("Camera Parameter:")
         self.param_label.setAlignment(Qt.AlignLeft | Qt.AlignVCenter)
-
-        self.load_parameters_from_json()
         self.param_combo = QComboBox()
-        self.param_combo.addItems(self.parameters)
         self.param_combo.setFixedWidth(200)
         self.param_combo.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Fixed)
         
@@ -106,6 +106,7 @@ class MediaSourceDialog2(QDialog):
 
         # Add buttons
         self._add_buttons()
+        self.update_camera_dropdown()
 
     def _add_title(self):
         title_label = QLabel("Media Source Selection")
@@ -188,6 +189,21 @@ class MediaSourceDialog2(QDialog):
         else:
             self.device_id_combo.addItem("No cameras detected", -1)
 
+    def update_camera_dropdown(self):
+        """Update the dropdown with camera names."""
+        camera_names = self.controller.model.get_camera_names()
+        cache_params = self.controller.model.current_camera_parameters
+        if not camera_names:
+            print("No camera parameters available to update dropdown.")
+            return
+
+        if camera_names:
+            self.param_combo.clear()  # Clear existing items
+            self.param_combo.addItems(camera_names)
+            self.param_combo.setCurrentText(cache_params)
+        else:
+            self.param_combo.addItem("No Parameters Found")
+
     def _create_media_form(self):
         # Media Path
         self.media_path_label = QLabel("File Path:")
@@ -235,7 +251,9 @@ class MediaSourceDialog2(QDialog):
 
     def on_config_clicked(self):
         get_selected_param = self.param_combo.currentText()
-        dialog = ParameterConfigurationDialog(self, self.parameters, get_selected_param, self.data)
+        parameters = self.controller.model.camera_parameters
+        data = self.controller.model.data
+        dialog = ParameterConfigurationDialog(self, parameters, get_selected_param, data)
         if dialog.exec() == QDialog.Accepted:
             logger.info("Parameter configuration saved")
         else:
@@ -244,7 +262,11 @@ class MediaSourceDialog2(QDialog):
     def on_ok_clicked(self):
         if self.selected_source == "Open Camera":
             self.camera_device_index = self.device_id_combo.currentData()
-            if self.camera_device_index is None or self.camera_device_index == -1:
+            self.selected_camera_parameter = self.param_combo.currentText()
+            if self.camera_device_index is not None and self.camera_device_index != -1:
+                self.selected_device_index = self.camera_device_index
+                self.selected_camera_name = self.device_id_combo.currentText()
+            else:
                 logger.error("No valid camera selected.")
                 return
         elif self.selected_source == "Load Media":
@@ -256,38 +278,24 @@ class MediaSourceDialog2(QDialog):
         self.accept()
 
     def get_selected_values(self):
-        base_data = {
-            "parameter": self.param_combo.currentText()
-        }
-
         if self.selected_source == "Open Camera":
             return {
-                **base_data,
+                "parameter": self.param_combo.currentText(),
                 "source": "camera",
                 "device_index": self.camera_device_index
             }
         elif self.selected_source == "Load Media":
             return {
-                **base_data,
+                "parameter": self.param_combo.currentText(),
                 "source": "media",
                 "media_path": self.media_path,
             }
 
-    def load_parameters_from_json(self):
-        # Membaca data dari file JSON
-        try:
-            with open(resource_path("models/util/camera_parameters.json"), "r") as file:
-                self.data = json.load(file)
-                # Mengambil kunci dari data
-                keys = list(self.data.keys())
-
-                # Mengurutkan kunci (index) secara alfabetis
-                sorted_keys = sorted(keys)
-                self.parameters = sorted_keys
-        except Exception as e:
-            print(f"Error reading JSON file: {e}")
-            self.parameters = ["Gagal Load Parameter"]  # Fallback jika gagal membaca JSON
+    def get_selected_name(self):
+        """Mengambil nilai perangkat yang dipilih."""
+        return {"device_name": self.selected_camera_name}
 
     def closeEvent(self, event: QCloseEvent):
         self.reject()
         event.accept()
+

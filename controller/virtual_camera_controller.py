@@ -27,11 +27,11 @@ class VirtualCameraWorker(QThread):
     view_state_changed = Signal(int, bool)
 
     # moildev = Moildev.Moildev("models/util/camera_parameters.json", "twarm_usb210_c")
-    moildev = Moildev.Moildev((resource_path('models/util/camera_parameters.json')), "syue_7730v1_7")
+    # moildev = Moildev.Moildev((resource_path('models/util/camera_parameters.json')), "syue_7730v1_7")
 
-    def __init__(self, device, view, parent=None):
+    def __init__(self, camera_parameter, device, view, parent=None):
         super().__init__(parent)
-        # self.camera_parameter = camera_parameter  #change with real value all parameters to self.moildev
+        self.camera_parameter = camera_parameter  #change with real value all parameters to self.moildev
         self.cached_images = {}
         self.last_frame = None
         self.update_alpha_beta_zoom_rotation = None
@@ -45,6 +45,7 @@ class VirtualCameraWorker(QThread):
         self.map_x, self.map_y = None, None
         self.canvas_width, self.canvas_height = ResolutionModel().get_resolution()
         self.view_parameters_dirty = True
+        self.moildev = Moildev.Moildev((resource_path('models/util/camera_parameters.json')), self.camera_parameter)
 
         self.maps = None
         self.maps_pano = None
