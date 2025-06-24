@@ -16,6 +16,8 @@ elif platform.system() == 'Darwin':  # MacOS
 
 class DialogMediaModel:
     def __init__(self):
+        self.current_media_parameters = None
+        self.cache_media_path = None
         self.current_camera_parameters = None
         self.data = None
         self.camera_parameters = None
@@ -95,7 +97,7 @@ class DialogMediaModel:
                     for key in sorted(self.data.keys())
                 }
         except Exception as e:
-            print(f"Error reading JSON file: {e}")
+            logger.error(f"Error reading JSON file: {e}")
             self.camera_parameters = {}
 
     def load_camera_parameters_cache_from_json(self):
@@ -119,6 +121,8 @@ class DialogMediaModel:
                 json.dump(config_data, file, indent=4)
 
         self.current_camera_parameters = config_data["camera_parameters"]
+        self.current_media_parameters = config_data["media_parameters"]
+        self.cache_media_path = config_data["media_path"]
 
     def update_camera_parameters_cache_from_json(self, params):
         try:
@@ -135,6 +139,36 @@ class DialogMediaModel:
         with open(self.cache_path, "w") as file:
             json.dump(data, file, indent=4)
         self.current_camera_parameters = params
+
+    def update_media_parameters_cache_from_json(self, params, media):
+        try:
+            with open(self.cache_path, "r") as file:
+                data = json.load(file)  # Load data JSON
+        except FileNotFoundError:
+            logger.error("File cache tidak ditemukan!")
+            return
+        except json.JSONDecodeError:
+            logger.error("File cache memiliki format JSON yang tidak valid!")
+            return
+
+        # Memeriksa apakah file media ada di sistem
+        if not os.path.exists(data.get("media_path", "")):
+            logger.warning(f"File media tidak ditemukan: {data.get('media_path')}, mengubah nilai menjadi ''.")
+            data["media_path"] = ""  # Mengubah nilai menjadi string kosong jika file tidak ditemukan
+
+        data["media_parameters"] = params
+        data["media_path"] = media
+
+        # Simpan kembali file JSON yang sudah diperbarui
+        try:
+            with open(self.cache_path, "w") as file:
+                json.dump(data, file, indent=4)
+        except IOError as e:
+            logger.error(f"Gagal menyimpan file cache: {e}")
+            return
+
+        self.current_media_parameters = params
+        self.cache_media_path = media
 
     def get_camera_names(self):
         """Get the list of camera names from parameters."""

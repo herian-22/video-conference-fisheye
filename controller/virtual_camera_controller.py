@@ -29,8 +29,9 @@ class VirtualCameraWorker(QThread):
     # moildev = Moildev.Moildev("models/util/camera_parameters.json", "twarm_usb210_c")
     # moildev = Moildev.Moildev((resource_path('models/util/camera_parameters.json')), "syue_7730v1_7")
 
-    def __init__(self, camera_parameter, device, view, parent=None):
+    def __init__(self, source, camera_parameter, device, view, parent=None):
         super().__init__(parent)
+        self.file_extension = None
         self.camera_parameter = camera_parameter  #change with real value all parameters to self.moildev
         self.cached_images = {}
         self.last_frame = None
@@ -85,26 +86,44 @@ class VirtualCameraWorker(QThread):
         self.slider_vertical = 0.65
         self.slider_horizontal = 0.25
         self.default_view_presentation = 0
-        self.choose_path_frame = "camera"
+        self.choose_path_frame = source
         self.virtual_status = True
 
     def run(self):
         try:
-            # UNCOMMENT THIS IF USING IMAGE
-            if self.choose_path_frame == "image":
-                image_path = resource_path('assets/syue_1.jpg')
-                frame = cv2.imread(image_path)
-                if frame is None:
-                    self.error_signal.emit(f"Error: Unable to read image file '{image_path}'.")
+            if self.choose_path_frame == "media":
+                self.file_extension = os.path.splitext(self.device)[1].lower()
+                if self.file_extension in ['.jpg', '.jpeg', '.png', '.bmp', '.gif']:
+                    image_path = self.device
+                    frame = cv2.imread(image_path)
+                    if frame is None:
+                        logger.error(f"Error: Unable to read image file '{image_path}'.")
+                        return
+                elif self.file_extension in ['.mp4', '.avi', '.mov', '.mkv']:
+                        video_path = self.device
+                        cap = cv2.VideoCapture(video_path)
+                        if not cap.isOpened():
+                            logger.error(f"Error: Unable to open video device '{video_path}'.")
+                            return
+                else:
+                    logger.error(f"Error: Unsupported file type for '{self.device}'.")
                     return
 
+            # UNCOMMENT THIS IF USING IMAGE
+            # if self.choose_path_frame == "image":
+            #     image_path = self.device
+            #     frame = cv2.imread(image_path)
+            #     if frame is None:
+            #         self.error_signal.emit(f"Error: Unable to read image file '{image_path}'.")
+            #         return
+
             # UNCOMMENT THIS IF USING VIDEO
-            if self.choose_path_frame == "video":
-                video_path = resource_path('assets/syue_7.avi')
-                cap = cv2.VideoCapture(video_path)
-                if not cap.isOpened():
-                    self.error_signal.emit(f"Error: Unable to open video device '{video_path}'.")
-                    return
+            # if self.choose_path_frame == "video":
+            #     video_path = self.device
+            #     cap = cv2.VideoCapture(video_path)
+            #     if not cap.isOpened():
+            #         self.error_signal.emit(f"Error: Unable to open video device '{video_path}'.")
+            #         return
 
             # UNCOMMENT THIS IF USING CAMERA
             if self.choose_path_frame == "camera":
@@ -115,7 +134,14 @@ class VirtualCameraWorker(QThread):
                     return
 
             # UNCOMMENT THIS IF YOU'RE USING VIDEO OR CAMERA
-            if self.choose_path_frame in ("video", "camera"):
+            # if self.choose_path_frame in ("video", "camera"):
+            #     imageWidth, imageHeight = self.moildev.image_width, self.moildev.image_height
+            #     cap.set(cv2.CAP_PROP_FRAME_WIDTH, imageWidth)
+            #     cap.set(cv2.CAP_PROP_FRAME_HEIGHT, imageHeight)
+            #     fourcc = cv2.VideoWriter_fourcc(*'MJPG')
+            #     cap.set(cv2.CAP_PROP_FOURCC, fourcc)
+
+            if self.choose_path_frame == "camera" or self.file_extension in ['.mp4', '.avi', '.mov', '.mkv']:
                 imageWidth, imageHeight = self.moildev.image_width, self.moildev.image_height
                 cap.set(cv2.CAP_PROP_FRAME_WIDTH, imageWidth)
                 cap.set(cv2.CAP_PROP_FRAME_HEIGHT, imageHeight)
@@ -131,7 +157,7 @@ class VirtualCameraWorker(QThread):
                         self.refresh_view_parameters()
 
                     # UNCOMMENT THIS IF USING VIDEO OR CAMERA
-                    if self.choose_path_frame in ("video", "camera"):
+                    if self.choose_path_frame == "camera" or self.file_extension in ['.mp4', '.avi', '.mov', '.mkv']:
                         ret, frame = cap.read()
                         if not ret:
                             self.error_signal.emit("End of video file or error reading the frame.")

@@ -128,6 +128,12 @@ class CacheModel:
         # cek camera parameters value
         if "camera_parameters" not in data:
             return invalid_and_delete("⚠️ Variabel camera_parameters tidak ditemukan.")
+        # cek media parameters value
+        if "media_parameters" not in data:
+            return invalid_and_delete("⚠️ Variabel camera_parameters tidak ditemukan.")
+        # cek camera parameters value
+        if "media_path" not in data:
+            return invalid_and_delete("⚠️ Variabel media_path tidak ditemukan.")
 
         logger.info("✅ Isi file cache sudah valid semua.")
         return True

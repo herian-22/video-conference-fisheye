@@ -110,5 +110,7 @@
         "width": 1280
   },
   "crop_value": [5,5,0,0],
-  "camera_parameters": "syue_7730v1_7"
+  "camera_parameters": "syue_7730v1_7",
+  "media_parameters": "syue_7730v1_1",
+  "media_path": ""
 }

@@ -1492,11 +1492,12 @@ class Ui_MainWindow2(QMainWindow):
             selected_values = dialog.get_selected_values()
             selected_name = dialog.get_selected_name()
             params = selected_values["parameter"]
-            device = selected_values["device_index"]
+            device = selected_values["media_path"]
+            source = selected_values["source"]
             self.device_name = selected_name["device_name"]
             self.controller.set_selected_values(params, device)
             try:
-                self.start_virtual_camera(params, device)
+                self.start_virtual_camera(source, params, device)
             except Exception as e:
                 logger.error(f"Error starting virtual camera from cache: {e}")
             # update tombol start/stop
@@ -1510,9 +1511,9 @@ class Ui_MainWindow2(QMainWindow):
             logger.info("Dialog cancelled")
 
     # def start_virtual_camera(self, camera_parameter, device):
-    def start_virtual_camera(self, parameters, device):
+    def start_virtual_camera(self, source, parameters, device):
         """Start the virtual camera worker."""
-        self.worker = VirtualCameraWorker(parameters, device, None)
+        self.worker = VirtualCameraWorker(source, parameters, device, None)
 
         # Buat thread generate_maps dan hubungkan signal
         self.generate_maps_thread = GenerateMapsThread(self.worker)
