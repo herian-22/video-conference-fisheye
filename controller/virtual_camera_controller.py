@@ -13,6 +13,7 @@ from config import get_icon, resource_path
 from models.FaceTrackerDataProcessor import FaceTrackerDataProcessor
 from models.util.moildev import Moildev
 from models.resolution_model import ResolutionModel
+from models.config_cache_model import ConfigCacheModel
 import mediapipe as mp
 from models.util.moilutils import MoilUtils
 import logging
@@ -57,7 +58,7 @@ class VirtualCameraWorker(QThread):
         self.frame_width = self.canvas_width  # Width for the panorama
         self.frame_height = self.canvas_height // 2  # Height for the panorama (top half)
 
-        self.set_panorama_show = True
+        self.set_panorama_show = ConfigCacheModel().get_show_panorama_discussion_mode()
 
         self.limit_anypoint_show = 2
         # View configurations
@@ -83,9 +84,9 @@ class VirtualCameraWorker(QThread):
         self.face_tracker = FaceTrackerDataProcessor(moildev=self.moildev, worker=self)
         self.status_face_tracker = False  # Default to AI Tracking OFF
 
-        self.slider_vertical = 0.65
-        self.slider_horizontal = 0.25
-        self.default_view_presentation = 0
+        self.slider_vertical = ConfigCacheModel().get_vertical_slider()
+        self.slider_horizontal = ConfigCacheModel().get_horizontal_slider()
+        self.default_view_presentation = ConfigCacheModel().get_index_default_view_presentation_mode()
         self.choose_path_frame = source
         self.virtual_status = True
 
@@ -271,10 +272,12 @@ class VirtualCameraWorker(QThread):
     def change_value_slider_vertical(self, value):
         value = value / 100.0
         self.slider_vertical = value
+        ConfigCacheModel().update_data_config(vertical_slider=value)
 
     def change_value_horizontal_vertical(self, value):
         value = value / 100.0
         self.slider_horizontal = value
+        ConfigCacheModel().update_data_config(horizontal_slider=value)
 
     def switch_status_face_tracker(self, status):
         self.status_face_tracker = status
@@ -328,6 +331,7 @@ class VirtualCameraWorker(QThread):
     def change_panorama_show(self, value):
         """Update the view Panorama dynamically and mark parameters for refresh."""
         self.set_panorama_show = value
+        ConfigCacheModel().update_data_config(show_panorama_discussion_mode=value)
         self.view_parameters_dirty = True  # Mark parameters for refresh
         logger.info(f"Panorama Show set to: {self.set_panorama_show}")
 
@@ -1590,3 +1594,4 @@ class VirtualCameraWorker(QThread):
 
     def change_default_view_presentation(self, index):
         self.default_view_presentation = index
+        ConfigCacheModel().update_data_config(index_default_view_presentation_mode=index)

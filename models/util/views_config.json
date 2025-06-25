@@ -109,6 +109,10 @@
         "height": 960,
         "width": 1280
   },
+  "vertical_slider": 0.65,
+  "horizontal_slider": 0.25,
+  "show_panorama_discussion_mode": true,
+  "index_default_view_presentation_mode": 0,
   "crop_value": [5,5,0,0],
   "camera_parameters": "syue_7730v1_7",
   "media_parameters": "syue_7730v1_1",

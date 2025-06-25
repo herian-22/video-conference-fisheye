@@ -135,5 +135,17 @@ class CacheModel:
         if "media_path" not in data:
             return invalid_and_delete("⚠️ Variabel media_path tidak ditemukan.")
 
+        if "vertical_slider" not in data:
+            return invalid_and_delete("⚠️ Variabel media_path tidak ditemukan.")
+
+        if "horizontal_slider" not in data:
+            return invalid_and_delete("⚠️ Variabel media_path tidak ditemukan.")
+
+        if "show_panorama_discussion_mode" not in data:
+            return invalid_and_delete("⚠️ Variabel media_path tidak ditemukan.")
+
+        if "index_default_view_presentation_mode" not in data:
+            return invalid_and_delete("⚠️ Variabel media_path tidak ditemukan.")
+
         logger.info("✅ Isi file cache sudah valid semua.")
         return True
