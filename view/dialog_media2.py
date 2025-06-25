@@ -269,6 +269,7 @@ class MediaSourceDialog2(QDialog):
         data = self.controller.model.data
         dialog = ParameterConfigurationDialog(self, parameters, get_selected_param, data)
         if dialog.exec() == QDialog.Accepted:
+            self.param_combo.setCurrentText(dialog.get_data_parameters())
             logger.info("Parameter configuration saved")
         else:
             logger.info("Parameter configuration cancelled")
