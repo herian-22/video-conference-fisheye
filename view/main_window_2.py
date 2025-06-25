@@ -204,7 +204,12 @@ class DeviceListWidget(QWidget):
             # Perintahkan kartu yang benar untuk memperbarui state-nya
             self.cards[index - 1].set_pause_state(new_status)
 
-    def update_device_list(self, limit):
+    def update_device_list(self, limit, reset_all=False):
+        if reset_all:
+            for card in self.cards:
+                self.main_layout.removeWidget(card)
+                card.setParent(None)
+            self.cards = []
         # Remove excess cards if limit is reduced
         if limit < len(self.cards):
             for card in self.cards[limit:]:
@@ -264,10 +269,10 @@ class DeviceListWidget(QWidget):
             self.cards[current_index], self.cards[new_index] = self.cards[new_index], self.cards[current_index]
             if self.worker:
                 self.worker.maps[current_index], self.worker.maps[new_index] = self.worker.maps[new_index], self.worker.maps[current_index]
-                self.update_json_order(current_index, new_index)
-            for i, card in enumerate(self.cards):
-                card.label.setText(f"VIEW {i + 1}")
-            self.reset_device_list()
+                self.worker.swap_cache_and_files_images(current_index + 1, new_index + 1)
+                self.update_json_order(current_index+1, new_index+1)
+                self.worker.reload_views_config()
+            self.update_device_list(len(self.cards), reset_all=True)
 
     def dragEnterEvent(self, event):
         if event.mimeData().hasText():
@@ -295,14 +300,12 @@ class DeviceListWidget(QWidget):
                 self.cards.pop(old_index)
                 self.cards.insert(new_index, source_widget)
                 if self.worker:
-                    map_data = self.worker.maps.pop(old_index)
-                    self.worker.maps.insert(new_index, map_data)
-                    self.update_json_order(old_index, new_index)
-
-                    # Update labels after rearranging the cards
-                for i, card in enumerate(self.cards):
-                    card.label.setText(f"VIEW {i + 1}")
-                self.reset_device_list()
+                    self.worker.maps[old_index], self.worker.maps[new_index] = \
+                        self.worker.maps[new_index], self.worker.maps[old_index]
+                    self.worker.swap_cache_and_files_images(old_index + 1, new_index + 1)
+                    self.update_json_order(old_index + 1, new_index + 1)
+                    self.worker.reload_views_config()
+                self.update_device_list(len(self.cards), reset_all=True)
 
             event.accept()
         else:
