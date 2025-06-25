@@ -1,0 +1,78 @@
+import json
+import logging
+from models.cache_model import get_cache_dir
+import os
+logger = logging.getLogger(__name__)
+
+
+class ConfigCacheModel:
+    def __init__(self, cache_path=os.path.join(get_cache_dir(), "cache/views_config.json")):
+        self.cache_path = cache_path
+        self.vertical_slider = None
+        self.horizontal_slider = None
+        self.show_panorama_discussion_mode = None
+        self.index_default_view_presentation_mode = None
+        self.load_config()
+
+    def load_config(self):
+        """Load resolution from the cache file."""
+        try:
+            with open(self.cache_path, 'r') as file:
+                data = json.load(file)
+                self.vertical_slider = data["vertical_slider"]
+                self.horizontal_slider = data["horizontal_slider"]
+                self.show_panorama_discussion_mode = data["show_panorama_discussion_mode"]
+                self.index_default_view_presentation_mode = data["index_default_view_presentation_mode"]
+
+        except (FileNotFoundError, json.JSONDecodeError, ValueError) as e:
+            logger.error(f"Error loading config data: {e}")
+
+    def get_vertical_slider(self):
+        if self.vertical_slider is not None:
+            return self.vertical_slider
+        return None
+
+    def get_horizontal_slider(self):
+        if self.horizontal_slider is not None:
+            return self.horizontal_slider
+        return None
+
+    def get_show_panorama_discussion_mode(self):
+        if self.show_panorama_discussion_mode is not None:
+            return self.show_panorama_discussion_mode
+        return None
+
+    def get_index_default_view_presentation_mode(self):
+        if self.index_default_view_presentation_mode is not None:
+            return self.index_default_view_presentation_mode
+        return None
+
+    def update_data_config(self, vertical_slider=None, horizontal_slider=None, show_panorama_discussion_mode=None , index_default_view_presentation_mode=None):
+        """Update the config and save it to the cache file."""
+        try:
+            with open(self.cache_path, 'r') as file:
+                data = json.load(file)
+        except (FileNotFoundError, json.JSONDecodeError):
+            # If the cache file doesn't exist or is empty, initialize an empty dictionary
+            data = {}
+
+        if vertical_slider is not None:
+            self.vertical_slider = vertical_slider
+            data["vertical_slider"] = self.vertical_slider
+        if horizontal_slider is not None:
+            self.horizontal_slider = horizontal_slider
+            data["horizontal_slider"] = self.horizontal_slider
+        if show_panorama_discussion_mode is not None:
+            self.show_panorama_discussion_mode = show_panorama_discussion_mode
+            data["show_panorama_discussion_mode"] = self.show_panorama_discussion_mode
+        if index_default_view_presentation_mode is not None:
+            self.index_default_view_presentation_mode = index_default_view_presentation_mode
+            data["index_default_view_presentation_mode"] = self.index_default_view_presentation_mode
+
+        # Save the updated resolution to the cache file
+        try:
+            with open(self.cache_path, 'w') as file:
+                json.dump(data, file, indent=4)
+            logger.info(f"Config updated and saved to cache.")
+        except IOError as e:
+            logger.error(f"Error saving updated config to cache: {e}")

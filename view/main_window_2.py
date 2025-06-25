@@ -26,6 +26,7 @@ from view.dialog_panorama_config import PanoramaConfiguration
 from view.dialog_resolution_config import ResolutionConfigDialog
 from view.dialog_camera_information import CameraInformationDialog
 from models.cache_model import CacheModel
+from models.config_cache_model import ConfigCacheModel
 import datetime
 import logging
 logger = logging.getLogger(__name__)
@@ -665,7 +666,6 @@ class Ui_MainWindow2(QMainWindow):
         # Horizontal slider
         self.horizontal_slider = QSlider(Qt.Horizontal)
         self.horizontal_slider.setRange(1, 99)
-        self.horizontal_slider.setValue(25)
         self.horizontal_slider.setFixedWidth(1280)
         self.horizontal_slider.setStyleSheet("""
             QSlider {
@@ -711,7 +711,6 @@ class Ui_MainWindow2(QMainWindow):
         # Vertical slider
         self.vertical_slider = QSlider(Qt.Vertical)
         self.vertical_slider.setRange(1, 99)
-        self.vertical_slider.setValue(65)
         self.vertical_slider.setFixedHeight(720)
         self.vertical_slider.setStyleSheet("""
             QSlider {
@@ -877,6 +876,13 @@ class Ui_MainWindow2(QMainWindow):
 
         main_layout.addWidget(self.bottom_bar)
         self.btn_pause_camera.hide()
+        self.default_value_slider()
+
+    def default_value_slider(self):
+        vertical = ConfigCacheModel().get_vertical_slider() * 100
+        horizontal = ConfigCacheModel().get_horizontal_slider() * 100
+        self.vertical_slider.setValue(vertical)
+        self.horizontal_slider.setValue(horizontal)
 
     def on_slider_vertical_value_change(self):
         # This function will be called every time the value of the slider changes
@@ -1612,6 +1618,7 @@ class Ui_MainWindow2(QMainWindow):
             self.limit_dropdown.show()
             self.ai_tracking.show()
             self.set_limit_anypoint_view()
+            self.cek_panorama_show()
         elif view_mode == "patrol_mode":
             self.config_button.show()
             self.remove_panorama_button.hide()
