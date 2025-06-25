@@ -7,6 +7,7 @@ logger = logging.getLogger(__name__)
 
 class ConfigCacheModel:
     def __init__(self, cache_path=os.path.join(get_cache_dir(), "cache/views_config.json")):
+        self.limit_view = None
         self.cache_path = cache_path
         self.vertical_slider = None
         self.horizontal_slider = None
@@ -23,6 +24,7 @@ class ConfigCacheModel:
                 self.horizontal_slider = data["horizontal_slider"]
                 self.show_panorama_discussion_mode = data["show_panorama_discussion_mode"]
                 self.index_default_view_presentation_mode = data["index_default_view_presentation_mode"]
+                self.limit_view = data["limit_view"]
 
         except (FileNotFoundError, json.JSONDecodeError, ValueError) as e:
             logger.error(f"Error loading config data: {e}")
@@ -47,7 +49,12 @@ class ConfigCacheModel:
             return self.index_default_view_presentation_mode
         return None
 
-    def update_data_config(self, vertical_slider=None, horizontal_slider=None, show_panorama_discussion_mode=None , index_default_view_presentation_mode=None):
+    def get_limit_view(self):
+        if self.limit_view is not None:
+            return self.limit_view
+        return None
+
+    def update_data_config(self, vertical_slider=None, horizontal_slider=None, show_panorama_discussion_mode=None , index_default_view_presentation_mode=None, limit_view=None):
         """Update the config and save it to the cache file."""
         try:
             with open(self.cache_path, 'r') as file:
@@ -68,6 +75,9 @@ class ConfigCacheModel:
         if index_default_view_presentation_mode is not None:
             self.index_default_view_presentation_mode = index_default_view_presentation_mode
             data["index_default_view_presentation_mode"] = self.index_default_view_presentation_mode
+        if limit_view is not None:
+            self.limit_view = limit_view
+            data["limit_view"] = self.limit_view
 
         # Save the updated resolution to the cache file
         try:

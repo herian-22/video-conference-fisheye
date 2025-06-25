@@ -60,7 +60,7 @@ class VirtualCameraWorker(QThread):
 
         self.set_panorama_show = ConfigCacheModel().get_show_panorama_discussion_mode()
 
-        self.limit_anypoint_show = 2
+        self.limit_anypoint_show = ConfigCacheModel().get_limit_view()
         # View configurations
         self.views_config = None
         self.placement_camera = None
@@ -344,6 +344,7 @@ class VirtualCameraWorker(QThread):
     def change_limit_anypoint_show(self, value):
         """Update the view Panorama dynamically and mark parameters for refresh."""
         self.limit_anypoint_show = value
+        ConfigCacheModel().update_data_config(limit_view=value)
         self.view_parameters_dirty = True  # Mark parameters for refresh
         logger.info(f"Anypoint Show set to limit: {self.limit_anypoint_show}")
 
