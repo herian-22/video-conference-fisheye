@@ -348,6 +348,7 @@ class LoadingDialog(QDialog):
                 qproperty-alignment: AlignCenter;
             }
             QProgressBar {
+                font-size: 16px;
                 height: 20px;
                 border: 1px solid #4c566a;
                 border-radius: 10px;
