@@ -1,9 +1,16 @@
+import os
 from PySide6.QtWidgets import QApplication
 from app import MainWindow
 from dark_theme import apply_dark_theme
 from controller.logging_config import setup_logging
 
 if __name__ == "__main__":
+
+
+    os.environ["QT_ENABLE_HIGHDPI_SCALING"] = "0"
+    os.environ["QT_AUTO_SCREEN_SCALE_FACTOR"] = "0"
+    os.environ["QT_SCALE_FACTOR"] = "1"
+
     setup_logging()
     app = QApplication([])
     apply_dark_theme(app)
