@@ -206,7 +206,8 @@ class DialogTransformation(QDialog):
         if self.worker:
             self.update_maps_anypoint()
             self.update_frame(self.worker.current_frame)
-        self.cache_path = os.path.join(get_cache_dir(), "cache/views_config.json")
+        cache_dir = self.worker.get_cache_dir_for_frame()
+        self.cache_path = os.path.join(cache_dir, "views_config.json")
 
     def update_maps_anypoint(self):
         self.maps = self.worker.maps

@@ -38,10 +38,10 @@ class CameraSettingsForm(QDialog):
         self.current_frame = None
         self.worker.frame_original.connect(self.update_frame)
         self.is_handling_click = False
-        self.moildev = VirtualCameraWorker.moildev
+        self.moildev = self.worker.moildev
         self.setStyleSheet("background-color: #222831")
         self.cache_model = CacheModel()
-        self.view_config = self.worker.views_config[index ]
+        self.view_config = self.worker.views_config[index]
         self.pause_view = self.view_config["pause_view"]
 
         # Layout utama
@@ -577,7 +577,7 @@ class CameraSettingsForm(QDialog):
                 logger.error(f"Error: Index {self.index} out of range.")
 
         except json.JSONDecodeError:
-            logger.error("Error: File cache/views_config.json tidak valid.")
+            logger.error("Error: File views_config.json tidak valid.")
             self.cache_model.delete_cache()
             self.load_initial_values()
 

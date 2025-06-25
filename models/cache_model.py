@@ -24,51 +24,70 @@ def get_cache_dir():
 class CacheModel:
 
     def load_views_config(self):
-        """Muat ulang konfigurasi views_config dari cache/views_config.json atau models/util/views_config.json jika cache tidak ditemukan."""
+        """Muat ulang konfigurasi views_config dari file yang sesuai jika cache tidak ditemukan."""
 
         # Path file untuk cache dan model
         cache_dir = get_cache_dir()
-        cache_path = os.path.join(cache_dir, 'cache/views_config.json')
+
+        # Daftar path cache untuk berbagai jenis konfigurasi
+        cache_paths = [
+            os.path.join(cache_dir, 'cache/media/image/views_config.json'),
+            os.path.join(cache_dir, 'cache/media/video/views_config.json'),
+            os.path.join(cache_dir, 'cache/camera/views_config.json'),
+            os.path.join(get_cache_dir(), "cache/views_config.json")
+        ]
+
+        # Path model
         model_path = resource_path('models/util/views_config.json')
 
-        # Jika file cache tidak ditemukan, salin dari model
-        if not os.path.exists(cache_path):
-            logger.warning("⚠️ File cache tidak ditemukan, menyalin dari model...")
+        # Iterasi melalui semua path cache
+        for cache_path in cache_paths:
+            # Jika file cache tidak ditemukan, salin dari model
+            if not os.path.exists(cache_path):
+                logger.warning(f"⚠️ File cache {cache_path} tidak ditemukan, menyalin dari model...")
 
-            # Pastikan folder cache ada
-            os.makedirs(os.path.dirname(cache_path), exist_ok=True)
+                # Pastikan folder cache ada
+                os.makedirs(os.path.dirname(cache_path), exist_ok=True)
 
-            # Salin file dari model ke cache
-            try:
-                if os.path.exists(model_path):
-                    shutil.copy(model_path, cache_path)
-                    logger.info("✅ File cache berhasil disalin dari model.")
-                else:
-                    logger.error("❌ File model tidak ditemukan! Tidak bisa membuat cache.")
+                # Salin file dari model ke cache
+                try:
+                    if os.path.exists(model_path):
+                        shutil.copy(model_path, cache_path)
+                        logger.info(f"✅ File cache berhasil disalin dari model ke {cache_path}.")
+                    else:
+                        logger.error(f"❌ File model tidak ditemukan! Tidak bisa membuat cache untuk {cache_path}.")
+                        return None
+                except Exception as e:
+                    logger.error(f"❌ Terjadi kesalahan saat menyalin file {cache_path}: {e}")
                     return None
-            except Exception as e:
-                logger.error(f"❌ Terjadi kesalahan saat menyalin file: {e}")
-                return None
-        else:
-            self.check_cache_validity(cache_path)
+            else:
+                self.check_cache_validity(cache_path)
 
-        return cache_path  # Optional: return the path or any specific data if needed
+        return cache_paths
 
     def delete_cache(self):
-        """Menghapus cache dari cache/views_config.json jika ada."""
+        """Menghapus cache dari beberapa views_config.json jika ada."""
 
         cache_dir = get_cache_dir()
-        cache_path = os.path.join(cache_dir, 'cache/views_config.json')
 
-        # Periksa jika file cache ada dan hapus
-        if os.path.exists(cache_path):
-            try:
-                os.remove(cache_path)
-                logger.info("✅ File cache berhasil dihapus.")
-            except Exception as e:
-                logger.error(f"❌ Terjadi kesalahan saat menghapus cache: {e}")
-        else:
-            logger.warning("⚠️ Tidak ada cache yang ditemukan untuk dihapus.")
+        # Daftar path cache untuk berbagai jenis konfigurasi
+        cache_paths = [
+            os.path.join(cache_dir, 'cache/media/image/views_config.json'),
+            os.path.join(cache_dir, 'cache/media/video/views_config.json'),
+            os.path.join(cache_dir, 'cache/camera/views_config.json'),
+            os.path.join(get_cache_dir(), "cache/views_config.json")
+        ]
+
+        # Iterasi melalui semua path cache dan hapus jika ada
+        for cache_path in cache_paths:
+            if os.path.exists(cache_path):
+                try:
+                    os.remove(cache_path)
+                    logger.info(f"✅ File cache {cache_path} berhasil dihapus.")
+                except Exception as e:
+                    logger.error(f"❌ Terjadi kesalahan saat menghapus cache {cache_path}: {e}")
+            else:
+                logger.warning(f"⚠️ Tidak ada cache ditemukan di {cache_path} untuk dihapus.")
 
         # Panggil ulang fungsi load_views_config untuk memuat ulang cache setelah dihapus
         return self.load_views_config()  # Reload the cache after deleting

@@ -312,7 +312,8 @@ class DeviceListWidget(QWidget):
             event.ignore()
 
     def update_json_order(self, old_index, new_index):
-        json_file = os.path.join(get_cache_dir(), "cache/views_config.json")
+        cache_dir = self.worker.get_cache_dir_for_frame()
+        json_file = os.path.join(cache_dir, "views_config.json")
         try:
             with open(json_file, "r") as file:
                 config_data = json.load(file)
@@ -592,7 +593,6 @@ class Ui_MainWindow2(QMainWindow):
         self.camera_orientation_button.setStyleSheet(button_style)
         self.camera_orientation_button.setIcon(get_icon("fisheyecam"))
         self.camera_orientation_button.setMinimumSize(120, 30)
-        self.default_toggle_buttons_placement()
         self.camera_orientation_button.hide()
         buttons_layout.addWidget(self.camera_orientation_button)
 
@@ -1028,7 +1028,8 @@ class Ui_MainWindow2(QMainWindow):
 
     def delete_cache_when_reset(self, index):
         """Delete the selected_point_transformation and save it to the cache file."""
-        cache_path = os.path.join(get_cache_dir(), "cache/views_config.json")
+        cache_dir = self.worker.get_cache_dir_for_frame()
+        cache_path = os.path.join(cache_dir, "views_config.json")
         # Read the existing data from the cache
         try:
             with open(cache_path, 'r') as file:
@@ -1270,7 +1271,8 @@ class Ui_MainWindow2(QMainWindow):
             self.worker.change_identify_show(True)
 
     def default_toggle_buttons_placement(self):
-        cache_path = os.path.join(get_cache_dir(), "cache/views_config.json")
+        cache_dir = self.worker.get_cache_dir_for_frame()
+        cache_path = os.path.join(cache_dir, "views_config.json")
         # Baca file JSON
         try:
             with open(cache_path, "r") as file:
@@ -1519,6 +1521,7 @@ class Ui_MainWindow2(QMainWindow):
             self.config_button.show()
             self.btn_pause_camera.show()
             self.btn_pause_camera.setStyleSheet(self.button_style_secondary_12)
+            self.default_toggle_buttons_placement()
         else:
             logger.info("Dialog cancelled")
 

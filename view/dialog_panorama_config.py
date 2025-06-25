@@ -277,11 +277,12 @@ class PanoramaConfiguration(QDialog):
 
     def load_initial_values(self):
         """Memuat nilai alpha dan beta dari JSON dan mengatur input field"""
-        cache_file = os.path.join(get_cache_dir(), "cache/views_config.json")
+        cache_dir = self.worker.get_cache_dir_for_frame()
+        cache_file = os.path.join(cache_dir, "views_config.json")
 
         # Cek apakah file cache ada
         if not os.path.exists(cache_file):
-            logger.error("Error: File cache/views_config.json tidak ditemukan.")
+            logger.error("Error: File views_config.json tidak ditemukan.")
             return
 
         try:
@@ -310,7 +311,7 @@ class PanoramaConfiguration(QDialog):
                 self.crop_left_spin.setValue(left)
 
         except json.JSONDecodeError:
-            logger.error("Error: File cache/views_config.json tidak valid.")
+            logger.error("Error: File views_config.json tidak valid.")
 
     def on_input_changed(self):
         """Menangani perubahan nilai input field dan memanggil fungsi untuk memperbarui data."""
@@ -429,11 +430,12 @@ class PanoramaConfiguration(QDialog):
 
     def update_pano_input_fields_from_controller(self):
         """Memperbarui nilai input field alpha dan beta di UI."""
-        cache_file = os.path.join(get_cache_dir(), "cache/views_config.json")
+        cache_dir = self.worker.get_cache_dir_for_frame()
+        cache_file = os.path.join(cache_dir, "views_config.json")
 
         # Cek apakah file cache ada
         if not os.path.exists(cache_file):
-            logger.error("Error: File cache/views_config.json tidak ditemukan.")
+            logger.error("Error: File views_config.json tidak ditemukan.")
             return
         # Baca JSON dari file
         with open(cache_file, "r") as file:

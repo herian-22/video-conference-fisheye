@@ -287,7 +287,8 @@ class VirtualCameraWorker(QThread):
             self.face_tracker.stop_processing()
 
     def switch_status_placement_camera(self, status):
-        cache_path = os.path.join(get_cache_dir(), "cache/views_config.json")
+        cache_dir = self.get_cache_dir_for_frame()
+        cache_path = os.path.join(cache_dir, "views_config.json")
 
         # Baca file JSON
         try:
@@ -424,11 +425,12 @@ class VirtualCameraWorker(QThread):
 
     def update_json_flip(self, index, vertical_flip=None, horizontal_flip=None, reset_flip=None):
         """Update JSON data untuk index tertentu lalu regenerasi maps."""
-        cache_file = os.path.join(get_cache_dir(), "cache/views_config.json")
+        cache_dir = self.get_cache_dir_for_frame()
+        cache_file = os.path.join(cache_dir, "views_config.json")
 
         # Cek apakah file cache ada
         if not os.path.exists(cache_file):
-            logger.error("Error: File cache/views_config.json tidak ditemukan.")
+            logger.error("Error: File views_config.json tidak ditemukan.")
             return
 
         if index < 0:
@@ -461,14 +463,11 @@ class VirtualCameraWorker(QThread):
             self.reload_views_config()
 
         except json.JSONDecodeError:
-            logger.error("Error: File cache/views_config.json tidak valid.")
+            logger.error("Error: File views_config.json tidak valid.")
 
     def save_delete_image(self, image_number, status):
         """Menyimpan gambar dengan nama dinamis berdasarkan nomor yang diberikan."""
-        # Memastikan direktori cache ada
-        cache_dir = os.path.join(get_cache_dir(), "cache")
-        if not os.path.exists(cache_dir):
-            os.makedirs(cache_dir)
+        cache_dir = self.get_cache_dir_for_frame()
 
         # Menentukan path file gambar berdasarkan nomor yang diberikan
         image_path = os.path.join(cache_dir, f"original_view_{image_number}.png")
@@ -494,11 +493,12 @@ class VirtualCameraWorker(QThread):
 
     def update_json_pause_resume_view(self, index, status):
         """Update JSON data untuk index tertentu lalu regenerasi maps."""
-        cache_file = os.path.join(get_cache_dir(), "cache/views_config.json")
+        cache_dir = self.get_cache_dir_for_frame()
+        cache_file = os.path.join(cache_dir, "views_config.json")
 
         # Cek apakah file cache ada
         if not os.path.exists(cache_file):
-            logger.error("Error: File cache/views_config.json tidak ditemukan.")
+            logger.error("Error: File views_config.json tidak ditemukan.")
             return
 
         if index < 0:
@@ -521,15 +521,16 @@ class VirtualCameraWorker(QThread):
             self.save_delete_image(index, status)
 
         except json.JSONDecodeError:
-            logger.error("Error: File cache/views_config.json tidak valid.")
+            logger.error("Error: File views_config.json tidak valid.")
 
     def update_json_lock_ai(self, index, status):
         """Update JSON data untuk index tertentu lalu regenerasi maps."""
-        cache_file = os.path.join(get_cache_dir(), "cache/views_config.json")
+        cache_dir = self.get_cache_dir_for_frame()
+        cache_file = os.path.join(cache_dir, "views_config.json")
 
         # Cek apakah file cache ada
         if not os.path.exists(cache_file):
-            logger.error("Error: File cache/views_config.json tidak ditemukan.")
+            logger.error("Error: File views_config.json tidak ditemukan.")
             return
 
         if index < 0:
@@ -551,19 +552,30 @@ class VirtualCameraWorker(QThread):
             self.reload_views_config()
 
         except json.JSONDecodeError:
-            logger.error("Error: File cache/views_config.json tidak valid.")
+            logger.error("Error: File views_config.json tidak valid.")
 
     def get_saved_original_pause_view(self, index):
         if self.cached_images is None:
             self.cached_images = {}
-
-        # Cek apakah gambar sudah ada di cache
         if index in self.cached_images:
             return self.cached_images[index]
 
-        cache_dir = os.path.join(get_cache_dir(), "cache")
-        image_path = os.path.join(cache_dir, f"original_view_{index}.png")
-        frame = cv2.imread(image_path)
+        if self.choose_path_frame == "media":
+            self.file_extension = os.path.splitext(self.device)[1].lower()
+            if self.file_extension in ['.jpg', '.jpeg', '.png', '.bmp', '.gif']:
+                cache_dir = os.path.join(get_cache_dir(), "cache/media/image")
+                image_path = os.path.join(cache_dir, f"original_view_{index}.png")
+                frame = cv2.imread(image_path)
+            elif self.file_extension in ['.mp4', '.avi', '.mov', '.mkv']:
+                cache_dir = os.path.join(get_cache_dir(), "cache/media/video")
+                image_path = os.path.join(cache_dir, f"original_view_{index}.png")
+                frame = cv2.imread(image_path)
+
+        if self.choose_path_frame == "camera":
+            cache_dir = os.path.join(get_cache_dir(), "cache/camera")
+            image_path = os.path.join(cache_dir, f"original_view_{index}.png")
+            frame = cv2.imread(image_path)
+
         if frame is not None and frame.size > 0:
             self.cached_images[index] = frame
             return frame
@@ -601,11 +613,21 @@ class VirtualCameraWorker(QThread):
 
     def swap_files_image(self, old, new):
         """Menukar nama file fisik untuk old dan new, jika file baru ada, tukar nama; jika tidak, ganti nama file old dengan new."""
-        cache_dir = os.path.join(get_cache_dir(), "cache")
-        old_image_path = os.path.join(cache_dir, f"original_view_{old}.png")
-        new_image_path = os.path.join(cache_dir, f"original_view_{new}.png")
+        if self.choose_path_frame == "media":
+            self.file_extension = os.path.splitext(self.device)[1].lower()
+            if self.file_extension in ['.jpg', '.jpeg', '.png', '.bmp', '.gif']:
+                cache_dir = os.path.join(get_cache_dir(), "cache/media/image")
+                old_image_path = os.path.join(cache_dir, f"original_view_{old}.png")
+                new_image_path = os.path.join(cache_dir, f"original_view_{new}.png")
+            elif self.file_extension in ['.mp4', '.avi', '.mov', '.mkv']:
+                cache_dir = os.path.join(get_cache_dir(), "cache/media/video")
+                old_image_path = os.path.join(cache_dir, f"original_view_{old}.png")
+                new_image_path = os.path.join(cache_dir, f"original_view_{new}.png")
+        if self.choose_path_frame == "camera":
+            cache_dir = os.path.join(get_cache_dir(), "cache/camera")
+            old_image_path = os.path.join(cache_dir, f"original_view_{old}.png")
+            new_image_path = os.path.join(cache_dir, f"original_view_{new}.png")
 
-        # Jika kedua file ada, tukar nama file
         if os.path.exists(new_image_path) and os.path.exists(old_image_path):
             os.rename(new_image_path, old_image_path)
             os.rename(old_image_path, new_image_path)
@@ -622,11 +644,12 @@ class VirtualCameraWorker(QThread):
 
     def update_json_and_generate_map(self, index, alpha, beta, zoom, rotation_angle=0):
         """Update JSON data untuk index tertentu lalu regenerasi maps."""
-        cache_file = os.path.join(get_cache_dir(), "cache/views_config.json")
+        cache_dir = self.get_cache_dir_for_frame()
+        cache_file = os.path.join(cache_dir, "views_config.json")
 
         # Cek apakah file cache ada
         if not os.path.exists(cache_file):
-            logger.error("Error: File cache/views_config.json tidak ditemukan.")
+            logger.error("Error: File views_config.json tidak ditemukan.")
             return
 
         try:
@@ -652,15 +675,16 @@ class VirtualCameraWorker(QThread):
                 logger.error(f"Error: Index {index} out of range.")
 
         except json.JSONDecodeError:
-            logger.error("Error: File cache/views_config.json tidak valid.")
+            logger.error("Error: File views_config.json tidak valid.")
 
     def update_json_and_generate_map_pano(self, index, alpha_max, alpha, beta, top, btm, right, left):
         """Update JSON data untuk index tertentu lalu regenerasi maps."""
-        cache_file = os.path.join(get_cache_dir(), "cache/views_config.json")
+        cache_dir = self.get_cache_dir_for_frame()
+        cache_file = os.path.join(cache_dir, "views_config.json")
 
         # Cek apakah file cache ada
         if not os.path.exists(cache_file):
-            logger.error("Error: File cache/views_config.json tidak ditemukan.")
+            logger.error("Error: File views_config.json tidak ditemukan.")
             return
 
         try:
@@ -694,12 +718,13 @@ class VirtualCameraWorker(QThread):
                 logger.error(f"Error: Index {index} out of range.")
 
         except json.JSONDecodeError:
-            logger.error("Error: File cache/views_config.json tidak valid.")
+            logger.error("Error: File views_config.json tidak valid.")
 
     def reload_views_config(self):
-        """Muat ulang konfigurasi views_config dari cache/views_config.json."""
+        """Muat ulang konfigurasi views_config dari views_config.json."""
         # Path file
-        cache_path = os.path.join(get_cache_dir(), "cache/views_config.json")
+        cache_dir = self.get_cache_dir_for_frame()
+        cache_path = os.path.join(cache_dir, "views_config.json")
         model_path = resource_path('models/util/views_config.json')
 
         # Cek apakah file di cache ada
@@ -1596,3 +1621,18 @@ class VirtualCameraWorker(QThread):
     def change_default_view_presentation(self, index):
         self.default_view_presentation = index
         ConfigCacheModel().update_data_config(index_default_view_presentation_mode=index)
+
+    def get_cache_dir_for_frame(self):
+        """Mendapatkan direktori cache berdasarkan tipe path yang dipilih."""
+        if self.choose_path_frame == "media":
+            self.file_extension = os.path.splitext(self.device)[1].lower()
+            if self.file_extension in ['.jpg', '.jpeg', '.png', '.bmp', '.gif']:
+                cache_dir = os.path.join(get_cache_dir(), "cache/media/image")
+            elif self.file_extension in ['.mp4', '.avi', '.mov', '.mkv']:
+                cache_dir = os.path.join(get_cache_dir(), "cache/media/video")
+        elif self.choose_path_frame == "camera":
+            cache_dir = os.path.join(get_cache_dir(), "cache/camera")
+        if not os.path.exists(cache_dir):
+            os.makedirs(cache_dir)
+        return cache_dir
+
