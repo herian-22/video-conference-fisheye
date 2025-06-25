@@ -23,10 +23,6 @@ class GenerateMapsThread(QThread):
 
             for i, view in enumerate(self.controller.views_config):
 
-                # Simulasi delay dan dummy data
-                import time
-                time.sleep(0.5)
-
                 ori_map_x, ori_map_y = view["method"](*view["args"])
                 is_panorama = view["type"] == "panorama"
 
