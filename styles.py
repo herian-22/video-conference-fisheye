@@ -98,5 +98,48 @@ def apply_theme(app):
             border: 2px solid #cccccc;    /* Warna border */
             border-radius: 4px;        /* Border melengkung */
         }
+        QPushButton#CloseButton {
+            background-color: #FF1744; 
+            color: white; 
+            font-size: 14px;
+            font-weight: bold;
+            padding: 8px 16px; 
+            border-radius: 5px;
+            border: none;  
+        }
+        QPushButton#CloseButton:hover{
+            background-color: #D50000;
+        }
+
     """
     app.setStyleSheet(stylesheet)
+
+CLOSE_BUTTON_STYLE = """
+    QPushButton {
+        background-color: #FF1744; 
+        color: white; 
+        font-size: 14px;
+        font-weight: bold;
+        padding: 8px 16px; 
+        border-radius: 5px;
+        border: none;  
+    }
+    QPushButton:hover {
+        background-color: #D50000;
+    }
+"""
+
+OK_BUTTON_STYLE = """
+    QPushButton {
+        background-color: #456882; 
+        color: white; 
+        font-size: 14px;
+        font-weight: bold;
+        padding: 8px 16px; 
+        border-radius: 5px;
+        border: none;  
+    }
+    QPushButton:hover {
+        background-color: #D50000;
+    }
+"""

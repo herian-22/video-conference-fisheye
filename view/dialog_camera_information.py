@@ -6,6 +6,7 @@ from PySide6.QtGui import QCloseEvent
 from PySide6.QtWidgets import QDialog, QVBoxLayout, QLabel, QPushButton, QHBoxLayout, QFormLayout, QFrame
 from PySide6.QtCore import Qt
 from config import get_icon
+from styles import CLOSE_BUTTON_STYLE, OK_BUTTON_STYLE
 import subprocess
 import logging
 logger = logging.getLogger(__name__)
@@ -138,20 +139,8 @@ class CameraInformationDialog(QDialog):
         button_layout = QHBoxLayout()
         close_button = QPushButton("Close")
         close_button.setCursor(Qt.PointingHandCursor)
-        close_button.setStyleSheet("""
-            QPushButton {
-                background-color: #FF1744; 
-                color: white; 
-                font-size: 14px;
-                font-weight: bold;
-                padding: 8px 16px; 
-                border-radius: 5px;
-                border: none;
-            }
-            QPushButton:hover {
-                background-color: #D50000;
-            }
-        """)
+        close_button.setObjectName("CloseButton")
+        close_button.setStyleSheet(CLOSE_BUTTON_STYLE)
         close_button.clicked.connect(self.accept)
 
         button_layout.addStretch()
