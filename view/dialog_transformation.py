@@ -8,7 +8,7 @@ from PySide6.QtWidgets import (
     QVBoxLayout, QDialog, QLabel, QSizePolicy, QPushButton, QHBoxLayout, QMessageBox
 )
 from PySide6.QtCore import Qt, QPoint
-
+from styles import StyleManager
 from config import get_icon
 import logging
 logger = logging.getLogger(__name__)
@@ -266,17 +266,6 @@ class DialogTransformation(QDialog):
         msg_box.setStandardButtons(QMessageBox.Yes | QMessageBox.No)
         msg_box.setDefaultButton(QMessageBox.No)
         
-        # Style untuk message box
-        # msg_box.setStyleSheet("""
-        #     QMessageBox {
-        #         background-color: #f5f5f5;
-        #         font-family: 'Segoe UI', Arial, sans-serif;
-        #         font-size: 14px;
-        #     }
-        #     QMessageBox QLabel {
-        #         color: #333333;
-        #     }
-        # """)
         
         # Akses tombol Yes dan No
         yes_button = msg_box.button(QMessageBox.Yes)

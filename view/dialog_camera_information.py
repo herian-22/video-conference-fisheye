@@ -6,7 +6,7 @@ from PySide6.QtGui import QCloseEvent
 from PySide6.QtWidgets import QDialog, QVBoxLayout, QLabel, QPushButton, QHBoxLayout, QFormLayout, QFrame
 from PySide6.QtCore import Qt
 from config import get_icon
-from styles import CLOSE_BUTTON_STYLE, OK_BUTTON_STYLE, CANCEL_BUTTON_STYLE
+from styles import StyleManager
 import subprocess
 import logging
 logger = logging.getLogger(__name__)

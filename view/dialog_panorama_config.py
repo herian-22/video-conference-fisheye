@@ -8,7 +8,7 @@ from PySide6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QLabel,
                                QDoubleSpinBox, QSpinBox, QPushButton, QWidget, QGridLayout, QGroupBox)
 from PySide6.QtCore import Qt, QCoreApplication
 from PySide6.QtGui import QFont, QPixmap, QImage, QGuiApplication, QCloseEvent
-from styles import CLOSE_BUTTON_STYLE, OK_BUTTON_STYLE, CANCEL_BUTTON_STYLE
+from styles import StyleManager
 import logging
 
 logger = logging.getLogger(__name__)

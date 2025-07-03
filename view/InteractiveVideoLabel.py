@@ -3,7 +3,7 @@ from PySide6.QtCore import Signal, Qt
 from PySide6.QtGui import QMouseEvent, QWheelEvent
 
 from config import get_icon
-
+from styles import StyleManager
 
 class InteractiveVideoLabel(QLabel):
     doubleClicked = Signal(int, int)

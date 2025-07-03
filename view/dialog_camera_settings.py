@@ -22,7 +22,7 @@ from PySide6.QtWidgets import QLabel
 from PySide6.QtGui import QPixmap, QImage, QCloseEvent
 from PySide6.QtCore import Qt, Signal
 import logging
-
+from styles import StyleManager
 from view.InteractiveVideoLabel import InteractiveVideoLabel
 from view.dialog_transformation import DialogTransformation
 

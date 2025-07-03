@@ -4,6 +4,7 @@ from PySide6.QtWidgets import (
 )
 from PySide6.QtGui import QFont, QCloseEvent
 from PySide6.QtCore import Qt, QSize
+from styles import StyleManager
 from config import get_icon
 import logging
 logger = logging.getLogger(__name__)

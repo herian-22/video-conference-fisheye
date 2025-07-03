@@ -114,143 +114,46 @@ def apply_theme(app):
     """
     app.setStyleSheet(stylesheet)
 
-CLOSE_BUTTON_STYLE = """
-    QPushButton {
-        background-color: #FF1744; 
-        color: white; 
-        font-size: 14px;
-        font-weight: bold;
-        padding: 8px 16px; 
-        border-radius: 5px;
-        border: none;  
-    }
-    QPushButton:hover {
-        background-color: #D50000;
-    }
-"""
 
-OK_BUTTON_STYLE = """
-    QPushButton {
-        background-color: #456882; 
-        color: white; 
-        font-size: 14px;
-        font-weight: bold;
-        padding: 8px 16px; 
-        border-radius: 5px;
-        border: none;  
-    }
-    QPushButton:hover {
-        background-color: #D50000;
-    }
-"""
-CANCEL_BUTTON_STYLE = """
-    QPushButton {
-        background-color: red;
-        color: white;
-        font-size: 14px;
-        font-weight: bold;
-        padding: 6px 14px; 
-        border-radius: 5px;
-        border: none;
-    }
-    QPushButton:hover {
-        background-color: #FF4C4C;
-    }
-    QPushButton:pressed {
-        background-color: #CC0000;
-    }
-"""
-
-SIDEBAR_BUTTON_STYLE = """
-    QPushButton {
-        background-color: #00BFA5; 
-        color: white; 
-        font-size: 16px;
-        border-radius: 8px;
-        font-weight: 600;
-        padding: 5px 10px 5px 50px;
-        min-width: 120px;
-        text-align: left;
-    }
-    QPushButton:hover {
-        background-color: #008E76;
-    }
-    QPushButton:pressed {
-        background-color: #00735C;
-    }
-    QPushButton::icon {
-        padding-left: 5px;
-        margin-right: 8px;
-    }
-"""
-
-DANGER_BUTTON_STYLE = """
-    QPushButton {
-        background-color: red;
-        color: white;
-        font-size: 16px;
-        border-radius: 10px;
-        padding: 5px 10px 5px 50px;
-        min-width: 120px;
-        text-align: left;
-    }
-    QPushButton:hover {
-        background-color: #FF4C4C;
-    }
-    QPushButton:pressed {
-        background-color: #CC0000;
-    }
-    QPushButton::icon {
-        padding-left: 5px;
-        margin-right: 8px;
-    }
-"""
-
-SUCCES_BUTTON_STYLE = """
-    QPushButton {
-        background-color: #28a745;
-        color: white;
-        font-size: 16px;
-        border-radius: 10px;
-        padding: 5px 10px 5px 50px;
-        min-width: 120px;
-        text-align: left;
-    }
-    QPushButton:hover {
-        background-color: #218838;
-    }
-    QPushButton:pressed {
-        background-color: #1e7e34;
-    }
-    QPushButton::icon {
-        padding-left: 5px;
-        margin-right: 8px;
-    }
-"""
-
-ON_BUTTON_STYLE = """
+class StyleManager:
+    CLOSE_BUTTON_STYLE = """
         QPushButton {
-            background-color: #28a745;
-            color: white;
-            font-size: 12px;
-            padding: 10px;
-            border-radius: 10px;
+            background-color: #FF1744; 
+            color: white; 
+            font-size: 14px;
+            font-weight: bold;
+            padding: 8px 16px; 
+            border-radius: 5px;
+            border: none;  
+        }
+        QPushButton:hover {
+            background-color: #D50000;
+        }
+    """
+
+    OK_BUTTON_STYLE = """
+        QPushButton {
+            background-color: #28a745; 
+            color: white; 
+            font-size: 14px;
+            font-weight: bold;
+            padding: 8px 16px; 
+            border-radius: 5px;
+            border: none;  
         }
         QPushButton:hover {
             background-color: #218838;
         }
-        QPushButton:pressed {
-            background-color: #1e7e34;
-        }
-"""
-
-OFF_BUTTON_STYLE = """
+    """
+    CANCEL_BUTTON_STYLE = """
         QPushButton {
             background-color: red;
             color: white;
-            font-size: 12px;
-            padding: 10px;
-            border-radius: 10px;
+            font-size: 14px;
+            font-weight: bold;
+            padding: 6px 14px; 
+            border-radius: 5px;
+            border: none;
         }
         QPushButton:hover {
             background-color: #FF4C4C;
@@ -258,99 +161,198 @@ OFF_BUTTON_STYLE = """
         QPushButton:pressed {
             background-color: #CC0000;
         }
-"""
+    """
 
-SECONDARY_BUTTON_STYLE = """
+    SIDEBAR_BUTTON_STYLE = """
         QPushButton {
-            background-color: grey;
+            background-color: #00BFA5; 
+            color: white; 
+            font-size: 16px;
+            border-radius: 8px;
+            font-weight: 600;
+            padding: 5px 10px 5px 50px;
+            min-width: 120px;
+            text-align: left;
+        }
+        QPushButton:hover {
+            background-color: #008E76;
+        }
+        QPushButton:pressed {
+            background-color: #00735C;
+        }
+        QPushButton::icon {
+            padding-left: 5px;
+            margin-right: 8px;
+        }
+    """
+
+    DANGER_BUTTON_STYLE = """
+        QPushButton {
+            background-color: red;
+            color: white;
+            font-size: 16px;
+            border-radius: 10px;
+            padding: 5px 10px 5px 50px;
+            min-width: 120px;
+            text-align: left;
+        }
+        QPushButton:hover {
+            background-color: #FF4C4C;
+        }
+        QPushButton:pressed {
+            background-color: #CC0000;
+        }
+        QPushButton::icon {
+            padding-left: 5px;
+            margin-right: 8px;
+        }
+    """
+
+    SUCCES_BUTTON_STYLE = """
+        QPushButton {
+            background-color: #28a745;
+            color: white;
+            font-size: 16px;
+            border-radius: 10px;
+            padding: 5px 10px 5px 50px;
+            min-width: 120px;
+            text-align: left;
+        }
+        QPushButton:hover {
+            background-color: #218838;
+        }
+        QPushButton:pressed {
+            background-color: #1e7e34;
+        }
+        QPushButton::icon {
+            padding-left: 5px;
+            margin-right: 8px;
+        }
+    """
+
+    ON_BUTTON_STYLE = """
+            QPushButton {
+                background-color: #28a745;
+                color: white;
+                font-size: 12px;
+                padding: 10px;
+                border-radius: 10px;
+            }
+            QPushButton:hover {
+                background-color: #218838;
+            }
+            QPushButton:pressed {
+                background-color: #1e7e34;
+            }
+    """
+
+    OFF_BUTTON_STYLE = """
+            QPushButton {
+                background-color: red;
+                color: white;
+                font-size: 12px;
+                padding: 10px;
+                border-radius: 10px;
+            }
+            QPushButton:hover {
+                background-color: #FF4C4C;
+            }
+            QPushButton:pressed {
+                background-color: #CC0000;
+            }
+    """
+
+    SECONDARY_BUTTON_STYLE = """
+            QPushButton {
+                background-color: grey;
+                color: white;
+                font-size: 12px;
+                padding: 10px;
+                border-radius: 10px;
+            }
+            QPushButton:hover {
+                background-color: #A9A9A9;
+            }
+            QPushButton:pressed {
+                background-color: #505050;
+            }
+    """
+
+    BOTTOM_MENU_BUTTON_STYLE = """
+        QPushButton{
+            background-color: #00BFA5;
             color: white;
             font-size: 12px;
             padding: 10px;
             border-radius: 10px;
-        }
+        }                         
         QPushButton:hover {
-            background-color: #A9A9A9;
+            background-color: #008E76;
         }
         QPushButton:pressed {
-            background-color: #505050;
+            background-color: #00735C;
         }
-"""
+        QPushButton:disabled {
+            background-color: #B0B0B0;  # Light gray color when disabled
+            color: #707070;  # Darker text color when disabled
+            border: 2px solid #A0A0A0;  # Slightly darker border
+        }
+    """
 
-BOTTOM_MENU_BUTTON_STYLE = """
-    QPushButton{
-        background-color: #00BFA5;
-        color: white;
-        font-size: 12px;
-        padding: 10px;
-        border-radius: 10px;
-    }                         
-    QPushButton:hover {
-        background-color: #008E76;
-    }
-    QPushButton:pressed {
-        background-color: #00735C;
-    }
-    QPushButton:disabled {
-        background-color: #B0B0B0;  # Light gray color when disabled
-        color: #707070;  # Darker text color when disabled
-        border: 2px solid #A0A0A0;  # Slightly darker border
-    }
-"""
+    CONTEXT_MENU_STYLE = """
+        QMenu {
+            background-color: #2c3e50;
+            border: 1px solid #34495e;
+            border-radius: 4px;
+            padding: 5px;
+        }
+        QMenu::item {
+            background-color: transparent;
+            color: white;
+            padding: 8px;
+            border-radius: 5px;
+        }
+        QMenu::item:selected {
+            background-color: #16a085;
+        }
+        QMenu::item:hover {
+            background-color: #1abc9c;
+        }
+    """
 
-CONTEXT_MENU_STYLE = """
-    QMenu {
-        background-color: #2c3e50;
-        border: 1px solid #34495e;
-        border-radius: 4px;
-        padding: 5px;
-    }
-    QMenu::item {
-        background-color: transparent;
-        color: white;
-        padding: 8px;
-        border-radius: 5px;
-    }
-    QMenu::item:selected {
-        background-color: #16a085;
-    }
-    QMenu::item:hover {
-        background-color: #1abc9c;
-    }
-"""
-
-VERTICAL_SLIDER_STYLE = """
-    QSlider {
-        margin: 0;
-        padding: 0;
-    }
-    QSlider::groove:vertical {
-        width: 8px;
-        background: #333;  
-        border-radius: 4px;
-    }
-    QSlider::handle:vertical {
-        height: 16px;
-        background: #00BFA5; 
-        border-radius: 8px;
-        border: 2px solid #006F5F;  
-        margin: -4px 0;  
-    }
-    QSlider::sub-page:vertical {
-        background: #00BFA5;  
-        border-radius: 4px;
-    }
-    QSlider::add-page:vertical {
-        background: #444;  
-        border-radius: 4px;
-    }
-    QSlider::handle:hover {
-        background: #00A28F;  
-    }
-    QSlider::handle:pressed {
-        background: #007F6F;  
-    }
-"""
-HORIZONTAL_SLIDER_STYLE = """
+    VERTICAL_SLIDER_STYLE = """
+        QSlider {
+            margin: 0;
+            padding: 0;
+        }
+        QSlider::groove:vertical {
+            width: 8px;
+            background: #333;  
+            border-radius: 4px;
+        }
+        QSlider::handle:vertical {
+            height: 16px;
+            background: #00BFA5; 
+            border-radius: 8px;
+            border: 2px solid #006F5F;  
+            margin: -4px 0;  
+        }
+        QSlider::sub-page:vertical {
+            background: #00BFA5;  
+            border-radius: 4px;
+        }
+        QSlider::add-page:vertical {
+            background: #444;  
+            border-radius: 4px;
+        }
+        QSlider::handle:hover {
+            background: #00A28F;  
+        }
+        QSlider::handle:pressed {
+            background: #007F6F;  
+        }
+    """
+    HORIZONTAL_SLIDER_STYLE = """
         QSlider {
             margin: 0;
             padding: 0;
@@ -381,48 +383,52 @@ HORIZONTAL_SLIDER_STYLE = """
         QSlider::handle:pressed {
             background: #007F6F;  /* Darker color when the handle is pressed */
         }
-"""
-LOADER_STYLE = """
-   QDialog {
-       border-radius: 12px;
-   }
-   QLabel#titleLabel {
-       font-size: 16px;
-       font-weight: bold;
-       qproperty-alignment: AlignCenter;
-   }
-   QProgressBar {
-       font-size: 16px;
-       height: 20px;
-       border: 1px solid #4c566a;
-       border-radius: 10px;
-       background-color: #3b4252;
-       text-align: center;
-       color: white;
-   }
-   QProgressBar::chunk {
-       background-color: #00BFA5;
-       border-radius: 10px;
-   }
-   QPushButton {
-       background-color: #4c566a;
-       border: none;
-       border-radius: 8px;
-       color: #d8dee9;
-       padding: 6px 12px;
-   }
-   QPushButton:hover {
-       background-color: #81a1c1;
-   }
-"""
-SIDEBAR_CARD_BUTTON_STYLE = """
+    """
+    LOADER_STYLE = """
+    QDialog {
+        border-radius: 12px;
+    }
+    QLabel#titleLabel {
+        font-size: 16px;
+        font-weight: bold;
+        qproperty-alignment: AlignCenter;
+    }
+    QProgressBar {
+        font-size: 16px;
+        height: 20px;
+        border: 1px solid #4c566a;
+        border-radius: 10px;
+        background-color: #3b4252;
+        text-align: center;
+        color: white;
+    }
+    QProgressBar::chunk {
+        background-color: #00BFA5;
+        border-radius: 10px;
+    }
     QPushButton {
-        background-color: white;
-        color: black;
-        font-size: 10px;
-        border-radius: 5px;
+        background-color: #4c566a;
+        border: none;
+        border-radius: 8px;
+        color: #d8dee9;
+        padding: 6px 12px;
     }
     QPushButton:hover {
-        background-color: #eeeeee;
+        background-color: #81a1c1;
     }
-"""
+    """
+    SIDEBAR_CARD_BUTTON_STYLE = """
+        QPushButton {
+            background-color: white;
+            color: black;
+            font-size: 10px;
+            border-radius: 5px;
+        }
+        QPushButton:hover {
+            background-color: #eeeeee;
+        }
+    """
+
+    @staticmethod
+    def get_style(style_name):
+        return getattr(StyleManager, style_name, "")
