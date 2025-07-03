@@ -100,3 +100,5 @@ def apply_dark_theme(app):
         }
     """
     app.setStyleSheet(dark_stylesheet)
+
+

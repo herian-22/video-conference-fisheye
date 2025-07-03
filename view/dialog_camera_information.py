@@ -6,7 +6,7 @@ from PySide6.QtGui import QCloseEvent
 from PySide6.QtWidgets import QDialog, QVBoxLayout, QLabel, QPushButton, QHBoxLayout, QFormLayout, QFrame
 from PySide6.QtCore import Qt
 from config import get_icon
-from styles import CLOSE_BUTTON_STYLE, OK_BUTTON_STYLE
+from styles import CLOSE_BUTTON_STYLE, OK_BUTTON_STYLE, CANCEL_BUTTON_STYLE
 import subprocess
 import logging
 logger = logging.getLogger(__name__)
@@ -77,7 +77,7 @@ class CameraInformationDialog(QDialog):
         self.start_time = start_time
 
         self.setWindowTitle("Camera Information")
-        self.setWindowIcon(get_icon("identify"))
+        self.setWindowIcon(get_icon("information.svg"))
         self.setStyleSheet("background-color: #222831; color: white;")
         self.setMinimumSize(500, 400)
 
@@ -138,9 +138,25 @@ class CameraInformationDialog(QDialog):
         # Close Button
         button_layout = QHBoxLayout()
         close_button = QPushButton("Close")
+        close_button.setStyleSheet("""
+                    QPushButton {
+                        background-color: red;
+                        color: white;
+                        font-size: 14px;
+                        padding: 8px 16px;  
+                        border-radius: 5px;
+                        border: none;
+                    }
+                    QPushButton:hover {
+                        background-color: #FF4C4C;
+                    }
+                    QPushButton:pressed {
+                        background-color: #CC0000;
+                    }
+                """)
         close_button.setCursor(Qt.PointingHandCursor)
         close_button.setObjectName("CloseButton")
-        close_button.setStyleSheet(CLOSE_BUTTON_STYLE)
+        #close_button.setStyleSheet(CLOSE_BUTTON_STYLE)
         close_button.clicked.connect(self.accept)
 
         button_layout.addStretch()

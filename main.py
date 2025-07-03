@@ -1,7 +1,7 @@
 import os
 from PySide6.QtWidgets import QApplication
 from app import MainWindow
-# from dark_theme import apply_dark_theme
+#from dark_theme import apply_dark_theme
 from styles import apply_theme
 from controller.logging_config import setup_logging
 

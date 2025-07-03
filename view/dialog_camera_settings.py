@@ -370,7 +370,7 @@ class CameraSettingsForm(QDialog):
 
         # Transformation Button
         self.transformation_button = QPushButton("Transformation")
-        self.transformation_button.setIcon(get_icon("transformation"))
+        self.transformation_button.setIcon(get_icon("transform"))
         self.transformation_button.setStyleSheet(self.button_style_primary)
         self.transformation_button.clicked.connect(lambda: self.show_transformation_dialog(index-1))
 

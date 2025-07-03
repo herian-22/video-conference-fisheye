@@ -4,6 +4,7 @@ from PySide6.QtWidgets import (QDialog, QVBoxLayout, QLabel,
                                QDialogButtonBox, QHBoxLayout, QPushButton, QSizePolicy)
 from PySide6.QtCore import Qt
 from models.resolution_model import ResolutionModel
+from styles import CLOSE_BUTTON_STYLE, OK_BUTTON_STYLE, CANCEL_BUTTON_STYLE
 import logging
 
 logger = logging.getLogger(__name__)
@@ -56,13 +57,45 @@ class ResolutionConfigDialog(QDialog):
 
         # Create OK button
         ok_button = QPushButton("OK")
-        ok_button.setStyleSheet("background-color: #4CAF50; color: white; font-size: 14px; border-radius: 5px;")
+        ok_button.setStyleSheet("""
+            QPushButton {
+                background-color: #00BFA5;
+                color: white;
+                font-size: 14px;
+                font-weight: bold;
+                padding: 8px 16px;
+                border-radius: 5px;
+                border: none;
+            }
+            QPushButton:hover {
+                background-color: #008E76;
+            }
+            QPushButton:pressed {
+                background-color: #2f4b5d;
+            }
+        """)
         ok_button.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
         ok_button.clicked.connect(self.accept)
 
         # Create Cancel button
         cancel_button = QPushButton("Cancel")
-        cancel_button.setStyleSheet("background-color: #f44336; color: white; font-size: 14px; border-radius: 5px;")
+        cancel_button.setStyleSheet("""
+            QPushButton {
+                background-color: red;
+                color: white;
+                font-size: 14px;
+                font-weight: bold;
+                padding: 8px 16px;
+                border-radius: 5px;
+                border: none;
+            }
+            QPushButton:hover {
+                background-color: #FF4C4C;
+            }
+            QPushButton:pressed {
+                background-color: #CC0000;
+            }
+        """)
         cancel_button.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
         cancel_button.clicked.connect(self.reject)
 

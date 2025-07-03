@@ -143,3 +143,20 @@ OK_BUTTON_STYLE = """
         background-color: #D50000;
     }
 """
+CANCEL_BUTTON_STYLE = """
+    QPushButton {
+        background-color: red;
+        color: white;
+        font-size: 14px;
+        font-weight: bold;
+        padding: 6px 14px; 
+        border-radius: 5px;
+        border: none;
+    }
+    QPushButton:hover {
+        background-color: #FF4C4C;
+    }
+    QPushButton:pressed {
+        background-color: #CC0000;
+    }
+"""
