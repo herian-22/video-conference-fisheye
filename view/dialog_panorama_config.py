@@ -88,13 +88,13 @@ class PanoramaConfiguration(QDialog):
         self.crop_right_spin = QDoubleSpinBox()
 
         # Set ranges and steps
-        self.alphamax_spin.setRange(0.0, 360.0)
-        self.alphamax_spin.setSingleStep(1.0)
+        self.alphamax_spin.setRange(-180, 360.0)
+        self.alphamax_spin.setSingleStep(0.5)
 
-        self.alpha_spin.setRange(0.0, 360.0)
+        self.alpha_spin.setRange(-180, 360.0)
         self.alpha_spin.setSingleStep(0.5)
 
-        self.beta_spin.setRange(0.0, 360.0)
+        self.beta_spin.setRange(-180, 360.0)
         self.beta_spin.setSingleStep(0.5)
 
         for spin in [self.crop_top_spin, self.crop_btm_spin, self.crop_left_spin, self.crop_right_spin]:
