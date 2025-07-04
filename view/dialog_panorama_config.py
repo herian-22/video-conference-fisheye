@@ -6,9 +6,9 @@ from models.cache_model import get_cache_dir
 import cv2
 from PySide6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QLabel,
                                QDoubleSpinBox, QSpinBox, QPushButton, QWidget, QGridLayout, QGroupBox)
-from PySide6.QtCore import Qt, QCoreApplication
+from PySide6.QtCore import Qt, QCoreApplication, QSize
 from PySide6.QtGui import QFont, QPixmap, QImage, QGuiApplication, QCloseEvent
-from styles import CLOSE_BUTTON_STYLE, OK_BUTTON_STYLE, CANCEL_BUTTON_STYLE
+from styles import StyleManager
 import logging
 
 logger = logging.getLogger(__name__)
@@ -157,6 +157,7 @@ class PanoramaConfiguration(QDialog):
         # Tombol Flip Horizontal
         self.flip_h_button = QPushButton("Flip Horizontal")
         self.flip_h_button.setIcon(get_icon("flip_h"))
+        self.flip_h_button.setIconSize(QSize(16, 16)) 
         self.flip_h_button.setStyleSheet(button_style_primary)
         self.flip_h_button.clicked.connect(self.flip_horizontal)
         button_layout.addWidget(self.flip_h_button)
@@ -164,6 +165,7 @@ class PanoramaConfiguration(QDialog):
         # Tombol Flip Vertical
         self.flip_v_button = QPushButton("Flip Vertical")
         self.flip_v_button.setIcon(get_icon("flip_v"))
+        self.flip_v_button.setIconSize(QSize(16, 16)) 
         self.flip_v_button.setStyleSheet(button_style_primary)
         self.flip_v_button.clicked.connect(self.flip_vertical)
         button_layout.addWidget(self.flip_v_button)
@@ -171,6 +173,7 @@ class PanoramaConfiguration(QDialog):
         # Tombol Flip Reset
         self.flip_reset_button = QPushButton("Reset Flip")
         self.flip_reset_button.setIcon(get_icon("refresh"))
+        self.flip_reset_button.setIconSize(QSize(16, 16)) 
         self.flip_reset_button.setStyleSheet(button_style_danger)
         self.flip_reset_button.clicked.connect(self.flip_reset)
         button_layout.addWidget(self.flip_reset_button)
@@ -251,9 +254,11 @@ class PanoramaConfiguration(QDialog):
         if self.pause_view:
             self.play_button.setText("Play")
             self.play_button.setIcon(get_icon("start"))
+            self.play_button.setIconSize(QSize(16, 16)) 
         else:
             self.play_button.setText("Pause")
             self.play_button.setIcon(get_icon("pause"))
+            self.play_button.setIconSize(QSize(16, 16)) 
 
         self.play_button.clicked.connect(self.toggle_play_pause)
 
@@ -267,11 +272,13 @@ class PanoramaConfiguration(QDialog):
             self.pause_resume_specific_view(0, status=False)
             self.play_button.setText("Pause")
             self.play_button.setIcon(get_icon("pause"))
+            self.play_button.setIconSize(QSize(16, 16)) 
         else:
             # Jika tombol Pause diklik, ubah status tampilan ke 'pause'
             self.pause_resume_specific_view(0, status=True)
             self.play_button.setText("Play")
             self.play_button.setIcon(get_icon("start"))
+            self.play_button.setIconSize(QSize(16, 16)) 
 
     def pause_resume_specific_view(self, index_view, status=False):
         """

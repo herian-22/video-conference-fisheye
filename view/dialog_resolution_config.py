@@ -4,7 +4,7 @@ from PySide6.QtWidgets import (QDialog, QVBoxLayout, QLabel,
                                QDialogButtonBox, QHBoxLayout, QPushButton, QSizePolicy)
 from PySide6.QtCore import Qt
 from models.resolution_model import ResolutionModel
-from styles import CLOSE_BUTTON_STYLE, OK_BUTTON_STYLE, CANCEL_BUTTON_STYLE
+from styles import StyleManager
 import logging
 
 logger = logging.getLogger(__name__)
@@ -57,45 +57,13 @@ class ResolutionConfigDialog(QDialog):
 
         # Create OK button
         ok_button = QPushButton("OK")
-        ok_button.setStyleSheet("""
-            QPushButton {
-                background-color: #00BFA5;
-                color: white;
-                font-size: 14px;
-                font-weight: bold;
-                padding: 8px 16px;
-                border-radius: 5px;
-                border: none;
-            }
-            QPushButton:hover {
-                background-color: #008E76;
-            }
-            QPushButton:pressed {
-                background-color: #2f4b5d;
-            }
-        """)
+        ok_button.setStyleSheet(StyleManager.OK_BUTTON_STYLE)
         ok_button.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
         ok_button.clicked.connect(self.accept)
 
         # Create Cancel button
         cancel_button = QPushButton("Cancel")
-        cancel_button.setStyleSheet("""
-            QPushButton {
-                background-color: red;
-                color: white;
-                font-size: 14px;
-                font-weight: bold;
-                padding: 8px 16px;
-                border-radius: 5px;
-                border: none;
-            }
-            QPushButton:hover {
-                background-color: #FF4C4C;
-            }
-            QPushButton:pressed {
-                background-color: #CC0000;
-            }
-        """)
+        cancel_button.setStyleSheet(StyleManager.CANCEL_BUTTON_STYLE)
         cancel_button.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
         cancel_button.clicked.connect(self.reject)
 
