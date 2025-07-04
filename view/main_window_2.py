@@ -93,6 +93,7 @@ class DeviceListWidget(QWidget):
 
             self.setting_button = QPushButton()
             self.setting_button.setToolTip("Camera Settings")
+            self.setting_button.setIconSize(QSize(16, 16))
             self.setting_button.setIcon(get_icon("configuration_dark"))
             self.setting_button.clicked.connect(self.show_camera_setting)
 
@@ -424,6 +425,7 @@ class Ui_MainWindow2(QMainWindow):
         self.camera_information_button = QPushButton(" Camera Information")
         self.camera_information_button.setStyleSheet(StyleManager.SIDEBAR_BUTTON_STYLE)
         self.camera_information_button.setIcon(get_icon("information.svg"))
+        self.camera_information_button.setIconSize(QSize(16, 16)) 
         self.camera_information_button.setMinimumHeight(30)
         self.camera_information_button.clicked.connect(self.show_camera_information)
         buttons_layout.addWidget(self.camera_information_button)
@@ -431,6 +433,7 @@ class Ui_MainWindow2(QMainWindow):
         self.identify_camera_button = QPushButton(" Identify Camera OFF")
         self.identify_camera_button.setStyleSheet(StyleManager.DANGER_BUTTON_STYLE)
         self.identify_camera_button.setIcon(get_icon("identify"))
+        self.identify_camera_button.setIconSize(QSize(16, 16)) 
         self.identify_camera_button.setMinimumHeight(30)
         self.identify_camera_button.clicked.connect(self.toggle_identify_camera)
         self.identify_camera_button.hide()
@@ -439,6 +442,7 @@ class Ui_MainWindow2(QMainWindow):
         self.camera_orientation_button = QPushButton()
         self.camera_orientation_button.setStyleSheet(StyleManager.SIDEBAR_BUTTON_STYLE)
         self.camera_orientation_button.setIcon(get_icon("fisheyecam"))
+        self.camera_orientation_button.setIconSize(QSize(16, 16)) 
         self.camera_orientation_button.setMinimumHeight(30)
         self.camera_orientation_button.hide()
         buttons_layout.addWidget(self.camera_orientation_button)
@@ -446,6 +450,7 @@ class Ui_MainWindow2(QMainWindow):
         self.panorama_button = QPushButton(" Panorama Config")
         self.panorama_button.setStyleSheet(StyleManager.SIDEBAR_BUTTON_STYLE)
         self.panorama_button.setIcon(get_icon("panorama"))
+        self.panorama_button.setIconSize(QSize(16, 16)) 
         self.panorama_button.setMinimumHeight(30)
         self.panorama_button.clicked.connect(self.show_panorama_config)
         self.panorama_button.hide()
@@ -454,6 +459,7 @@ class Ui_MainWindow2(QMainWindow):
         self.resolution_button = QPushButton(" Resolution Config")
         self.resolution_button.setStyleSheet(StyleManager.SIDEBAR_BUTTON_STYLE)
         self.resolution_button.setIcon(get_icon("resolution"))
+        self.resolution_button.setIconSize(QSize(16, 16))
         self.resolution_button.setMinimumHeight(30)
         self.resolution_button.clicked.connect(self.show_resolution_config)
         buttons_layout.addWidget(self.resolution_button)
@@ -568,6 +574,7 @@ class Ui_MainWindow2(QMainWindow):
         for icon, text, callback in buttons:
             btn = QPushButton(f" {text}" if text else "")
             btn.setIcon(get_icon(icon))
+            btn.setIconSize(QSize(24, 24)) 
             btn.setStyleSheet(StyleManager.BOTTOM_MENU_BUTTON_STYLE)
             if callback:
                 btn.clicked.connect(callback)
@@ -578,6 +585,7 @@ class Ui_MainWindow2(QMainWindow):
         # Panorama visibility toggle
         self.remove_panorama_button = QPushButton("Panorama Show")
         self.remove_panorama_button.setIcon(get_icon("visible"))
+        self.remove_panorama_button.setIconSize(QSize(24, 24)) 
         self.remove_panorama_button.setStyleSheet(StyleManager.ON_BUTTON_STYLE)
         bottom_bar_layout.addWidget(self.remove_panorama_button)
         self.remove_panorama_button.clicked.connect(self.set_panorama_show)
@@ -604,6 +612,7 @@ class Ui_MainWindow2(QMainWindow):
         # Config button
         self.config_button = QPushButton("Config")
         self.config_button.setIcon(get_icon("configuration"))
+        self.config_button.setIconSize(QSize(24, 24)) 
         self.config_button.setStyleSheet(StyleManager.BOTTOM_MENU_BUTTON_STYLE)
         bottom_bar_layout.addWidget(self.config_button)
         self.config_button.hide()
@@ -611,6 +620,8 @@ class Ui_MainWindow2(QMainWindow):
 
         # AI Tracking button
         self.ai_tracking = QPushButton("AI Tracking (OFF)")
+        self.ai_tracking.setIcon(get_icon("ai"))
+        self.ai_tracking.setIconSize(QSize(24,24))
         self.ai_tracking.setStyleSheet(StyleManager.OFF_BUTTON_STYLE)
         self.ai_tracking.hide()
         bottom_bar_layout.addWidget(self.ai_tracking)
@@ -1354,6 +1365,7 @@ class Ui_MainWindow2(QMainWindow):
         if check:
             self.remove_panorama_button.setText("Panorama Hide")
             self.remove_panorama_button.setIcon(get_icon("invisible"))
+            self.remove_panorama_button.setIconSize(QSize(24, 24)) 
 
             self.remove_panorama_button.setStyleSheet(StyleManager.OFF_BUTTON_STYLE)
             self.worker.change_panorama_show(False)
@@ -1361,6 +1373,7 @@ class Ui_MainWindow2(QMainWindow):
         else:
             self.remove_panorama_button.setText("Panorama Show")
             self.remove_panorama_button.setIcon(get_icon("visible"))
+            self.remove_panorama_button.setIconSize(QSize(24, 24)) 
             self.remove_panorama_button.setStyleSheet(StyleManager.ON_BUTTON_STYLE)
             self.worker.change_panorama_show(True)
             self.vertical_slider.show()

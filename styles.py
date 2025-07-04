@@ -2,6 +2,13 @@ from PySide6.QtGui import QPalette, QColor
 
 def apply_theme(app):
     """Menerapkan tema dark mode ke seluruh aplikasi."""
+
+    app.setStyleSheet(f"""
+        {app.styleSheet()}
+        QPushButton {{
+            icon-size: 24px;
+        }}
+    """)
     
     # Menggunakan QPalette untuk mengatur warna tema
     palette = QPalette()
@@ -20,8 +27,6 @@ def apply_theme(app):
     palette.setColor(QPalette.HighlightedText, QColor(255, 255, 255))
 
     app.setPalette(palette)
-
-    # Stylesheet tambahan untuk memastikan semua elemen menggunakan dark mode
     stylesheet = """
         QWidget {
             color: white;

@@ -20,7 +20,7 @@ from models.cache_model import CacheModel
 
 from PySide6.QtWidgets import QLabel
 from PySide6.QtGui import QPixmap, QImage, QCloseEvent
-from PySide6.QtCore import Qt, Signal
+from PySide6.QtCore import Qt, Signal, QSize
 import logging
 from styles import StyleManager
 from view.InteractiveVideoLabel import InteractiveVideoLabel
@@ -353,30 +353,35 @@ class CameraSettingsForm(QDialog):
         # Flip Horizontal Button
         self.flip_h_button = QPushButton("Flip Horizontal")
         self.flip_h_button.setIcon(get_icon("flip_h"))
+        self.flip_h_button.setIconSize(QSize(16, 16)) 
         self.flip_h_button.setStyleSheet(self.button_style_primary)
         self.flip_h_button.clicked.connect(self.flip_horizontal)
 
         # Flip Vertical Button
         self.flip_v_button = QPushButton("Flip Vertical")
         self.flip_v_button.setIcon(get_icon("flip_v"))
+        self.flip_v_button.setIconSize(QSize(16, 16)) 
         self.flip_v_button.setStyleSheet(self.button_style_primary)
         self.flip_v_button.clicked.connect(self.flip_vertical)
 
         # Reset Flip Button
         self.flip_reset_button = QPushButton("Reset Flip")
         self.flip_reset_button.setIcon(get_icon("refresh"))
+        self.flip_reset_button.setIconSize(QSize(16, 16)) 
         self.flip_reset_button.setStyleSheet(self.button_style_danger)
         self.flip_reset_button.clicked.connect(self.flip_reset)
 
         # Transformation Button
         self.transformation_button = QPushButton("Transformation")
         self.transformation_button.setIcon(get_icon("transform"))
+        self.transformation_button.setIconSize(QSize(16, 16)) 
         self.transformation_button.setStyleSheet(self.button_style_primary)
         self.transformation_button.clicked.connect(lambda: self.show_transformation_dialog(index-1))
 
         # Lock AI Button
         self.lock_ai_button = QPushButton("Lock AI")
         self.lock_ai_button.setIcon(get_icon("lock_open_dark"))
+        self.lock_ai_button.setIconSize(QSize(16, 16)) 
         self.lock_ai_button.setStyleSheet(self.button_style_primary)
         self.lock_ai_button.clicked.connect(self.toggle_lock)
 
@@ -417,9 +422,11 @@ class CameraSettingsForm(QDialog):
         if self.pause_view:
             self.play_button.setText("Play")
             self.play_button.setIcon(get_icon("start"))
+            self.play_button.setIconSize(QSize(16, 16)) 
         else:
             self.play_button.setText("Pause")
             self.play_button.setIcon(get_icon("pause"))
+            self.play_button.setIconSize(QSize(16, 16)) 
 
         self.play_button.clicked.connect(self.toggle_play_pause)
 
@@ -433,11 +440,13 @@ class CameraSettingsForm(QDialog):
             self.pause_resume_specific_view(self.index, status=False)
             self.play_button.setText("Pause")
             self.play_button.setIcon(get_icon("pause"))
+            self.play_button.setIconSize(QSize(16, 16)) 
         else:
             # Jika tombol Pause diklik, ubah status tampilan ke 'pause'
             self.pause_resume_specific_view(self.index, status=True)
             self.play_button.setText("Play")
             self.play_button.setIcon(get_icon("start"))
+            self.play_button.setIconSize(QSize(16, 16)) 
 
     def pause_resume_specific_view(self, index_view, status=False):
         """
@@ -450,12 +459,14 @@ class CameraSettingsForm(QDialog):
         checked = self.views_config[self.index]["lock_ai_tracking"]
         if not checked:
             self.lock_ai_button.setIcon(get_icon("lock_close_dark"))
+            self.lock_ai_button.setIconSize(QSize(16, 16)) 
             self.lock_ai_button.setText("Unlock AI")
             self.lock_ai_button.setStyleSheet(self.button_style_danger)
             self.worker.update_json_lock_ai(self.index, True)
             self.views_config = self.worker.views_config
         else:               
             self.lock_ai_button.setIcon(get_icon("lock_open_dark"))
+            self.lock_ai_button.setIconSize(QSize(16, 16)) 
             self.lock_ai_button.setText("Lock AI")
             self.lock_ai_button.setStyleSheet(self.button_style_primary)
             self.worker.update_json_lock_ai(self.index, False)
@@ -465,10 +476,12 @@ class CameraSettingsForm(QDialog):
         checked = self.views_config[self.index]["lock_ai_tracking"]
         if checked:
             self.lock_ai_button.setIcon(get_icon("lock_close_dark"))
+            self.lock_ai_button.setIconSize(QSize(16, 16)) 
             self.lock_ai_button.setText("Unlock AI")
             self.lock_ai_button.setStyleSheet(self.button_style_danger)
         else:
             self.lock_ai_button.setIcon(get_icon("lock_open_dark"))
+            self.lock_ai_button.setIconSize(QSize(16, 16)) 
             self.lock_ai_button.setText("Lock AI")
             self.lock_ai_button.setStyleSheet(self.button_style_primary)
 
