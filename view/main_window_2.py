@@ -11,6 +11,7 @@ from PySide6.QtWidgets import (
 )
 from PySide6.QtCore import Qt, QSize
 from config import get_icon
+from styles import CLOSE_BUTTON_STYLE, OK_BUTTON_STYLE, CANCEL_BUTTON_STYLE, SIDEBAR_BUTTON_STYLE, DANGER_BUTTON_STYLE, SUCCES_BUTTON_STYLE, ON_BUTTON_STYLE, OFF_BUTTON_STYLE, SECONDARY_BUTTON_STYLE, BOTTOM_MENU_BUTTON_STYLE, CONTEXT_MENU_STYLE, HORIZONTAL_SLIDER_STYLE, VERTICAL_SLIDER_STYLE, LOADER_STYLE, SIDEBAR_CARD_BUTTON_STYLE
 from models.dialog_media_model import DialogMediaModel
 from view.InteractiveVideoLabel import InteractiveVideoLabel
 from view.dialog_media import MediaSourceDialog
@@ -101,17 +102,7 @@ class DeviceListWidget(QWidget):
 
             for button in [self.play_button, self.up_button, self.down_button, self.setting_button]:
                 button.setFixedSize(40, 30)
-                button.setStyleSheet("""
-                    QPushButton {
-                        background-color: white;
-                        color: black;
-                        font-size: 10px;
-                        border-radius: 5px;
-                    }
-                    QPushButton:hover {
-                        background-color: #eeeeee;
-                    }
-                """)
+                button.setStyleSheet(SIDEBAR_CARD_BUTTON_STYLE)
                 top_layout.addWidget(button, alignment=Qt.AlignRight)
             top_layout.addWidget(self.play_button)
 
@@ -165,15 +156,10 @@ class DeviceListWidget(QWidget):
                 self.play_button.setEnabled(False)
 
         def set_pause_state(self, is_paused):
-            """
-            Mengatur status internal dan langsung memperbarui ikon tombol.
-            Ini akan dipanggil oleh ListWidget atau saat inisialisasi.
-            """
             self.pause_view = is_paused
             self.update_play_button_icon()
 
         def update_play_button_icon(self):
-            """Update the play/pause button's icon based on the pause_view state."""
             if self.pause_view:
                 self.play_button.setIcon(get_icon("play_dark"))
                 self.play_button.setToolTip("Play View")
@@ -182,25 +168,18 @@ class DeviceListWidget(QWidget):
                 self.play_button.setToolTip("Pause View")
 
         def toggle_play(self):
-            """
-            Toggle between pause and play states.
-            This updates both the UI and the backend worker state.
-            """
             if self.worker is None or self.index == -1:
                 return
 
             # Toggle the state of pause_view
             new_state = not self.pause_view
             self.set_pause_state(new_state)
-            self.pause_resume_specific_view(self.index, status=new_state)  # Update backend status
+            self.pause_resume_specific_view(self.index, status=new_state) 
 
         def pause_resume_specific_view(self, index_view, status=False):
             self.worker.update_json_pause_resume_view(index_view, status)
 
     def _on_view_state_changed(self, index, new_status):
-        """
-        Slot ini dipanggil ketika worker memancarkan sinyal view_state_changed.
-        """
         if 0 <= index <= len(self.cards):
             # Perintahkan kartu yang benar untuk memperbarui state-nya
             self.cards[index - 1].set_pause_state(new_status)
@@ -342,41 +321,7 @@ class LoadingDialog(QDialog):
         self.setWindowFlags(self.windowFlags() | Qt.FramelessWindowHint)
         self.setFixedSize(350, 130)
         self.setModal(True)
-
-        # Styling dengan padding dan rounded corners
-        self.setStyleSheet("""
-            QDialog {
-                border-radius: 12px;
-            }
-            QLabel#titleLabel {
-                font-size: 16px;
-                font-weight: bold;
-                qproperty-alignment: AlignCenter;
-            }
-            QProgressBar {
-                font-size: 16px;
-                height: 20px;
-                border: 1px solid #4c566a;
-                border-radius: 10px;
-                background-color: #3b4252;
-                text-align: center;
-                color: white;
-            }
-            QProgressBar::chunk {
-                background-color: #00BFA5;
-                border-radius: 10px;
-            }
-            QPushButton {
-                background-color: #4c566a;
-                border: none;
-                border-radius: 8px;
-                color: #d8dee9;
-                padding: 6px 12px;
-            }
-            QPushButton:hover {
-                background-color: #81a1c1;
-            }
-        """)
+        self.setStyleSheet(LOADER_STYLE)
 
         main_layout = QVBoxLayout(self)
         main_layout.setContentsMargins(20, 20, 20, 20)
@@ -389,7 +334,6 @@ class LoadingDialog(QDialog):
             QLabel#titleLabel {
             background-color: transparent;
             }
-    
         ''')
         font = QFont()
         font.setPointSize(14)
@@ -408,11 +352,6 @@ class LoadingDialog(QDialog):
 
         main_layout.addLayout(top_layout)
         main_layout.addWidget(self.progress_bar)
-
-        # Optional: tombol cancel jika mau
-        # self.btn_cancel = QPushButton("Cancel")
-        # self.btn_cancel.clicked.connect(self.reject)
-        # main_layout.addWidget(self.btn_cancel, 0, Qt.AlignRight)
 
     def update_progress(self, val):
         self.progress_bar.setValue(val)
@@ -478,137 +417,45 @@ class Ui_MainWindow2(QMainWindow):
         device_list_layout.addWidget(feature_label)
 
         # Buttons layout
-        buttons_layout = QGridLayout()
+        buttons_layout = QVBoxLayout()
         buttons_layout.setContentsMargins(0, 0, 0, 0)
         buttons_layout.setSpacing(10)
 
-        button_style = """
-            QPushButton {
-                background-color: #00BFA5; 
-                color: white; 
-                font-size: 16px;
-                border-radius: 8px;
-                font-weight: 600;
-            }
-            QPushButton:hover {
-                background-color: #008E76;
-            }
-            QPushButton:pressed {
-                background-color: #00735C;
-            }
-        """
-
-        self.button_style_danger_16 = """
-                            QPushButton {
-                                background-color: red;
-                                color: white;
-                                font-size: 16px;
-                                border-radius: 10px;
-                            }
-                             QPushButton:hover {
-                                background-color: #FF4C4C;  /* Lighter red when hovered */
-                            }
-                            QPushButton:pressed {
-                                background-color: #CC0000;  /* Darker red when pressed */
-                            }
-                            """
-        self.button_style_success_16 = """
-                    QPushButton {
-                        background-color: #28a745;  /* Base color is green (success) */
-                        color: white;
-                        font-size: 16px;
-                        border-radius: 10px;
-                    }
-                    QPushButton:hover {
-                        background-color: #218838;  /* Lighter green when hovered */
-                    }
-                    QPushButton:pressed {
-                        background-color: #1e7e34;  /* Darker green when pressed */
-                    }
-                """
-
-        self.button_style_danger_12 = """
-                                    QPushButton {
-                                        background-color: red;
-                                        color: white;
-                                        font-size: 12px;
-                                        border-radius: 10px;
-                                        padding: 10px
-                                    }
-                                     QPushButton:hover {
-                                        background-color: #FF4C4C;  /* Lighter red when hovered */
-                                    }
-                                    QPushButton:pressed {
-                                        background-color: #CC0000;  /* Darker red when pressed */
-                                    }
-                                    """
-        self.button_style_secondary_12 = """
-                                            QPushButton {
-                                                background-color: grey;
-                                                color: white;
-                                                font-size: 12px;
-                                                border-radius: 10px;
-                                                padding: 10px
-                                            }
-                                             QPushButton:hover {
-                                                background-color: #A9A9A9;  /* Lighter red when hovered */
-                                            }
-                                            QPushButton:pressed {
-                                                background-color: #505050;  /* Darker red when pressed */
-                                            }
-                                            """
-
-        self.button_style_success_12 = """
-            QPushButton {
-                background-color: #28a745;  /* Base color is green (success) */
-                color: white;
-                font-size: 12px;
-                border-radius: 10px;
-                padding: 10px;
-            }
-            QPushButton:hover {
-                background-color: #218838;  /* Lighter green when hovered */
-            }
-            QPushButton:pressed {
-                background-color: #1e7e34;  /* Darker green when pressed */
-            }
-        """
-
         # Camera Information
-        self.camera_information_button = QPushButton("Camera Information")
-        self.camera_information_button.setStyleSheet(button_style)
+        self.camera_information_button = QPushButton(" Camera Information")
+        self.camera_information_button.setStyleSheet(SIDEBAR_BUTTON_STYLE)
         self.camera_information_button.setIcon(get_icon("information.svg"))
-        self.camera_information_button.setMinimumSize(120, 30)
+        self.camera_information_button.setMinimumHeight(30)
         self.camera_information_button.clicked.connect(self.show_camera_information)
         buttons_layout.addWidget(self.camera_information_button)
         # Feature buttons
-        self.identify_camera_button = QPushButton("Identify Camera OFF")
-        self.identify_camera_button.setStyleSheet(self.button_style_danger_16)
+        self.identify_camera_button = QPushButton(" Identify Camera OFF")
+        self.identify_camera_button.setStyleSheet(DANGER_BUTTON_STYLE)
         self.identify_camera_button.setIcon(get_icon("identify"))
-        self.identify_camera_button.setMinimumSize(120, 30)
+        self.identify_camera_button.setMinimumHeight(30)
         self.identify_camera_button.clicked.connect(self.toggle_identify_camera)
         self.identify_camera_button.hide()
         buttons_layout.addWidget(self.identify_camera_button)
 
         self.camera_orientation_button = QPushButton()
-        self.camera_orientation_button.setStyleSheet(button_style)
+        self.camera_orientation_button.setStyleSheet(SIDEBAR_BUTTON_STYLE)
         self.camera_orientation_button.setIcon(get_icon("fisheyecam"))
-        self.camera_orientation_button.setMinimumSize(120, 30)
+        self.camera_orientation_button.setMinimumHeight(30)
         self.camera_orientation_button.hide()
         buttons_layout.addWidget(self.camera_orientation_button)
 
-        self.panorama_button = QPushButton("Panorama Config")
-        self.panorama_button.setStyleSheet(button_style)
+        self.panorama_button = QPushButton(" Panorama Config")
+        self.panorama_button.setStyleSheet(SIDEBAR_BUTTON_STYLE)
         self.panorama_button.setIcon(get_icon("panorama"))
-        self.panorama_button.setMinimumSize(110, 30)
+        self.panorama_button.setMinimumHeight(30)
         self.panorama_button.clicked.connect(self.show_panorama_config)
         self.panorama_button.hide()
         buttons_layout.addWidget(self.panorama_button)
 
-        self.resolution_button = QPushButton("Resolution Config")
-        self.resolution_button.setStyleSheet(button_style)
+        self.resolution_button = QPushButton(" Resolution Config")
+        self.resolution_button.setStyleSheet(SIDEBAR_BUTTON_STYLE)
         self.resolution_button.setIcon(get_icon("resolution"))
-        self.resolution_button.setMinimumSize(110, 30)
+        self.resolution_button.setMinimumHeight(30)
         self.resolution_button.clicked.connect(self.show_resolution_config)
         buttons_layout.addWidget(self.resolution_button)
 
@@ -672,44 +519,7 @@ class Ui_MainWindow2(QMainWindow):
         self.horizontal_slider = QSlider(Qt.Horizontal)
         self.horizontal_slider.setRange(1, 99)
         self.horizontal_slider.setFixedWidth(1280)
-        self.horizontal_slider.setStyleSheet("""
-            QSlider {
-                margin: 0;
-                padding: 0;
-            }
-
-            QSlider::groove:horizontal {
-                height: 8px;
-                background: #333;  /* Darker background for the groove */
-                border-radius: 4px;
-            }
-
-            QSlider::handle:horizontal {
-                width: 16px;
-                background: #00BFA5;  /* Base color for the handle */
-                border-radius: 8px;
-                border: 2px solid #006F5F;  /* Darker shade for the handle border */
-                margin: -4px 0;  /* Centers the handle */
-            }
-
-            QSlider::sub-page:horizontal {
-                background: #00BFA5;  /* Base color for the filled part of the slider */
-                border-radius: 4px;
-            }
-
-            QSlider::add-page:horizontal {
-                background: #444;  /* Dark background for the unfilled part of the slider */
-                border-radius: 4px;
-            }
-
-            QSlider::handle:hover {
-                background: #00A28F;  /* Slightly darker color for hover effect */
-            }
-
-            QSlider::handle:pressed {
-                background: #007F6F;  /* Darker color when the handle is pressed */
-            }
-        """)
+        self.horizontal_slider.setStyleSheet(HORIZONTAL_SLIDER_STYLE)
         self.horizontal_slider.hide()
         self.horizontal_slider.sliderReleased.connect(self.on_slider_horizontal_value_change)
 
@@ -717,44 +527,7 @@ class Ui_MainWindow2(QMainWindow):
         self.vertical_slider = QSlider(Qt.Vertical)
         self.vertical_slider.setRange(1, 99)
         self.vertical_slider.setFixedHeight(720)
-        self.vertical_slider.setStyleSheet("""
-            QSlider {
-                margin: 0;
-                padding: 0;
-            }
-
-            QSlider::groove:vertical {
-                width: 8px;
-                background: #333;  /* Darker background for the groove */
-                border-radius: 4px;
-            }
-
-            QSlider::handle:vertical {
-                height: 16px;
-                background: #00BFA5;  /* Base color for the handle */
-                border-radius: 8px;
-                border: 2px solid #006F5F;  /* Darker shade for the handle border */
-                margin: -4px 0;  /* Centers the handle */
-            }
-
-            QSlider::sub-page:vertical {
-                background: #00BFA5;  /* Base color for the filled part of the slider */
-                border-radius: 4px;
-            }
-
-            QSlider::add-page:vertical {
-                background: #444;  /* Dark background for the unfilled part of the slider */
-                border-radius: 4px;
-            }
-
-            QSlider::handle:hover {
-                background: #00A28F;  /* Slightly darker color for hover effect */
-            }
-
-            QSlider::handle:pressed {
-                background: #007F6F;  /* Darker color when the handle is pressed */
-            }
-        """)
+        self.vertical_slider.setStyleSheet(VERTICAL_SLIDER_STYLE)
         self.vertical_slider.hide()
         self.vertical_slider.sliderReleased.connect(self.on_slider_vertical_value_change)
 
@@ -796,29 +569,7 @@ class Ui_MainWindow2(QMainWindow):
         for icon, text, callback in buttons:
             btn = QPushButton(f" {text}" if text else "")
             btn.setIcon(get_icon(icon))
-            # btn.setStyleSheet(
-            #     "background-color: #00BFA5; color: white; font-size: 12px; padding: 10px; border-radius: 10px; "
-            # )
-            btn.setStyleSheet(""" 
-            QPushButton{
-                background-color: #00BFA5;
-                color: white;
-                font-size: 12px;
-                padding: 10px;
-                border-radius: 10px;
-            }                         
-            QPushButton:hover {
-                background-color: #008E76;
-            }
-            QPushButton:pressed {
-                background-color: #00735C;
-            }
-            QPushButton:disabled {
-        background-color: #B0B0B0;  # Light gray color when disabled
-        color: #707070;  # Darker text color when disabled
-        border: 2px solid #A0A0A0;  # Slightly darker border
-    }
-            """)
+            btn.setStyleSheet(BOTTOM_MENU_BUTTON_STYLE)
             if callback:
                 btn.clicked.connect(callback)
             bottom_bar_layout.addWidget(btn)
@@ -828,12 +579,11 @@ class Ui_MainWindow2(QMainWindow):
         # Panorama visibility toggle
         self.remove_panorama_button = QPushButton("Panorama Show")
         self.remove_panorama_button.setIcon(get_icon("visible"))
-        self.remove_panorama_button.setStyleSheet(self.button_style_success_12)
+        self.remove_panorama_button.setStyleSheet(ON_BUTTON_STYLE)
         bottom_bar_layout.addWidget(self.remove_panorama_button)
         self.remove_panorama_button.clicked.connect(self.set_panorama_show)
         self.remove_panorama_button.hide()
 
-        # Spacer
         bottom_bar_layout.addStretch()
 
         # Person limit control
@@ -855,28 +605,14 @@ class Ui_MainWindow2(QMainWindow):
         # Config button
         self.config_button = QPushButton("Config")
         self.config_button.setIcon(get_icon("configuration"))
-        self.config_button.setStyleSheet(""" 
-            QPushButton{
-                background-color: #00BFA5;
-                color: white;
-                font-size: 12px;
-                padding: 10px;
-                border-radius: 10px;
-            }                         
-            QPushButton:hover {
-                background-color: #008E76;
-            }
-            QPushButton:pressed {
-                background-color: #00735C;
-            }
-        """)
+        self.config_button.setStyleSheet(BOTTOM_MENU_BUTTON_STYLE)
         bottom_bar_layout.addWidget(self.config_button)
         self.config_button.hide()
         self.config_button.clicked.connect(self.toggle_device_list)
 
         # AI Tracking button
         self.ai_tracking = QPushButton("AI Tracking (OFF)")
-        self.ai_tracking.setStyleSheet(self.button_style_danger_12)
+        self.ai_tracking.setStyleSheet(OFF_BUTTON_STYLE)
         self.ai_tracking.hide()
         bottom_bar_layout.addWidget(self.ai_tracking)
         self.ai_tracking.clicked.connect(self.set_status_ai_tracking)
@@ -933,34 +669,11 @@ class Ui_MainWindow2(QMainWindow):
             index_view = -1
         # Create context menu
         context_menu = QMenu(self)
-        context_menu.setStyleSheet("""
-            QMenu {
-                background-color: #2c3e50;
-                border: 1px solid #34495e;
-                border-radius: 4px;
-                padding: 5px;
-            }
-
-            QMenu::item {
-                background-color: transparent;
-                color: white;
-                padding: 8px;
-                border-radius: 5px;
-            }
-
-            QMenu::item:selected {
-                background-color: #16a085;
-            }
-
-            QMenu::item:hover {
-                background-color: #1abc9c;
-            }
-        """)
+        context_menu.setStyleSheet(CONTEXT_MENU_STYLE)
 
         camera_info_action = context_menu.addAction(get_icon("information.svg"), "Camera Information")
         camera_info_action.triggered.connect(self.show_camera_information)
 
-        # Add "Save Image As" action to the menu
         save_action = context_menu.addAction(get_icon("download"), "Save Image As")
         save_action.triggered.connect(lambda checked=False, idx=index_view: self.save_video_image_as(idx))
 
@@ -988,7 +701,6 @@ class Ui_MainWindow2(QMainWindow):
 
         selected_point_transformation = view_config["selected_point_transformation"]
         if selected_point_transformation:
-            # Tambah action Dialog Transformation
             transform_reset_action = context_menu.addAction(get_icon("refresh"), "Reset Perspective Transformation")
             transform_reset_action.triggered.connect(
                 lambda checked=False: self.delete_cache_when_reset(index_view)
@@ -1036,14 +748,11 @@ class Ui_MainWindow2(QMainWindow):
         try:
             with open(cache_path, 'r') as file:
                 data = json.load(file)
-
             # Update resolution_maps
             data["views_config"][index + 1]["selected_point_transformation"] = None
-
             # Save the updated resolution_maps back to the cache file
             with open(cache_path, 'w') as file:
                 json.dump(data, file, indent=4)
-
             # Call generate_maps() in VirtualCameraWorker after updating the resolution
             if self.worker.isRunning():
                 self.worker.reload_views_config()
@@ -1147,7 +856,6 @@ class Ui_MainWindow2(QMainWindow):
             index_view = 1
         else:
             return None
-
         # check index anypoint
         if index_view <= 0:
             return None
@@ -1265,17 +973,16 @@ class Ui_MainWindow2(QMainWindow):
         check = self.worker.get_identify_show_value()
         if check:
             self.identify_camera_button.setText("Identify Camera OFF")
-            self.identify_camera_button.setStyleSheet(self.button_style_danger_16)
+            self.identify_camera_button.setStyleSheet(DANGER_BUTTON_STYLE)
             self.worker.change_identify_show(False)
         else:
             self.identify_camera_button.setText("Identify Camera ON")
-            self.identify_camera_button.setStyleSheet(self.button_style_success_16)
+            self.identify_camera_button.setStyleSheet(SUCCES_BUTTON_STYLE)
             self.worker.change_identify_show(True)
 
     def default_toggle_buttons_placement(self):
         cache_dir = self.worker.get_cache_dir_for_frame()
         cache_path = os.path.join(cache_dir, "views_config.json")
-        # Baca file JSON
         try:
             with open(cache_path, "r") as file:
                 data = json.load(file)  # Load data JSON
@@ -1343,15 +1050,14 @@ class Ui_MainWindow2(QMainWindow):
             return
 
         check = self.worker.get_status_face_tracker()
-        # Perbarui teks tombol sesuai status get_status_face_tracker
         if check:
             self.ai_tracking.setText("AI Tracking (OFF)")
 
-            self.ai_tracking.setStyleSheet(self.button_style_danger_12)
+            self.ai_tracking.setStyleSheet(OFF_BUTTON_STYLE)
             self.worker.switch_status_face_tracker(False)
         else:
             self.ai_tracking.setText("AI Tracking (ON)")
-            self.ai_tracking.setStyleSheet(self.button_style_success_12)
+            self.ai_tracking.setStyleSheet(ON_BUTTON_STYLE)
             self.worker.switch_status_face_tracker(True)
 
     def switch_page(self, index):
@@ -1367,7 +1073,7 @@ class Ui_MainWindow2(QMainWindow):
         current_text = self.btn_start_camera.text()
         if current_text == " START CAMERA":
             self.show_add_device_dialog()
-            self.remove_panorama_button.hide()  # Tampilkan tombol
+            self.remove_panorama_button.hide()  
             self.identify_camera_button.hide()
             self.camera_orientation_button.hide()
             self.panorama_button.hide()
@@ -1387,9 +1093,7 @@ class Ui_MainWindow2(QMainWindow):
                 self.limit_dropdown.hide()
                 self.remove_panorama_button.hide()
                 self.btn_start_camera.setText(" START CAMERA")
-                self.btn_start_camera.setStyleSheet(
-                    "background-color: #00BFA5; color: white; font-size: 12px; padding: 10px; border-radius: 10px;"
-                )
+                self.btn_start_camera.setStyleSheet(BOTTOM_MENU_BUTTON_STYLE)
                 self.btn_start_camera.setIcon(get_icon('start'))
                 self.btn_pause_camera.setText(" PAUSE CAMERA")
                 self.btn_pause_camera.setIcon(get_icon('pause'))
@@ -1431,7 +1135,7 @@ class Ui_MainWindow2(QMainWindow):
                     self.vertical_slider.hide()
                     self.horizontal_slider.hide()
                     self.config_button.show()
-                    self.remove_panorama_button.hide()  # Tampilkan tombol
+                    self.remove_panorama_button.hide() 
                     self.identify_camera_button.hide()
                     self.camera_orientation_button.hide()
                     self.panorama_button.hide()
@@ -1444,7 +1148,7 @@ class Ui_MainWindow2(QMainWindow):
                     self.vertical_slider.hide()
                     self.horizontal_slider.hide()
                     self.config_button.show()
-                    self.remove_panorama_button.hide()  # Tampilkan tombol
+                    self.remove_panorama_button.hide()  
                     self.identify_camera_button.hide()
                     self.camera_orientation_button.show()
                     self.panorama_button.hide()
@@ -1486,7 +1190,7 @@ class Ui_MainWindow2(QMainWindow):
                     self.vertical_slider.hide()
                     self.horizontal_slider.hide()
                     self.config_button.show()
-                    self.remove_panorama_button.hide()  # Sembunyikan tombol
+                    self.remove_panorama_button.hide()  
                     self.identify_camera_button.hide()
                     self.camera_orientation_button.show()
                     self.panorama_button.show()
@@ -1506,7 +1210,7 @@ class Ui_MainWindow2(QMainWindow):
         self.media_dialog_controller.model.detect_cameras(force_refresh=True)
 
         dialog = MediaSourceDialog2(self.controller, self)
-        if dialog.exec():  # jika dialog di-accept
+        if dialog.exec(): 
             selected_values = dialog.get_selected_values()
             selected_name = dialog.get_selected_name()
             params = selected_values["parameter"]
@@ -1518,23 +1222,19 @@ class Ui_MainWindow2(QMainWindow):
                 self.start_virtual_camera(source, params, device)
             except Exception as e:
                 logger.error(f"Error starting virtual camera from cache: {e}")
-            # update tombol start/stop
             self.btn_start_camera.setText("STOP CAMERA")
-            self.btn_start_camera.setStyleSheet(self.button_style_danger_12)
+            self.btn_start_camera.setStyleSheet(OFF_BUTTON_STYLE)
             self.btn_start_camera.setIcon(get_icon('stop'))
             self.config_button.show()
             self.btn_pause_camera.show()
-            self.btn_pause_camera.setStyleSheet(self.button_style_secondary_12)
+            self.btn_pause_camera.setStyleSheet(SECONDARY_BUTTON_STYLE)
             self.default_toggle_buttons_placement()
         else:
             logger.info("Dialog cancelled")
 
-    # def start_virtual_camera(self, camera_parameter, device):
     def start_virtual_camera(self, source, parameters, device):
         """Start the virtual camera worker."""
         self.worker = VirtualCameraWorker(source, parameters, device, None)
-
-        # Buat thread generate_maps dan hubungkan signal
         self.generate_maps_thread = GenerateMapsThread(self.worker)
         self.generate_maps_thread.progress.connect(self.loading_dialog.update_progress)
         self.generate_maps_thread.finished.connect(self.on_generate_finished)
@@ -1544,11 +1244,8 @@ class Ui_MainWindow2(QMainWindow):
         self.generate_maps_thread.start()
 
     def on_generate_finished(self):
-        # Sekarang jalankan virtual camera worker
         self.device_list_widget.set_worker(self.worker)
-
         self.device_list_widget.update_device_list(self.worker.limit_anypoint_show)
-        # self.device_list_widget.reset_device_list()
         self.worker.frame_processed.connect(self.update_video_label)
         self.worker.error_signal.connect(self.handle_error)
         self.worker.start()
@@ -1563,9 +1260,7 @@ class Ui_MainWindow2(QMainWindow):
         """Handle errors emitted from the worker."""
         self.hide_show_qslider(None)
         self.btn_start_camera.setText(" START CAMERA")
-        self.btn_start_camera.setStyleSheet(
-            "background-color: #00BFA5; color: white; font-size: 12px; padding: 10px; border-radius: 10px;"
-        )
+        self.btn_start_camera.setStyleSheet(BOTTOM_MENU_BUTTON_STYLE)
         self.btn_start_camera.setIcon(get_icon('start'))
         self.config_button.hide()
         logger.error(f"Error: {error_message}")
@@ -1582,23 +1277,18 @@ class Ui_MainWindow2(QMainWindow):
             logger.info("Worker is not running. Start the worker before changing the view mode.")
             return self.show_add_device_dialog()
 
-        # Tampilkan loader
-        # self.loader.show()
-        # self.loader.move(self.geometry().center() - self.loader.rect().center())  # Tempatkan di tengah
         self.hide_show_qslider(view_mode)
         self.complete_mode_change(view_mode)
-        # Simulasikan proses panjang
-        # QTimer.singleShot(2000, lambda: self.complete_mode_change(view_mode))  # Simulasi proses 2 detik
+
 
     def complete_mode_change(self, view_mode):
         """Complete the mode change process and hide the loader."""
         if hasattr(self, 'worker') and self.worker.isRunning():
             self.worker.set_view_mode(view_mode)
 
-        # Sembunyikan atau tampilkan tombol panorama sesuai mode
         if view_mode is None:
             self.config_button.show()
-            self.remove_panorama_button.hide()  # Tampilkan tombol
+            self.remove_panorama_button.hide()
             self.identify_camera_button.hide()
             self.camera_orientation_button.hide()
             self.panorama_button.hide()
@@ -1609,7 +1299,7 @@ class Ui_MainWindow2(QMainWindow):
             self.ai_tracking.hide()
         elif view_mode == "presentation_mode":
             self.config_button.show()
-            self.remove_panorama_button.hide()  # Tampilkan tombol
+            self.remove_panorama_button.hide()
             self.identify_camera_button.hide()
             self.camera_orientation_button.show()
             self.panorama_button.hide()
@@ -1646,7 +1336,7 @@ class Ui_MainWindow2(QMainWindow):
             self.device_list_widget.update_device_list(1)
         else:
             self.config_button.show()
-            self.remove_panorama_button.hide()  # Sembunyikan tombol
+            self.remove_panorama_button.hide() 
             self.identify_camera_button.hide()
             self.camera_orientation_button.show()
             self.panorama_button.show()
@@ -1656,7 +1346,6 @@ class Ui_MainWindow2(QMainWindow):
             self.limit_dropdown.hide()
             self.ai_tracking.hide()
 
-        # Sembunyikan loader setelah proses selesai
         self.loader.hide()
 
     def set_panorama_show(self):
@@ -1666,18 +1355,17 @@ class Ui_MainWindow2(QMainWindow):
             return
 
         check = self.worker.get_panorama_show_value()
-        # Perbarui teks tombol sesuai status panorama
         if check:
             self.remove_panorama_button.setText("Panorama Hide")
             self.remove_panorama_button.setIcon(get_icon("invisible"))
 
-            self.remove_panorama_button.setStyleSheet(self.button_style_danger_12)
+            self.remove_panorama_button.setStyleSheet(OFF_BUTTON_STYLE)
             self.worker.change_panorama_show(False)
             self.vertical_slider.hide()
         else:
             self.remove_panorama_button.setText("Panorama Show")
             self.remove_panorama_button.setIcon(get_icon("visible"))
-            self.remove_panorama_button.setStyleSheet(self.button_style_success_12)
+            self.remove_panorama_button.setStyleSheet(ON_BUTTON_STYLE)
             self.worker.change_panorama_show(True)
             self.vertical_slider.show()
 
@@ -1686,13 +1374,13 @@ class Ui_MainWindow2(QMainWindow):
         if check:
             self.remove_panorama_button.setText("Panorama Show")
             self.remove_panorama_button.setIcon(get_icon("visible"))
-            self.remove_panorama_button.setStyleSheet(self.button_style_success_12)
+            self.remove_panorama_button.setStyleSheet(ON_BUTTON_STYLE)
             self.vertical_slider.show()
         else:
             self.remove_panorama_button.setText("Panorama Hide")
             self.remove_panorama_button.setIcon(get_icon("invisible"))
 
-            self.remove_panorama_button.setStyleSheet(self.button_style_danger_12)
+            self.remove_panorama_button.setStyleSheet(OFF_BUTTON_STYLE)
             self.vertical_slider.hide()
 
     def set_limit_anypoint_view(self):
@@ -1784,11 +1472,9 @@ class Ui_MainWindow2(QMainWindow):
             return image
     
     def show_loader(self):
-        """Menampilkan loader di tengah layar."""
         self.loader.move(self.geometry().center() - self.loader.rect().center())
         self.loader.show()
-        QApplication.processEvents()  # Memastikan UI update segera
+        QApplication.processEvents()
 
     def hide_loader(self):
-        """Menyembunyikan loader."""
         self.loader.hide()
