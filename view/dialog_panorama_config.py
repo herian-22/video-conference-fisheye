@@ -8,6 +8,7 @@ from PySide6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QLabel,
                                QDoubleSpinBox, QSpinBox, QPushButton, QWidget, QGridLayout, QGroupBox)
 from PySide6.QtCore import Qt, QCoreApplication
 from PySide6.QtGui import QFont, QPixmap, QImage, QGuiApplication, QCloseEvent
+from styles import CLOSE_BUTTON_STYLE, OK_BUTTON_STYLE, CANCEL_BUTTON_STYLE
 import logging
 
 logger = logging.getLogger(__name__)
@@ -184,6 +185,22 @@ class PanoramaConfiguration(QDialog):
 
         # Cancel button
         self.cancel_button = QPushButton("Cancel")
+        self.cancel_button.setStyleSheet("""
+            QPushButton {
+                background-color: red;
+                color: white;
+                font-size: 14px;
+                padding: 8px 14px; 
+                border-radius: 5px;
+                border: none;
+            }
+            QPushButton:hover {
+                background-color: #FF4C4C;
+            }
+            QPushButton:pressed {
+                background-color: #CC0000;
+            }
+        """)
         self.cancel_button.setFixedWidth(100)
         self.cancel_button.clicked.connect(self.reject)
         button_layout.addWidget(self.cancel_button)

@@ -303,7 +303,7 @@ class DialogTransformation(QDialog):
         # Style untuk tombol No
         no_button.setStyleSheet("""
             QPushButton {
-                background-color: #00BFA5;
+                background-color: red;
                 color: white;
                 border-radius: 4px;
                 padding: 6px 12px;
@@ -311,10 +311,10 @@ class DialogTransformation(QDialog):
                 font-weight: bold;
             }
             QPushButton:hover {
-                background-color: #008E76;
+                background-color: #FF4C4C;
             }
             QPushButton:pressed {
-                background-color:#008E76;
+                background-color:#CC0000;
             }
         """)
         
@@ -413,14 +413,14 @@ class DialogTransformation(QDialog):
         # Atur CSS khusus untuk tombol No
         no_button.setStyleSheet("""
             QPushButton {
-                background-color: #00BFA5;
+                background-color: red;
                 color: white;
                 border-radius: 5px;
                 padding: 8px 16px;
                 min-width: 80px;
             }
             QPushButton:hover {
-                background-color: #008E76;
+                background-color: #FF4C4C;
             }
         """)
         

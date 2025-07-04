@@ -9,6 +9,7 @@ from PySide6.QtGui import QFont, QCloseEvent
 from PySide6.QtCore import Qt
 from config import get_icon
 from view.dialog_parameter_configuration import ParameterConfigurationDialog
+from styles import CLOSE_BUTTON_STYLE, OK_BUTTON_STYLE, CANCEL_BUTTON_STYLE
 import logging
 
 logger = logging.getLogger(__name__)
@@ -121,10 +122,12 @@ class MediaSourceDialog2(QDialog):
 
         self.ok_button = QPushButton("OK")
         self.ok_button.setFixedWidth(100)
+        # self.ok_button.setStyleSheet(OK_BUTTON_STYLE)
         self.ok_button.clicked.connect(self.on_ok_clicked)
 
         self.cancel_button = QPushButton("Cancel")
         self.cancel_button.setFixedWidth(100)
+        self.cancel_button.setStyleSheet(CANCEL_BUTTON_STYLE)
         self.cancel_button.clicked.connect(self.reject)
 
         button_layout.addWidget(self.ok_button)

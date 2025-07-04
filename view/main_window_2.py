@@ -576,7 +576,7 @@ class Ui_MainWindow2(QMainWindow):
         # Camera Information
         self.camera_information_button = QPushButton("Camera Information")
         self.camera_information_button.setStyleSheet(button_style)
-        self.camera_information_button.setIcon(get_icon("identify"))
+        self.camera_information_button.setIcon(get_icon("information.svg"))
         self.camera_information_button.setMinimumSize(120, 30)
         self.camera_information_button.clicked.connect(self.show_camera_information)
         buttons_layout.addWidget(self.camera_information_button)
@@ -956,7 +956,7 @@ class Ui_MainWindow2(QMainWindow):
             }
         """)
 
-        camera_info_action = context_menu.addAction(get_icon("identify"), "Camera Information")
+        camera_info_action = context_menu.addAction(get_icon("information.svg"), "Camera Information")
         camera_info_action.triggered.connect(self.show_camera_information)
 
         # Add "Save Image As" action to the menu
@@ -1278,17 +1278,17 @@ class Ui_MainWindow2(QMainWindow):
             with open(cache_path, "r") as file:
                 data = json.load(file)  # Load data JSON
         except FileNotFoundError:
-            logger.error("❌ File cache tidak ditemukan!")
+            logger.error("File cache tidak ditemukan!")
             return None
         except json.JSONDecodeError:
-            logger.error("❌ File cache memiliki format JSON yang tidak valid!")
+            logger.error("File cache memiliki format JSON yang tidak valid!")
             return None
 
         # Ambil nilai placement_camera jika tersedia
         placement_camera = data.get("placement_camera")
 
         if placement_camera is None:
-            logger.warning("⚠️ Tidak ada nilai 'placement_camera' dalam file cache!")
+            logger.warning("Tidak ada nilai 'placement_camera' dalam file cache!")
             return None
 
         # Panggil fungsi toggle_buttons_placement dengan nilai yang ditemukanmen
