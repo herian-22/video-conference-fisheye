@@ -32,6 +32,7 @@ class VirtualCameraWorker(QThread):
 
     def __init__(self, source, camera_parameter, device, view, parent=None):
         super().__init__(parent)
+        self.pause_original_frame = None
         self.file_extension = None
         self.camera_parameter = camera_parameter  #change with real value all parameters to self.moildev
         self.cached_images = {}
@@ -163,21 +164,14 @@ class VirtualCameraWorker(QThread):
                         if not ret:
                             self.error_signal.emit("End of video file or error reading the frame.")
                             break
+
+                    if not self.virtual_status and self.pause_original_frame is not None:
+                        frame = self.pause_original_frame
                     self.current_frame = frame
                     self.frame_original.emit(frame)
-
-                    if self.virtual_status:
-                        processed_frame = self.process_frame(frame)
-                        self.put_icon_by_view(processed_frame)
-                        self.last_frame = processed_frame
-                    else:
-                        # icon = get_icon("moil", "path")  # Get QIcon from your function
-                        # canvas = self.create_canvas_with_svg(icon)
-                        #
-                        # # Resize to canvas size
-                        # processed_frame = cv2.resize(canvas, (self.canvas_width, self.canvas_height),
-                        #                              interpolation=cv2.INTER_LINEAR)
-                        processed_frame = self.last_frame
+                    processed_frame = self.process_frame(frame)
+                    self.put_icon_by_view(processed_frame)
+                    self.last_frame = processed_frame
 
                     cam.send(processed_frame)
                     cam.sleep_until_next_frame()
@@ -478,6 +472,9 @@ class VirtualCameraWorker(QThread):
             if isinstance(self.current_frame, np.ndarray):
                 # Menyimpan gambar menggunakan OpenCV
                 cv2.imwrite(image_path, self.current_frame)
+                if image_number == -1:
+                    frame = cv2.imread(image_path)
+                    self.pause_original_frame = frame
                 logger.info(f"Image saved as {image_path}")
             else:
                 logger.error("Error: current_frame is not a valid NumPy array.")
@@ -486,7 +483,10 @@ class VirtualCameraWorker(QThread):
         else:
             if os.path.exists(image_path):
                 os.remove(image_path)
-                del self.cached_images[image_number]
+                if image_number != -1:
+                    del self.cached_images[image_number]
+                else:
+                    self.pause_original_frame = None
                 logger.info(f"Image deleted: {image_path}")
             else:
                 logger.error(f"Error: {image_path} does not exist.")

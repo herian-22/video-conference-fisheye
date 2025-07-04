@@ -138,13 +138,14 @@ class DeviceListWidget(QWidget):
                 index = parent_layout.indexOf(self)
                 logger.info(f"Card ke-{index + 1} dipilih")
                 dialog = CameraSettingsForm(self, (index + 1), self.worker)
+                old_virtual_status = self.worker.virtual_status
                 self.worker.virtual_status = False
                 if dialog.exec():
                     logger.info("Dialog closed with OK")
-                    self.worker.virtual_status = True
+                    self.worker.virtual_status = old_virtual_status
                 else:
                     logger.info("Dialog canceled")
-                    self.worker.virtual_status = True
+                    self.worker.virtual_status = old_virtual_status
 
         def set_associated_map(self, map_data):
             self.associated_map = map_data
@@ -1012,6 +1013,7 @@ class Ui_MainWindow2(QMainWindow):
         context_menu.exec_(self.video_label.mapToGlobal(pos))
 
     def show_camera_setting_action(self, index):
+        current_status = self.worker.virtual_status
         if index < 0:
             dialog = PanoramaConfiguration(self, self.worker)
             self.worker.virtual_status = False
@@ -1021,10 +1023,10 @@ class Ui_MainWindow2(QMainWindow):
 
         if dialog.exec():
             logger.info("Dialog Camera Setting ditutup dengan OK.")
-            self.worker.virtual_status = True
+            self.worker.virtual_status = current_status
         else:
             logger.info("Dialog Camera Setting dibatalkan.")
-            self.worker.virtual_status = True
+            self.worker.virtual_status = current_status
 
     def delete_cache_when_reset(self, index):
         """Delete the selected_point_transformation and save it to the cache file."""
@@ -1397,9 +1399,10 @@ class Ui_MainWindow2(QMainWindow):
         if hasattr(self, 'worker') and self.worker.isRunning():
             if self.worker.virtual_status:
                 self.worker.virtual_status = False
+                self.worker.save_delete_image(-1, True)
                 self.btn_pause_camera.setText(" PLAY CAMERA")
                 self.btn_pause_camera.setIcon(get_icon('start'))
-                self.config_button.hide()
+                self.config_button.show()
                 self.device_list_pages.hide()
                 self.ai_tracking.hide()
                 self.limit_label.hide()
@@ -1414,6 +1417,7 @@ class Ui_MainWindow2(QMainWindow):
                 self.btn_presentation.setDisabled(True)
             else:
                 self.worker.virtual_status = True
+                self.worker.save_delete_image(-1, False)
                 self.btn_pause_camera.setText(" PAUSE CAMERA")
                 self.btn_pause_camera.setIcon(get_icon('pause'))
 
