@@ -32,6 +32,7 @@ class VirtualCameraWorker(QThread):
 
     def __init__(self, source, camera_parameter, device, view, parent=None):
         super().__init__(parent)
+        self.current_frame_position = None
         self.pause_original_frame = None
         self.file_extension = None
         self.camera_parameter = camera_parameter  #change with real value all parameters to self.moildev
@@ -102,11 +103,11 @@ class VirtualCameraWorker(QThread):
                         logger.error(f"Error: Unable to read image file '{image_path}'.")
                         return
                 elif self.file_extension in ['.mp4', '.avi', '.mov', '.mkv']:
-                        video_path = self.device
-                        cap = cv2.VideoCapture(video_path)
-                        if not cap.isOpened():
-                            logger.error(f"Error: Unable to open video device '{video_path}'.")
-                            return
+                    video_path = self.device
+                    cap = cv2.VideoCapture(video_path)
+                    if not cap.isOpened():
+                        logger.error(f"Error: Unable to open video device '{video_path}'.")
+                        return
                 else:
                     logger.error(f"Error: Unsupported file type for '{self.device}'.")
                     return
@@ -159,11 +160,18 @@ class VirtualCameraWorker(QThread):
                         self.refresh_view_parameters()
 
                     # UNCOMMENT THIS IF USING VIDEO OR CAMERA
-                    if self.choose_path_frame == "camera" or self.file_extension in ['.mp4', '.avi', '.mov', '.mkv']:
-                        ret, frame = cap.read()
-                        if not ret:
-                            self.error_signal.emit("End of video file or error reading the frame.")
-                            break
+                    if self.virtual_status:  # Start
+                        if self.choose_path_frame == "camera" or self.file_extension in ['.mp4', '.avi', '.mov',
+                                                                                         '.mkv']:
+                            ret, frame = cap.read()
+
+                            if not ret:
+                                cap.set(cv2.CAP_PROP_POS_FRAMES, 0)  # Go back to the first frame
+                                continue
+                            if self.choose_path_frame == "media":
+                                self.current_frame_position = cap.get(cv2.CAP_PROP_POS_FRAMES)
+                    else:  # Pause
+                        cap.set(cv2.CAP_PROP_POS_FRAMES, self.current_frame_position)
 
                     if not self.virtual_status and self.pause_original_frame is not None:
                         frame = self.pause_original_frame
@@ -444,7 +452,7 @@ class VirtualCameraWorker(QThread):
             if horizontal_flip is not None:
                 current_horizontal_flip = config_data["views_config"][index].get("horizontal_flip", False)
                 config_data["views_config"][index][
-                        "horizontal_flip"] = not current_horizontal_flip  # Toggle the value
+                    "horizontal_flip"] = not current_horizontal_flip  # Toggle the value
 
             if reset_flip is not None:
                 config_data["views_config"][index]["vertical_flip"] = False
@@ -604,7 +612,8 @@ class VirtualCameraWorker(QThread):
         else:
             if drop in self.cached_images:
                 # Jika drag tidak ada, tapi new ada, ganti data drag dengan new dan tukar nama file
-                logger.info(f"else drag Index {drag} does not exist in cache, but index {drop} does. Replacing and swapping files.")
+                logger.info(
+                    f"else drag Index {drag} does not exist in cache, but index {drop} does. Replacing and swapping files.")
                 self.cached_images[drag] = self.cached_images[drop]  # Menyimpan data new ke old
                 del self.cached_images[drop]
                 self.swap_files_image(drop, drag)  # Tukar nama file
@@ -1046,7 +1055,7 @@ class VirtualCameraWorker(QThread):
             for c in range(3):  # Apply alpha blending for RGB channels
                 canvas[y_start:y_start + icon_height, x_start:x_start + icon_width, c] = (
                         canvas[y_start:y_start + icon_height, x_start:x_start + icon_width, c] * (
-                               1 - alpha_channel) +
+                        1 - alpha_channel) +
                         resized_icon[:, :, c] * alpha_channel
                 )
         else:
@@ -1276,7 +1285,8 @@ class VirtualCameraWorker(QThread):
                     # Anypoint views fill all canvas
                     if len(self.maps) > 0:
                         remapped_views, anypoint_views = self.anypoint_process_show(self.maps, frame)
-                        self.generate_grid_layout(canvas, remapped_views, self.canvas_width, self.canvas_height, anypoint_views=anypoint_views)
+                        self.generate_grid_layout(canvas, remapped_views, self.canvas_width, self.canvas_height,
+                                                  anypoint_views=anypoint_views)
 
                 processed_frame = cv2.resize(canvas, (self.canvas_width, self.canvas_height),
                                              interpolation=cv2.INTER_LINEAR)
@@ -1472,7 +1482,6 @@ class VirtualCameraWorker(QThread):
                     # Tempatkan mini-map pada canvas dengan 1px jarak
                     canvas[mini_map_y:mini_map_y + mini_map_height, mini_map_x:mini_map_x + mini_map_width] = mini_map
 
-
                 if pause_view:
                     self.put_icon_pause(canvas)
                 # Tampilkan canvas
@@ -1496,7 +1505,7 @@ class VirtualCameraWorker(QThread):
             selected_point_transformation = view_config["selected_point_transformation"]
             pause_view = view_config["pause_view"]
             if pause_view:
-                frame = self.get_saved_original_pause_view(idx+1)
+                frame = self.get_saved_original_pause_view(idx + 1)
             else:
                 frame = self.current_frame
 
@@ -1516,7 +1525,7 @@ class VirtualCameraWorker(QThread):
                 else:
                     # Lakukan remapping pada current_frame yang telah diputar
                     remapped_view = cv2.remap(frame, map_x, map_y,
-                                          interpolation=cv2.INTER_LINEAR)
+                                              interpolation=cv2.INTER_LINEAR)
                     anypoint_views.append(remapped_view)
 
             # Optional: Flip the remapped view
@@ -1568,55 +1577,55 @@ class VirtualCameraWorker(QThread):
         return warped
 
     def add_text_each_remapped(self, idx, view):
-            label = f"V I E W   {idx + 1}"
-            # Define text properties
-            font = cv2.FONT_HERSHEY_SIMPLEX
-            font_scale = 0.6  # Approximate to 16px
-            font_thickness = 2
-            text_color = (255, 255, 255)  # White
-            card_color = (181, 191, 0)  # #00BFA5 in BGR
-            border_radius = 10  # Border radius 10px
+        label = f"V I E W   {idx + 1}"
+        # Define text properties
+        font = cv2.FONT_HERSHEY_SIMPLEX
+        font_scale = 0.6  # Approximate to 16px
+        font_thickness = 2
+        text_color = (255, 255, 255)  # White
+        card_color = (181, 191, 0)  # #00BFA5 in BGR
+        border_radius = 10  # Border radius 10px
 
-            # Get text size
-            (text_width, text_height), baseline = cv2.getTextSize(label, font, font_scale, font_thickness)
+        # Get text size
+        (text_width, text_height), baseline = cv2.getTextSize(label, font, font_scale, font_thickness)
 
-            # Define card size with padding
-            padding = 10
-            card_width = text_width + 2 * padding
-            card_height = text_height + 2 * padding
+        # Define card size with padding
+        padding = 10
+        card_width = text_width + 2 * padding
+        card_height = text_height + 2 * padding
 
-            # Calculate center positions
-            x_center = view.shape[1] // 2
-            y_center = view.shape[0] // 2
+        # Calculate center positions
+        x_center = view.shape[1] // 2
+        y_center = view.shape[0] // 2
 
-            # Top-left and bottom-right corners of the card
-            top_left = (x_center - card_width // 2, y_center - card_height // 2)
-            bottom_right = (x_center + card_width // 2, y_center + card_height // 2)
+        # Top-left and bottom-right corners of the card
+        top_left = (x_center - card_width // 2, y_center - card_height // 2)
+        bottom_right = (x_center + card_width // 2, y_center + card_height // 2)
 
-            # Draw rounded rectangle (custom function)
-            def draw_rounded_rectangle(img, top_left, bottom_right, radius, color, thickness):
-                x1, y1 = top_left
-                x2, y2 = bottom_right
+        # Draw rounded rectangle (custom function)
+        def draw_rounded_rectangle(img, top_left, bottom_right, radius, color, thickness):
+            x1, y1 = top_left
+            x2, y2 = bottom_right
 
-                # Draw four circles at corners
-                cv2.circle(img, (x1 + radius, y1 + radius), radius, color, -1)
-                cv2.circle(img, (x2 - radius, y1 + radius), radius, color, -1)
-                cv2.circle(img, (x1 + radius, y2 - radius), radius, color, -1)
-                cv2.circle(img, (x2 - radius, y2 - radius), radius, color, -1)
+            # Draw four circles at corners
+            cv2.circle(img, (x1 + radius, y1 + radius), radius, color, -1)
+            cv2.circle(img, (x2 - radius, y1 + radius), radius, color, -1)
+            cv2.circle(img, (x1 + radius, y2 - radius), radius, color, -1)
+            cv2.circle(img, (x2 - radius, y2 - radius), radius, color, -1)
 
-                # Draw four rectangles to fill the edges
-                cv2.rectangle(img, (x1 + radius, y1), (x2 - radius, y2), color, -1)
-                cv2.rectangle(img, (x1, y1 + radius), (x2, y2 - radius), color, -1)
+            # Draw four rectangles to fill the edges
+            cv2.rectangle(img, (x1 + radius, y1), (x2 - radius, y2), color, -1)
+            cv2.rectangle(img, (x1, y1 + radius), (x2, y2 - radius), color, -1)
 
-            # Draw rounded card background
-            draw_rounded_rectangle(view, top_left, bottom_right, border_radius, card_color, -1)
+        # Draw rounded card background
+        draw_rounded_rectangle(view, top_left, bottom_right, border_radius, card_color, -1)
 
-            # Calculate text position inside the card
-            text_x = x_center - text_width // 2
-            text_y = y_center + text_height // 2
+        # Calculate text position inside the card
+        text_x = x_center - text_width // 2
+        text_y = y_center + text_height // 2
 
-            # Draw text on card
-            cv2.putText(view, label, (text_x, text_y), font, font_scale, text_color, font_thickness)
+        # Draw text on card
+        cv2.putText(view, label, (text_x, text_y), font, font_scale, text_color, font_thickness)
 
     def change_default_view_presentation(self, index):
         self.default_view_presentation = index
@@ -1635,4 +1644,3 @@ class VirtualCameraWorker(QThread):
         if not os.path.exists(cache_dir):
             os.makedirs(cache_dir)
         return cache_dir
-
