@@ -1106,30 +1106,12 @@ class Ui_MainWindow2(QMainWindow):
                 self.worker.save_delete_image(-1, True)
                 self.btn_pause_camera.setText(" PLAY CAMERA")
                 self.btn_pause_camera.setIcon(get_icon('start'))
-                self.config_button.show()
-                self.device_list_pages.hide()
-                self.ai_tracking.hide()
-                self.limit_label.hide()
-                self.limit_dropdown.hide()
-                self.vertical_slider.hide()
-                self.horizontal_slider.hide()
-                self.remove_panorama_button.hide()
-                self.btn_original_mode.setDisabled(True)
-                self.btn_discussion_mode.setDisabled(True)
-                self.btn_global_mode.setDisabled(True)
-                self.btn_patrol_mode.setDisabled(True)
-                self.btn_presentation.setDisabled(True)
             else:
                 self.worker.virtual_status = True
                 self.worker.save_delete_image(-1, False)
                 self.btn_pause_camera.setText(" PAUSE CAMERA")
                 self.btn_pause_camera.setIcon(get_icon('pause'))
 
-                self.btn_original_mode.setDisabled(False)
-                self.btn_discussion_mode.setDisabled(False)
-                self.btn_global_mode.setDisabled(False)
-                self.btn_patrol_mode.setDisabled(False)
-                self.btn_presentation.setDisabled(False)
                 view_mode = self.worker.view_mode
                 if view_mode is None:
                     self.vertical_slider.hide()
