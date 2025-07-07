@@ -8,7 +8,7 @@ import pyvirtualcam
 from PySide6.QtGui import QPixmap, QImage, QColor, QPainter
 from PySide6.QtSvg import QSvgRenderer
 from pyvirtualcam import PixelFormat
-from models.cache_model import get_cache_dir
+from models.cache_model import get_cache_dir, config_save_record
 from config import get_icon, resource_path
 from models.FaceTrackerDataProcessor import FaceTrackerDataProcessor
 from models.util.moildev import Moildev
@@ -32,6 +32,8 @@ class VirtualCameraWorker(QThread):
 
     def __init__(self, source, camera_parameter, device, view, parent=None):
         super().__init__(parent)
+        self.record_status = None
+        self.writer = None
         self.current_frame_position = None
         self.pause_original_frame = None
         self.file_extension = None
@@ -181,6 +183,9 @@ class VirtualCameraWorker(QThread):
                     self.put_icon_by_view(processed_frame)
                     self.last_frame = processed_frame
 
+                    if self.record_status == "record" and self.writer:
+                        self.writer.write(processed_frame)
+
                     cam.send(processed_frame)
                     cam.sleep_until_next_frame()
 
@@ -203,6 +208,30 @@ class VirtualCameraWorker(QThread):
         except Exception as e:
             self.error_signal.emit(str(e))
             self.emit_moil_icon()
+
+    def start_recording(self):
+        if self.record_status == "record":
+            return
+
+        if self.writer is None:
+            self.writer = config_save_record(self.canvas_width, self.canvas_height)
+            logger.info("▶ Rekaman dimulai")
+        else:
+            logger.info("▶ Rekaman dilanjutkan")
+
+        self.record_status = "record"
+
+    def pause_recording(self):
+        if self.record_status == "record":
+            self.record_status = "pause"
+            logger.info("⏸ Rekaman dijeda.")
+
+    def stop_recording(self):
+        if self.writer:
+            self.writer.release()
+            logger.info("■ Rekaman selesai")
+        self.record_status = "stop"
+        self.writer = None
 
     def svg_to_qpixmap(self, svg_path, size):
         """Load SVG and render it into QPixmap of given size (QSize or tuple)."""
