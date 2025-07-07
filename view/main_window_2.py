@@ -564,6 +564,7 @@ class Ui_MainWindow2(QMainWindow):
         buttons = [
             ("start", "START CAMERA", self.start_stop_button_camera),
             ("pause", "PAUSE CAMERA", self.pause_button_camera),
+            ("record", "RECORD", self.record_video),
             ("original", "ORIGINAL MODE", lambda: self.set_view_mode(None)),
             ("discussion2", "DISCUSSION MODE", lambda: self.set_view_mode("discussion_mode")),
             ("global", "GLOBAL MODE", lambda: self.set_view_mode("global_mode")),
@@ -573,14 +574,21 @@ class Ui_MainWindow2(QMainWindow):
         ]
 
         for icon, text, callback in buttons:
-            btn = QPushButton(f" {text}" if text else "")
+            btn = QPushButton(text)  # Text sudah termasuk spasi
             btn.setIcon(get_icon(icon))
-            btn.setIconSize(QSize(24, 24)) 
-            btn.setStyleSheet(StyleManager.BOTTOM_MENU_BUTTON_STYLE)
+            btn.setIconSize(QSize(24, 24))
+            
+            # Set default style untuk Record Button
+            if text.strip() == "RECORD":
+                btn.setStyleSheet(StyleManager.ON_BUTTON_STYLE)  # Default OFF style
+            else:
+                btn.setStyleSheet(StyleManager.BOTTOM_MENU_BUTTON_STYLE)  # Style normal
+            
             if callback:
                 btn.clicked.connect(callback)
+            
             bottom_bar_layout.addWidget(btn)
-            attr_name = "btn_" + text.lower().replace(" ", "_")
+            attr_name = "btn_" + text.lower().strip().replace(" ", "_")
             setattr(self, attr_name, btn)
 
         # Panorama visibility toggle
@@ -1192,6 +1200,29 @@ class Ui_MainWindow2(QMainWindow):
                     self.limit_label.hide()
                     self.limit_dropdown.hide()
                     self.ai_tracking.hide()
+    
+    def record_video(self):
+        try:
+            # Get the record button
+            record_btn = self.btn_record
+            
+            # Check current state
+            if record_btn.text().strip() == "RECORD":
+                # Switch to recording state
+                record_btn.setText(" STOP")
+                record_btn.setStyleSheet(StyleManager.OFF_BUTTON_STYLE)
+                # Start recording
+                self.worker.switch_status_face_tracker(True)
+            else:
+                # Switch back to ready state
+                record_btn.setText(" RECORD")
+                record_btn.setStyleSheet(StyleManager.ON_BUTTON_STYLE)
+                # Stop recording
+                self.worker.switch_status_face_tracker(False)
+        except AttributeError as e:
+            print(f"Error in record_video: {e}")
+            # Debugging: print available attributes
+            print("Available buttons:", [attr for attr in dir(self) if attr.startswith('btn_')])
 
     def show_add_device_dialog(self):
         if not self.media_dialog_controller:
