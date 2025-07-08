@@ -1253,7 +1253,7 @@ class Ui_MainWindow2(QMainWindow):
 
                 if hasattr(self, 'worker') and self.worker.isRunning():
                     self.worker.start_recording()
-                    self.show_toast('<font color="red">▶</font>  Recording started')
+                    self.show_toast('<font color="red">▶</font>  Recording Started')
             else:
                 # Switch back to ready state
                 record_btn.setText(" START RECORD")
@@ -1261,7 +1261,7 @@ class Ui_MainWindow2(QMainWindow):
                 # Stop recording
                 if hasattr(self, 'worker') and self.worker.isRunning():
                     self.worker.stop_recording()
-                    self.show_toast('<font color="red">■</font>  Recording finished')
+                    self.show_toast('<font color="red">■</font>  Recording Finished')
         except AttributeError as e:
             print(f"Error in record_video: {e}")
             # Debugging: print available attributes
