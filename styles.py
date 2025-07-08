@@ -150,6 +150,15 @@ class StyleManager:
             background-color: #218838;
         }
     """
+    TOOLTIP_STYLE = """
+        QToolTip {
+            background-color: #28a745;
+            color: white;
+            border: 1px solid white;
+            padding: 2px;
+            border-radius: 3px;
+        }
+    """
     CANCEL_BUTTON_STYLE = """
         QPushButton {
             background-color: red;
