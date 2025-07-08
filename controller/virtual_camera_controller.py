@@ -32,6 +32,7 @@ class VirtualCameraWorker(QThread):
 
     def __init__(self, source, camera_parameter, device, view, parent=None):
         super().__init__(parent)
+        self.fps = None
         self.record_status = None
         self.writer = None
         self.current_frame_position = None
@@ -153,7 +154,10 @@ class VirtualCameraWorker(QThread):
                 fourcc = cv2.VideoWriter_fourcc(*'MJPG')
                 cap.set(cv2.CAP_PROP_FOURCC, fourcc)
 
-            with pyvirtualcam.Camera(width=self.canvas_width, height=self.canvas_height, fps=30,
+            self.fps = cap.get(cv2.CAP_PROP_FPS)
+            if self.fps <= 0:  # Ensure FPS is valid (sometimes it can return 0 or negative values)
+                self.fps = 30  # Default FPS if the capture device doesn't provide it
+            with pyvirtualcam.Camera(width=self.canvas_width, height=self.canvas_height, fps=self.fps,
                                      fmt=PixelFormat.BGR) as cam:
                 while self.running:
 
@@ -214,7 +218,7 @@ class VirtualCameraWorker(QThread):
             return
 
         if self.writer is None:
-            self.writer = config_save_record(self.canvas_width, self.canvas_height)
+            self.writer = config_save_record(self.canvas_width, self.canvas_height, self.fps)
             logger.info("▶ Rekaman dimulai")
         else:
             logger.info("▶ Rekaman dilanjutkan")
