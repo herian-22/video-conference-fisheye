@@ -40,6 +40,7 @@ ICONS = {
     "configuration": os.path.join(ICON_DIR, "configuration.svg"),
     "transformation": os.path.join(ICON_DIR, "transformation.svg"),
     "ai": os.path.join(ICON_DIR, "ai.svg"),
+    "record": os.path.join(ICON_DIR, "record.svg"),
 
     "pause_png": os.path.join(ICON_DIR, "pause.png"),
 

@@ -1,15 +1,16 @@
 import json
 from controller.dialog_media_controller import MediaDialogController
 from models.GenerateMapsThread import GenerateMapsThread
-from models.cache_model import get_cache_dir
+from models.cache_model import get_cache_dir, get_record_dir
 import os
 import cv2
 import numpy as np
 from PySide6.QtGui import QFont, QShortcut
 from PySide6.QtWidgets import (
-    QApplication, QMainWindow, QGridLayout, QStackedWidget, QComboBox, QScrollArea, QMenu, QFileDialog, QSlider, QDialog, QProgressBar
+    QApplication, QMainWindow, QGridLayout, QStackedWidget, QComboBox, QScrollArea, QMenu, QFileDialog, QSlider,
+    QDialog, QProgressBar, QMessageBox
 )
-from PySide6.QtCore import Qt, QSize
+from PySide6.QtCore import Qt, QSize, QTimer
 from config import get_icon
 from styles import StyleManager
 from models.dialog_media_model import DialogMediaModel
@@ -17,7 +18,6 @@ from view.InteractiveVideoLabel import InteractiveVideoLabel
 from view.dialog_media import MediaSourceDialog
 from view.dialog_media2 import MediaSourceDialog2
 from controller.virtual_camera_controller import VirtualCameraWorker
-from view.loader import CircularLoader
 from PySide6.QtGui import QDrag, QPixmap
 from PySide6.QtCore import QMimeData, Signal
 from PySide6.QtWidgets import QFrame, QVBoxLayout, QLabel, QPushButton, QHBoxLayout, QWidget
@@ -375,11 +375,8 @@ class Ui_MainWindow2(QMainWindow):
         self.cache_model = CacheModel()
 
         # Initialize loader
-        self.loader = CircularLoader(self)
-        self.loader.hide()
         self.loading_dialog = LoadingDialog()
         self.loading_dialog.hide()
-        self.show_loader()
 
         # Main window setup
         MainWindow.setObjectName("MainWindow")
@@ -395,12 +392,38 @@ class Ui_MainWindow2(QMainWindow):
         main_layout.setContentsMargins(0, 0, 0, 0)
         main_layout.setSpacing(0)
 
+        # Toast notification label 
+        self.toast_label = QLabel("")
+        self.toast_label.setStyleSheet("""
+            background-color: #222831;  
+            color: white;
+            border-radius: 10px; 
+            padding: 10px;
+            font-size: 16px;  
+            font-weight: bold;
+        """)
+        self.toast_label.setAlignment(Qt.AlignCenter)
+        self.toast_label.setFixedHeight(40)
+        self.toast_label.hide()
+
+        # Buat container untuk toast
+        toast_container = QWidget()
+        toast_container.setStyleSheet("background-color: #1C1C1C;")
+        toast_layout = QVBoxLayout(toast_container)
+        toast_layout.setContentsMargins(0, 10, 0, 0)
+        toast_layout.setSpacing(0)
+        toast_layout.addWidget(self.toast_label, alignment=Qt.AlignCenter)  # Sekarang aman
+
+        # Tambahkan toast_container ke main_layout
+        main_layout.addWidget(toast_container)
+
         # Main content area (sidebar + video)
         content_widget = QWidget()
         content_layout = QHBoxLayout(content_widget)
         content_layout.setContentsMargins(0, 0, 0, 0)
         content_layout.setSpacing(0)
         main_layout.addWidget(content_widget, stretch=1)
+        
 
         # Sidebar (Device List)
         self.device_list_pages = QStackedWidget()
@@ -564,6 +587,7 @@ class Ui_MainWindow2(QMainWindow):
         buttons = [
             ("start", "START CAMERA", self.start_stop_button_camera),
             ("pause", "PAUSE CAMERA", self.pause_button_camera),
+            ("record", "START RECORD", self.record_video),
             ("original", "ORIGINAL MODE", lambda: self.set_view_mode(None)),
             ("discussion2", "DISCUSSION MODE", lambda: self.set_view_mode("discussion_mode")),
             ("global", "GLOBAL MODE", lambda: self.set_view_mode("global_mode")),
@@ -573,14 +597,21 @@ class Ui_MainWindow2(QMainWindow):
         ]
 
         for icon, text, callback in buttons:
-            btn = QPushButton(f" {text}" if text else "")
+            btn = QPushButton(text)  # Text sudah termasuk spasi
             btn.setIcon(get_icon(icon))
-            btn.setIconSize(QSize(24, 24)) 
-            btn.setStyleSheet(StyleManager.BOTTOM_MENU_BUTTON_STYLE)
+            btn.setIconSize(QSize(24, 24))
+            
+            # Set default style untuk Record Button
+            if text.strip() == "START RECORD":
+                btn.setStyleSheet(StyleManager.ON_BUTTON_STYLE)  # Default OFF style
+            else:
+                btn.setStyleSheet(StyleManager.BOTTOM_MENU_BUTTON_STYLE)  # Style normal
+            
             if callback:
                 btn.clicked.connect(callback)
+            
             bottom_bar_layout.addWidget(btn)
-            attr_name = "btn_" + text.lower().replace(" ", "_")
+            attr_name = "btn_" + text.lower().strip().replace(" ", "_")
             setattr(self, attr_name, btn)
 
         # Panorama visibility toggle
@@ -630,6 +661,7 @@ class Ui_MainWindow2(QMainWindow):
 
         main_layout.addWidget(self.bottom_bar)
         self.btn_pause_camera.hide()
+        self.btn_start_record.hide()
         self.default_value_slider()
 
     def default_value_slider(self):
@@ -1082,7 +1114,7 @@ class Ui_MainWindow2(QMainWindow):
 
     def start_stop_button_camera(self):
         current_text = self.btn_start_camera.text()
-        if current_text == " START CAMERA":
+        if current_text == "START CAMERA":
             self.show_add_device_dialog()
             self.remove_panorama_button.hide()  
             self.identify_camera_button.hide()
@@ -1095,7 +1127,7 @@ class Ui_MainWindow2(QMainWindow):
             self.ai_tracking.hide()
         else:
             if hasattr(self, 'worker') and self.worker.isRunning():
-
+                self.worker.stop_recording()
                 self.worker.stop()
                 self.config_button.hide()
                 self.device_list_pages.hide()
@@ -1103,12 +1135,15 @@ class Ui_MainWindow2(QMainWindow):
                 self.limit_label.hide()
                 self.limit_dropdown.hide()
                 self.remove_panorama_button.hide()
-                self.btn_start_camera.setText(" START CAMERA")
+                self.btn_start_camera.setText("START CAMERA")
                 self.btn_start_camera.setStyleSheet(StyleManager.BOTTOM_MENU_BUTTON_STYLE)
                 self.btn_start_camera.setIcon(get_icon('start'))
                 self.btn_pause_camera.setText(" PAUSE CAMERA")
                 self.btn_pause_camera.setIcon(get_icon('pause'))
                 self.btn_pause_camera.hide()
+                self.btn_start_record.setText(" START RECORD")
+                self.btn_start_record.setStyleSheet(StyleManager.ON_BUTTON_STYLE)
+                self.btn_start_record.hide()
 
     def pause_button_camera(self):
         if hasattr(self, 'worker') and self.worker.isRunning():
@@ -1117,11 +1152,13 @@ class Ui_MainWindow2(QMainWindow):
                 self.worker.save_delete_image(-1, True)
                 self.btn_pause_camera.setText(" PLAY CAMERA")
                 self.btn_pause_camera.setIcon(get_icon('start'))
+                self.worker.pause_recording()
             else:
                 self.worker.virtual_status = True
                 self.worker.save_delete_image(-1, False)
                 self.btn_pause_camera.setText(" PAUSE CAMERA")
                 self.btn_pause_camera.setIcon(get_icon('pause'))
+                self.worker.start_recording()
 
                 view_mode = self.worker.view_mode
                 if view_mode is None:
@@ -1192,15 +1229,49 @@ class Ui_MainWindow2(QMainWindow):
                     self.limit_label.hide()
                     self.limit_dropdown.hide()
                     self.ai_tracking.hide()
+    
+    def show_toast(self, message, duration=5000):
+        """Menampilkan pesan toast di bagian atas layar."""
+        self.toast_label.setText(message)
+        self.toast_label.adjustSize()
+        self.toast_label.show()
+
+        # Timer untuk menghilangkan toast setelah durasi tertentu
+        QTimer.singleShot(duration, self.toast_label.hide)
+
+    def record_video(self):
+        try:
+            # Get the record button
+            record_btn = self.btn_start_record
+            
+            # Check current state
+            if record_btn.text().strip() == "START RECORD":
+                # Switch to recording state
+                record_btn.setText(" STOP RECORD")
+                record_btn.setStyleSheet(StyleManager.OFF_BUTTON_STYLE)
+                # Start recording
+
+                if hasattr(self, 'worker') and self.worker.isRunning():
+                    self.worker.start_recording()
+                    self.show_toast('<font color="red">▶</font>  Recording Started')
+            else:
+                # Switch back to ready state
+                record_btn.setText(" START RECORD")
+                record_btn.setStyleSheet(StyleManager.ON_BUTTON_STYLE)
+                # Stop recording
+                if hasattr(self, 'worker') and self.worker.isRunning():
+                    self.worker.stop_recording()
+                    self.show_toast('<font color="red">■</font>  Recording Finished')
+        except AttributeError as e:
+            print(f"Error in record_video: {e}")
+            # Debugging: print available attributes
+            print("Available buttons:", [attr for attr in dir(self) if attr.startswith('btn_')])
 
     def show_add_device_dialog(self):
         if not self.media_dialog_controller:
             self.dialog_media_model = DialogMediaModel()
             self.media_dialog_controller = MediaDialogController(self.dialog_media_model)
             self.controller = self.media_dialog_controller
-
-        # Lakukan deteksi kamera terbaru dulu
-        self.media_dialog_controller.model.detect_cameras(force_refresh=True)
 
         dialog = MediaSourceDialog2(self.controller, self)
         if dialog.exec(): 
@@ -1222,6 +1293,7 @@ class Ui_MainWindow2(QMainWindow):
             self.btn_pause_camera.show()
             self.btn_pause_camera.setStyleSheet(StyleManager.SECONDARY_BUTTON_STYLE)
             self.default_toggle_buttons_placement()
+            self.btn_start_record.show()
         else:
             logger.info("Dialog cancelled")
 
@@ -1243,6 +1315,11 @@ class Ui_MainWindow2(QMainWindow):
         self.worker.error_signal.connect(self.handle_error)
         self.worker.start()
 
+        # ── bersihkan thread ────────────────────────
+        if self.generate_maps_thread is not None:
+            self.generate_maps_thread.deleteLater()  # minta Qt hapus
+            self.generate_maps_thread = None  # putus referensi Python
+
     def update_video_label(self, pixmap):
         """Update the QLabel with the processed frame."""
         self.video_label.setPixmap(pixmap)
@@ -1252,11 +1329,11 @@ class Ui_MainWindow2(QMainWindow):
     def handle_error(self, error_message):
         """Handle errors emitted from the worker."""
         self.hide_show_qslider(None)
-        self.btn_start_camera.setText(" START CAMERA")
+        self.btn_start_camera.setText("START CAMERA")
         self.btn_start_camera.setStyleSheet(StyleManager.BOTTOM_MENU_BUTTON_STYLE)
         self.btn_start_camera.setIcon(get_icon('start'))
         self.config_button.hide()
-        logger.error(f"Error: {error_message}")
+        # logger.error(f"Error: {error_message}")
 
     def closeEvent(self, event):
         """Ensure the worker thread stops when the application closes."""
@@ -1339,7 +1416,6 @@ class Ui_MainWindow2(QMainWindow):
             self.limit_dropdown.hide()
             self.ai_tracking.hide()
 
-        self.loader.hide()
 
     def set_panorama_show(self):
         """Set the view mode dynamically."""

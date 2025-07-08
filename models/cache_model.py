@@ -3,6 +3,9 @@ import sys
 import os
 import shutil
 import logging
+
+import cv2
+import datetime as dt
 from config import resource_path
 logger = logging.getLogger(__name__)
 
@@ -20,6 +23,38 @@ def get_cache_dir():
     cache_dir = os.path.join(base, "video_conferencee_cache")
     os.makedirs(cache_dir, exist_ok=True)
     return cache_dir
+
+
+def get_record_dir():
+    """Return path '~/Videos/Moil Video Conference' (Win/Linux) atau '~/Movies/Moil Video Conference' (macOS)."""
+    home = os.path.expanduser("~")
+    if sys.platform.startswith("win"):
+        videos_dir = os.path.join(home, "Videos")
+    elif sys.platform == "darwin":
+        videos_dir = os.path.join(home, "Movies")  # default di macOS
+    else:
+        videos_dir = os.path.join(home, "Videos")  # Linux
+
+    record_dir = os.path.join(videos_dir, "Record Moil Video Conference")
+    os.makedirs(record_dir, exist_ok=True)
+    return record_dir
+
+
+def config_save_record(width: int, height: int, fps: int = 30):
+    timestamp = dt.datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+    outfile = os.path.join(get_record_dir(), f"record_{timestamp}.avi")
+    fourcc = cv2.VideoWriter_fourcc(*"MJPG")  # aman di Win/macOS/Linux
+    writer = cv2.VideoWriter(
+        outfile,
+        fourcc,
+        fps, (width, height)  # ukuran frame
+    )
+
+    if not writer.isOpened():
+        raise RuntimeError("Tidak bisa membuka VideoWriter")
+
+    return writer
+
 
 class CacheModel:
 
@@ -123,22 +158,22 @@ class CacheModel:
         # Cek resolution_canvas
         res_canvas = data.get("resolution_canvas")
         if (
-            not isinstance(res_canvas, dict) or
-            "height" not in res_canvas or
-            "width" not in res_canvas or
-            not isinstance(res_canvas["height"], (int, float)) or
-            not isinstance(res_canvas["width"], (int, float))
+                not isinstance(res_canvas, dict) or
+                "height" not in res_canvas or
+                "width" not in res_canvas or
+                not isinstance(res_canvas["height"], (int, float)) or
+                not isinstance(res_canvas["width"], (int, float))
         ):
             return invalid_and_delete("⚠️ resolution_canvas tidak lengkap atau tidak ditemukan.")
 
         # Cek resolution_maps
         res_maps = data.get("resolution_maps")
         if (
-            not isinstance(res_maps, dict) or
-            "height" not in res_maps or
-            "width" not in res_maps or
-            not isinstance(res_maps["height"], (int, float)) or
-            not isinstance(res_maps["width"], (int, float))
+                not isinstance(res_maps, dict) or
+                "height" not in res_maps or
+                "width" not in res_maps or
+                not isinstance(res_maps["height"], (int, float)) or
+                not isinstance(res_maps["width"], (int, float))
         ):
             return invalid_and_delete("⚠️ resolution_maps tidak lengkap atau tidak ditemukan.")
         # cek crop value
