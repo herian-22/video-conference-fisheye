@@ -874,9 +874,11 @@ class VirtualCameraWorker(QThread):
         return fitted
 
     def place_view_on_canvas(self, canvas, view, x_start, y_start, target_width, target_height,
-                             custom_x_offset=None, custom_y_offset=None, padding=1, padding_color=(0, 0, 0)):
+                             custom_x_offset=None, custom_y_offset=None, padding=2, padding_color=(0, 0, 0),
+                             add_green_padding=False):
         """
-        Crop, resize, and place a view on the canvas with optional custom offsets and padding color.
+        Crop, resize, and place a view on the canvas with optional custom offsets and padding colors.
+        The function adds optional green padding inside the black padding.
 
         Args:
             canvas: Target canvas where the view will be placed.
@@ -888,13 +890,16 @@ class VirtualCameraWorker(QThread):
             custom_x_offset: Custom x offset for cropping the view. Defaults to centering.
             custom_y_offset: Custom y offset for cropping the view. Defaults to centering.
             padding: Padding size in pixels around the view.
-            padding_color: Color of the padding (default: black).
+            padding_color: Color of the outer padding (default: black).
+            green_margin_color: Color of the inner padding (default: green).
+            add_green_padding: If True, adds green padding around the view inside the black padding.
         """
+        green_margin_color = (0, 255, 0)
         original_height, original_width = view.shape[:2]
 
         # Calculate scaling factor to fit the view within the target dimensions minus padding
-        effective_width = target_width - 2 * padding
-        effective_height = target_height - 2 * padding
+        effective_width = target_width - 2 * padding * 2  # Double padding for both inner (green) and outer (black)
+        effective_height = target_height - 2 * padding * 2
         scale = max(effective_width / original_width, effective_height / original_height)
         crop_width = int(effective_width / scale)
         crop_height = int(effective_height / scale)
@@ -911,13 +916,22 @@ class VirtualCameraWorker(QThread):
         cropped_view = view[y_offset:y_offset + crop_height, x_offset:x_offset + crop_width]
         resized_view = cv2.resize(cropped_view, (effective_width, effective_height), interpolation=cv2.INTER_LINEAR)
 
-        # Create a blank image with the padding color
+        # Step 1: Add green padding inside (if requested)
+        if add_green_padding:
+            green_margin_view = np.full((effective_height + padding * 2, effective_width + padding * 2, 3),
+                                        green_margin_color, dtype=np.uint8)
+            green_margin_view[padding:effective_height + padding, padding:effective_width + padding] = resized_view
+        else:
+            # If no green padding, just use the resized view with black padding
+            green_margin_view = np.full((effective_height + padding * 2, effective_width + padding * 2, 3),
+                                        padding_color, dtype=np.uint8)
+            green_margin_view[padding:effective_height + padding, padding:effective_width + padding] = resized_view
+
+        # Step 2: Add black padding around the green margin
         padded_view = np.full((target_height, target_width, 3), padding_color, dtype=np.uint8)
+        padded_view[padding:target_height - padding, padding:target_width - padding] = green_margin_view
 
-        # Place the resized view onto the padded background
-        padded_view[padding:target_height - padding, padding:target_width - padding] = resized_view
-
-        # Place the padded view on the canvas
+        # Step 3: Place the final padded view onto the canvas
         canvas[y_start:y_start + target_height, x_start:x_start + target_width] = padded_view
 
     def place_view_on_canvas_new(self, canvas, view, x_start, y_start, target_width, target_height,
@@ -1024,7 +1038,7 @@ class VirtualCameraWorker(QThread):
             # Skip detection if it was detected in the last 1 seconds
             if idx in self.last_detection_time and current_time - self.last_detection_time[idx] < 1:
                 self.place_view_on_canvas(canvas, view, x_start, y_start, each_width, each_height,
-                                          padding_color=(0, 255, 0))
+                                          padding_color=(0, 0, 0), add_green_padding=True)
                 check_transformation()
                 if pause_view:
                     self.put_icon_pause(canvas, x_start, y_start)
@@ -1059,7 +1073,7 @@ class VirtualCameraWorker(QThread):
             if mouth_open_detected:
                 self.last_detection_time[idx] = current_time
                 self.place_view_on_canvas(canvas, view, x_start, y_start, each_width, each_height,
-                                          padding_color=(0, 255, 0))  # Green for open mouth
+                                          padding_color=(0, 0, 0), add_green_padding=True)  # Green for open mouth
                 check_transformation()
                 if pause_view:
                     self.put_icon_pause(canvas, x_start, y_start)
