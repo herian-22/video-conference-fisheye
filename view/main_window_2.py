@@ -392,12 +392,30 @@ class Ui_MainWindow2(QMainWindow):
         main_layout.setContentsMargins(0, 0, 0, 0)
         main_layout.setSpacing(0)
 
+        # Toast notification label (posisi di bagian atas)
+        self.toast_label = QLabel("")
+        self.toast_label.setStyleSheet("""
+            background-color: rgba(0, 0, 0, 180);  /* Semi-transparent black background */
+            color: white;
+            border-radius: 10px;  /* Rounded corners */
+            padding: 10px;
+            font-size: 16px;  /* Slightly larger text for readability */
+            font-weight: bold;
+        """)
+        self.toast_label.setAlignment(Qt.AlignCenter)
+        self.toast_label.setFixedHeight(40)
+        self.toast_label.hide()
+
+        # Tambahkan toast_label di bagian paling atas layout
+        main_layout.insertWidget(0, self.toast_label)
+
         # Main content area (sidebar + video)
         content_widget = QWidget()
         content_layout = QHBoxLayout(content_widget)
         content_layout.setContentsMargins(0, 0, 0, 0)
         content_layout.setSpacing(0)
         main_layout.addWidget(content_widget, stretch=1)
+        
 
         # Sidebar (Device List)
         self.device_list_pages = QStackedWidget()
@@ -1204,6 +1222,15 @@ class Ui_MainWindow2(QMainWindow):
                     self.limit_dropdown.hide()
                     self.ai_tracking.hide()
     
+    def show_toast(self, message, duration=5000):
+        """Menampilkan pesan toast di bagian atas layar."""
+        self.toast_label.setText(message)
+        self.toast_label.adjustSize()
+        self.toast_label.show()
+
+        # Timer untuk menghilangkan toast setelah durasi tertentu
+        QTimer.singleShot(duration, self.toast_label.hide)
+
     def record_video(self):
         try:
             # Get the record button
@@ -1218,7 +1245,7 @@ class Ui_MainWindow2(QMainWindow):
 
                 if hasattr(self, 'worker') and self.worker.isRunning():
                     self.worker.start_recording()
-                    # show_toast(self, f"▶ Recording started\n{get_record_dir()}")
+                    self.show_toast("▶ Recording started\nSaved to:\n{}".format(get_record_dir()))
             else:
                 # Switch back to ready state
                 record_btn.setText(" START RECORD")
@@ -1226,7 +1253,7 @@ class Ui_MainWindow2(QMainWindow):
                 # Stop recording
                 if hasattr(self, 'worker') and self.worker.isRunning():
                     self.worker.stop_recording()
-                    # show_toast(self, f"■ Recording finished\nSaved to:\n{get_record_dir()}")
+                    self.show_toast("■ Recording finished\nSaved to:\n{}".format(get_record_dir()))
         except AttributeError as e:
             print(f"Error in record_video: {e}")
             # Debugging: print available attributes
