@@ -404,18 +404,19 @@ class Ui_MainWindow2(QMainWindow):
         """)
         self.toast_label.setAlignment(Qt.AlignCenter)
         self.toast_label.setFixedHeight(40)
-        self.toast_label.hide()
+        # self.toast_label.hide()
 
         # Buat container untuk toast
-        toast_container = QWidget()
-        toast_container.setStyleSheet("background-color: #1C1C1C;")
-        toast_layout = QVBoxLayout(toast_container)
+        self.toast_container = QWidget(central_widget)
+        self.toast_container.setStyleSheet("background-color: #1C1C1C;")
+        self.toast_container.hide()
+        toast_layout = QVBoxLayout(self.toast_container)
         toast_layout.setContentsMargins(0, 10, 0, 0)
         toast_layout.setSpacing(0)
-        toast_layout.addWidget(self.toast_label, alignment=Qt.AlignCenter)  # Sekarang aman
+        toast_layout.addWidget(self.toast_label, alignment=Qt.AlignCenter)
 
         # Tambahkan toast_container ke main_layout
-        main_layout.addWidget(toast_container)
+        # main_layout.addWidget(self.toast_container)
 
         # Main content area (sidebar + video)
         content_widget = QWidget()
@@ -517,6 +518,7 @@ class Ui_MainWindow2(QMainWindow):
         self.video_area.setStyleSheet("background-color: #1C1C1C;")
         video_area_layout = QVBoxLayout(self.video_area)
         video_area_layout.setContentsMargins(0, 0, 0, 0)
+        video_area_layout.addWidget(self.toast_container)
         video_area_layout.addStretch(1)
         # Main video container
         video_container = QWidget()
@@ -561,6 +563,8 @@ class Ui_MainWindow2(QMainWindow):
         self.vertical_slider.sliderReleased.connect(self.on_slider_vertical_value_change)
 
         # Build center layout
+        # center_layout.addWidget(self.toast_container)
+        # center_layout.addStretch()
         center_layout.addWidget(self.video_label)
         center_layout.addWidget(self.horizontal_slider)
 
@@ -1234,10 +1238,11 @@ class Ui_MainWindow2(QMainWindow):
         """Menampilkan pesan toast di bagian atas layar."""
         self.toast_label.setText(message)
         self.toast_label.adjustSize()
-        self.toast_label.show()
+        # self.toast_label.show()
+        self.toast_container.show()
 
         # Timer untuk menghilangkan toast setelah durasi tertentu
-        QTimer.singleShot(duration, self.toast_label.hide)
+        QTimer.singleShot(duration, self.toast_container.hide)
 
     def record_video(self):
         try:
