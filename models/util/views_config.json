@@ -9,7 +9,8 @@
       "vertical_flip": false,
       "horizontal_flip": false,
       "pause_view": false,
-      "lock_ai_tracking": false
+      "lock_ai_tracking": false,
+      "show_original_fisheye": false
     },
     {
       "type": "anypoint",
@@ -20,7 +21,8 @@
       "vertical_flip": false,
       "horizontal_flip": false,
       "pause_view": false,
-      "lock_ai_tracking": false
+      "lock_ai_tracking": false,
+      "show_original_fisheye": false
     },
     {
       "type": "anypoint",
@@ -31,7 +33,8 @@
       "vertical_flip": false,
       "horizontal_flip": false,
       "pause_view": false,
-      "lock_ai_tracking": false
+      "lock_ai_tracking": false,
+      "show_original_fisheye": false
     },
     {
       "type": "anypoint",
@@ -42,7 +45,8 @@
       "vertical_flip": false,
       "horizontal_flip": false,
       "pause_view": false,
-      "lock_ai_tracking": false
+      "lock_ai_tracking": false,
+      "show_original_fisheye": false
     },
     {
       "type": "anypoint",
@@ -53,7 +57,8 @@
       "vertical_flip": false,
       "horizontal_flip": false,
       "pause_view": false,
-      "lock_ai_tracking": false
+      "lock_ai_tracking": false,
+      "show_original_fisheye": false
     },
     {
       "type": "anypoint",
@@ -64,7 +69,8 @@
       "vertical_flip": false,
       "horizontal_flip": false,
       "pause_view": false,
-      "lock_ai_tracking": false
+      "lock_ai_tracking": false,
+      "show_original_fisheye": false
     },
     {
       "type": "anypoint",
@@ -75,7 +81,8 @@
       "vertical_flip": false,
       "horizontal_flip": false,
       "pause_view": false,
-      "lock_ai_tracking": false
+      "lock_ai_tracking": false,
+      "show_original_fisheye": false
     },
     {
       "type": "anypoint",
@@ -86,7 +93,8 @@
       "vertical_flip": false,
       "horizontal_flip": false,
       "pause_view": false,
-      "lock_ai_tracking": false
+      "lock_ai_tracking": false,
+      "show_original_fisheye": false
     },
     {
       "type": "anypoint",
@@ -97,7 +105,8 @@
       "vertical_flip": false,
       "horizontal_flip": false,
       "pause_view": false,
-      "lock_ai_tracking": false
+      "lock_ai_tracking": false,
+      "show_original_fisheye": false
     }
   ],
   "placement_camera" : "UP",

@@ -32,6 +32,7 @@ class VirtualCameraWorker(QThread):
 
     def __init__(self, source, camera_parameter, device, view, parent=None):
         super().__init__(parent)
+        self.outfile = None
         self.fps = None
         self.record_status = None
         self.writer = None
@@ -719,6 +720,36 @@ class VirtualCameraWorker(QThread):
         except json.JSONDecodeError:
             logger.error("Error: File views_config.json tidak valid.")
 
+    def update_json_and_reload_config_view(self, index, parameter, value):
+        """Update JSON data untuk index tertentu lalu regenerasi maps."""
+        cache_dir = self.get_cache_dir_for_frame()
+        cache_file = os.path.join(cache_dir, "views_config.json")
+
+        # Cek apakah file cache ada
+        if not os.path.exists(cache_file):
+            logger.error("Error: File views_config.json tidak ditemukan.")
+            return
+
+        if index < 0:
+            index = 0
+
+        try:
+            # Baca JSON dari file
+            with open(cache_file, "r") as file:
+                config_data = json.load(file)
+
+            if value is not None:
+                config_data["views_config"][index][parameter] = value  # Toggle the value
+
+            # Simpan perubahan kembali ke file JSON
+            with open(cache_file, "w") as file:
+                json.dump(config_data, file, indent=4)
+            self.reload_views_config()
+            logger.info(f"Updated views_config.json parameter {parameter} value {value}.")
+
+        except json.JSONDecodeError:
+            logger.error("Error: File views_config.json tidak valid.")
+
     def update_json_and_generate_map_pano(self, index, alpha_max, alpha, beta, top, btm, right, left):
         """Update JSON data untuk index tertentu lalu regenerasi maps."""
         cache_dir = self.get_cache_dir_for_frame()
@@ -802,7 +833,8 @@ class VirtualCameraWorker(QThread):
                 "vertical_flip": view["vertical_flip"],
                 "horizontal_flip": view["horizontal_flip"],
                 "pause_view": view["pause_view"],
-                "lock_ai_tracking": view["lock_ai_tracking"]
+                "lock_ai_tracking": view["lock_ai_tracking"],
+                "show_original_fisheye": view["show_original_fisheye"]
             }
             for view in config_data["views_config"]
         ]
@@ -1551,10 +1583,12 @@ class VirtualCameraWorker(QThread):
             rotation_angle = view_config["rotation_angle"]
             selected_point_transformation = view_config["selected_point_transformation"]
             pause_view = view_config["pause_view"]
+            show_original_fisheye = view_config["show_original_fisheye"]
             if pause_view:
                 frame = self.get_saved_original_pause_view(idx + 1)
             else:
                 frame = self.current_frame
+
 
             if selected_point_transformation:
                 anypoint_frame = cv2.remap(frame, map_x, map_y,
@@ -1580,6 +1614,9 @@ class VirtualCameraWorker(QThread):
                 remapped_view = cv2.flip(remapped_view, 1)  # Flip horizontally
             if view_config.get("vertical_flip", False):
                 remapped_view = cv2.flip(remapped_view, 0)  # Flip vertically
+
+            if show_original_fisheye:
+                remapped_view = frame
 
             # Menambahkan remapped_view ke dalam list remapped_views
             remapped_views.append(remapped_view)

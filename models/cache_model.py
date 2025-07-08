@@ -148,7 +148,8 @@ class CacheModel:
             return invalid_and_delete("⚠️ views_config tidak ditemukan atau kosong.")
         for view in views:
             if not all(k in view for k in ("type", "method", "args", "rotation_angle", "selected_point_transformation",
-                                           "vertical_flip", "horizontal_flip", "pause_view", "lock_ai_tracking")):
+                                           "vertical_flip", "horizontal_flip", "pause_view", "lock_ai_tracking",
+                                           "show_original_fisheye")):
                 return invalid_and_delete("⚠️ Ada view di views_config yang tidak lengkap.")
 
         # Cek placement_camera
