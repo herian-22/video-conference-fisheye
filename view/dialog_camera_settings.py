@@ -17,6 +17,7 @@ from models.util.moilutils import MoilUtils
 from config import get_icon
 
 from models.cache_model import CacheModel
+from models.crop_model import CropModel
 
 from PySide6.QtWidgets import QLabel
 from PySide6.QtGui import QPixmap, QImage, QCloseEvent
@@ -73,7 +74,7 @@ class CameraSettingsForm(QDialog):
 
         self.anypoint_video = QLabel("Anypoint View Placeholder")
         self.anypoint_video = InteractiveVideoLabel(self)
-        self.anypoint_video.setStyleSheet("""background-color: #d3d3d3; border: 1px solid #000;""")
+        self.anypoint_video.setStyleSheet("""rgba(211, 211, 211, 0); border: 1px solid #000;""")
         self.anypoint_video.setFixedSize(640, 480)
         self.anypoint_video.setAlignment(Qt.AlignCenter)
 
@@ -265,7 +266,7 @@ class CameraSettingsForm(QDialog):
         self.crop_top_input.setFixedWidth(90)
         self.crop_top_input.setFixedHeight(30)
         self.crop_top_input.setDecimals(0)
-        self.crop_top_input.setRange(0, 1000)
+        self.crop_top_input.setRange(0, 99)
         self.crop_top_input.setSingleStep(1)
         self.crop_top_input.setStyleSheet("""
             QDoubleSpinBox {
@@ -292,7 +293,7 @@ class CameraSettingsForm(QDialog):
         self.crop_left_input.setFixedWidth(90)
         self.crop_left_input.setFixedHeight(30)
         self.crop_left_input.setDecimals(0)
-        self.crop_left_input.setRange(0, 1000)
+        self.crop_left_input.setRange(0, 99)
         self.crop_left_input.setSingleStep(1)
         self.crop_left_input.setStyleSheet("""
             QDoubleSpinBox {
@@ -319,7 +320,7 @@ class CameraSettingsForm(QDialog):
         self.crop_right_input.setFixedWidth(90)
         self.crop_right_input.setFixedHeight(30)
         self.crop_right_input.setDecimals(0)
-        self.crop_right_input.setRange(0, 1000)
+        self.crop_right_input.setRange(0, 99)
         self.crop_right_input.setSingleStep(1)
         self.crop_right_input.setStyleSheet("""
             QDoubleSpinBox {
@@ -346,7 +347,7 @@ class CameraSettingsForm(QDialog):
         self.crop_bottom_input.setFixedWidth(90)
         self.crop_bottom_input.setFixedHeight(30)
         self.crop_bottom_input.setDecimals(0)
-        self.crop_bottom_input.setRange(0, 1000)
+        self.crop_bottom_input.setRange(0, 99)
         self.crop_bottom_input.setSingleStep(1)
         self.crop_bottom_input.setStyleSheet("""
             QDoubleSpinBox {
@@ -427,6 +428,10 @@ class CameraSettingsForm(QDialog):
         self.alpha_input.valueChanged.connect(self.on_input_changed)
         self.beta_input.valueChanged.connect(self.on_input_changed)
         self.zoom_input.valueChanged.connect(self.on_input_changed)
+        self.crop_top_input.valueChanged.connect(self.on_input_changed)
+        self.crop_bottom_input.valueChanged.connect(self.on_input_changed)
+        self.crop_right_input.valueChanged.connect(self.on_input_changed)
+        self.crop_left_input.valueChanged.connect(self.on_input_changed)
         self.rotate_input.valueChanged.connect(self.on_input_changed)
 
         # Tambahkan original container (yang sekarang berisi video dan controls) ke video_layout
@@ -703,12 +708,24 @@ class CameraSettingsForm(QDialog):
                 alpha = self.views_config[self.index]["args"][0]
                 beta = self.views_config[self.index]["args"][1]
                 zoom = self.views_config[self.index]["args"][2]
+
+                top = self.views_config[self.index]["crop_value"][0]
+                btm = self.views_config[self.index]["crop_value"][1]
+                right = self.views_config[self.index]["crop_value"][2]
+                left = self.views_config[self.index]["crop_value"][3]
+
                 rotation_angle = self.views_config[self.index]["rotation_angle"]
 
                 # Perbarui input fields
                 self.alpha_input.setValue(alpha)
                 self.beta_input.setValue(beta)
                 self.zoom_input.setValue(zoom)
+
+                self.crop_top_input.setValue(top)
+                self.crop_bottom_input.setValue(btm)
+                self.crop_right_input.setValue(right)
+                self.crop_left_input.setValue(left)
+
                 self.rotate_input.setValue(rotation_angle)
             else:
                 logger.error(f"Error: Index {self.index} out of range.")
@@ -724,14 +741,20 @@ class CameraSettingsForm(QDialog):
             # Jangan jalankan update jika sedang menangani klik
             return
 
+        self.validation_input_crop()
+
         alpha = self.alpha_input.value()
         beta = self.beta_input.value()
         zoom = self.zoom_input.value()
+        top = self.crop_top_input.value()
+        btm = self.crop_bottom_input.value()
+        right = self.crop_right_input.value()
+        left = self.crop_left_input.value()
         rotation_angle = self.rotate_input.value()
 
         logger.info(f"On input change {alpha, beta, zoom, rotation_angle}")
         # Memanggil fungsi untuk memperbarui JSON dan generate map
-        self.worker.update_json_and_generate_map(self.index, alpha, beta, zoom, rotation_angle)
+        self.worker.update_json_and_generate_map(self.index, alpha, beta, zoom, rotation_angle, top, btm, right, left)
         self.update_maps_anypoint()
         self.load_initial_values()
         # logger.info(f"Updated JSON with alpha={alpha}, beta={beta}, and zoom={zoom}")
@@ -806,6 +829,33 @@ class CameraSettingsForm(QDialog):
 
         return new_width, new_height
 
+    def validation_input_crop(self):
+        """Menangani perubahan nilai input field dan memanggil fungsi untuk memperbarui data."""
+        top = self.crop_top_input.value()
+        btm = self.crop_bottom_input.value()
+        right = self.crop_right_input.value()
+        left = self.crop_left_input.value()
+
+        total_value_vertical = top + btm
+        total_value_horizontal = right + left
+
+        # Ensure the total value is between 0 and 99
+        if total_value_vertical < 0.0:
+            self.crop_top_input.setValue(0.0)
+            top = 0.0
+        elif total_value_vertical > 99.0:
+            max_allowed_crop_btm = 99.0 - top
+            self.crop_bottom_input.setValue(max_allowed_crop_btm)
+            btm = max_allowed_crop_btm
+
+        if total_value_horizontal < 0.0:
+            self.crop_right_input.setValue(0.0)
+            right = 0.0
+        elif total_value_horizontal > 99.0:
+            max_allowed_crop_left = 99.0 - right
+            self.crop_left_input.setValue(max_allowed_crop_left)
+            left = max_allowed_crop_left
+
     def update_frame_anypoint(self):
         """Menampilkan frame di QLabel (`anypoint_video`) agar tampil seragam dengan `original_video`."""
         if self.maps is None:
@@ -824,6 +874,8 @@ class CameraSettingsForm(QDialog):
             processed_frame = cv2.flip(processed_frame, 1)  # Flip horizontally
         if view_config.get("vertical_flip", False):
             processed_frame = cv2.flip(processed_frame, 0)  # Flip vertically
+
+        pause_view = self.views_config[self.index]["pause_view"]
 
         original_height, original_width = processed_frame.shape[:2]
         target_width, target_height = 640, 480

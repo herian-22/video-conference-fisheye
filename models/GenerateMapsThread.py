@@ -28,26 +28,24 @@ class GenerateMapsThread(QThread):
 
                 # dummy resize_maps
                 self.controller.map_x, self.controller.map_y = self.controller.resize_maps(ori_map_x, ori_map_y, is_panorama)
+                height_map, width_map = self.controller.map_x.shape[:2]
 
+                crop_top_percent = view["crop_value"][0] / 100.0
+                crop_btm_percent = view["crop_value"][1] / 100.0
+                crop_right_percent = view["crop_value"][2] / 100.0
+                crop_left_percent = view["crop_value"][3] / 100.0
+
+                crop_top = int(height_map * crop_top_percent)
+                crop_btm = int(height_map * crop_btm_percent)
+                crop_left = int(width_map * crop_left_percent)
+                crop_right = int(width_map * crop_right_percent)
+
+                map_x_cropped = self.controller.map_x[crop_top:height_map - crop_btm, crop_left:width_map - crop_right]
+                map_y_cropped = self.controller.map_y[crop_top:height_map - crop_btm, crop_left:width_map - crop_right]
+
+                self.controller.map_x = map_x_cropped
+                self.controller.map_y = map_y_cropped
                 if is_panorama:
-                    height_map, width_map = self.controller.map_x.shape[:2]
-
-                    crop_top_percent = self.controller.crop_value[0] / 100.0
-                    crop_btm_percent = self.controller.crop_value[1] / 100.0
-                    crop_right_percent = self.controller.crop_value[2] / 100.0
-                    crop_left_percent = self.controller.crop_value[3] / 100.0
-
-                    crop_top = int(height_map * crop_top_percent)
-                    crop_btm = int(height_map * crop_btm_percent)
-                    crop_left = int(width_map * crop_left_percent)
-                    crop_right = int(width_map * crop_right_percent)
-
-                    map_x_cropped = self.controller.map_x[crop_top:height_map - crop_btm, crop_left:width_map - crop_right]
-                    map_y_cropped = self.controller.map_y[crop_top:height_map - crop_btm, crop_left:width_map - crop_right]
-
-                    self.controller.map_x = map_x_cropped
-                    self.controller.map_y = map_y_cropped
-
                     if i < len(self.controller.maps_pano):
                         self.controller.maps_pano[i] = (self.controller.map_x, self.controller.map_y)
                     else:
