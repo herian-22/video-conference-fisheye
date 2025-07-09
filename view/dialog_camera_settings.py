@@ -17,7 +17,6 @@ from models.util.moilutils import MoilUtils
 from config import get_icon
 
 from models.cache_model import CacheModel
-from models.crop_model import CropModel
 
 from PySide6.QtWidgets import QLabel
 from PySide6.QtGui import QPixmap, QImage, QCloseEvent
