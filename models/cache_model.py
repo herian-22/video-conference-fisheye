@@ -53,7 +53,7 @@ def config_save_record(width: int, height: int, fps: int = 30):
     if not writer.isOpened():
         raise RuntimeError("Tidak bisa membuka VideoWriter")
 
-    return writer
+    return writer, outfile
 
 
 class CacheModel:

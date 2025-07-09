@@ -218,7 +218,7 @@ class VirtualCameraWorker(QThread):
             return
 
         if self.writer is None:
-            self.writer = config_save_record(self.canvas_width, self.canvas_height, self.fps)
+            self.writer, self.outfile = config_save_record(self.canvas_width, self.canvas_height, self.fps)
             logger.info("▶ Rekaman dimulai")
         else:
             logger.info("▶ Rekaman dilanjutkan")
@@ -233,9 +233,10 @@ class VirtualCameraWorker(QThread):
     def stop_recording(self):
         if self.writer:
             self.writer.release()
-            logger.info("■ Rekaman selesai")
+            logger.info(f"■ Rekaman selesai \n rekaman disimpan pada {self.outfile}")
         self.record_status = "stop"
         self.writer = None
+        self.outfile = None
 
     def svg_to_qpixmap(self, svg_path, size):
         """Load SVG and render it into QPixmap of given size (QSize or tuple)."""
