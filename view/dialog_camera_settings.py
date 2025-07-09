@@ -7,7 +7,8 @@ from scipy.signal import zoom_fft
 from models.cache_model import get_cache_dir
 import cv2
 from PySide6.QtWidgets import (
-    QVBoxLayout, QHBoxLayout, QDoubleSpinBox, QPushButton, QGridLayout, QSpacerItem, QSizePolicy, QDialog, QMenu, QFileDialog
+    QVBoxLayout, QHBoxLayout, QDoubleSpinBox, QPushButton, QGridLayout, QSpacerItem, QSizePolicy, QDialog, QMenu,
+    QFileDialog
 )
 from PySide6.QtCore import QSize
 
@@ -16,7 +17,6 @@ from models.util.moilutils import MoilUtils
 from config import get_icon
 
 from models.cache_model import CacheModel
-
 
 from PySide6.QtWidgets import QLabel
 from PySide6.QtGui import QPixmap, QImage, QCloseEvent
@@ -28,8 +28,9 @@ from view.dialog_transformation import DialogTransformation
 
 logger = logging.getLogger(__name__)
 
+
 class CameraSettingsForm(QDialog):
-    def __init__(self, parent=None, index=None, worker=None,):
+    def __init__(self, parent=None, index=None, worker=None, ):
         super().__init__(parent)
         self.views_config = None
         self.worker = worker  # Simpan worker
@@ -101,17 +102,22 @@ class CameraSettingsForm(QDialog):
         original_label.setContentsMargins(0, 0, 0, 0)
         original_label.setFixedHeight(20)
 
+        original_image_layout = QHBoxLayout()
         self.original_video = QLabel("Original View Placeholder")
         self.original_video = ClickableLabel()  # Menggunakan QLabel yang bisa diklik
         self.original_video.setStyleSheet("""background-color: #d3d3d3; border: 1px solid #000;""")
-        self.original_video.setFixedSize(320, 240)
+        self.original_video.setFixedSize(400, 300)
         self.original_video.setAlignment(Qt.AlignCenter)
         self.original_video.setScaledContents(True)
         # Hubungkan klik ke fungsi
         self.original_video.clicked.connect(self.handle_click_on_video)
+        original_image_layout.addStretch()
+        original_image_layout.addWidget(self.original_video)
+        original_image_layout.addStretch()
 
         original_layout.addWidget(original_label)
-        original_layout.addWidget(self.original_video)
+        # original_layout.addWidget(self.original_video)
+        original_layout.addLayout(original_image_layout)
         video_layout.addLayout(original_layout)
 
         # Tambahkan layout video ke layout utama
@@ -124,6 +130,15 @@ class CameraSettingsForm(QDialog):
         # Kontrol Parameter
         control_layout = QVBoxLayout()
         control_layout.setSpacing(5)
+        control_split_layout = QHBoxLayout()
+        control_left_layout = QVBoxLayout()
+        control_right_layout = QVBoxLayout()
+        control_left_layout.setSpacing(5)
+        control_right_layout.setSpacing(5)
+        control_split_layout.addLayout(control_left_layout)
+        control_split_layout.addLayout(control_right_layout)
+        control_split_layout.setStretch(0, 1)
+        control_split_layout.setStretch(1, 1)
 
         # Alpha
         self.alpha_input = QDoubleSpinBox()  # Menyimpan referensi ke alpha_input
@@ -148,7 +163,7 @@ class CameraSettingsForm(QDialog):
                                           }""")
         alpha_layout.addWidget(alpha_label)
         alpha_layout.addWidget(self.alpha_input)
-        control_layout.addLayout(alpha_layout)
+        control_left_layout.addLayout(alpha_layout)
 
         # Beta
         self.beta_input = QDoubleSpinBox()  # Menyimpan referensi ke beta_input
@@ -173,9 +188,9 @@ class CameraSettingsForm(QDialog):
                                           }""")
         beta_layout.addWidget(beta_label)
         beta_layout.addWidget(self.beta_input)
-        control_layout.addLayout(beta_layout)
+        control_left_layout.addLayout(beta_layout)
 
-        bottom_layout.addLayout(control_layout)
+        # bottom_layout.addLayout(control_layout)
 
         # Zoom
         self.zoom_input = QDoubleSpinBox()
@@ -206,7 +221,7 @@ class CameraSettingsForm(QDialog):
 
         zoom_layout.addWidget(zoom_label)
         zoom_layout.addWidget(self.zoom_input)
-        control_layout.addLayout(zoom_layout)
+        control_left_layout.addLayout(zoom_layout)
 
         # Rotate
         self.rotate_input = QDoubleSpinBox()
@@ -237,9 +252,117 @@ class CameraSettingsForm(QDialog):
 
         rotate_layout.addWidget(rotate_label)
         rotate_layout.addWidget(self.rotate_input)
-        control_layout.addLayout(rotate_layout)
+        control_left_layout.addLayout(rotate_layout)
 
-        bottom_layout.addLayout(control_layout)
+        # Crop Top
+        self.crop_top_input = QDoubleSpinBox()
+        crop_top_layout = QHBoxLayout()
+        crop_top_layout.setSpacing(5)
+        crop_top_label = QLabel("Crop Top:")
+        crop_top_label.setStyleSheet("""font-size: 12px; padding: 2px; margin: 0px; font-weight: 800;""")
+        crop_top_label.setMaximumWidth(70)
+        self.crop_top_input.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+        self.crop_top_input.setFixedWidth(90)
+        self.crop_top_input.setFixedHeight(30)
+        self.crop_top_input.setDecimals(0)
+        self.crop_top_input.setRange(0, 1000)
+        self.crop_top_input.setSingleStep(1)
+        self.crop_top_input.setStyleSheet("""
+            QDoubleSpinBox {
+                background: #2A3240;
+                color: white;
+                font-size: 12px;
+                padding: 6px;
+                border-radius: 5px;
+                border-color: white;
+            }
+        """)
+        crop_top_layout.addWidget(crop_top_label)
+        crop_top_layout.addWidget(self.crop_top_input)
+        control_right_layout.addLayout(crop_top_layout)
+
+        # Crop Left
+        self.crop_left_input = QDoubleSpinBox()
+        crop_left_layout = QHBoxLayout()
+        crop_left_layout.setSpacing(5)
+        crop_left_label = QLabel("Crop Left:")
+        crop_left_label.setStyleSheet("""font-size: 12px; padding: 2px; margin: 0px; font-weight: 800;""")
+        crop_left_label.setMaximumWidth(70)
+        self.crop_left_input.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+        self.crop_left_input.setFixedWidth(90)
+        self.crop_left_input.setFixedHeight(30)
+        self.crop_left_input.setDecimals(0)
+        self.crop_left_input.setRange(0, 1000)
+        self.crop_left_input.setSingleStep(1)
+        self.crop_left_input.setStyleSheet("""
+            QDoubleSpinBox {
+                background: #2A3240;
+                color: white;
+                font-size: 12px;
+                padding: 6px;
+                border-radius: 5px;
+                border-color: white;
+            }
+        """)
+        crop_left_layout.addWidget(crop_left_label)
+        crop_left_layout.addWidget(self.crop_left_input)
+        control_right_layout.addLayout(crop_left_layout)
+
+        # Crop Right
+        self.crop_right_input = QDoubleSpinBox()
+        crop_right_layout = QHBoxLayout()
+        crop_right_layout.setSpacing(5)
+        crop_right_label = QLabel("Crop Right:")
+        crop_right_label.setStyleSheet("""font-size: 12px; padding: 2px; margin: 0px; font-weight: 800;""")
+        crop_right_label.setMaximumWidth(70)
+        self.crop_right_input.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+        self.crop_right_input.setFixedWidth(90)
+        self.crop_right_input.setFixedHeight(30)
+        self.crop_right_input.setDecimals(0)
+        self.crop_right_input.setRange(0, 1000)
+        self.crop_right_input.setSingleStep(1)
+        self.crop_right_input.setStyleSheet("""
+            QDoubleSpinBox {
+                background: #2A3240;
+                color: white;
+                font-size: 12px;
+                padding: 6px;
+                border-radius: 5px;
+                border-color: white;
+            }
+        """)
+        crop_right_layout.addWidget(crop_right_label)
+        crop_right_layout.addWidget(self.crop_right_input)
+        control_right_layout.addLayout(crop_right_layout)
+
+        # Crop Bottom
+        self.crop_bottom_input = QDoubleSpinBox()
+        crop_bottom_layout = QHBoxLayout()
+        crop_bottom_layout.setSpacing(5)
+        crop_bottom_label = QLabel("Crop Bottom:")
+        crop_bottom_label.setStyleSheet("""font-size: 12px; padding: 2px; margin: 0px; font-weight: 800;""")
+        crop_bottom_label.setMaximumWidth(70)
+        self.crop_bottom_input.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+        self.crop_bottom_input.setFixedWidth(90)
+        self.crop_bottom_input.setFixedHeight(30)
+        self.crop_bottom_input.setDecimals(0)
+        self.crop_bottom_input.setRange(0, 1000)
+        self.crop_bottom_input.setSingleStep(1)
+        self.crop_bottom_input.setStyleSheet("""
+            QDoubleSpinBox {
+                background: #2A3240;
+                color: white;
+                font-size: 12px;
+                padding: 6px;
+                border-radius: 5px;
+                border-color: white;
+            }
+        """)
+        crop_bottom_layout.addWidget(crop_bottom_label)
+        crop_bottom_layout.addWidget(self.crop_bottom_input)
+        control_right_layout.addLayout(crop_bottom_layout)
+
+        bottom_layout.addLayout(control_split_layout)
 
         # Navigasi
         nav_layout = QGridLayout()
@@ -267,7 +390,7 @@ class CameraSettingsForm(QDialog):
             """background-color: #00BFA5; color: white; font-size: 16px; padding: 10px; border-radius: 4px;""")
         center_button = QPushButton()
         center_button.setIcon(get_icon("center"))
-        center_button.setIconSize(QSize(20,20))
+        center_button.setIconSize(QSize(20, 20))
         center_button.setStyleSheet(
             """background-color: #00BFA5; color: white; font-size: 16px; padding: 10px; border-radius: 4px;""")
 
@@ -344,7 +467,6 @@ class CameraSettingsForm(QDialog):
                         background-color: #CC0000;
                     }
                     """
-        
 
         # Play/Pause Button
         self.play_button = QPushButton()
@@ -353,35 +475,35 @@ class CameraSettingsForm(QDialog):
         # Flip Horizontal Button
         self.flip_h_button = QPushButton("Flip Horizontal")
         self.flip_h_button.setIcon(get_icon("flip_h"))
-        self.flip_h_button.setIconSize(QSize(16, 16)) 
+        self.flip_h_button.setIconSize(QSize(16, 16))
         self.flip_h_button.setStyleSheet(self.button_style_primary)
         self.flip_h_button.clicked.connect(self.flip_horizontal)
 
         # Flip Vertical Button
         self.flip_v_button = QPushButton("Flip Vertical")
         self.flip_v_button.setIcon(get_icon("flip_v"))
-        self.flip_v_button.setIconSize(QSize(16, 16)) 
+        self.flip_v_button.setIconSize(QSize(16, 16))
         self.flip_v_button.setStyleSheet(self.button_style_primary)
         self.flip_v_button.clicked.connect(self.flip_vertical)
 
         # Reset Flip Button
         self.flip_reset_button = QPushButton("Reset Flip")
         self.flip_reset_button.setIcon(get_icon("refresh"))
-        self.flip_reset_button.setIconSize(QSize(16, 16)) 
+        self.flip_reset_button.setIconSize(QSize(16, 16))
         self.flip_reset_button.setStyleSheet(self.button_style_danger)
         self.flip_reset_button.clicked.connect(self.flip_reset)
 
         # Transformation Button
         self.transformation_button = QPushButton("Transformation")
         self.transformation_button.setIcon(get_icon("transform"))
-        self.transformation_button.setIconSize(QSize(16, 16)) 
+        self.transformation_button.setIconSize(QSize(16, 16))
         self.transformation_button.setStyleSheet(self.button_style_primary)
-        self.transformation_button.clicked.connect(lambda: self.show_transformation_dialog(index-1))
+        self.transformation_button.clicked.connect(lambda: self.show_transformation_dialog(index - 1))
 
         # Lock AI Button
         self.lock_ai_button = QPushButton("Lock AI")
         self.lock_ai_button.setIcon(get_icon("lock_open_dark"))
-        self.lock_ai_button.setIconSize(QSize(16, 16)) 
+        self.lock_ai_button.setIconSize(QSize(16, 16))
         self.lock_ai_button.setStyleSheet(self.button_style_primary)
         self.lock_ai_button.clicked.connect(self.toggle_lock)
 
@@ -422,11 +544,11 @@ class CameraSettingsForm(QDialog):
         if self.pause_view:
             self.play_button.setText("Play")
             self.play_button.setIcon(get_icon("start"))
-            self.play_button.setIconSize(QSize(16, 16)) 
+            self.play_button.setIconSize(QSize(16, 16))
         else:
             self.play_button.setText("Pause")
             self.play_button.setIcon(get_icon("pause"))
-            self.play_button.setIconSize(QSize(16, 16)) 
+            self.play_button.setIconSize(QSize(16, 16))
 
         self.play_button.clicked.connect(self.toggle_play_pause)
 
@@ -440,13 +562,13 @@ class CameraSettingsForm(QDialog):
             self.pause_resume_specific_view(self.index, status=False)
             self.play_button.setText("Pause")
             self.play_button.setIcon(get_icon("pause"))
-            self.play_button.setIconSize(QSize(16, 16)) 
+            self.play_button.setIconSize(QSize(16, 16))
         else:
             # Jika tombol Pause diklik, ubah status tampilan ke 'pause'
             self.pause_resume_specific_view(self.index, status=True)
             self.play_button.setText("Play")
             self.play_button.setIcon(get_icon("start"))
-            self.play_button.setIconSize(QSize(16, 16)) 
+            self.play_button.setIconSize(QSize(16, 16))
 
     def pause_resume_specific_view(self, index_view, status=False):
         """
@@ -459,14 +581,14 @@ class CameraSettingsForm(QDialog):
         checked = self.views_config[self.index]["lock_ai_tracking"]
         if not checked:
             self.lock_ai_button.setIcon(get_icon("lock_close_dark"))
-            self.lock_ai_button.setIconSize(QSize(16, 16)) 
+            self.lock_ai_button.setIconSize(QSize(16, 16))
             self.lock_ai_button.setText("Unlock AI")
             self.lock_ai_button.setStyleSheet(self.button_style_danger)
             self.worker.update_json_lock_ai(self.index, True)
             self.views_config = self.worker.views_config
-        else:               
+        else:
             self.lock_ai_button.setIcon(get_icon("lock_open_dark"))
-            self.lock_ai_button.setIconSize(QSize(16, 16)) 
+            self.lock_ai_button.setIconSize(QSize(16, 16))
             self.lock_ai_button.setText("Lock AI")
             self.lock_ai_button.setStyleSheet(self.button_style_primary)
             self.worker.update_json_lock_ai(self.index, False)
@@ -476,12 +598,12 @@ class CameraSettingsForm(QDialog):
         checked = self.views_config[self.index]["lock_ai_tracking"]
         if checked:
             self.lock_ai_button.setIcon(get_icon("lock_close_dark"))
-            self.lock_ai_button.setIconSize(QSize(16, 16)) 
+            self.lock_ai_button.setIconSize(QSize(16, 16))
             self.lock_ai_button.setText("Unlock AI")
             self.lock_ai_button.setStyleSheet(self.button_style_danger)
         else:
             self.lock_ai_button.setIcon(get_icon("lock_open_dark"))
-            self.lock_ai_button.setIconSize(QSize(16, 16)) 
+            self.lock_ai_button.setIconSize(QSize(16, 16))
             self.lock_ai_button.setText("Lock AI")
             self.lock_ai_button.setStyleSheet(self.button_style_primary)
 
@@ -518,6 +640,7 @@ class CameraSettingsForm(QDialog):
     def on_drag_drop(self, x_press, y_press, x_release, y_release):
         index_drag = self.worker.get_view_index_by_point(x_press, y_press)
         index_drop = self.worker.get_view_index_by_point(x_release, y_release)
+
         def calculation_alpha_beta(alpha_old, beta_old):
             dx = x_press - x_release
             dy = y_press - y_release
@@ -540,6 +663,7 @@ class CameraSettingsForm(QDialog):
         self.worker.update_json_and_generate_map(self.index, new_alpha, new_beta, zoom_old, rotation_angle)
         self.update_maps_anypoint()
         self.load_initial_values()
+
     def show_context_menu(self, pos):
         # Create context menu
         context_menu = QMenu(self)
@@ -757,8 +881,9 @@ class CameraSettingsForm(QDialog):
         self.original_frame_width = frame_with_polygon.shape[1]
         self.original_frame_height = frame_with_polygon.shape[0]
 
-        target_width, target_height = 320, 240
-        new_width, new_height = self.calculate_new_size(self.original_frame_width, self.original_frame_height, target_width,
+        target_width, target_height = 400, 300
+        new_width, new_height = self.calculate_new_size(self.original_frame_width, self.original_frame_height,
+                                                        target_width,
                                                         target_height)
 
         resized_frame = cv2.resize(frame_with_polygon, (new_width, new_height), interpolation=cv2.INTER_LINEAR)
@@ -786,7 +911,8 @@ class CameraSettingsForm(QDialog):
             alpha, beta = self.get_alpha_beta_for_radio_mode(button_name)  # Ambil nilai alpha & beta
             self.is_handling_click = True
             rotation_angle = self.rotate_input.value()
-            self.worker.update_json_and_generate_map(self.index, alpha, beta, zoom, rotation_angle) # Perbarui JSON dan generate ulang map hanya untuk indeks tersebut
+            self.worker.update_json_and_generate_map(self.index, alpha, beta, zoom,
+                                                     rotation_angle)  # Perbarui JSON dan generate ulang map hanya untuk indeks tersebut
             self.update_maps_anypoint()
             self.update_view_config()
             self.update_input_fields_from_controller()
@@ -847,7 +973,6 @@ class CameraSettingsForm(QDialog):
         # Terima event close agar dialog benar-benar tertutup
         self.reject()
         event.accept()
-
 
     def safe_set_stylesheet(widget, style):
         try:
