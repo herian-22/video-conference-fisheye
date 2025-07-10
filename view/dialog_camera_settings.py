@@ -25,6 +25,7 @@ import logging
 from styles import StyleManager
 from view.InteractiveVideoLabel import InteractiveVideoLabel
 from view.dialog_transformation import DialogTransformation
+from view.dialog_camera_label import DialogCameraLabel
 
 logger = logging.getLogger(__name__)
 
@@ -279,9 +280,9 @@ class CameraSettingsForm(QDialog):
                     }
                 """)
 
-        identifier_layout.addWidget(identifier_label)
-        identifier_layout.addWidget(self.identifier_input)
-        control_left_layout.addLayout(identifier_layout)
+        # identifier_layout.addWidget(identifier_label)
+        # identifier_layout.addWidget(self.identifier_input)
+        # control_left_layout.addLayout(identifier_layout)
 
         # Crop Top
         self.crop_top_input = QDoubleSpinBox()
@@ -541,6 +542,13 @@ class CameraSettingsForm(QDialog):
         self.lock_ai_button.setStyleSheet(self.button_style_primary)
         self.lock_ai_button.clicked.connect(self.toggle_lock)
 
+        # camera label button
+        self.camera_label_button = QPushButton("Edit Label")
+        self.camera_label_button.setIcon(get_icon("transform"))
+        self.camera_label_button.setIconSize(QSize(16,16))
+        self.camera_label_button.setStyleSheet(self.button_style_primary)
+        self.camera_label_button.clicked.connect(self.show_camera_label_dialog)
+
         # OK button
         self.ok_button = QPushButton("OK")
         self.ok_button.setFixedWidth(100)
@@ -562,6 +570,7 @@ class CameraSettingsForm(QDialog):
         button_layout.addWidget(self.flip_reset_button)
         button_layout.addWidget(self.transformation_button)
         button_layout.addWidget(self.lock_ai_button)
+        button_layout.addWidget(self.camera_label_button)
         button_layout.addStretch()
         # button_layout.addWidget(self.cancel_button)
         # button_layout.addWidget(self.ok_button)
@@ -1081,6 +1090,27 @@ class CameraSettingsForm(QDialog):
         else:
             logger.info("Dialog Transformation dibatalkan.")
             self.worker.virtual_status = True
+
+
+    def show_camera_label_dialog(self):
+    # Get current values from views_config
+        current_values = {
+            "label": self.views_config[self.index]["label"],
+            "font_size": self.views_config[self.index].get("font_size", 12),
+            "position": self.views_config[self.index].get("position", "Top Right")
+        }
+        
+        dialog = DialogCameraLabel(self, current_values)
+        if dialog.exec():
+            new_values = dialog.get_values()
+            # Update the configuration
+            self.worker.update_json_label_settings(
+                self.index,
+                new_values["label"],
+                new_values["font_size"],
+                new_values["position"]
+            )
+            self.views_config = self.worker.views_config
 
 
 class ClickableLabel(QLabel):
