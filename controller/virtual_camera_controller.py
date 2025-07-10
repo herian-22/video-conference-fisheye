@@ -687,7 +687,7 @@ class VirtualCameraWorker(QThread):
         else:
             logger.error(f"Error: File {old_image_path} does not exist or file {new_image_path} is missing.")
 
-    def update_json_and_generate_map(self, index, alpha, beta, zoom, rotation_angle=0, top=None, btm=None, right=None, left=None):
+    def update_json_and_generate_map(self, index, alpha, beta, zoom, rotation_angle=0, top=None, btm=None, right=None, left=None, label=None):
         """Update JSON data untuk index tertentu lalu regenerasi maps."""
         cache_dir = self.get_cache_dir_for_frame()
         cache_file = os.path.join(cache_dir, "views_config.json")
@@ -719,6 +719,7 @@ class VirtualCameraWorker(QThread):
                     config_data["views_config"][index]["crop_value"][3] = left
 
                 config_data["views_config"][index]["rotation_angle"] = rotation_angle
+                config_data["views_config"][index]["label"] = label
                 # Simpan perubahan kembali ke file JSON
                 with open(cache_file, "w") as file:
                     json.dump(config_data, file, indent=4)
@@ -847,7 +848,8 @@ class VirtualCameraWorker(QThread):
                 "horizontal_flip": view["horizontal_flip"],
                 "pause_view": view["pause_view"],
                 "lock_ai_tracking": view["lock_ai_tracking"],
-                "show_original_fisheye": view["show_original_fisheye"]
+                "show_original_fisheye": view["show_original_fisheye"],
+                "label": view["label"]
             }
             for view in config_data["views_config"]
         ]
@@ -1675,7 +1677,11 @@ class VirtualCameraWorker(QThread):
         return warped
 
     def add_text_each_remapped(self, idx, view):
-        label = f"V I E W   {idx + 1}"
+        identifier = self.views_config[idx + 1]["label"]
+        if identifier is None:
+            label = f"V I E W   {idx + 1}"
+        else:
+            label = " ".join(identifier)
         # Define text properties
         font = cv2.FONT_HERSHEY_SIMPLEX
         font_scale = 0.6  # Approximate to 16px
