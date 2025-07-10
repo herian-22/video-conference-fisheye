@@ -544,7 +544,7 @@ class CameraSettingsForm(QDialog):
 
         # camera label button
         self.camera_label_button = QPushButton("Edit Label")
-        self.camera_label_button.setIcon(get_icon("transform"))
+        self.camera_label_button.setIcon(get_icon("label"))
         self.camera_label_button.setIconSize(QSize(16,16))
         self.camera_label_button.setStyleSheet(self.button_style_primary)
         self.camera_label_button.clicked.connect(self.show_camera_label_dialog)
