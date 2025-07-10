@@ -11,7 +11,8 @@
       "horizontal_flip": false,
       "pause_view": false,
       "lock_ai_tracking": false,
-      "show_original_fisheye": false
+      "show_original_fisheye": false,
+      "label": null
     },
     {
       "type": "anypoint",
@@ -24,7 +25,8 @@
       "horizontal_flip": false,
       "pause_view": false,
       "lock_ai_tracking": false,
-      "show_original_fisheye": false
+      "show_original_fisheye": false,
+      "label": null
     },
     {
       "type": "anypoint",
@@ -37,7 +39,8 @@
       "horizontal_flip": false,
       "pause_view": false,
       "lock_ai_tracking": false,
-      "show_original_fisheye": false
+      "show_original_fisheye": false,
+      "label": null
     },
     {
       "type": "anypoint",
@@ -50,7 +53,8 @@
       "horizontal_flip": false,
       "pause_view": false,
       "lock_ai_tracking": false,
-      "show_original_fisheye": false
+      "show_original_fisheye": false,
+      "label": null
     },
     {
       "type": "anypoint",
@@ -63,7 +67,8 @@
       "horizontal_flip": false,
       "pause_view": false,
       "lock_ai_tracking": false,
-      "show_original_fisheye": false
+      "show_original_fisheye": false,
+      "label": null
     },
     {
       "type": "anypoint",
@@ -76,7 +81,8 @@
       "horizontal_flip": false,
       "pause_view": false,
       "lock_ai_tracking": false,
-      "show_original_fisheye": false
+      "show_original_fisheye": false,
+      "label": null
     },
     {
       "type": "anypoint",
@@ -89,7 +95,8 @@
       "horizontal_flip": false,
       "pause_view": false,
       "lock_ai_tracking": false,
-      "show_original_fisheye": false
+      "show_original_fisheye": false,
+      "label": null
     },
     {
       "type": "anypoint",
@@ -102,7 +109,8 @@
       "horizontal_flip": false,
       "pause_view": false,
       "lock_ai_tracking": false,
-      "show_original_fisheye": false
+      "show_original_fisheye": false,
+      "label": null
     },
     {
       "type": "anypoint",
@@ -115,7 +123,8 @@
       "horizontal_flip": false,
       "pause_view": false,
       "lock_ai_tracking": false,
-      "show_original_fisheye": false
+      "show_original_fisheye": false,
+      "label": null
     }
   ],
   "placement_camera" : "UP",

@@ -149,7 +149,7 @@ class CacheModel:
         for view in views:
             if not all(k in view for k in ("type", "method", "args", "crop_value", "rotation_angle", "selected_point_transformation",
                                            "vertical_flip", "horizontal_flip", "pause_view", "lock_ai_tracking",
-                                           "show_original_fisheye")):
+                                           "show_original_fisheye", "label")):
                 return invalid_and_delete("⚠️ Ada view di views_config yang tidak lengkap.")
 
         # Cek placement_camera
@@ -201,6 +201,9 @@ class CacheModel:
 
         if "limit_view" not in data:
             return invalid_and_delete("⚠️ Variabel limit_view tidak ditemukan.")
+
+        if "label" not in data:
+            return invalid_and_delete("⚠️ Variabel label tidak ditemukan.")
 
         logger.info("✅ Isi file cache sudah valid semua.")
         return True
