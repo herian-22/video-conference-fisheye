@@ -448,20 +448,27 @@ class Ui_MainWindow2(QMainWindow):
 
         # Camera Information
         self.camera_information_button = QPushButton(" Camera Information")
-        self.camera_information_button.setStyleSheet(StyleManager.SIDEBAR_BUTTON_STYLE)
+        self.camera_information_button.setStyleSheet(
+            StyleManager.SIDEBAR_BUTTON_STYLE + StyleManager.TOOLTIP_STYLE
+        )
         self.camera_information_button.setIcon(get_icon("info"))
         self.camera_information_button.setIconSize(QSize(16, 16)) 
         self.camera_information_button.setMinimumHeight(30)
         self.camera_information_button.clicked.connect(self.show_camera_information)
+        self.camera_information_button.setToolTip("Information about camera")
         buttons_layout.addWidget(self.camera_information_button)
         # Feature buttons
-        self.identify_camera_button = QPushButton(" View Numbers Hide")
-        self.identify_camera_button.setStyleSheet(StyleManager.DANGER_BUTTON_STYLE)
+
+        self.identify_camera_button = QPushButton(" Identify Camera OFF")
+        self.identify_camera_button.setStyleSheet(
+            StyleManager.DANGER_BUTTON_STYLE + StyleManager.TOOLTIP_STYLE
+        )
         self.identify_camera_button.setIcon(get_icon("identify_view"))
         self.identify_camera_button.setIconSize(QSize(16, 16)) 
         self.identify_camera_button.setMinimumHeight(30)
         self.identify_camera_button.clicked.connect(self.toggle_identify_camera)
         self.identify_camera_button.hide()
+        self.identify_camera_button.setToolTip("Switch Identify")
         buttons_layout.addWidget(self.identify_camera_button)
 
         self.camera_orientation_button = QPushButton()
@@ -472,21 +479,28 @@ class Ui_MainWindow2(QMainWindow):
         self.camera_orientation_button.hide()
         buttons_layout.addWidget(self.camera_orientation_button)
 
-        self.panorama_button = QPushButton(" Panorama Configuration")
-        self.panorama_button.setStyleSheet(StyleManager.SIDEBAR_BUTTON_STYLE)
+        self.panorama_button = QPushButton(" Panorama Config")
+        self.panorama_button.setStyleSheet(
+            StyleManager.SIDEBAR_BUTTON_STYLE + StyleManager.TOOLTIP_STYLE
+        )
         self.panorama_button.setIcon(get_icon("settings_panorama"))
         self.panorama_button.setIconSize(QSize(16, 16)) 
         self.panorama_button.setMinimumHeight(30)
         self.panorama_button.clicked.connect(self.show_panorama_config)
         self.panorama_button.hide()
+        self.panorama_button.setToolTip("Open Settings Panorama")
         buttons_layout.addWidget(self.panorama_button)
 
-        self.resolution_button = QPushButton(" Resolution Configuration")
-        self.resolution_button.setStyleSheet(StyleManager.SIDEBAR_BUTTON_STYLE)
+
+        self.resolution_button = QPushButton(" Resolution Config")
+        self.resolution_button.setStyleSheet(
+            StyleManager.SIDEBAR_BUTTON_STYLE + StyleManager.TOOLTIP_STYLE
+        )
         self.resolution_button.setIcon(get_icon("resolution"))
         self.resolution_button.setIconSize(QSize(16, 16))
         self.resolution_button.setMinimumHeight(30)
         self.resolution_button.clicked.connect(self.show_resolution_config)
+        self.resolution_button.setToolTip("Change Resolution")
         buttons_layout.addWidget(self.resolution_button)
 
         device_list_layout.addLayout(buttons_layout)
@@ -586,24 +600,29 @@ class Ui_MainWindow2(QMainWindow):
         self.bottom_bar.setFixedHeight(50)
         bottom_bar_layout = QHBoxLayout(self.bottom_bar)
         bottom_bar_layout.setContentsMargins(10, 0, 10, 0)
+        # Set style for tooltips globally
+        self.bottom_bar.setStyleSheet(StyleManager.TOOLTIP_STYLE)
 
         # Bottom bar buttons
         buttons = [
-            ("start", "START CAMERA", self.start_stop_button_camera),
-            ("pause", "PAUSE CAMERA", self.pause_button_camera),
-            ("record", "START RECORD", self.record_video),
-            ("original", "ORIGINAL MODE", lambda: self.set_view_mode(None)),
-            ("discussion2", "DISCUSSION MODE", lambda: self.set_view_mode("discussion_mode")),
-            ("global", "GLOBAL MODE", lambda: self.set_view_mode("global_mode")),
-            ("patrol", "PATROL MODE", lambda: self.set_view_mode("patrol_mode")),
-            ("presentation", "PRESENTATION", lambda: self.set_view_mode("presentation_mode")),
-            # ("dialog transformation", "DIALOG TRANSFORMATION", self.show_transformation_dialog),
+            ("start", "START CAMERA", self.start_stop_button_camera, "Start/Stop camera streaming"),
+            ("pause", "PAUSE CAMERA", self.pause_button_camera, "Pause camera streaming temporarily"),
+            ("record", "START RECORD", self.record_video, "Start/Stop video recording"),
+            ("original", "ORIGINAL MODE", lambda: self.set_view_mode(None), "Switch to original camera view"),
+            ("discussion2", "DISCUSSION MODE", lambda: self.set_view_mode("discussion_mode"),
+             "Discussion view mode with multiple participants"),
+            ("global", "GLOBAL MODE", lambda: self.set_view_mode("global_mode"), "Global view mode showing wide angle"),
+            ("patrol", "PATROL MODE", lambda: self.set_view_mode("patrol_mode"), "Automatic patrol view mode"),
+            ("presentation", "PRESENTATION", lambda: self.set_view_mode("presentation_mode"),
+             "Presentation view mode focusing on speaker"),
         ]
 
-        for icon, text, callback in buttons:
-            btn = QPushButton(text)  # Text sudah termasuk spasi
+        for icon, text, callback, tooltip in buttons:
+            btn = QPushButton(text)
             btn.setIcon(get_icon(icon))
             btn.setIconSize(QSize(24, 24))
+            btn.setToolTip(tooltip)
+
             
             # Set default style untuk Record Button
             if text.strip() == "START RECORD":
@@ -623,6 +642,7 @@ class Ui_MainWindow2(QMainWindow):
         self.remove_panorama_button.setIcon(get_icon("visible"))
         self.remove_panorama_button.setIconSize(QSize(24, 24)) 
         self.remove_panorama_button.setStyleSheet(StyleManager.ON_BUTTON_STYLE)
+        self.remove_panorama_button.setToolTip("Toggle panorama visibility")
         bottom_bar_layout.addWidget(self.remove_panorama_button)
         self.remove_panorama_button.clicked.connect(self.set_panorama_show)
         self.remove_panorama_button.hide()
@@ -641,6 +661,8 @@ class Ui_MainWindow2(QMainWindow):
         self.limit_dropdown.setFixedWidth(50)
         limit_value = ConfigCacheModel().get_limit_view()
         self.limit_dropdown.setCurrentText(str(limit_value))
+        self.limit_dropdown.setToolTip("Set maximum number of visible people")
+        self.limit_dropdown.setStyleSheet(StyleManager.TOOLTIP_STYLE)
         self.limit_dropdown.currentTextChanged.connect(self.set_limit_anypoint_view)
         self.limit_dropdown.hide()
         bottom_bar_layout.addWidget(self.limit_dropdown)
@@ -650,6 +672,8 @@ class Ui_MainWindow2(QMainWindow):
         self.config_button.setIcon(get_icon("configuration"))
         self.config_button.setIconSize(QSize(24, 24)) 
         self.config_button.setStyleSheet(StyleManager.BOTTOM_MENU_BUTTON_STYLE)
+        self.config_button.setToolTip("Open configuration settings")
+        self.config_button.setStyleSheet(StyleManager.TOOLTIP_STYLE)
         bottom_bar_layout.addWidget(self.config_button)
         self.config_button.hide()
         self.config_button.clicked.connect(self.toggle_device_list)
@@ -659,6 +683,7 @@ class Ui_MainWindow2(QMainWindow):
         self.ai_tracking.setIcon(get_icon("ai"))
         self.ai_tracking.setIconSize(QSize(24,24))
         self.ai_tracking.setStyleSheet(StyleManager.OFF_BUTTON_STYLE)
+        self.ai_tracking.setToolTip("Toggle AI tracking feature")
         self.ai_tracking.hide()
         bottom_bar_layout.addWidget(self.ai_tracking)
         self.ai_tracking.clicked.connect(self.set_status_ai_tracking)
@@ -1069,13 +1094,20 @@ class Ui_MainWindow2(QMainWindow):
         self.toggle_buttons_placement(placement_camera)
 
     def toggle_buttons_placement(self, selected):
+        self.camera_orientation_button.setStyleSheet(
+            StyleManager.TOOLTIP_STYLE + StyleManager.SIDEBAR_BUTTON_STYLE
+        )
         # Update the button text and connect to the appropriate handler
         if selected == "UP":
             self.camera_orientation_button.setText("Flip Camera Downside")
             self.camera_orientation_button.clicked.connect(lambda: self.toggle_buttons_placement("DOWN"))
+            self.camera_orientation_button.setToolTip("Switch Flip Camera Upside")
+
         elif selected == "DOWN":
             self.camera_orientation_button.setText("Flip Camera Upside")
             self.camera_orientation_button.clicked.connect(lambda: self.toggle_buttons_placement("UP"))
+            self.camera_orientation_button.setToolTip("Switch Flip Camera Downside")
+
 
         # Ensure the worker is running before changing the mode
         if hasattr(self, 'worker') and self.worker.isRunning():
@@ -1459,16 +1491,22 @@ class Ui_MainWindow2(QMainWindow):
         if check:
             self.remove_panorama_button.setText("Panorama Hide")
             self.remove_panorama_button.setIcon(get_icon("invisible"))
-            self.remove_panorama_button.setIconSize(QSize(24, 24)) 
+            self.remove_panorama_button.setIconSize(QSize(24, 24))
+            self.remove_panorama_button.setToolTip("Switch Show Panorama")
 
-            self.remove_panorama_button.setStyleSheet(StyleManager.OFF_BUTTON_STYLE)
+            self.remove_panorama_button.setStyleSheet(
+                StyleManager.OFF_BUTTON_STYLE + StyleManager.TOOLTIP_STYLE
+            )
             self.worker.change_panorama_show(False)
             self.vertical_slider.hide()
         else:
             self.remove_panorama_button.setText("Panorama Show")
             self.remove_panorama_button.setIcon(get_icon("visible"))
+            self.remove_panorama_button.setToolTip("Switch Hide Panorama")
             self.remove_panorama_button.setIconSize(QSize(24, 24)) 
-            self.remove_panorama_button.setStyleSheet(StyleManager.ON_BUTTON_STYLE)
+            self.remove_panorama_button.setStyleSheet(
+                StyleManager.ON_BUTTON_STYLE + StyleManager.TOOLTIP_STYLE
+            )
             self.worker.change_panorama_show(True)
             self.vertical_slider.show()
 

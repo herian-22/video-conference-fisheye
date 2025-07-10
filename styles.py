@@ -150,6 +150,29 @@ class StyleManager:
             background-color: #218838;
         }
     """
+    TOOLTIP_STYLE = """
+        QToolTip {
+            background-color: #00BFA5;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-family: Arial;
+            font-size: 12px;
+            opacity: 230; /* sedikit transparan */
+        }
+    
+    /* Membuat ekor segitiga di bagian bawah tooltip */
+        QToolTip::tooltip {
+            background-color: #00BFA5;
+            border-top: 6px solid #00BFA5;
+            border-left: 6px solid transparent;
+            border-right: 6px solid transparent;
+            height: 0px;
+            width: 0px;
+            padding: 0px;
+            margin-top: -6px; /* sesuaikan dengan tinggi border */
+        }
+    """
     CANCEL_BUTTON_STYLE = """
         QPushButton {
             background-color: red;
