@@ -53,7 +53,7 @@ def config_save_record(width: int, height: int, fps: int = 30):
     if not writer.isOpened():
         raise RuntimeError("Tidak bisa membuka VideoWriter")
 
-    return writer
+    return writer, outfile
 
 
 class CacheModel:
@@ -147,8 +147,9 @@ class CacheModel:
         if not isinstance(views, list) or len(views) == 0:
             return invalid_and_delete("⚠️ views_config tidak ditemukan atau kosong.")
         for view in views:
-            if not all(k in view for k in ("type", "method", "args", "rotation_angle", "selected_point_transformation",
-                                           "vertical_flip", "horizontal_flip", "pause_view", "lock_ai_tracking")):
+            if not all(k in view for k in ("type", "method", "args", "crop_value", "rotation_angle", "selected_point_transformation",
+                                           "vertical_flip", "horizontal_flip", "pause_view", "lock_ai_tracking",
+                                           "show_original_fisheye")):
                 return invalid_and_delete("⚠️ Ada view di views_config yang tidak lengkap.")
 
         # Cek placement_camera
@@ -176,9 +177,6 @@ class CacheModel:
                 not isinstance(res_maps["width"], (int, float))
         ):
             return invalid_and_delete("⚠️ resolution_maps tidak lengkap atau tidak ditemukan.")
-        # cek crop value
-        if "crop_value" not in data:
-            return invalid_and_delete("⚠️ Variabel crop_value tidak ditemukan.")
         # cek camera parameters value
         if "camera_parameters" not in data:
             return invalid_and_delete("⚠️ Variabel camera_parameters tidak ditemukan.")

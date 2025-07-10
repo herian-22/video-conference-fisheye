@@ -50,6 +50,7 @@ class PanoramaConfiguration(QDialog):
         self.image_label = QLabel("Panorama View")
         self.image_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.image_label.setStyleSheet("margin-bottom: 15px;")
+        self.image_label.setFixedSize(640*2, 480)
         # Add the image label to the layout
         main_layout.addWidget(self.image_label)
         main_layout.addStretch()
@@ -320,10 +321,10 @@ class PanoramaConfiguration(QDialog):
                 alpha = config_data["views_config"][0]["args"][1]
                 beta = config_data["views_config"][0]["args"][2]
 
-                top = config_data["crop_value"][0]
-                btm = config_data["crop_value"][1]
-                right = config_data["crop_value"][2]
-                left = config_data["crop_value"][3]
+                top = config_data["views_config"][0]["crop_value"][0]
+                btm = config_data["views_config"][0]["crop_value"][1]
+                right = config_data["views_config"][0]["crop_value"][2]
+                left = config_data["views_config"][0]["crop_value"][3]
 
                 # Perbarui input fields
                 self.alphamax_spin.setValue(alpha_max)
@@ -471,10 +472,10 @@ class PanoramaConfiguration(QDialog):
             alpha = config_data["views_config"][0]["args"][1]
             beta = config_data["views_config"][0]["args"][2]
 
-            top = config_data["crop_value"][0]
-            btm = config_data["crop_value"][1]
-            right = config_data["crop_value"][2]
-            left = config_data["crop_value"][3]
+            top = config_data["views_config"][0]["crop_value"][0]
+            btm = config_data["views_config"][0]["crop_value"][1]
+            right = config_data["views_config"][0]["crop_value"][2]
+            left = config_data["views_config"][0]["crop_value"][3]
 
         self.alphamax_spin.setValue(alpha_max)
         self.alpha_spin.setValue(alpha)

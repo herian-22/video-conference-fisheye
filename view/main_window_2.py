@@ -451,18 +451,19 @@ class Ui_MainWindow2(QMainWindow):
         self.camera_information_button.setStyleSheet(
             StyleManager.SIDEBAR_BUTTON_STYLE + StyleManager.TOOLTIP_STYLE
         )
-        self.camera_information_button.setIcon(get_icon("information.svg"))
+        self.camera_information_button.setIcon(get_icon("info"))
         self.camera_information_button.setIconSize(QSize(16, 16)) 
         self.camera_information_button.setMinimumHeight(30)
         self.camera_information_button.clicked.connect(self.show_camera_information)
         self.camera_information_button.setToolTip("Information about camera")
         buttons_layout.addWidget(self.camera_information_button)
         # Feature buttons
+
         self.identify_camera_button = QPushButton(" Identify Camera OFF")
         self.identify_camera_button.setStyleSheet(
             StyleManager.DANGER_BUTTON_STYLE + StyleManager.TOOLTIP_STYLE
         )
-        self.identify_camera_button.setIcon(get_icon("identify"))
+        self.identify_camera_button.setIcon(get_icon("identify_view"))
         self.identify_camera_button.setIconSize(QSize(16, 16)) 
         self.identify_camera_button.setMinimumHeight(30)
         self.identify_camera_button.clicked.connect(self.toggle_identify_camera)
@@ -482,7 +483,7 @@ class Ui_MainWindow2(QMainWindow):
         self.panorama_button.setStyleSheet(
             StyleManager.SIDEBAR_BUTTON_STYLE + StyleManager.TOOLTIP_STYLE
         )
-        self.panorama_button.setIcon(get_icon("panorama"))
+        self.panorama_button.setIcon(get_icon("settings_panorama"))
         self.panorama_button.setIconSize(QSize(16, 16)) 
         self.panorama_button.setMinimumHeight(30)
         self.panorama_button.clicked.connect(self.show_panorama_config)
@@ -728,6 +729,13 @@ class Ui_MainWindow2(QMainWindow):
     def show_video_context_menu(self, pos):
         x, y = pos.x(), pos.y()
 
+        # Create context menu
+        context_menu = QMenu(self)
+        context_menu.setStyleSheet(StyleManager.CONTEXT_MENU_STYLE)
+
+        camera_info_action = context_menu.addAction(get_icon("info"), "Camera Information")
+        camera_info_action.triggered.connect(self.show_camera_information)
+
         view_mode = self.worker.view_mode
         if view_mode == "discussion_mode":
             index_view = self.worker.get_view_index_by_point(x, y)
@@ -738,12 +746,6 @@ class Ui_MainWindow2(QMainWindow):
             index_view = self.worker.get_view_by_point_patrol_mode(x, y)
         else:
             index_view = -1
-        # Create context menu
-        context_menu = QMenu(self)
-        context_menu.setStyleSheet(StyleManager.CONTEXT_MENU_STYLE)
-
-        camera_info_action = context_menu.addAction(get_icon("information.svg"), "Camera Information")
-        camera_info_action.triggered.connect(self.show_camera_information)
 
         save_action = context_menu.addAction(get_icon("download"), "Save Image As")
         save_action.triggered.connect(lambda checked=False, idx=index_view: self.save_video_image_as(idx))
@@ -752,6 +754,15 @@ class Ui_MainWindow2(QMainWindow):
             index_view = -1
         view_config = self.worker.views_config[index_view + 1]
         pause_view = view_config["pause_view"]
+        show_original_fisheye = view_config["show_original_fisheye"]
+        if view_mode == "discussion_mode" or view_mode == "patrol_mode":
+            if index_view >= 0:
+                if show_original_fisheye:
+                    show_original_image_action = context_menu.addAction(get_icon("hide_image"), "Hide Original Image")
+                    show_original_image_action.triggered.connect(lambda : self.show_hide_original_view(index_view + 1, False))
+                else:
+                    show_original_image_action = context_menu.addAction(get_icon("image"), "Show Original Image")
+                    show_original_image_action.triggered.connect(lambda: self.show_hide_original_view(index_view + 1, True))
 
         if view_mode is not None:  # Memastikan view_mode tidak None
             if pause_view:
@@ -903,11 +914,19 @@ class Ui_MainWindow2(QMainWindow):
             index_view = self.worker.get_view_index_by_point(x, y)
             if index_view < 0:
                 return self.set_view_mode("global_mode")
-            self.worker.change_default_view_presentation(index_view)
-            self.set_view_mode("presentation_mode")
+
+            view_config = self.worker.views_config[index_view + 1]
+            show_original_fisheye = view_config["show_original_fisheye"]
+            if show_original_fisheye:
+                self.set_view_mode(None)
+            else:
+                self.worker.change_default_view_presentation(index_view)
+                self.set_view_mode("presentation_mode")
         elif view_mode == "presentation_mode":
             self.set_view_mode("discussion_mode")
         elif view_mode == "global_mode":
+            self.set_view_mode("discussion_mode")
+        elif view_mode is None:
             self.set_view_mode("discussion_mode")
         else:
             return None
@@ -1043,11 +1062,11 @@ class Ui_MainWindow2(QMainWindow):
 
         check = self.worker.get_identify_show_value()
         if check:
-            self.identify_camera_button.setText("Identify Camera OFF")
+            self.identify_camera_button.setText("View Numbers Hide")
             self.identify_camera_button.setStyleSheet(StyleManager.DANGER_BUTTON_STYLE)
             self.worker.change_identify_show(False)
         else:
-            self.identify_camera_button.setText("Identify Camera ON")
+            self.identify_camera_button.setText("View Numbers Show")
             self.identify_camera_button.setStyleSheet(StyleManager.SUCCES_BUTTON_STYLE)
             self.worker.change_identify_show(True)
 
@@ -1109,7 +1128,9 @@ class Ui_MainWindow2(QMainWindow):
             logger.info("Panorama Config dibatalkan.")
             self.worker.virtual_status = True
 
-    
+    def show_hide_original_view(self, index, value):
+        self.worker.update_json_and_reload_config_view(index, "show_original_fisheye", value)
+
     def show_camera_information(self):
         dialog = CameraInformationDialog(self.device_name, self.start_time, self.worker, self)
         dialog.exec_()
@@ -1289,15 +1310,22 @@ class Ui_MainWindow2(QMainWindow):
 
                 if hasattr(self, 'worker') and self.worker.isRunning():
                     self.worker.start_recording()
-                    self.show_toast('<font color="red">▶</font>  Recording Started')
+                    self.show_toast('<font color="red">▶</font>  Recording Started', 2000)
             else:
-                # Switch back to ready state
-                record_btn.setText(" START RECORD")
-                record_btn.setStyleSheet(StyleManager.ON_BUTTON_STYLE)
-                # Stop recording
-                if hasattr(self, 'worker') and self.worker.isRunning():
-                    self.worker.stop_recording()
-                    self.show_toast('<font color="red">■</font>  Recording Finished')
+                while True:
+                    if hasattr(self, 'worker') and self.worker.isRunning():
+                        if self.worker.outfile is not None and self.worker.writer is not None:
+                            # Switch back to ready state
+                            record_btn.setText(" START RECORD")
+                            record_btn.setStyleSheet(StyleManager.ON_BUTTON_STYLE)
+                            # Stop recording
+                            if hasattr(self, 'worker') and self.worker.isRunning():
+                                message = '<font color="red">■</font>  Recording Finished. \n The recording has been saved to ' + self.worker.outfile
+                                self.worker.stop_recording()
+                                self.show_toast(message, 7000)
+                            break
+                    else:
+                        break
         except AttributeError as e:
             print(f"Error in record_video: {e}")
             # Debugging: print available attributes

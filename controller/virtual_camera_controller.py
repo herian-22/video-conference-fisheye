@@ -32,6 +32,8 @@ class VirtualCameraWorker(QThread):
 
     def __init__(self, source, camera_parameter, device, view, parent=None):
         super().__init__(parent)
+        self.outfile = None
+        self.fps = None
         self.record_status = None
         self.writer = None
         self.current_frame_position = None
@@ -41,7 +43,6 @@ class VirtualCameraWorker(QThread):
         self.cached_images = {}
         self.last_frame = None
         self.update_alpha_beta_zoom_rotation = None
-        self.crop_value = None
         self.current_frame = None
         self.grid_info = None
         self.device = device
@@ -153,7 +154,10 @@ class VirtualCameraWorker(QThread):
                 fourcc = cv2.VideoWriter_fourcc(*'MJPG')
                 cap.set(cv2.CAP_PROP_FOURCC, fourcc)
 
-            with pyvirtualcam.Camera(width=self.canvas_width, height=self.canvas_height, fps=30,
+            self.fps = cap.get(cv2.CAP_PROP_FPS)
+            if self.fps <= 0:  # Ensure FPS is valid (sometimes it can return 0 or negative values)
+                self.fps = 30  # Default FPS if the capture device doesn't provide it
+            with pyvirtualcam.Camera(width=self.canvas_width, height=self.canvas_height, fps=self.fps,
                                      fmt=PixelFormat.BGR) as cam:
                 while self.running:
 
@@ -214,7 +218,7 @@ class VirtualCameraWorker(QThread):
             return
 
         if self.writer is None:
-            self.writer = config_save_record(self.canvas_width, self.canvas_height)
+            self.writer, self.outfile = config_save_record(self.canvas_width, self.canvas_height, self.fps)
             logger.info("▶ Rekaman dimulai")
         else:
             logger.info("▶ Rekaman dilanjutkan")
@@ -229,9 +233,10 @@ class VirtualCameraWorker(QThread):
     def stop_recording(self):
         if self.writer:
             self.writer.release()
-            logger.info("■ Rekaman selesai")
+            logger.info(f"■ Rekaman selesai \n rekaman disimpan pada {self.outfile}")
         self.record_status = "stop"
         self.writer = None
+        self.outfile = None
 
     def svg_to_qpixmap(self, svg_path, size):
         """Load SVG and render it into QPixmap of given size (QSize or tuple)."""
@@ -420,30 +425,32 @@ class VirtualCameraWorker(QThread):
             logger.info(i)
             # Resize the map for the current view
             self.map_x, self.map_y = self.resize_maps(ori_map_x, ori_map_y, is_panorama)
+
+            # Crop Value
+            height_map, width_map = self.map_x.shape[:2]
+
+            # Crop persentase (misal kamu sudah punya dari UI)
+            crop_top_percent = view["crop_value"][0] / 100.0
+            crop_btm_percent = view["crop_value"][1] / 100.0
+            crop_right_percent = view["crop_value"][2] / 100.0
+            crop_left_percent = view["crop_value"][3] / 100.0
+
+            # Hitung pixel crop berdasarkan ukuran asli map
+            crop_top = int(height_map * crop_top_percent)
+            crop_btm = int(height_map * crop_btm_percent)
+            crop_left = int(width_map * crop_left_percent)
+            crop_right = int(width_map * crop_right_percent)
+
+            # Crop map_x dan map_y
+            map_x_cropped = self.map_x[crop_top:height_map - crop_btm, crop_left:width_map - crop_right]
+            map_y_cropped = self.map_y[crop_top:height_map - crop_btm, crop_left:width_map - crop_right]
+
+            # Simpan hasil crop ke self (jika ingin pakai ulang)
+            self.map_x = map_x_cropped
+            self.map_y = map_y_cropped
+
             # If it's a panorama, replace or append data in maps_pano at index i
             if is_panorama:
-                # Asumsikan self.map_x dan self.map_y adalah ndarray ukuran (H, W)
-                height_map, width_map = self.map_x.shape[:2]
-
-                # Crop persentase (misal kamu sudah punya dari UI)
-                crop_top_percent = self.crop_value[0] / 100.0
-                crop_btm_percent = self.crop_value[1] / 100.0
-                crop_right_percent = self.crop_value[2] / 100.0
-                crop_left_percent = self.crop_value[3] / 100.0
-
-                # Hitung pixel crop berdasarkan ukuran asli map
-                crop_top = int(height_map * crop_top_percent)
-                crop_btm = int(height_map * crop_btm_percent)
-                crop_left = int(width_map * crop_left_percent)
-                crop_right = int(width_map * crop_right_percent)
-
-                # Crop map_x dan map_y
-                map_x_cropped = self.map_x[crop_top:height_map - crop_btm, crop_left:width_map - crop_right]
-                map_y_cropped = self.map_y[crop_top:height_map - crop_btm, crop_left:width_map - crop_right]
-
-                # Simpan hasil crop ke self (jika ingin pakai ulang)
-                self.map_x = map_x_cropped
-                self.map_y = map_y_cropped
                 if i < len(self.maps_pano):  # If the index exists, overwrite the data
                     self.maps_pano[i] = (self.map_x, self.map_y)
                 else:  # If the index doesn't exist, append the new data
@@ -680,7 +687,7 @@ class VirtualCameraWorker(QThread):
         else:
             logger.error(f"Error: File {old_image_path} does not exist or file {new_image_path} is missing.")
 
-    def update_json_and_generate_map(self, index, alpha, beta, zoom, rotation_angle=0):
+    def update_json_and_generate_map(self, index, alpha, beta, zoom, rotation_angle=0, top=None, btm=None, right=None, left=None):
         """Update JSON data untuk index tertentu lalu regenerasi maps."""
         cache_dir = self.get_cache_dir_for_frame()
         cache_file = os.path.join(cache_dir, "views_config.json")
@@ -701,6 +708,16 @@ class VirtualCameraWorker(QThread):
                 config_data["views_config"][index]["args"][0] = alpha
                 config_data["views_config"][index]["args"][1] = beta
                 config_data["views_config"][index]["args"][2] = zoom
+
+                if top is not None:
+                    config_data["views_config"][index]["crop_value"][0] = top
+                if btm is not None:
+                    config_data["views_config"][index]["crop_value"][1] = btm
+                if right is not None:
+                    config_data["views_config"][index]["crop_value"][2] = right
+                if left is not None:
+                    config_data["views_config"][index]["crop_value"][3] = left
+
                 config_data["views_config"][index]["rotation_angle"] = rotation_angle
                 # Simpan perubahan kembali ke file JSON
                 with open(cache_file, "w") as file:
@@ -711,6 +728,36 @@ class VirtualCameraWorker(QThread):
 
             else:
                 logger.error(f"Error: Index {index} out of range.")
+
+        except json.JSONDecodeError:
+            logger.error("Error: File views_config.json tidak valid.")
+
+    def update_json_and_reload_config_view(self, index, parameter, value):
+        """Update JSON data untuk index tertentu lalu regenerasi maps."""
+        cache_dir = self.get_cache_dir_for_frame()
+        cache_file = os.path.join(cache_dir, "views_config.json")
+
+        # Cek apakah file cache ada
+        if not os.path.exists(cache_file):
+            logger.error("Error: File views_config.json tidak ditemukan.")
+            return
+
+        if index < 0:
+            index = 0
+
+        try:
+            # Baca JSON dari file
+            with open(cache_file, "r") as file:
+                config_data = json.load(file)
+
+            if value is not None:
+                config_data["views_config"][index][parameter] = value  # Toggle the value
+
+            # Simpan perubahan kembali ke file JSON
+            with open(cache_file, "w") as file:
+                json.dump(config_data, file, indent=4)
+            self.reload_views_config()
+            logger.info(f"Updated views_config.json parameter {parameter} value {value}.")
 
         except json.JSONDecodeError:
             logger.error("Error: File views_config.json tidak valid.")
@@ -737,10 +784,10 @@ class VirtualCameraWorker(QThread):
                 config_data["views_config"][0]["args"][1] = alpha
                 config_data["views_config"][0]["args"][2] = beta
 
-                config_data["crop_value"][0] = top
-                config_data["crop_value"][1] = btm
-                config_data["crop_value"][2] = right
-                config_data["crop_value"][3] = left
+                config_data["views_config"][0]["crop_value"][0] = top
+                config_data["views_config"][0]["crop_value"][1] = btm
+                config_data["views_config"][0]["crop_value"][2] = right
+                config_data["views_config"][0]["crop_value"][3] = left
 
                 # Simpan perubahan kembali ke file JSON
                 with open(cache_file, "w") as file:
@@ -794,11 +841,13 @@ class VirtualCameraWorker(QThread):
                 "method": method_mapping[view["method"]],
                 "args": tuple(view["args"]),
                 "rotation_angle": view["rotation_angle"],
+                "crop_value": view["crop_value"],
                 "selected_point_transformation": view["selected_point_transformation"],
                 "vertical_flip": view["vertical_flip"],
                 "horizontal_flip": view["horizontal_flip"],
                 "pause_view": view["pause_view"],
-                "lock_ai_tracking": view["lock_ai_tracking"]
+                "lock_ai_tracking": view["lock_ai_tracking"],
+                "show_original_fisheye": view["show_original_fisheye"]
             }
             for view in config_data["views_config"]
         ]
@@ -807,7 +856,6 @@ class VirtualCameraWorker(QThread):
             "height"]
         self.pano_width, self.pano_height = config_data["resolution_maps"]["width"], config_data["resolution_maps"][
             "height"]
-        self.crop_value = config_data["crop_value"]
 
     def generate_specific_map(self, index):
         """Generate ulang maps hanya untuk indeks tertentu."""
@@ -822,29 +870,31 @@ class VirtualCameraWorker(QThread):
         is_panorama = view["type"] == "panorama"
         self.map_x, self.map_y = self.resize_maps(ori_map_x, ori_map_y, is_panorama)
 
+        # Croping
+        height_map, width_map = self.map_x.shape[:2]
+
+        # Crop persentase (misal kamu sudah punya dari UI)
+        crop_top_percent = view["crop_value"][0] / 100.0
+        crop_btm_percent = view["crop_value"][1] / 100.0
+        crop_right_percent = view["crop_value"][2] / 100.0
+        crop_left_percent = view["crop_value"][3] / 100.0
+
+        # Hitung pixel crop berdasarkan ukuran asli map
+        crop_top = int(height_map * crop_top_percent)
+        crop_btm = int(height_map * crop_btm_percent)
+        crop_left = int(width_map * crop_left_percent)
+        crop_right = int(width_map * crop_right_percent)
+
+        # Crop map_x dan map_y
+        map_x_cropped = self.map_x[crop_top:height_map - crop_btm, crop_left:width_map - crop_right]
+        map_y_cropped = self.map_y[crop_top:height_map - crop_btm, crop_left:width_map - crop_right]
+
+        # Simpan hasil crop ke self (jika ingin pakai ulang)
+        self.map_x = map_x_cropped
+        self.map_y = map_y_cropped
+
         # Update maps berdasarkan indeksnya
         if is_panorama:
-            height_map, width_map = self.map_x.shape[:2]
-
-            # Crop persentase (misal kamu sudah punya dari UI)
-            crop_top_percent = self.crop_value[0] / 100.0
-            crop_btm_percent = self.crop_value[1] / 100.0
-            crop_right_percent = self.crop_value[2] / 100.0
-            crop_left_percent = self.crop_value[3] / 100.0
-
-            # Hitung pixel crop berdasarkan ukuran asli map
-            crop_top = int(height_map * crop_top_percent)
-            crop_btm = int(height_map * crop_btm_percent)
-            crop_left = int(width_map * crop_left_percent)
-            crop_right = int(width_map * crop_right_percent)
-
-            # Crop map_x dan map_y
-            map_x_cropped = self.map_x[crop_top:height_map - crop_btm, crop_left:width_map - crop_right]
-            map_y_cropped = self.map_y[crop_top:height_map - crop_btm, crop_left:width_map - crop_right]
-
-            # Simpan hasil crop ke self (jika ingin pakai ulang)
-            self.map_x = map_x_cropped
-            self.map_y = map_y_cropped
             self.maps_pano[index] = (self.map_x, self.map_y)
         else:
             index = index - 1
@@ -1547,10 +1597,12 @@ class VirtualCameraWorker(QThread):
             rotation_angle = view_config["rotation_angle"]
             selected_point_transformation = view_config["selected_point_transformation"]
             pause_view = view_config["pause_view"]
+            show_original_fisheye = view_config["show_original_fisheye"]
             if pause_view:
                 frame = self.get_saved_original_pause_view(idx + 1)
             else:
                 frame = self.current_frame
+
 
             if selected_point_transformation:
                 anypoint_frame = cv2.remap(frame, map_x, map_y,
@@ -1576,6 +1628,9 @@ class VirtualCameraWorker(QThread):
                 remapped_view = cv2.flip(remapped_view, 1)  # Flip horizontally
             if view_config.get("vertical_flip", False):
                 remapped_view = cv2.flip(remapped_view, 0)  # Flip vertically
+
+            if show_original_fisheye:
+                remapped_view = frame
 
             # Menambahkan remapped_view ke dalam list remapped_views
             remapped_views.append(remapped_view)
