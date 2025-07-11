@@ -22,6 +22,8 @@ class DialogCameraLabel(QDialog):
         label_name_layout = QHBoxLayout()
         label_name_label = QLabel("Label Name:")
         self.label_name_edit = QLineEdit()
+        self.label_name_edit.textChanged.connect(
+            lambda: self.label_name_edit.setText(self.label_name_edit.text().upper()))
         self.label_name_edit.setStyleSheet("""
                 QLineEdit {
                     background: #2A3240;
@@ -111,11 +113,12 @@ class DialogCameraLabel(QDialog):
             "font_size": self.font_size_spin.value(),
             "position": self.position_combo.currentText()
         }
-    
+
     def set_values(self, values):
-        self.label_name_edit.setText(values.get("label", ""))
-        self.font_size_spin.setValue(values.get("font_size", 12))
-        position = values.get("position", "Top Right")
+        self.label_name_edit.setText(values.get("label"))
+        self.font_size_spin.setValue(values.get("font_size"))
+        position = values.get("position")
         index = self.position_combo.findText(position)
         if index >= 0:
             self.position_combo.setCurrentIndex(index)
+

@@ -255,35 +255,6 @@ class CameraSettingsForm(QDialog):
         rotate_layout.addWidget(self.rotate_input)
         control_left_layout.addLayout(rotate_layout)
 
-        # Identifier
-        self.identifier_input = QLineEdit()
-        identifier_layout = QHBoxLayout()
-        identifier_layout.setSpacing(5)
-        identifier_label = QLabel("identify:")
-        identifier_label.setStyleSheet("""font-size: 12px; padding: 2px; margin: 0px; font-weight: 800;""")
-        identifier_label.setMaximumWidth(50)
-        self.identifier_input.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
-        self.identifier_input.setFixedWidth(90)
-        self.identifier_input.setFixedHeight(30)
-        self.identifier_input.textChanged.connect(lambda: self.identifier_input.setText(self.identifier_input.text().upper()))
-        self.identifier_input.setStyleSheet("""
-                QLineEdit {
-                    background: #2A3240;
-                    color: white;
-                    font-size: 12px;
-                    padding: 6px;
-                    border-radius: 5px;
-                    border-color: white;
-                    }
-                QLineEdit:focus {
-                    border-color: #8B8B8B;
-                    }
-                """)
-
-        # identifier_layout.addWidget(identifier_label)
-        # identifier_layout.addWidget(self.identifier_input)
-        # control_left_layout.addLayout(identifier_layout)
-
         # Crop Top
         self.crop_top_input = QDoubleSpinBox()
         crop_top_layout = QHBoxLayout()
@@ -462,7 +433,6 @@ class CameraSettingsForm(QDialog):
         self.crop_right_input.valueChanged.connect(self.on_input_changed)
         self.crop_left_input.valueChanged.connect(self.on_input_changed)
         self.rotate_input.valueChanged.connect(self.on_input_changed)
-        self.identifier_input.textChanged.connect(self.on_input_changed)
 
         # Tambahkan original container (yang sekarang berisi video dan controls) ke video_layout
         video_layout.addLayout(original_layout)
@@ -545,7 +515,7 @@ class CameraSettingsForm(QDialog):
         # camera label button
         self.camera_label_button = QPushButton("Edit Label")
         self.camera_label_button.setIcon(get_icon("label"))
-        self.camera_label_button.setIconSize(QSize(16,16))
+        self.camera_label_button.setIconSize(QSize(16, 16))
         self.camera_label_button.setStyleSheet(self.button_style_primary)
         self.camera_label_button.clicked.connect(self.show_camera_label_dialog)
 
@@ -753,7 +723,6 @@ class CameraSettingsForm(QDialog):
                 left = self.views_config[self.index]["crop_value"][3]
 
                 rotation_angle = self.views_config[self.index]["rotation_angle"]
-                identifier = self.views_config[self.index]["label"]
 
                 # Perbarui input fields
                 self.alpha_input.setValue(alpha)
@@ -766,8 +735,6 @@ class CameraSettingsForm(QDialog):
                 self.crop_left_input.setValue(left)
 
                 self.rotate_input.setValue(rotation_angle)
-
-                self.identifier_input.setText(identifier)
             else:
                 logger.error(f"Error: Index {self.index} out of range.")
 
@@ -792,11 +759,10 @@ class CameraSettingsForm(QDialog):
         right = self.crop_right_input.value()
         left = self.crop_left_input.value()
         rotation_angle = self.rotate_input.value()
-        label = self.identifier_input.text()
 
         logger.info(f"On input change {alpha, beta, zoom, rotation_angle}")
         # Memanggil fungsi untuk memperbarui JSON dan generate map
-        self.worker.update_json_and_generate_map(self.index, alpha, beta, zoom, rotation_angle, top, btm, right, left, label)
+        self.worker.update_json_and_generate_map(self.index, alpha, beta, zoom, rotation_angle, top, btm, right, left)
         self.update_maps_anypoint()
         self.load_initial_values()
         # logger.info(f"Updated JSON with alpha={alpha}, beta={beta}, and zoom={zoom}")
@@ -1093,14 +1059,13 @@ class CameraSettingsForm(QDialog):
 
 
     def show_camera_label_dialog(self):
-    # Get current values from views_config
-        current_values = {
-            "label": self.views_config[self.index]["label"],
-            "font_size": self.views_config[self.index].get("font_size", 12),
-            "position": self.views_config[self.index].get("position", "Top Right")
+        initial_values = {
+            "label": self.views_config[self.index]["label"][0],
+            "font_size": self.views_config[self.index]["label"][1],
+            "position": self.views_config[self.index]["label"][2]
         }
         
-        dialog = DialogCameraLabel(self, current_values)
+        dialog = DialogCameraLabel(self, initial_values)
         if dialog.exec():
             new_values = dialog.get_values()
             # Update the configuration
