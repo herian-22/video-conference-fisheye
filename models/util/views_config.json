@@ -12,7 +12,7 @@
       "pause_view": false,
       "lock_ai_tracking": false,
       "show_original_fisheye": false,
-      "label": null
+      "label": [null, 12, "Center"]
     },
     {
       "type": "anypoint",
@@ -26,7 +26,7 @@
       "pause_view": false,
       "lock_ai_tracking": false,
       "show_original_fisheye": false,
-      "label": null
+      "label": ["Front View", 16, "Center"]
     },
     {
       "type": "anypoint",
@@ -40,7 +40,7 @@
       "pause_view": false,
       "lock_ai_tracking": false,
       "show_original_fisheye": false,
-      "label": null
+      "label": [null, 16, "Center"]
     },
     {
       "type": "anypoint",
@@ -54,7 +54,7 @@
       "pause_view": false,
       "lock_ai_tracking": false,
       "show_original_fisheye": false,
-      "label": null
+      "label": [null, 16, "Center"]
     },
     {
       "type": "anypoint",
@@ -68,7 +68,7 @@
       "pause_view": false,
       "lock_ai_tracking": false,
       "show_original_fisheye": false,
-      "label": null
+      "label": [null, 16, "Center"]
     },
     {
       "type": "anypoint",
@@ -82,7 +82,7 @@
       "pause_view": false,
       "lock_ai_tracking": false,
       "show_original_fisheye": false,
-      "label": null
+      "label": [null, 16, "Center"]
     },
     {
       "type": "anypoint",
@@ -96,7 +96,7 @@
       "pause_view": false,
       "lock_ai_tracking": false,
       "show_original_fisheye": false,
-      "label": null
+      "label": [null, 16, "Center"]
     },
     {
       "type": "anypoint",
@@ -110,7 +110,7 @@
       "pause_view": false,
       "lock_ai_tracking": false,
       "show_original_fisheye": false,
-      "label": null
+      "label": [null, 16, "Center"]
     },
     {
       "type": "anypoint",
@@ -124,7 +124,7 @@
       "pause_view": false,
       "lock_ai_tracking": false,
       "show_original_fisheye": false,
-      "label": null
+      "label": [null, 16, "Center"]
     }
   ],
   "placement_camera" : "UP",

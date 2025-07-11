@@ -687,7 +687,7 @@ class VirtualCameraWorker(QThread):
         else:
             logger.error(f"Error: File {old_image_path} does not exist or file {new_image_path} is missing.")
 
-    def update_json_and_generate_map(self, index, alpha, beta, zoom, rotation_angle=0, top=None, btm=None, right=None, left=None, label=None):
+    def update_json_and_generate_map(self, index, alpha, beta, zoom, rotation_angle=0, top=None, btm=None, right=None, left=None):
         """Update JSON data untuk index tertentu lalu regenerasi maps."""
         cache_dir = self.get_cache_dir_for_frame()
         cache_file = os.path.join(cache_dir, "views_config.json")
@@ -719,7 +719,6 @@ class VirtualCameraWorker(QThread):
                     config_data["views_config"][index]["crop_value"][3] = left
 
                 config_data["views_config"][index]["rotation_angle"] = rotation_angle
-                config_data["views_config"][index]["label"] = label
                 # Simpan perubahan kembali ke file JSON
                 with open(cache_file, "w") as file:
                     json.dump(config_data, file, indent=4)
@@ -1676,15 +1675,51 @@ class VirtualCameraWorker(QThread):
         warped = cv2.warpPerspective(anypoint_frame, matrix, (max_width, max_height), borderValue=(0, 0, 0))
         return warped
 
+    def update_json_label_settings(self, index, label=None, font_size=None, position=None):
+        """Update JSON data untuk index tertentu lalu regenerasi maps."""
+        cache_dir = self.get_cache_dir_for_frame()
+        cache_file = os.path.join(cache_dir, "views_config.json")
+
+        # Cek apakah file cache ada
+        if not os.path.exists(cache_file):
+            logger.error("Error: File views_config.json tidak ditemukan.")
+            return
+
+        try:
+            # Baca JSON dari file
+            with open(cache_file, "r") as file:
+                config_data = json.load(file)
+
+            # Pastikan indeks yang diberikan valid
+            if 0 <= index < len(config_data["views_config"]):
+                config_data["views_config"][index]["label"][0] = label
+                config_data["views_config"][index]["label"][1] = font_size
+                config_data["views_config"][index]["label"][2] = position
+                with open(cache_file, "w") as file:
+                    json.dump(config_data, file, indent=4)
+
+                self.reload_views_config()
+
+            else:
+                logger.error(f"Error: Index {index} out of range.")
+
+        except json.JSONDecodeError:
+            logger.error("Error: File views_config.json tidak valid.")
+
     def add_text_each_remapped(self, idx, view):
-        identifier = self.views_config[idx + 1]["label"]
-        if identifier is None:
+        label = self.views_config[idx + 1]["label"][0]
+        if label is None:
             label = f"V I E W   {idx + 1}"
         else:
-            label = " ".join(identifier)
+            label = " ".join(label)
         # Define text properties
         font = cv2.FONT_HERSHEY_SIMPLEX
-        font_scale = 0.6  # Approximate to 16px
+        font_size = self.views_config[idx + 1]["label"][1]
+        font_size_convert = round(font_size / 30, 2)
+        if font_size is not None:
+            font_scale = font_size_convert  # Approximate to 16px
+        else:
+            font_scale = 0.6
         font_thickness = 2
         text_color = (255, 255, 255)  # White
         card_color = (181, 191, 0)  # #00BFA5 in BGR

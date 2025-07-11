@@ -471,6 +471,18 @@ class Ui_MainWindow2(QMainWindow):
         self.identify_camera_button.setToolTip("Switch Identify")
         buttons_layout.addWidget(self.identify_camera_button)
 
+        self.reset_label_button = QPushButton(" Reset Label")
+        self.reset_label_button.setStyleSheet(
+            StyleManager.SIDEBAR_BUTTON_STYLE + StyleManager.TOOLTIP_STYLE
+        )
+        self.reset_label_button.setIcon(get_icon("refresh"))
+        self.reset_label_button.setIconSize(QSize(16, 16)) 
+        self.reset_label_button.setMinimumHeight(30)
+        # self.reset_label_button.clicked.connect()
+        # self.reset_label_button.hide()
+        self.reset_label_button.setToolTip("Reset All Label Name")
+        buttons_layout.addWidget(self.reset_label_button)
+
         self.camera_orientation_button = QPushButton()
         self.camera_orientation_button.setStyleSheet(StyleManager.SIDEBAR_BUTTON_STYLE)
         self.camera_orientation_button.setIcon(get_icon("fisheyecam"))
