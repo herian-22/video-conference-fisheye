@@ -1708,7 +1708,7 @@ class VirtualCameraWorker(QThread):
 
     def add_text_each_remapped(self, idx, view):
         label = self.views_config[idx + 1]["label"][0]
-        if label is None:
+        if label is None or label == "" or label == " ":
             label = f"V I E W   {idx + 1}"
         else:
             label = " ".join(label)

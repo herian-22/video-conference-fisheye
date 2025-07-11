@@ -202,8 +202,5 @@ class CacheModel:
         if "limit_view" not in data:
             return invalid_and_delete("⚠️ Variabel limit_view tidak ditemukan.")
 
-        if "label" not in data:
-            return invalid_and_delete("⚠️ Variabel label tidak ditemukan.")
-
         logger.info("✅ Isi file cache sudah valid semua.")
         return True
