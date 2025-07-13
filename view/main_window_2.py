@@ -515,6 +515,17 @@ class Ui_MainWindow2(QMainWindow):
         self.resolution_button.setToolTip("Change Resolution")
         buttons_layout.addWidget(self.resolution_button)
 
+        self.reset_all_config_button = QPushButton(" Reset All Settings")
+        self.reset_all_config_button.setStyleSheet(
+            StyleManager.SIDEBAR_BUTTON_STYLE + StyleManager.TOOLTIP_STYLE
+        )
+        self.reset_all_config_button.setIcon(get_icon("reset_all"))
+        self.reset_all_config_button.setIconSize(QSize(16, 16))
+        self.reset_all_config_button.setMinimumHeight(30)
+        # self.reset_all_config_button.clicked.connect(self.reset_all_config)
+        self.reset_all_config_button.setToolTip("Reset All Configuration")
+        buttons_layout.addWidget(self.reset_all_config_button)
+
         device_list_layout.addLayout(buttons_layout)
 
         # View List section
