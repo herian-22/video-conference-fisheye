@@ -1083,14 +1083,15 @@ class VirtualCameraWorker(QThread):
             view_config = self.views_config[idx + 1]
             selected_point_transformation = view_config["selected_point_transformation"]
             pause_view = view_config["pause_view"]
-            if self.set_identify_show:
-                self.add_text_each_remapped(idx, view)
 
             # Skip detection if it was detected in the last 1 seconds
             if idx in self.last_detection_time and current_time - self.last_detection_time[idx] < 1:
                 self.place_view_on_canvas(canvas, view, x_start, y_start, each_width, each_height,
                                           padding_color=(0, 0, 0), add_green_padding=True)
                 check_transformation()
+
+                if self.set_identify_show:
+                    self.put_text(idx, canvas, x_start, y_start, each_width, each_height)
                 if pause_view:
                     self.put_icon_pause(canvas, x_start, y_start)
                 continue  # Skip detection if under the 3-second threshold
@@ -1126,12 +1127,18 @@ class VirtualCameraWorker(QThread):
                 self.place_view_on_canvas(canvas, view, x_start, y_start, each_width, each_height,
                                           padding_color=(0, 0, 0), add_green_padding=True)  # Green for open mouth
                 check_transformation()
+
+                if self.set_identify_show:
+                    self.put_text(idx, canvas, x_start, y_start, each_width, each_height)
                 if pause_view:
                     self.put_icon_pause(canvas, x_start, y_start)
 
             else:
                 self.place_view_on_canvas(canvas, view, x_start, y_start, each_width, each_height)  # Default padding
                 check_transformation()
+
+                if self.set_identify_show:
+                    self.put_text(idx, canvas, x_start, y_start, each_width, each_height)
                 if pause_view:
                     self.put_icon_pause(canvas, x_start, y_start)
 
@@ -1706,42 +1713,47 @@ class VirtualCameraWorker(QThread):
         except json.JSONDecodeError:
             logger.error("Error: File views_config.json tidak valid.")
 
-    def add_text_each_remapped(self, idx, view):
+    def put_text(self, idx, canvas, x_start=0, y_start=0, each_width=0, each_height=0):
         label = self.views_config[idx + 1]["label"][0]
+        font_size = self.views_config[idx + 1]["label"][1]
+        position = self.views_config[idx + 1]["label"][2]
         if label is None or label == "" or label == " ":
             label = f"V I E W   {idx + 1}"
         else:
             label = " ".join(label)
-        # Define text properties
         font = cv2.FONT_HERSHEY_SIMPLEX
-        font_size = self.views_config[idx + 1]["label"][1]
         font_size_convert = round(font_size / 30, 2)
         if font_size is not None:
-            font_scale = font_size_convert  # Approximate to 16px
+            font_scale = font_size_convert
         else:
             font_scale = 0.6
         font_thickness = 2
-        text_color = (255, 255, 255)  # White
-        card_color = (181, 191, 0)  # #00BFA5 in BGR
-        border_radius = 10  # Border radius 10px
+        text_color = (255, 255, 255)
 
-        # Get text size
         (text_width, text_height), baseline = cv2.getTextSize(label, font, font_scale, font_thickness)
 
-        # Define card size with padding
-        padding = 10
-        card_width = text_width + 2 * padding
-        card_height = text_height + 2 * padding
+        if position == "Center":
+            x_start = x_start + (each_width - text_width) // 2
+            y_start = y_start + (each_height + text_height) // 2
+        elif position == "Top":
+            x_start = x_start + (each_width - text_width) // 2
+            y_start = y_start + text_height + 20
+        elif position == "Top Right":
+            x_start = x_start + each_width - text_width - 20
+            y_start = y_start + text_height + 20
+        elif position == "Top Left":
+            x_start = x_start + 20
+            y_start = y_start + text_height + 20
+        elif position == "Bottom":
+            x_start = x_start + (each_width - text_width) // 2
+            y_start = y_start + each_height - 20
+        elif position == "Bottom Left":
+            x_start = x_start + 20
+            y_start = y_start + each_height - 20
+        elif position == "Bottom Right":
+            x_start = x_start + each_width - text_width - 50
+            y_start = y_start + each_height - 20
 
-        # Calculate center positions
-        x_center = view.shape[1] // 2
-        y_center = view.shape[0] // 2
-
-        # Top-left and bottom-right corners of the card
-        top_left = (x_center - card_width // 2, y_center - card_height // 2)
-        bottom_right = (x_center + card_width // 2, y_center + card_height // 2)
-
-        # Draw rounded rectangle (custom function)
         def draw_rounded_rectangle(img, top_left, bottom_right, radius, color, thickness):
             x1, y1 = top_left
             x2, y2 = bottom_right
@@ -1756,15 +1768,19 @@ class VirtualCameraWorker(QThread):
             cv2.rectangle(img, (x1 + radius, y1), (x2 - radius, y2), color, -1)
             cv2.rectangle(img, (x1, y1 + radius), (x2, y2 - radius), color, -1)
 
-        # Draw rounded card background
-        draw_rounded_rectangle(view, top_left, bottom_right, border_radius, card_color, -1)
+        padding = 10  # Padding around the text
+        corner_radius = 10  # Radius for rounded corners
+        background_color = (181, 191, 0)  # Black background
 
-        # Calculate text position inside the card
-        text_x = x_center - text_width // 2
-        text_y = y_center + text_height // 2
+        # Coordinates for the background rectangle (with padding)
+        background_top_left = (x_start - padding, y_start - text_height - padding)
+        background_bottom_right = (x_start + text_width + padding, y_start + padding)
 
-        # Draw text on card
-        cv2.putText(view, label, (text_x, text_y), font, font_scale, text_color, font_thickness)
+        # Draw the rounded rectangle as the background
+        draw_rounded_rectangle(canvas, background_top_left, background_bottom_right, corner_radius, background_color,-1)
+
+        # Add the text on the canvas
+        cv2.putText(canvas, label, (x_start, y_start), font, font_scale, text_color, font_thickness)
 
     def change_default_view_presentation(self, index):
         self.default_view_presentation = index

@@ -67,9 +67,11 @@ class DialogCameraLabel(QDialog):
         position_label = QLabel("Position:")
         self.position_combo = QComboBox()
         self.position_combo.addItems([
-            "Center", 
+            "Center",
+            "Top",
             "Top Right", 
-            "Top Left", 
+            "Top Left",
+            "Bottom",
             "Bottom Left", 
             "Bottom Right"
         ])
