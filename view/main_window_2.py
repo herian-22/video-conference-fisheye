@@ -1121,7 +1121,6 @@ class Ui_MainWindow2(QMainWindow):
         self.camera_orientation_button.setStyleSheet(
             StyleManager.TOOLTIP_STYLE + StyleManager.SIDEBAR_BUTTON_STYLE
         )
-        print("Toggle switch")
         # Update the button text and connect to the appropriate handler
         if selected == "UP":
             self.camera_orientation_button.setText("Flip Camera Downside")
@@ -1145,6 +1144,7 @@ class Ui_MainWindow2(QMainWindow):
         else:
             new_orientation = "UP"
         self.worker.switch_status_placement_camera(new_orientation)
+        self.hide_show_qslider(None)
         self.video_label.hide()
         self.loading_dialog.progress_bar.setValue(0)
         self.worker.frame_processed.disconnect()
@@ -1403,6 +1403,7 @@ class Ui_MainWindow2(QMainWindow):
         cache_dir = self.worker.get_cache_dir_for_frame()
         cache_file = os.path.join(cache_dir, "views_config.json")
         CacheModel.reset_cache(cache_file)
+        self.hide_show_qslider(None)
         self.video_label.hide()
         self.worker.frame_processed.disconnect()
         self.loading_dialog.progress_bar.setValue(0)
@@ -1411,7 +1412,6 @@ class Ui_MainWindow2(QMainWindow):
         self.generate_maps_thread.finished.connect(self.on_generate_finished)
         self.loading_dialog.show()
         self.generate_maps_thread.start()
-        self.default_toggle_buttons_placement()
 
     def start_virtual_camera(self, source, parameters, device):
         """Start the virtual camera worker."""
@@ -1428,6 +1428,8 @@ class Ui_MainWindow2(QMainWindow):
         self.device_list_widget.set_worker(self.worker)
         self.device_list_widget.update_device_list(self.worker.limit_anypoint_show)
         self.worker.frame_processed.connect(self.update_video_label)
+        self.hide_show_qslider(self.worker.view_mode)
+        self.default_toggle_buttons_placement()
         if not hasattr(self, 'worker') or not self.worker.isRunning():
             self.worker.error_signal.connect(self.handle_error)
             self.worker.start()

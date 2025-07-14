@@ -20,7 +20,6 @@ class GenerateMapsThread(QThread):
                 self.controller.maps_pano = []
 
             total = len(self.controller.views_config)
-            print(f"Total views: {total}")
             for i, view in enumerate(self.controller.views_config):
 
                 ori_map_x, ori_map_y = view["method"](*view["args"])
