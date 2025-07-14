@@ -1,3 +1,4 @@
+import gc
 import os
 import time
 import json
@@ -93,6 +94,67 @@ class VirtualCameraWorker(QThread):
         self.default_view_presentation = ConfigCacheModel().get_index_default_view_presentation_mode()
         self.choose_path_frame = source
         self.virtual_status = True
+
+    def cleanup(self):
+        try:
+            # Clean up OpenCV resources
+            if hasattr(self, 'cap') and self.cap is not None:
+                self.cap.release()  # Release any OpenCV video capture objects
+                logger.info("OpenCV video capture released.")
+
+            if hasattr(self, 'frame') and self.frame is not None:
+                del self.frame  # Delete frames if they are stored in memory
+                logger.info("Frame memory cleared.")
+
+            # Clean up pyvirtualcam resources
+            if hasattr(self, 'camera') and self.camera is not None:
+                self.camera.close()  # Close virtual camera to release resources
+                logger.info("Virtual camera closed.")
+
+            # Clean up the MediaPipe face mesh model
+            if hasattr(self, 'face_mesh') and self.face_mesh is not None:
+                self.face_mesh.close()  # Close the face mesh model
+                logger.info("MediaPipe face mesh model resources released.")
+
+            # Clean up face tracker resources
+            if hasattr(self, 'face_tracker') and self.face_tracker is not None:
+                del self.face_tracker  # Release face tracker model
+                logger.info("Face tracker resources released.")
+
+            # Clean up other resources such as cached images
+            if hasattr(self, 'cached_images') and self.cached_images is not None:
+                self.cached_images.clear()  # Clear the cached images dictionary
+                logger.info("Cached images cleared.")
+
+            # Cleanup other model-specific resources (like Moildev)
+            if hasattr(self, 'moildev') and self.moildev is not None:
+                del self.moildev  # Assuming Moildev has a cleanup method
+                logger.info("Moildev resources cleaned up.")
+
+            # Clean up QTimer or any other active threads or timers
+            if hasattr(self, 'timer') and self.timer is not None:
+                self.timer.stop()  # Stop the timer
+                del self.timer
+                logger.info("Timer stopped and deleted.")
+
+            if hasattr(self, 'frame_processed') and self.frame_processed:
+                self.frame_processed.disconnect()
+            if hasattr(self, 'error_signal') and self.error_signal:
+                self.error_signal.disconnect()
+            if hasattr(self, 'view_state_changed') and self.view_state_changed:
+                self.view_state_changed.disconnect()
+            logger.info("Signals disconnected.")
+
+            # Reset flags and variables to ensure no stale data
+            self.running = False
+            self.virtual_status = False
+
+            # Force garbage collection to clear any remaining objects
+            gc.collect()  # Manually trigger garbage collection
+            logger.info("Garbage collection completed.")
+
+        except Exception as e:
+            logger.error(f"Error during cleanup: {e}")
 
     def run(self):
         try:
@@ -211,6 +273,8 @@ class VirtualCameraWorker(QThread):
         except Exception as e:
             self.error_signal.emit(str(e))
             self.emit_moil_icon()
+        finally:
+            self.cleanup()  # Ensure cleanup happens after worker is stopped or finished
 
     def start_recording(self):
         if self.record_status == "record":

@@ -360,6 +360,7 @@ class LoadingDialog(QDialog):
 class Ui_MainWindow2(QMainWindow):
     def __init__(self):
         super().__init__()
+        self.worker = None
         self.params_cache = {}
         self.device_name = None
         self.loading_dialog = None
@@ -741,8 +742,9 @@ class Ui_MainWindow2(QMainWindow):
 
     def hide_show_qslider(self, view_mode):
         if view_mode == "discussion_mode":
-            self.vertical_slider.show()
-            self.horizontal_slider.hide()
+            if self.worker.set_panorama_show:
+                self.vertical_slider.show()
+                self.horizontal_slider.hide()
         elif view_mode == "patrol_mode":
             self.vertical_slider.hide()
             self.horizontal_slider.show()
@@ -1238,6 +1240,16 @@ class Ui_MainWindow2(QMainWindow):
                 self.btn_start_record.setText(" START RECORD")
                 self.btn_start_record.setStyleSheet(StyleManager.ON_BUTTON_STYLE)
                 self.btn_start_record.hide()
+                self.hide_show_qslider(None)
+
+                # Optionally, wait for the worker to finish before deleting it
+                self.worker.wait()  # This ensures the worker thread has finished all tasks
+
+                # Delete the worker object from memory
+                self.worker.deleteLater()  # Safely delete the worker and free up resources
+
+                # Optionally, set worker to None to prevent accessing it again
+                self.worker = None
 
     def pause_button_camera(self):
         if hasattr(self, 'worker') and self.worker.isRunning():
@@ -1403,6 +1415,7 @@ class Ui_MainWindow2(QMainWindow):
         cache_dir = self.worker.get_cache_dir_for_frame()
         cache_file = os.path.join(cache_dir, "views_config.json")
         CacheModel.reset_cache(cache_file)
+        self.worker.reload_views_config()
         self.hide_show_qslider(None)
         self.video_label.hide()
         self.worker.frame_processed.disconnect()
@@ -1463,7 +1476,7 @@ class Ui_MainWindow2(QMainWindow):
 
     def set_view_mode(self, view_mode):
         """Set the view mode dynamically."""
-        if not hasattr(self, 'worker') or not self.worker.isRunning():
+        if not hasattr(self, 'worker') or self.worker is None or not self.worker.isRunning():
             logger.info("Worker is not running. Start the worker before changing the view mode.")
             return self.show_add_device_dialog()
 
