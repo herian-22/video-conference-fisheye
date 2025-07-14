@@ -57,6 +57,15 @@ def config_save_record(width: int, height: int, fps: int = 30):
 
 
 class CacheModel:
+    @staticmethod
+    def reset_cache(cache_path):
+        model_path = resource_path('models/util/views_config.json')
+        if os.path.exists(model_path):
+            shutil.copy(model_path, cache_path)
+            logger.info(f"✅ File cache berhasil disalin dari model ke {cache_path}.")
+        else:
+            logger.error(f"❌ File model tidak ditemukan! Tidak bisa membuat cache untuk {cache_path}.")
+            return None
 
     def load_views_config(self):
         """Muat ulang konfigurasi views_config dari file yang sesuai jika cache tidak ditemukan."""

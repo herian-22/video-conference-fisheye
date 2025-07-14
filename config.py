@@ -28,6 +28,7 @@ ICONS = {
     "hide_image": os.path.join(ICON_DIR, "hide_image.svg"),
     "identify_view": os.path.join(ICON_DIR, "identify_view.svg"),
     "settings_panorama": os.path.join(ICON_DIR, "settings_panorama.svg"),
+    "reset_all": os.path.join(ICON_DIR, "reset_all.svg"),
 
     # bottom bar icon
     "discussion1": os.path.join(ICON_DIR, "discussion1.svg"),

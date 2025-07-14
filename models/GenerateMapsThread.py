@@ -20,7 +20,6 @@ class GenerateMapsThread(QThread):
                 self.controller.maps_pano = []
 
             total = len(self.controller.views_config)
-
             for i, view in enumerate(self.controller.views_config):
 
                 ori_map_x, ori_map_y = view["method"](*view["args"])
@@ -51,8 +50,8 @@ class GenerateMapsThread(QThread):
                     else:
                         self.controller.maps_pano.append((self.controller.map_x, self.controller.map_y))
                 else:
-                    if i < len(self.controller.maps):
-                        self.controller.maps[i] = (self.controller.map_x, self.controller.map_y)
+                    if i <= len(self.controller.maps):
+                        self.controller.maps[i-1] = (self.controller.map_x, self.controller.map_y)
                     else:
                         self.controller.maps.append((self.controller.map_x, self.controller.map_y))
 
