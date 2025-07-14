@@ -69,7 +69,6 @@ class VirtualCameraWorker(QThread):
         # View configurations
         self.views_config = None
         self.placement_camera = None
-        # self.generate_maps()
 
         self.current_offset = 0
         self.direction = 1  # 1 untuk ke kanan, -1 untuk ke kiri
@@ -345,7 +344,6 @@ class VirtualCameraWorker(QThread):
             json.dump(data, file, indent=4)
 
         self.placement_camera = status
-        self.generate_maps()
 
     def get_status_face_tracker(self):
         """Update the view Panorama dynamically and mark parameters for refresh."""

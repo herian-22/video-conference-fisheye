@@ -488,6 +488,7 @@ class Ui_MainWindow2(QMainWindow):
         self.camera_orientation_button.setIcon(get_icon("fisheyecam"))
         self.camera_orientation_button.setIconSize(QSize(16, 16)) 
         self.camera_orientation_button.setMinimumHeight(30)
+        self.camera_orientation_button.clicked.connect(lambda: self.generate_maps_switch_camera())
         self.camera_orientation_button.hide()
         buttons_layout.addWidget(self.camera_orientation_button)
 
@@ -522,7 +523,7 @@ class Ui_MainWindow2(QMainWindow):
         self.reset_all_config_button.setIcon(get_icon("reset_all"))
         self.reset_all_config_button.setIconSize(QSize(16, 16))
         self.reset_all_config_button.setMinimumHeight(30)
-        # self.reset_all_config_button.clicked.connect(self.reset_all_config)
+        self.reset_all_config_button.clicked.connect(self.reset_all_config)
         self.reset_all_config_button.setToolTip("Reset All Configuration")
         buttons_layout.addWidget(self.reset_all_config_button)
 
@@ -1120,17 +1121,15 @@ class Ui_MainWindow2(QMainWindow):
         self.camera_orientation_button.setStyleSheet(
             StyleManager.TOOLTIP_STYLE + StyleManager.SIDEBAR_BUTTON_STYLE
         )
+        print("Toggle switch")
         # Update the button text and connect to the appropriate handler
         if selected == "UP":
             self.camera_orientation_button.setText("Flip Camera Downside")
-            self.camera_orientation_button.clicked.connect(lambda: self.toggle_buttons_placement("DOWN"))
             self.camera_orientation_button.setToolTip("Switch Flip Camera Upside")
 
-        elif selected == "DOWN":
+        else:
             self.camera_orientation_button.setText("Flip Camera Upside")
-            self.camera_orientation_button.clicked.connect(lambda: self.toggle_buttons_placement("UP"))
             self.camera_orientation_button.setToolTip("Switch Flip Camera Downside")
-
 
         # Ensure the worker is running before changing the mode
         if hasattr(self, 'worker') and self.worker.isRunning():
@@ -1138,6 +1137,22 @@ class Ui_MainWindow2(QMainWindow):
             self.worker.switch_status_placement_camera(selected)
         else:
             logger.info("Worker is not running. Start the worker before changing the mode.")
+
+    def generate_maps_switch_camera(self):
+        current_orientation = self.worker.placement_camera
+        if current_orientation == "UP":
+            new_orientation = "DOWN"
+        else:
+            new_orientation = "UP"
+        self.worker.switch_status_placement_camera(new_orientation)
+        self.video_label.hide()
+        self.loading_dialog.progress_bar.setValue(0)
+        self.worker.frame_processed.disconnect()
+        self.generate_maps_thread = GenerateMapsThread(self.worker)
+        self.generate_maps_thread.progress.connect(self.loading_dialog.update_progress)
+        self.generate_maps_thread.finished.connect(self.on_generate_finished)
+        self.loading_dialog.show()
+        self.generate_maps_thread.start()
 
     def show_panorama_config(self):
         """Show the panorama configuration dialog"""
@@ -1384,23 +1399,38 @@ class Ui_MainWindow2(QMainWindow):
         else:
             logger.info("Dialog cancelled")
 
-    def start_virtual_camera(self, source, parameters, device):
-        """Start the virtual camera worker."""
-        self.worker = VirtualCameraWorker(source, parameters, device, None)
+    def reset_all_config(self):
+        cache_dir = self.worker.get_cache_dir_for_frame()
+        cache_file = os.path.join(cache_dir, "views_config.json")
+        CacheModel.reset_cache(cache_file)
+        self.video_label.hide()
+        self.worker.frame_processed.disconnect()
+        self.loading_dialog.progress_bar.setValue(0)
         self.generate_maps_thread = GenerateMapsThread(self.worker)
         self.generate_maps_thread.progress.connect(self.loading_dialog.update_progress)
         self.generate_maps_thread.finished.connect(self.on_generate_finished)
-        self.loading_dialog.progress_bar.setValue(0)
         self.loading_dialog.show()
+        self.generate_maps_thread.start()
+        self.default_toggle_buttons_placement()
+
+    def start_virtual_camera(self, source, parameters, device):
+        """Start the virtual camera worker."""
+        self.worker = VirtualCameraWorker(source, parameters, device, None)
         self.video_label.hide()
+        self.loading_dialog.progress_bar.setValue(0)
+        self.generate_maps_thread = GenerateMapsThread(self.worker)
+        self.generate_maps_thread.progress.connect(self.loading_dialog.update_progress)
+        self.generate_maps_thread.finished.connect(self.on_generate_finished)
+        self.loading_dialog.show()
         self.generate_maps_thread.start()
 
     def on_generate_finished(self):
         self.device_list_widget.set_worker(self.worker)
         self.device_list_widget.update_device_list(self.worker.limit_anypoint_show)
         self.worker.frame_processed.connect(self.update_video_label)
-        self.worker.error_signal.connect(self.handle_error)
-        self.worker.start()
+        if not hasattr(self, 'worker') or not self.worker.isRunning():
+            self.worker.error_signal.connect(self.handle_error)
+            self.worker.start()
 
         # ── bersihkan thread ────────────────────────
         if self.generate_maps_thread is not None:
@@ -1420,7 +1450,8 @@ class Ui_MainWindow2(QMainWindow):
         self.btn_start_camera.setStyleSheet(StyleManager.BOTTOM_MENU_BUTTON_STYLE)
         self.btn_start_camera.setIcon(get_icon('start'))
         self.config_button.hide()
-        # logger.error(f"Error: {error_message}")
+        self.worker.deleteLater()  # minta Qt hapus
+        logger.error(f"Error: {error_message}")
 
     def closeEvent(self, event):
         """Ensure the worker thread stops when the application closes."""
