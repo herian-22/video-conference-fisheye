@@ -471,15 +471,15 @@ class Ui_MainWindow2(QMainWindow):
         self.identify_camera_button.setToolTip("Switch Identify")
         buttons_layout.addWidget(self.identify_camera_button)
 
-        self.reset_label_button = QPushButton(" Reset Label")
+        self.reset_label_button = QPushButton(" Reset Label Default")
         self.reset_label_button.setStyleSheet(
             StyleManager.SIDEBAR_BUTTON_STYLE + StyleManager.TOOLTIP_STYLE
         )
         self.reset_label_button.setIcon(get_icon("refresh"))
         self.reset_label_button.setIconSize(QSize(16, 16)) 
         self.reset_label_button.setMinimumHeight(30)
-        # self.reset_label_button.clicked.connect(self.reset_label)
-        # self.reset_label_button.hide()
+        self.reset_label_button.clicked.connect(self.reset_label)
+        self.reset_label_button.hide()
         self.reset_label_button.setToolTip("Reset All Label Name")
         buttons_layout.addWidget(self.reset_label_button)
 
@@ -1443,6 +1443,7 @@ class Ui_MainWindow2(QMainWindow):
             self.limit_label.hide()
             self.limit_dropdown.hide()
             self.ai_tracking.hide()
+            self.reset_label_button.hide()
         elif view_mode == "presentation_mode":
             self.config_button.show()
             self.remove_panorama_button.hide()
@@ -1455,6 +1456,7 @@ class Ui_MainWindow2(QMainWindow):
             self.limit_dropdown.hide()
             self.ai_tracking.hide()
             self.device_list_widget.update_device_list(1)
+            self.reset_label_button.hide()
         elif view_mode == "discussion_mode":
             self.config_button.show()
             self.identify_camera_button.show()
@@ -1468,6 +1470,7 @@ class Ui_MainWindow2(QMainWindow):
             self.ai_tracking.show()
             self.set_limit_anypoint_view()
             self.cek_panorama_show()
+            self.reset_label_button.show()
         elif view_mode == "patrol_mode":
             self.config_button.show()
             self.remove_panorama_button.hide()
@@ -1480,6 +1483,7 @@ class Ui_MainWindow2(QMainWindow):
             self.limit_dropdown.hide()
             self.ai_tracking.hide()
             self.device_list_widget.update_device_list(1)
+            self.reset_label_button.hide()
         else:
             self.config_button.show()
             self.remove_panorama_button.hide() 
@@ -1491,6 +1495,7 @@ class Ui_MainWindow2(QMainWindow):
             self.limit_label.hide()
             self.limit_dropdown.hide()
             self.ai_tracking.hide()
+            self.reset_label_button.hide()
 
 
     def set_panorama_show(self):
@@ -1631,3 +1636,8 @@ class Ui_MainWindow2(QMainWindow):
 
     def hide_loader(self):
         self.loader.hide()
+
+    def reset_label(self):
+        for index in range(8):
+            self.worker.update_json_label_settings(index, None, 16, "Center")
+        self.views_config = self.worker.views_config
