@@ -478,7 +478,7 @@ class Ui_MainWindow2(QMainWindow):
         self.reset_label_button.setIcon(get_icon("refresh"))
         self.reset_label_button.setIconSize(QSize(16, 16)) 
         self.reset_label_button.setMinimumHeight(30)
-        # self.reset_label_button.clicked.connect()
+        # self.reset_label_button.clicked.connect(self.reset_label)
         # self.reset_label_button.hide()
         self.reset_label_button.setToolTip("Reset All Label Name")
         buttons_layout.addWidget(self.reset_label_button)
@@ -669,7 +669,7 @@ class Ui_MainWindow2(QMainWindow):
         bottom_bar_layout.addWidget(self.limit_label)
 
         self.limit_dropdown = QComboBox()
-        self.limit_dropdown.addItems([str(i) for i in range(2, 9)])
+        self.limit_dropdown.addItems([str(i) for i in [2, 3, 4, 6, 8]])
         self.limit_dropdown.setFixedWidth(50)
         limit_value = ConfigCacheModel().get_limit_view()
         self.limit_dropdown.setCurrentText(str(limit_value))
