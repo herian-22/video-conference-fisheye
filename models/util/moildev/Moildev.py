@@ -570,7 +570,7 @@ class Moildev(object):
 
             please reference: https://github.com/perseverance-tech-tw/moildev
         """
-        self.__moildev.PanoramaCar(self.__map_x, self.__map_y, alpha_max, ic_alpha_degree, ic_beta_degree, flip)
+        self.__moildev.PanoramaCar(self.__map_x, self.__map_y, alpha_max, ic_alpha_degree, ic_beta_degree, flip, False)
         return self.__map_x, self.__map_y
 
     def maps_panorama_rt(self, alpha_max, ic_alpha_degree, ic_beta_degree):

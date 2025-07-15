@@ -1,7 +1,3 @@
-import json
-import os
-import shutil
-
 from PySide6.QtWidgets import QMainWindow
 from view.main_window_2 import Ui_MainWindow2
 from models.cache_model import CacheModel
