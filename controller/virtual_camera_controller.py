@@ -219,7 +219,8 @@ class VirtualCameraWorker(QThread):
                 cap.set(cv2.CAP_PROP_FRAME_HEIGHT, imageHeight)
                 fourcc = cv2.VideoWriter_fourcc(*'MJPG')
                 cap.set(cv2.CAP_PROP_FOURCC, fourcc)
-                cap.set(cv2.CAP_PROP_FPS, 30)
+                if sys.platform.startswith('linux'):
+                    cap.set(cv2.CAP_PROP_FPS, 30)
 
             self.fps = cap.get(cv2.CAP_PROP_FPS)
             if self.fps <= 0:  # Ensure FPS is valid (sometimes it can return 0 or negative values)
