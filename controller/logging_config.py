@@ -13,7 +13,7 @@ def get_cache_dir():
         base = os.path.expanduser('~/Library/Application Support')
     else:
         base = os.path.expanduser('~/.local/share')
-    cache_dir = os.path.join(base, "video_conferencee_cache")
+    cache_dir = os.path.join(base, "video_conference_cache")
     os.makedirs(cache_dir, exist_ok=True)
     return cache_dir
 

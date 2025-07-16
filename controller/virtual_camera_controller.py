@@ -1,5 +1,6 @@
 import gc
 import os
+import sys
 import time
 import json
 import numpy as np
@@ -194,8 +195,12 @@ class VirtualCameraWorker(QThread):
 
             # UNCOMMENT THIS IF USING CAMERA
             if self.choose_path_frame == "camera":
-                video_path = int(self.device)
-                cap = cv2.VideoCapture(video_path, cv2.CAP_DSHOW)
+                if sys.platform.startswith('linux'):
+                    video_path = self.device
+                    cap = cv2.VideoCapture(video_path, cv2.CAP_V4L2)
+                else:
+                    video_path = int(self.device)
+                    cap = cv2.VideoCapture(video_path, cv2.CAP_DSHOW)
                 if not cap.isOpened():
                     self.error_signal.emit(f"Error: Unable to open video device '{video_path}'.")
                     return
@@ -214,6 +219,7 @@ class VirtualCameraWorker(QThread):
                 cap.set(cv2.CAP_PROP_FRAME_HEIGHT, imageHeight)
                 fourcc = cv2.VideoWriter_fourcc(*'MJPG')
                 cap.set(cv2.CAP_PROP_FOURCC, fourcc)
+                cap.set(cv2.CAP_PROP_FPS, 30)
 
             self.fps = cap.get(cv2.CAP_PROP_FPS)
             if self.fps <= 0:  # Ensure FPS is valid (sometimes it can return 0 or negative values)

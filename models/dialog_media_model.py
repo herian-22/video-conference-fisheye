@@ -41,10 +41,40 @@ class DialogMediaModel:
             self._detect_cameras_windows()
         elif system_platform == 'Darwin':  # MacOS
             self._detect_cameras_mac()
+        elif system_platform == 'Linux':  # Linux (termasuk Raspberry Pi)
+            self._detect_cameras_linux()
         else:
             logger.info(f"OS '{system_platform}' not supported for camera detection.")
 
         self._detected = True
+
+    def _detect_cameras_linux(self):
+        """Detect available cameras on Linux and Raspberry Pi."""
+        logger.info("Detecting cameras on Linux (including Raspberry Pi)...")
+        index = 0
+        while True:
+            cap = cv2.VideoCapture(index)
+            if cap.isOpened():
+                # Append both index and device name (e.g., "/dev/video0")
+                self.available_cameras.append((index, f"/dev/video{index}"))
+                logger.info(f"Camera detected at index {index}.")
+                cap.release()
+            else:
+                break
+            index += 1
+
+        # Memeriksa perangkat video di /dev/video*
+        video_devices = [f"/dev/video{i}" for i in range(10)]  # Memeriksa hingga 10 perangkat
+        for dev in video_devices:
+            if os.path.exists(dev):
+                # Add the device name and index to available cameras as a tuple
+                # Using index as its device number
+                self.available_cameras.append((dev, dev))  # This could be (device_number, device_path)
+
+        if not self.available_cameras:
+            logger.info("No cameras found on this system.")
+        else:
+            logger.info(f"Cameras detected: {self.available_cameras}")
 
     def _detect_cameras_windows(self):
         """Detect cameras on Windows using pygrabber."""
