@@ -272,10 +272,10 @@ class MediaSourceDialog2(QDialog):
 
         media_path_layout = QHBoxLayout()
         media_path_layout.addWidget(self.media_path_label)
-        media_path_layout.addStretch()  # Ensuring proper spacing between label and input
         media_path_layout.addWidget(self.media_path_input)
         media_path_layout.addWidget(self.open_file_button)
         media_path_layout.setSpacing(15)  # Reduced spacing for more compact layout
+
 
         self.form_layout.addLayout(media_path_layout, 0, 0)
         self.media_widgets.extend([self.media_path_label, self.media_path_input, self.open_file_button])
