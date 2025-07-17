@@ -158,139 +158,138 @@ class VirtualCameraWorker(QThread):
             logger.error(f"Error during cleanup: {e}")
 
     def run(self):
-    # try:
-        print(self.choose_path_frame)
-        if self.choose_path_frame == "media":
-            self.file_extension = os.path.splitext(self.device)[1].lower()
-            if self.file_extension in ['.jpg', '.jpeg', '.png', '.bmp', '.gif']:
-                image_path = self.device
-                frame = cv2.imread(image_path)
-                if frame is None:
-                    logger.error(f"Error: Unable to read image file '{image_path}'.")
+        try:
+            if self.choose_path_frame == "media":
+                self.file_extension = os.path.splitext(self.device)[1].lower()
+                if self.file_extension in ['.jpg', '.jpeg', '.png', '.bmp', '.gif']:
+                    image_path = self.device
+                    frame = cv2.imread(image_path)
+                    if frame is None:
+                        logger.error(f"Error: Unable to read image file '{image_path}'.")
+                        return
+                elif self.file_extension in ['.mp4', '.avi', '.mov', '.mkv']:
+                    video_path = self.device
+                    cap = cv2.VideoCapture(video_path)
+                    if not cap.isOpened():
+                        logger.error(f"Error: Unable to open video device '{video_path}'.")
+                        return
+                else:
+                    logger.error(f"Error: Unsupported file type for '{self.device}'.")
                     return
-            elif self.file_extension in ['.mp4', '.avi', '.mov', '.mkv']:
+
+            # UNCOMMENT THIS IF USING IMAGE
+            # if self.choose_path_frame == "image":
+            #     image_path = self.device
+            #     frame = cv2.imread(image_path)
+            #     if frame is None:
+            #         self.error_signal.emit(f"Error: Unable to read image file '{image_path}'.")
+            #         return
+
+            # UNCOMMENT THIS IF USING VIDEO
+            # if self.choose_path_frame == "video":
+            #     video_path = self.device
+            #     cap = cv2.VideoCapture(video_path)
+            #     if not cap.isOpened():
+            #         self.error_signal.emit(f"Error: Unable to open video device '{video_path}'.")
+            #         return
+
+            # UNCOMMENT THIS IF USING CAMERA
+            if self.choose_path_frame == "camera":
+                if sys.platform.startswith('linux'):
+                    video_path = self.device
+                    cap = cv2.VideoCapture(video_path, cv2.CAP_V4L2)
+                else:
+                    video_path = int(self.device)
+                    cap = cv2.VideoCapture(video_path, cv2.CAP_DSHOW)
+                if not cap.isOpened():
+                    self.error_signal.emit(f"Error: Unable to open video device '{video_path}'.")
+                    return
+
+            if self.choose_path_frame == "camUrl":
                 video_path = self.device
+                print(video_path)
                 cap = cv2.VideoCapture(video_path)
                 if not cap.isOpened():
-                    logger.error(f"Error: Unable to open video device '{video_path}'.")
+                    self.error_signal.emit(f"Error: Unable to open video device '{video_path}'.")
                     return
-            else:
-                logger.error(f"Error: Unsupported file type for '{self.device}'.")
-                return
 
-        # UNCOMMENT THIS IF USING IMAGE
-        # if self.choose_path_frame == "image":
-        #     image_path = self.device
-        #     frame = cv2.imread(image_path)
-        #     if frame is None:
-        #         self.error_signal.emit(f"Error: Unable to read image file '{image_path}'.")
-        #         return
+            # UNCOMMENT THIS IF YOU'RE USING VIDEO OR CAMERA
+            # if self.choose_path_frame in ("video", "camera"):
+            #     imageWidth, imageHeight = self.moildev.image_width, self.moildev.image_height
+            #     cap.set(cv2.CAP_PROP_FRAME_WIDTH, imageWidth)
+            #     cap.set(cv2.CAP_PROP_FRAME_HEIGHT, imageHeight)
+            #     fourcc = cv2.VideoWriter_fourcc(*'MJPG')
+            #     cap.set(cv2.CAP_PROP_FOURCC, fourcc)
 
-        # UNCOMMENT THIS IF USING VIDEO
-        # if self.choose_path_frame == "video":
-        #     video_path = self.device
-        #     cap = cv2.VideoCapture(video_path)
-        #     if not cap.isOpened():
-        #         self.error_signal.emit(f"Error: Unable to open video device '{video_path}'.")
-        #         return
+            if self.choose_path_frame == "camera" or self.choose_path_frame == "camUrl" or self.file_extension in ['.mp4', '.avi', '.mov', '.mkv']:
+                imageWidth, imageHeight = self.moildev.image_width, self.moildev.image_height
+                cap.set(cv2.CAP_PROP_FRAME_WIDTH, imageWidth)
+                cap.set(cv2.CAP_PROP_FRAME_HEIGHT, imageHeight)
+                fourcc = cv2.VideoWriter_fourcc(*'MJPG')
+                cap.set(cv2.CAP_PROP_FOURCC, fourcc)
+                if sys.platform.startswith('linux'):
+                    cap.set(cv2.CAP_PROP_FPS, 30)
 
-        # UNCOMMENT THIS IF USING CAMERA
-        if self.choose_path_frame == "camera":
-            if sys.platform.startswith('linux'):
-                video_path = self.device
-                cap = cv2.VideoCapture(video_path, cv2.CAP_V4L2)
-            else:
-                video_path = int(self.device)
-                cap = cv2.VideoCapture(video_path, cv2.CAP_DSHOW)
-            if not cap.isOpened():
-                self.error_signal.emit(f"Error: Unable to open video device '{video_path}'.")
-                return
+            self.fps = cap.get(cv2.CAP_PROP_FPS)
+            if self.fps <= 0:  # Ensure FPS is valid (sometimes it can return 0 or negative values)
+                self.fps = 30  # Default FPS if the capture device doesn't provide it
+            with pyvirtualcam.Camera(width=self.canvas_width, height=self.canvas_height, fps=self.fps,
+                                     fmt=PixelFormat.BGR) as cam:
+                while self.running:
 
-        if self.choose_path_frame == "camUrl":
-            video_path = self.device
-            print(video_path)
-            cap = cv2.VideoCapture(video_path)
-            if not cap.isOpened():
-                self.error_signal.emit(f"Error: Unable to open video device '{video_path}'.")
-                return
+                    # frame_start_time = time.time()
+                    if self.view_parameters_dirty:
+                        self.refresh_view_parameters()
 
-        # UNCOMMENT THIS IF YOU'RE USING VIDEO OR CAMERA
-        # if self.choose_path_frame in ("video", "camera"):
-        #     imageWidth, imageHeight = self.moildev.image_width, self.moildev.image_height
-        #     cap.set(cv2.CAP_PROP_FRAME_WIDTH, imageWidth)
-        #     cap.set(cv2.CAP_PROP_FRAME_HEIGHT, imageHeight)
-        #     fourcc = cv2.VideoWriter_fourcc(*'MJPG')
-        #     cap.set(cv2.CAP_PROP_FOURCC, fourcc)
+                    # UNCOMMENT THIS IF USING VIDEO OR CAMERA
+                    if self.virtual_status:  # Start
+                        if self.choose_path_frame == "camera" or self.choose_path_frame == "camUrl" or self.file_extension in ['.mp4', '.avi', '.mov',
+                                                                                         '.mkv']:
+                            ret, frame = cap.read()
 
-        if self.choose_path_frame == "camera" or self.choose_path_frame == "camUrl" or self.file_extension in ['.mp4', '.avi', '.mov', '.mkv']:
-            imageWidth, imageHeight = self.moildev.image_width, self.moildev.image_height
-            cap.set(cv2.CAP_PROP_FRAME_WIDTH, imageWidth)
-            cap.set(cv2.CAP_PROP_FRAME_HEIGHT, imageHeight)
-            fourcc = cv2.VideoWriter_fourcc(*'MJPG')
-            cap.set(cv2.CAP_PROP_FOURCC, fourcc)
-            if sys.platform.startswith('linux'):
-                cap.set(cv2.CAP_PROP_FPS, 30)
+                            if not ret:
+                                cap.set(cv2.CAP_PROP_POS_FRAMES, 0)  # Go back to the first frame
+                                continue
+                            if self.choose_path_frame == "media":
+                                self.current_frame_position = cap.get(cv2.CAP_PROP_POS_FRAMES)
+                    else:  # Pause
+                        cap.set(cv2.CAP_PROP_POS_FRAMES, self.current_frame_position)
 
-        self.fps = cap.get(cv2.CAP_PROP_FPS)
-        if self.fps <= 0:  # Ensure FPS is valid (sometimes it can return 0 or negative values)
-            self.fps = 30  # Default FPS if the capture device doesn't provide it
-        with pyvirtualcam.Camera(width=self.canvas_width, height=self.canvas_height, fps=self.fps,
-                                 fmt=PixelFormat.BGR) as cam:
-            while self.running:
+                    if not self.virtual_status and self.pause_original_frame is not None:
+                        frame = self.pause_original_frame
+                    self.current_frame = frame
+                    self.frame_original.emit(frame)
+                    processed_frame = self.process_frame(frame)
+                    self.put_icon_by_view(processed_frame)
+                    self.last_frame = processed_frame
 
-                # frame_start_time = time.time()
-                if self.view_parameters_dirty:
-                    self.refresh_view_parameters()
+                    if self.record_status == "record" and self.writer:
+                        self.writer.write(processed_frame)
 
-                # UNCOMMENT THIS IF USING VIDEO OR CAMERA
-                if self.virtual_status:  # Start
-                    if self.choose_path_frame == "camera" or self.choose_path_frame == "camUrl" or self.file_extension in ['.mp4', '.avi', '.mov',
-                                                                                     '.mkv']:
-                        ret, frame = cap.read()
+                    cam.send(processed_frame)
+                    cam.sleep_until_next_frame()
 
-                        if not ret:
-                            cap.set(cv2.CAP_PROP_POS_FRAMES, 0)  # Go back to the first frame
-                            continue
-                        if self.choose_path_frame == "media":
-                            self.current_frame_position = cap.get(cv2.CAP_PROP_POS_FRAMES)
-                else:  # Pause
-                    cap.set(cv2.CAP_PROP_POS_FRAMES, self.current_frame_position)
+                    # Convert the frame to QPixmap for QLabel
+                    rgb_frame = cv2.cvtColor(processed_frame, cv2.COLOR_BGR2RGB)
+                    height, width, channel = rgb_frame.shape
+                    bytes_per_line = channel * width
+                    qimage = QImage(rgb_frame.data, width, height, bytes_per_line, QImage.Format_RGB888)
+                    pixmap = QPixmap.fromImage(qimage)
 
-                if not self.virtual_status and self.pause_original_frame is not None:
-                    frame = self.pause_original_frame
-                self.current_frame = frame
-                self.frame_original.emit(frame)
-                processed_frame = self.process_frame(frame)
-                self.put_icon_by_view(processed_frame)
-                self.last_frame = processed_frame
+                    # Emit the processed frame to the main thread
+                    self.frame_processed.emit(pixmap)
 
-                if self.record_status == "record" and self.writer:
-                    self.writer.write(processed_frame)
+                    # Print FPS and processing time for the current frame
+                    # frame_processing_time = time.time() - frame_start_time
+                    # print(f"Frame Processing Time: {frame_processing_time:.3f} seconds")
 
-                cam.send(processed_frame)
-                cam.sleep_until_next_frame()
-
-                # Convert the frame to QPixmap for QLabel
-                rgb_frame = cv2.cvtColor(processed_frame, cv2.COLOR_BGR2RGB)
-                height, width, channel = rgb_frame.shape
-                bytes_per_line = channel * width
-                qimage = QImage(rgb_frame.data, width, height, bytes_per_line, QImage.Format_RGB888)
-                pixmap = QPixmap.fromImage(qimage)
-
-                # Emit the processed frame to the main thread
-                self.frame_processed.emit(pixmap)
-
-                # Print FPS and processing time for the current frame
-                # frame_processing_time = time.time() - frame_start_time
-                # print(f"Frame Processing Time: {frame_processing_time:.3f} seconds")
-
-            # end of worker
+                # end of worker
+                self.emit_moil_icon()
+        except Exception as e:
+            self.error_signal.emit(str(e))
             self.emit_moil_icon()
-    # except Exception as e:
-    #     self.error_signal.emit(str(e))
-    #     self.emit_moil_icon()
-    # finally:
-    #     self.cleanup()  # Ensure cleanup happens after worker is stopped or finished
+        finally:
+            self.cleanup()  # Ensure cleanup happens after worker is stopped or finished
 
     def start_recording(self):
         if self.record_status == "record":

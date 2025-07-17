@@ -1396,7 +1396,6 @@ class Ui_MainWindow2(QMainWindow):
             params = selected_values["parameter"]
             device = selected_values["media_path"]
             source = selected_values["source"]
-            print(device, params, source)
             self.device_name = selected_name["device_name"]
             self.controller.set_selected_values(params, device)
             try:
