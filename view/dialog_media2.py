@@ -49,7 +49,7 @@ class MediaSourceDialog2(QDialog):
         source_label.setAlignment(Qt.AlignLeft | Qt.AlignVCenter)
 
         self.source_selector = QComboBox()
-        self.source_selector.addItems(["Open Camera", "Load Media"])
+        self.source_selector.addItems(["Open Camera", "Load Media", "Camera URL"])
         self.source_selector.currentIndexChanged.connect(self.update_form)
         self.source_selector.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Fixed)
         self.source_selector.setFixedWidth(315)
@@ -74,10 +74,12 @@ class MediaSourceDialog2(QDialog):
         # Widget storage for toggle visibility
         self.camera_widgets = []
         self.media_widgets = []
+        self.camera_url_widgets = []
 
         # Create forms for each mode
         self._create_camera_form()
         self._create_media_form()
+        self._create_camera_url_form()
 
         # Parameter section
         self.param_label = QLabel("Camera Parameter:")
@@ -141,17 +143,32 @@ class MediaSourceDialog2(QDialog):
             self._show_camera_form()
         elif self.selected_source == "Load Media":
             self._show_media_form()
+        elif self.selected_source == "Camera URL":
+            self._show_camera_url_form()
 
     def _show_camera_form(self):
         for widget in self.camera_widgets:
             widget.setVisible(True)
         for widget in self.media_widgets:
             widget.setVisible(False)
+        for widget in self.camera_url_widgets:
+            widget.setVisible(False)
         self.update_camera_dropdown()
 
     def _show_media_form(self):
         for widget in self.media_widgets:
             widget.setVisible(True)
+        for widget in self.camera_widgets:
+            widget.setVisible(False)
+        for widget in self.camera_url_widgets:
+            widget.setVisible(False)
+        self.update_camera_dropdown()
+
+    def _show_camera_url_form(self):
+        for widget in self.camera_url_widgets:
+            widget.setVisible(True)
+        for widget in self.media_widgets:
+            widget.setVisible(False)
         for widget in self.camera_widgets:
             widget.setVisible(False)
         self.update_camera_dropdown()
@@ -165,7 +182,7 @@ class MediaSourceDialog2(QDialog):
         self.device_id_combo = QComboBox()
         self.device_id_combo.setFixedWidth(270)
         self.device_id_combo.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Fixed)
-        
+
         self.refresh_button = QPushButton()
         self.refresh_button.setIcon(get_icon("refresh"))
         self.refresh_button.setIconSize(QSize(16, 16)) 
@@ -221,6 +238,9 @@ class MediaSourceDialog2(QDialog):
         elif self.selected_source == "Open Camera":
             cache_params = self.controller.model.current_camera_parameters
             self.param_combo.setCurrentText(cache_params)
+        elif self.selected_source == "Camera URL":
+            cache_params = self.controller.model.current_camera_parameters
+            self.param_combo.setCurrentText(cache_params)
 
     def _create_media_form(self):
         # Media Path
@@ -242,7 +262,7 @@ class MediaSourceDialog2(QDialog):
         """)
         self.media_path_input.setFixedWidth(200)
         self.media_path_input.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Fixed)
-        
+
         self.open_file_button = QPushButton("Browse...")
         self.open_file_button.setFixedWidth(100)
         self.open_file_button.clicked.connect(self.on_open_file_clicked)
@@ -256,6 +276,40 @@ class MediaSourceDialog2(QDialog):
 
         self.form_layout.addLayout(media_path_layout, 0, 0)
         self.media_widgets.extend([self.media_path_label, self.media_path_input, self.open_file_button])
+
+    def _create_camera_url_form(self):
+        # Media Path
+        self.media_path_label = QLabel("Url Camera:")
+        self.media_path_label.setAlignment(Qt.AlignLeft | Qt.AlignVCenter)
+        self.media_path_label.setFixedWidth(120)
+
+        self.media_path_input = QLineEdit()
+        self.media_path_input.setPlaceholderText("Select or enter file path...")
+        self.media_path_input.setStyleSheet("""
+            QLineEdit {
+                background-color: #2A3240;
+                color: white;
+                font-size: 12px;
+                padding: 6px;
+                border-radius: 5px;
+                border: 1px solid #444;
+            }
+        """)
+        self.media_path_input.setFixedWidth(200)
+        self.media_path_input.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Fixed)
+
+        # self.open_file_button.setFixedWidth(100)
+        # self.open_file_button.clicked.connect(self.on_open_file_clicked)
+
+        media_path_layout = QHBoxLayout()
+        media_path_layout.addWidget(self.media_path_label)
+        media_path_layout.addStretch()
+        media_path_layout.addWidget(self.media_path_input)
+        media_path_layout.addWidget(self.open_file_button)
+        media_path_layout.setSpacing(15)
+
+        self.form_layout.addLayout(media_path_layout, 0, 0)
+        self.camera_url_widgets.extend([self.media_path_label, self.media_path_input])
 
     def on_open_file_clicked(self):
         file_path, _ = QFileDialog.getOpenFileName(
@@ -297,6 +351,14 @@ class MediaSourceDialog2(QDialog):
                 logger.error("Media path cannot be empty.")
                 return
 
+        elif self.selected_source == "Camera URL":
+            self.media_path = self.media_path_input.text().strip()
+            self.selected_camera_parameter = self.param_combo.currentText()
+            self.controller.model.update_media_parameters_cache_from_json(self.selected_camera_parameter, self.media_path)
+            if not self.media_path:
+                logger.error("Media path cannot be empty.")
+                return
+
         self.accept()
 
     def get_selected_values(self):
@@ -310,6 +372,12 @@ class MediaSourceDialog2(QDialog):
             return {
                 "parameter": self.param_combo.currentText(),
                 "source": "media",
+                "media_path": self.media_path,
+            }
+        elif self.selected_source == "Camera URL":
+            return {
+                "parameter": self.param_combo.currentText(),
+                "source": "camUrl",
                 "media_path": self.media_path,
             }
 

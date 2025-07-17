@@ -1387,6 +1387,8 @@ class Ui_MainWindow2(QMainWindow):
             self.media_dialog_controller = MediaDialogController(self.dialog_media_model)
             self.controller = self.media_dialog_controller
 
+        print(self.media_dialog_controller)
+
         dialog = MediaSourceDialog2(self.controller, self)
         if dialog.exec(): 
             selected_values = dialog.get_selected_values()
@@ -1394,6 +1396,7 @@ class Ui_MainWindow2(QMainWindow):
             params = selected_values["parameter"]
             device = selected_values["media_path"]
             source = selected_values["source"]
+            print(device, params, source)
             self.device_name = selected_name["device_name"]
             self.controller.set_selected_values(params, device)
             try:
