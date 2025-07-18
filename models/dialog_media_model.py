@@ -54,24 +54,20 @@ class DialogMediaModel:
         """Detect available cameras on Linux and Raspberry Pi."""
         logger.info("Detecting cameras on Linux (including Raspberry Pi)...")
         index = 0
-        while True:
-            cap = cv2.VideoCapture(index)
+        consecutive_failures = 0
+        max_consecutive_failures = 5
+        while consecutive_failures < max_consecutive_failures:
+            source = f"/dev/video{index}"
+            cap = cv2.VideoCapture(source, cv2.CAP_V4L2)
             if cap.isOpened():
                 # Append both index and device name (e.g., "/dev/video0")
                 self.available_cameras.append((index, f"/dev/video{index}"))
                 logger.info(f"Camera detected at index {index}.")
                 cap.release()
+                consecutive_failures=0
             else:
-                break
+                consecutive_failures+=1
             index += 1
-
-        # Memeriksa perangkat video di /dev/video*
-        video_devices = [f"/dev/video{i}" for i in range(10)]  # Memeriksa hingga 10 perangkat
-        for dev in video_devices:
-            if os.path.exists(dev):
-                # Add the device name and index to available cameras as a tuple
-                # Using index as its device number
-                self.available_cameras.append((dev, dev))  # This could be (device_number, device_path)
 
         if not self.available_cameras:
             logger.info("No cameras found on this system.")
