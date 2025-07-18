@@ -1874,7 +1874,7 @@ class VirtualCameraWorker(QThread):
         elif self.choose_path_frame == "camera":
             cache_dir = os.path.join(get_cache_dir(), "cache/camera")
         elif self.choose_path_frame == "camUrl":
-            cache_dir = os.path.join(get_cache_dir(), "cache/camUrl")
+            cache_dir = os.path.join(get_cache_dir(), "cache/cameraUrl")
         if not os.path.exists(cache_dir):
             os.makedirs(cache_dir)
         return cache_dir
