@@ -142,6 +142,8 @@
   "index_default_view_presentation_mode": 0,
   "limit_view": 2,
   "camera_parameters": "syue_7730v1_7",
-  "media_parameters": "entaniya_vr_220_13",
-  "media_path": ""
+  "media_parameters": "entaniya_vr220_13",
+  "cameraurl_parameters": "entaniya_vr220_13",
+  "media_path": "",
+  "cameraurl_path": ""
 }

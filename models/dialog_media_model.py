@@ -16,6 +16,8 @@ elif platform.system() == 'Darwin':  # MacOS
 
 class DialogMediaModel:
     def __init__(self):
+        self.cache_cameraurl_path = None
+        self.current_cameraurl_parameters = None
         self.current_media_parameters = None
         self.cache_media_path = None
         self.current_camera_parameters = None
@@ -153,6 +155,8 @@ class DialogMediaModel:
         self.current_camera_parameters = config_data["camera_parameters"]
         self.current_media_parameters = config_data["media_parameters"]
         self.cache_media_path = config_data["media_path"]
+        self.current_cameraurl_parameters = config_data["cameraurl_parameters"]
+        self.cache_cameraurl_path = config_data["cameraurl_path"]
 
     def update_camera_parameters_cache_from_json(self, params):
         try:
@@ -199,6 +203,36 @@ class DialogMediaModel:
 
         self.current_media_parameters = params
         self.cache_media_path = media
+
+    def update_cameraurl_parameters_cache_from_json(self, params, path):
+        try:
+            with open(self.cache_path, "r") as file:
+                data = json.load(file)  # Load data JSON
+        except FileNotFoundError:
+            logger.error("File cache tidak ditemukan!")
+            return
+        except json.JSONDecodeError:
+            logger.error("File cache memiliki format JSON yang tidak valid!")
+            return
+
+        # Memeriksa apakah file media ada di sistem
+        if not os.path.exists(data.get("cameraurl_path", "")):
+            logger.warning(f"File cameraurl_path tidak ditemukan: {data.get('cameraurl_path')}, mengubah nilai menjadi ''.")
+            data["cameraurl_path"] = ""  # Mengubah nilai menjadi string kosong jika file tidak ditemukan
+
+        data["cameraurl_parameters"] = params
+        data["cameraurl_path"] = path
+
+        # Simpan kembali file JSON yang sudah diperbarui
+        try:
+            with open(self.cache_path, "w") as file:
+                json.dump(data, file, indent=4)
+        except IOError as e:
+            logger.error(f"Gagal menyimpan file cache: {e}")
+            return
+
+        self.current_cameraurl_parameters = params
+        self.cache_cameraurl_path = path
 
     def get_camera_names(self):
         """Get the list of camera names from parameters."""

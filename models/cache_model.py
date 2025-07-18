@@ -80,6 +80,7 @@ class CacheModel:
             os.path.join(cache_dir, 'cache/media/image/views_config.json'),
             os.path.join(cache_dir, 'cache/media/video/views_config.json'),
             os.path.join(cache_dir, 'cache/camera/views_config.json'),
+            os.path.join(cache_dir, 'cache/cameraUrl/views_config.json'),
             os.path.join(get_cache_dir(), "cache/views_config.json")
         ]
 
@@ -121,6 +122,7 @@ class CacheModel:
             os.path.join(cache_dir, 'cache/media/image/views_config.json'),
             os.path.join(cache_dir, 'cache/media/video/views_config.json'),
             os.path.join(cache_dir, 'cache/camera/views_config.json'),
+            os.path.join(cache_dir, 'cache/cameraUrl/views_config.json'),
             os.path.join(get_cache_dir(), "cache/views_config.json")
         ]
 
@@ -194,6 +196,11 @@ class CacheModel:
         # cek media parameters value
         if "media_parameters" not in data:
             return invalid_and_delete("⚠️ Variabel camera_parameters tidak ditemukan.")
+        if "cameraurl_parameters" not in data:
+            return invalid_and_delete("⚠️ Variabel cameraurl_parameters tidak ditemukan.")
+        # cek camera parameters value
+        if "cameraurl_path" not in data:
+            return invalid_and_delete("⚠️ Variabel media_path tidak ditemukan.")
         # cek camera parameters value
         if "media_path" not in data:
             return invalid_and_delete("⚠️ Variabel media_path tidak ditemukan.")

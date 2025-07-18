@@ -227,6 +227,7 @@ class MediaSourceDialog2(QDialog):
         if self.selected_source == "Load Media":
             media_cache = self.controller.model.cache_media_path
             media_param_cache = self.controller.model.current_media_parameters
+            print(f"Media parameters: {media_param_cache}")
             self.param_combo.setCurrentText(media_param_cache)
             if not os.path.exists(media_cache):
                 logger.warning(f"File media tidak ditemukan: {media_cache}, mengubah nilai menjadi ''.")
@@ -237,9 +238,11 @@ class MediaSourceDialog2(QDialog):
                 self.media_path_input.setText(media_cache)
         elif self.selected_source == "Open Camera":
             cache_params = self.controller.model.current_camera_parameters
+            print(f"Camera parameters: {cache_params}")
             self.param_combo.setCurrentText(cache_params)
         elif self.selected_source == "Camera URL":
-            cache_params = self.controller.model.current_camera_parameters
+            cache_params = self.controller.model.current_cameraurl_parameters
+            print(f"Camera url parameters: {cache_params}")
             self.param_combo.setCurrentText(cache_params)
 
     def _create_media_form(self):
@@ -260,7 +263,7 @@ class MediaSourceDialog2(QDialog):
                 border: 1px solid #444;
             }
         """)
-        self.media_path_input.setFixedWidth(200)
+        self.media_path_input.setFixedWidth(270)
         self.media_path_input.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Fixed)
 
         self.open_file_button = QPushButton("Browse...")
@@ -269,10 +272,10 @@ class MediaSourceDialog2(QDialog):
 
         media_path_layout = QHBoxLayout()
         media_path_layout.addWidget(self.media_path_label)
-        media_path_layout.addStretch()
+        media_path_layout.addStretch()  # Ensuring proper spacing between label and input
         media_path_layout.addWidget(self.media_path_input)
         media_path_layout.addWidget(self.open_file_button)
-        media_path_layout.setSpacing(15)
+        media_path_layout.setSpacing(15)  # Reduced spacing for more compact layout
 
         self.form_layout.addLayout(media_path_layout, 0, 0)
         self.media_widgets.extend([self.media_path_label, self.media_path_input, self.open_file_button])
@@ -283,9 +286,9 @@ class MediaSourceDialog2(QDialog):
         self.media_path_label.setAlignment(Qt.AlignLeft | Qt.AlignVCenter)
         self.media_path_label.setFixedWidth(120)
 
-        self.media_path_input = QLineEdit()
-        self.media_path_input.setPlaceholderText("Select or enter file path...")
-        self.media_path_input.setStyleSheet("""
+        self.cameraurl_path_input = QLineEdit()
+        self.cameraurl_path_input.setPlaceholderText("Select or enter file path...")
+        self.cameraurl_path_input.setStyleSheet("""
             QLineEdit {
                 background-color: #2A3240;
                 color: white;
@@ -295,8 +298,8 @@ class MediaSourceDialog2(QDialog):
                 border: 1px solid #444;
             }
         """)
-        self.media_path_input.setFixedWidth(200)
-        self.media_path_input.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Fixed)
+        self.cameraurl_path_input.setFixedWidth(270)
+        self.cameraurl_path_input.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Fixed)
 
         # self.open_file_button.setFixedWidth(100)
         # self.open_file_button.clicked.connect(self.on_open_file_clicked)
@@ -304,19 +307,19 @@ class MediaSourceDialog2(QDialog):
         media_path_layout = QHBoxLayout()
         media_path_layout.addWidget(self.media_path_label)
         media_path_layout.addStretch()
-        media_path_layout.addWidget(self.media_path_input)
+        media_path_layout.addWidget(self.cameraurl_path_input)
         media_path_layout.addWidget(self.open_file_button)
         media_path_layout.setSpacing(15)
 
         self.form_layout.addLayout(media_path_layout, 0, 0)
-        self.camera_url_widgets.extend([self.media_path_label, self.media_path_input])
+        self.camera_url_widgets.extend([self.media_path_label, self.cameraurl_path_input])
 
     def on_open_file_clicked(self):
         file_path, _ = QFileDialog.getOpenFileName(
             self, 
             "Select Media File", 
             "", 
-            "Images (*.png *.jpg *.jpeg *.bmp *.gif);;Videos (*.mp4 *.avi *.mov *.mkv)"
+            "Images & Videos (*.png *.jpg *.jpeg *.bmp *.gif *.mp4 *.avi *.mov *.mkv);"
         )
         if file_path:
             self.media_path_input.setText(file_path)
@@ -352,11 +355,11 @@ class MediaSourceDialog2(QDialog):
                 return
 
         elif self.selected_source == "Camera URL":
-            self.media_path = self.media_path_input.text().strip()
+            self.cameraurl_path = self.cameraurl_path_input.text().strip()
             self.selected_camera_parameter = self.param_combo.currentText()
-            self.controller.model.update_media_parameters_cache_from_json(self.selected_camera_parameter, self.media_path)
-            if not self.media_path:
-                logger.error("Media path cannot be empty.")
+            self.controller.model.update_cameraurl_parameters_cache_from_json(self.selected_camera_parameter, self.cameraurl_path)
+            if not self.cameraurl_path:
+                logger.error("Url path cannot be empty.")
                 return
 
         self.accept()
@@ -378,7 +381,7 @@ class MediaSourceDialog2(QDialog):
             return {
                 "parameter": self.param_combo.currentText(),
                 "source": "camUrl",
-                "media_path": self.media_path,
+                "media_path": self.cameraurl_path,
             }
 
     def get_selected_name(self):
