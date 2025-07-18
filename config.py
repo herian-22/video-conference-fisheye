@@ -47,6 +47,7 @@ ICONS = {
     "transformation": os.path.join(ICON_DIR, "transformation.svg"),
     "ai": os.path.join(ICON_DIR, "ai.svg"),
     "record": os.path.join(ICON_DIR, "record.svg"),
+    "original_window": os.path.join(ICON_DIR, "original_window.svg"),
 
     "pause_png": os.path.join(ICON_DIR, "pause.png"),
 

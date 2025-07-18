@@ -30,6 +30,9 @@ from models.cache_model import CacheModel
 from models.config_cache_model import ConfigCacheModel
 import datetime
 import logging
+
+from view.window_original_view import show_window_original_view
+
 logger = logging.getLogger(__name__)
 
 
@@ -527,6 +530,17 @@ class Ui_MainWindow2(QMainWindow):
         self.reset_all_config_button.clicked.connect(self.reset_all_config)
         self.reset_all_config_button.setToolTip("Reset All Configuration")
         buttons_layout.addWidget(self.reset_all_config_button)
+
+        self.window_original_view_button = QPushButton(" Original View Window")
+        self.window_original_view_button.setStyleSheet(
+            StyleManager.SIDEBAR_BUTTON_STYLE + StyleManager.TOOLTIP_STYLE
+        )
+        self.window_original_view_button.setIcon(get_icon("original_window"))
+        self.window_original_view_button.setIconSize(QSize(16, 16))
+        self.window_original_view_button.setMinimumHeight(30)
+        self.window_original_view_button.clicked.connect(self.show_window_original_view)
+        self.window_original_view_button.setToolTip("Open Original View in New Window")
+        buttons_layout.addWidget(self.window_original_view_button)
 
         device_list_layout.addLayout(buttons_layout)
 
@@ -1181,6 +1195,26 @@ class Ui_MainWindow2(QMainWindow):
 
         if selected_res:
             logger.info(f"Selected resolution: {selected_res}")
+
+    def show_window_original_view(self):
+        """Show a new window with original view and ensure it stays on top"""
+        if not hasattr(self, 'original_view_window') or not self.original_view_window:
+            self.original_view_window = show_window_original_view(self, self.worker)
+            # Set it to stay on top
+            self.original_view_window.setWindowFlags(
+                self.original_view_window.windowFlags() | Qt.WindowStaysOnTopHint
+            )
+            self.original_view_window.show()
+        else:
+            if self.original_view_window.isHidden():
+                self.original_view_window.show()
+            # Ensure it stays on top
+            self.original_view_window.setWindowFlags(
+                self.original_view_window.windowFlags() | Qt.WindowStaysOnTopHint
+            )
+            self.original_view_window.show()
+            self.original_view_window.raise_()
+            self.original_view_window.activateWindow()
 
     def set_status_ai_tracking(self):
         """Set the view mode dynamically."""
