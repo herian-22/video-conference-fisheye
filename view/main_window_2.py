@@ -15,6 +15,7 @@ from config import get_icon
 from styles import StyleManager
 from models.dialog_media_model import DialogMediaModel
 from view.InteractiveVideoLabel import InteractiveVideoLabel
+from view.dialog_information_each_view import CameraInformationDialogEachView
 from view.dialog_media import MediaSourceDialog
 from view.dialog_media2 import MediaSourceDialog2
 from controller.virtual_camera_controller import VirtualCameraWorker
@@ -773,9 +774,6 @@ class Ui_MainWindow2(QMainWindow):
         context_menu = QMenu(self)
         context_menu.setStyleSheet(StyleManager.CONTEXT_MENU_STYLE)
 
-        camera_info_action = context_menu.addAction(get_icon("info"), "Camera Information")
-        camera_info_action.triggered.connect(self.show_camera_information)
-
         view_mode = self.worker.view_mode
         if view_mode == "discussion_mode":
             index_view = self.worker.get_view_index_by_point(x, y)
@@ -786,6 +784,10 @@ class Ui_MainWindow2(QMainWindow):
             index_view = self.worker.get_view_by_point_patrol_mode(x, y)
         else:
             index_view = -1
+
+        if view_mode is not None:
+            camera_info_action = context_menu.addAction(get_icon("info"), "View Information")
+            camera_info_action.triggered.connect(lambda checked=False, idx=index_view: self.show_camera_information_each_view(idx))
 
         save_action = context_menu.addAction(get_icon("download"), "Save Image As")
         save_action.triggered.connect(lambda checked=False, idx=index_view: self.save_video_image_as(idx))
@@ -799,7 +801,7 @@ class Ui_MainWindow2(QMainWindow):
             if index_view >= 0:
                 if show_original_fisheye:
                     show_original_image_action = context_menu.addAction(get_icon("hide_image"), "Hide Original Image")
-                    show_original_image_action.triggered.connect(lambda : self.show_hide_original_view(index_view + 1, False))
+                    show_original_image_action.triggered.connect(lambda: self.show_hide_original_view(index_view + 1, False))
                 else:
                     show_original_image_action = context_menu.addAction(get_icon("image"), "Show Original Image")
                     show_original_image_action.triggered.connect(lambda: self.show_hide_original_view(index_view + 1, True))
@@ -1189,6 +1191,10 @@ class Ui_MainWindow2(QMainWindow):
         dialog = CameraInformationDialog(self.device_name, self.start_time, self.worker, self)
         dialog.exec_()
 
+    def show_camera_information_each_view(self, index_view):
+        dialog = CameraInformationDialogEachView(self.worker, index_view+1, self)
+        dialog.exec_()
+
     def show_resolution_config(self):
         dialog = ResolutionConfigDialog(self, self.worker)
         selected_res = dialog.get_selected_resolution()
@@ -1420,8 +1426,6 @@ class Ui_MainWindow2(QMainWindow):
             self.dialog_media_model = DialogMediaModel()
             self.media_dialog_controller = MediaDialogController(self.dialog_media_model)
             self.controller = self.media_dialog_controller
-
-        print(self.media_dialog_controller)
 
         dialog = MediaSourceDialog2(self.controller, self)
         if dialog.exec(): 

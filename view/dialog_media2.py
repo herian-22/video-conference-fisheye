@@ -216,7 +216,6 @@ class MediaSourceDialog2(QDialog):
         """Update the dropdown with camera names."""
         camera_names = self.controller.model.get_camera_names()
         if not camera_names:
-            print("No camera parameters available to update dropdown.")
             return
         if camera_names:
             self.param_combo.clear()  # Clear existing items
@@ -227,7 +226,6 @@ class MediaSourceDialog2(QDialog):
         if self.selected_source == "Load Media":
             media_cache = self.controller.model.cache_media_path
             media_param_cache = self.controller.model.current_media_parameters
-            print(f"Media parameters: {media_param_cache}")
             self.param_combo.setCurrentText(media_param_cache)
             if not os.path.exists(media_cache):
                 logger.warning(f"File media tidak ditemukan: {media_cache}, mengubah nilai menjadi ''.")
@@ -238,11 +236,9 @@ class MediaSourceDialog2(QDialog):
                 self.media_path_input.setText(media_cache)
         elif self.selected_source == "Open Camera":
             cache_params = self.controller.model.current_camera_parameters
-            print(f"Camera parameters: {cache_params}")
             self.param_combo.setCurrentText(cache_params)
         elif self.selected_source == "Camera URL":
             cache_params = self.controller.model.current_cameraurl_parameters
-            print(f"Camera url parameters: {cache_params}")
             self.param_combo.setCurrentText(cache_params)
 
     def _create_media_form(self):
