@@ -37,7 +37,7 @@ jobs:
 
       - name: Replace version placeholder in ISS file
         run: |
-          (Get-Content dist/installer_script.iss).replace('__VERSION__', '${{ env.TAG_NAME }}') | Set-Content dist/setup_script.iss
+          (Get-Content dist/setup_script.iss).replace('__VERSION__', '${{ env.TAG_NAME }}') | Set-Content dist/setup_script.iss
 
       # Step 6: Build the executable using PyInstaller and the provided spec file.
       - name: Build with PyInstaller
