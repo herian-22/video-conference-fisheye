@@ -539,7 +539,8 @@ class Ui_MainWindow2(QMainWindow):
         self.window_original_view_button.setIcon(get_icon("original_window"))
         self.window_original_view_button.setIconSize(QSize(16, 16))
         self.window_original_view_button.setMinimumHeight(30)
-        self.window_original_view_button.clicked.connect(self.show_window_original_view)
+        self.window_original_view_button.clicked.connect(lambda: self.show_window_original_view())
+
         self.window_original_view_button.setToolTip("Open Original View in New Window")
         buttons_layout.addWidget(self.window_original_view_button)
 
@@ -943,7 +944,6 @@ class Ui_MainWindow2(QMainWindow):
         self.worker.update_json_flip(index_view+1, vertical_flip=True)
 
     def reset_flip(self, index_view):
-        print(index_view)
         self.worker.update_json_flip(index_view+1, reset_flip=True)
 
 

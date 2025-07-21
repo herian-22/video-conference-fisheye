@@ -107,9 +107,6 @@ class OriginalViewWindow(QMainWindow):
 
     def closeEvent(self, event: QCloseEvent):
         """Handle window close event."""
-        if self.worker:
-            # Disconnect signals and perform cleanup if necessary
-            self.worker.frame_original.disconnect(self.update_image)
         event.accept()
 
 

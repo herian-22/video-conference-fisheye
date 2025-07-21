@@ -35,7 +35,7 @@ class VirtualCameraWorker(QThread):
     def __init__(self, source, camera_parameter, device, view, parent=None):
         super().__init__(parent)
         self.outfile = None
-        self.fps = None
+        self.fps = 30
         self.record_status = None
         self.writer = None
         self.current_frame_position = None
@@ -177,22 +177,6 @@ class VirtualCameraWorker(QThread):
                     logger.error(f"Error: Unsupported file type for '{self.device}'.")
                     return
 
-            # UNCOMMENT THIS IF USING IMAGE
-            # if self.choose_path_frame == "image":
-            #     image_path = self.device
-            #     frame = cv2.imread(image_path)
-            #     if frame is None:
-            #         self.error_signal.emit(f"Error: Unable to read image file '{image_path}'.")
-            #         return
-
-            # UNCOMMENT THIS IF USING VIDEO
-            # if self.choose_path_frame == "video":
-            #     video_path = self.device
-            #     cap = cv2.VideoCapture(video_path)
-            #     if not cap.isOpened():
-            #         self.error_signal.emit(f"Error: Unable to open video device '{video_path}'.")
-            #         return
-
             # UNCOMMENT THIS IF USING CAMERA
             if self.choose_path_frame == "camera":
                 if sys.platform.startswith('linux'):
@@ -213,15 +197,8 @@ class VirtualCameraWorker(QThread):
                     self.error_signal.emit(f"Error: Unable to open video device '{video_path}'.")
                     return
 
-            # UNCOMMENT THIS IF YOU'RE USING VIDEO OR CAMERA
-            # if self.choose_path_frame in ("video", "camera"):
-            #     imageWidth, imageHeight = self.moildev.image_width, self.moildev.image_height
-            #     cap.set(cv2.CAP_PROP_FRAME_WIDTH, imageWidth)
-            #     cap.set(cv2.CAP_PROP_FRAME_HEIGHT, imageHeight)
-            #     fourcc = cv2.VideoWriter_fourcc(*'MJPG')
-            #     cap.set(cv2.CAP_PROP_FOURCC, fourcc)
-
-            if self.choose_path_frame == "camera" or self.choose_path_frame == "camUrl" or self.file_extension in ['.mp4', '.avi', '.mov', '.mkv']:
+            if self.choose_path_frame == "camera" or self.choose_path_frame == "camUrl" or self.file_extension in [
+                '.mp4', '.avi', '.mov', '.mkv']:
                 imageWidth, imageHeight = self.moildev.image_width, self.moildev.image_height
                 cap.set(cv2.CAP_PROP_FRAME_WIDTH, imageWidth)
                 cap.set(cv2.CAP_PROP_FRAME_HEIGHT, imageHeight)
@@ -230,9 +207,11 @@ class VirtualCameraWorker(QThread):
                 if sys.platform.startswith('linux'):
                     cap.set(cv2.CAP_PROP_FPS, 30)
 
-            self.fps = cap.get(cv2.CAP_PROP_FPS)
-            if self.fps <= 0:  # Ensure FPS is valid (sometimes it can return 0 or negative values)
-                self.fps = 30  # Default FPS if the capture device doesn't provide it
+            if self.file_extension not in ['.jpg', '.jpeg', '.png', '.bmp', '.gif']:
+                self.fps = cap.get(cv2.CAP_PROP_FPS)
+                if self.fps <= 0:  # Ensure FPS is valid (sometimes it can return 0 or negative values)
+                    self.fps = 30  # Default FPS if the capture device doesn't provide it
+
             with pyvirtualcam.Camera(width=self.canvas_width, height=self.canvas_height, fps=self.fps,
                                      fmt=PixelFormat.BGR) as cam:
                 while self.running:
@@ -243,8 +222,9 @@ class VirtualCameraWorker(QThread):
 
                     # UNCOMMENT THIS IF USING VIDEO OR CAMERA
                     if self.virtual_status:  # Start
-                        if self.choose_path_frame == "camera" or self.choose_path_frame == "camUrl" or self.file_extension in ['.mp4', '.avi', '.mov',
-                                                                                         '.mkv']:
+                        if self.choose_path_frame == "camera" or self.choose_path_frame == "camUrl" or self.file_extension in [
+                            '.mp4', '.avi', '.mov',
+                            '.mkv']:
                             ret, frame = cap.read()
 
                             if not ret:
@@ -253,7 +233,8 @@ class VirtualCameraWorker(QThread):
                             if self.choose_path_frame == "media":
                                 self.current_frame_position = cap.get(cv2.CAP_PROP_POS_FRAMES)
                     else:  # Pause
-                        cap.set(cv2.CAP_PROP_POS_FRAMES, self.current_frame_position)
+                        if self.file_extension not in ['.jpg', '.jpeg', '.png', '.bmp', '.gif']:
+                            cap.set(cv2.CAP_PROP_POS_FRAMES, self.current_frame_position)
 
                     if not self.virtual_status and self.pause_original_frame is not None:
                         frame = self.pause_original_frame
@@ -764,7 +745,8 @@ class VirtualCameraWorker(QThread):
         else:
             logger.error(f"Error: File {old_image_path} does not exist or file {new_image_path} is missing.")
 
-    def update_json_and_generate_map(self, index, alpha, beta, zoom, rotation_angle=0, top=None, btm=None, right=None, left=None):
+    def update_json_and_generate_map(self, index, alpha, beta, zoom, rotation_angle=0, top=None, btm=None, right=None,
+                                     left=None):
         """Update JSON data untuk index tertentu lalu regenerasi maps."""
         cache_dir = self.get_cache_dir_for_frame()
         cache_file = os.path.join(cache_dir, "views_config.json")
@@ -1688,7 +1670,6 @@ class VirtualCameraWorker(QThread):
             else:
                 frame = self.current_frame
 
-
             if selected_point_transformation:
                 anypoint_frame = cv2.remap(frame, map_x, map_y,
                                            interpolation=cv2.INTER_LINEAR)
@@ -1854,7 +1835,8 @@ class VirtualCameraWorker(QThread):
         background_bottom_right = (x_start + text_width + padding, y_start + padding)
 
         # Draw the rounded rectangle as the background
-        draw_rounded_rectangle(canvas, background_top_left, background_bottom_right, corner_radius, background_color,-1)
+        draw_rounded_rectangle(canvas, background_top_left, background_bottom_right, corner_radius, background_color,
+                               -1)
 
         # Add the text on the canvas
         cv2.putText(canvas, label, (x_start, y_start), font, font_scale, text_color, font_thickness)
