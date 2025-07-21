@@ -51,10 +51,21 @@ jobs:
       - name: Rename Executable
         run: |
           $originalPath = "dist/FisheyeVideoConferenceSystem.exe"
-          $newPath = "dist/FisheyeVideoConferenceSystem-${{ env.TAG_NAME }}.exe"
+          $newPath = "dist/FisheyeVideoConferenceSystem${{ env.TAG_NAME }}.exe"
           Move-Item -Path $originalPath -Destination $newPath
           echo "ARTIFACT_PATH=$newPath" >> $env:GITHUB_ENV
         shell: pwsh
+
+      - name: Replace version placeholder in ISS file
+        run: |
+          (Get-Content installer_script.iss).replace('__VERSION__', '${{ env.TAG_NAME }}') | Set-Content installer_script.iss
+
+      - name: Install Inno Setup
+        run: choco install innosetup -y
+
+      - name: Build Installer
+        run: |
+          iscc installer_script.iss
 
       # Step 8: Create a GitHub Release and upload the renamed artifact.
       - name: Create GitHub Release and Upload Artifact
