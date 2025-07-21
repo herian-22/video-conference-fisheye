@@ -63,7 +63,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           # Use the artifact path from the environment variable created in the previous step.
-          files: "dist/Output/FisheyeVideoConferenceSystem.exe"
+          files: "dist/Output/FisheyeVideoConferenceSystem${{ env.TAG_NAME }}.exe"
           tag_name: ${{ env.TAG_NAME }}
           body: |
             Automated release for build #${{ github.run_number }}.
