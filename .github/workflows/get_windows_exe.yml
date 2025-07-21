@@ -66,7 +66,7 @@ jobs:
 
       - name: Build Installer
         run: |
-          iscc dist/installer_script.iss
+          iscc dist/setup_script.iss
 
       # Step 8: Create a GitHub Release and upload the renamed artifact.
       - name: Create GitHub Release and Upload Artifact
