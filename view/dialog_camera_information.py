@@ -3,7 +3,7 @@ import datetime
 import sys
 
 from PySide6.QtGui import QCloseEvent
-from PySide6.QtWidgets import QDialog, QVBoxLayout, QLabel, QPushButton, QHBoxLayout, QFormLayout, QFrame
+from PySide6.QtWidgets import QDialog, QVBoxLayout, QLabel, QPushButton, QHBoxLayout, QFormLayout, QFrame, QMessageBox
 from PySide6.QtCore import Qt
 from config import get_icon
 from styles import StyleManager
@@ -135,8 +135,32 @@ class CameraInformationDialog(QDialog):
         main_layout.addWidget(info_frame)
         main_layout.addStretch()  # Add stretch to push button to the bottom
 
-        # Close Button
+        # Button layout
         button_layout = QHBoxLayout()
+        
+        # checkupdate button
+        check_update_button = QPushButton("Check for Updates")
+        check_update_button.setStyleSheet("""
+                    QPushButton {
+                        background-color: #00ADB5;
+                        color: white;
+                        font-size: 14px;
+                        padding: 8px 16px;  
+                        border-radius: 5px;
+                        border: none;
+                    }
+                    QPushButton:hover {
+                        background-color: #00B2B8;
+                    }
+                    QPushButton:pressed {
+                        background-color: #008C8F;
+                    }
+                """)
+        check_update_button.clicked.connect(self.check_for_updates)
+        button_layout.addWidget(check_update_button)
+        
+        
+        # close button
         close_button = QPushButton("Close")
         close_button.setStyleSheet("""
                     QPushButton {
@@ -168,5 +192,58 @@ class CameraInformationDialog(QDialog):
         # Panggil reject() agar dialog berakhir dengan status ditolak (cancel)
         self.reject()
         event.accept()
+        
+    def check_for_updates(self):
+        """Check for updates and show a message box with the result."""
+        try:
+            latest_version = get_latest_tag()
+            if latest_version:
+                message = f"Latest version: {latest_version}\n\nYou are running version: {get_app_version()}"
+            else:
+                message = "No updates found."
+        except Exception as e:
+            logger.error(f"Error checking for updates: {e}")
+            message = "Error checking for updates."
+        
+        # Create and style the message box
+        msg_box = QMessageBox(self)
+        msg_box.setText(message)
+        
+        # Apply custom styling
+        msg_box.setStyleSheet("""
+            QMessageBox {
+                background-color: #222831;
+                color: #EEEEEE;
+                font-size: 14px;
+            }
+            
+            QMessageBox QLabel {
+                color: #EEEEEE;
+            }
+            
+            QMessageBox QPushButton {
+                background-color: #00ADB5;
+                color: white;
+                border: none;
+                padding: 8px 16px;
+                border-radius: 4px;
+                font-size: 14px;
+                min-width: 80px;
+            }
+            
+            QMessageBox QPushButton:hover {
+                background-color: #00B2B8;
+            }
+            
+            QMessageBox QPushButton:pressed {
+                background-color: #008C8F;
+            }
+        """)
+        
+        # Add standard button
+        msg_box.setStandardButtons(QMessageBox.Ok)
+        
+        # Execute the message box
+        msg_box.exec()
 
 
