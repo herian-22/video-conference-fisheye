@@ -23,13 +23,6 @@ jobs:
         with:
           python-version: '3.9.13'
 
-      # Step 3: Install the project's dependencies from requirements.txt.
-      - name: Install dependencies
-        run: |
-          python -m pip install --upgrade pip
-          pip install --no-cache-dir -r requirements.txt
-        shell: pwsh
-
       # Step 4: Generate the tag name for the new release.
       # The tag name will be like 'v1.0.1', 'v1.0.2', etc., based on the run number.
       - name: Generate Tag Name
@@ -42,9 +35,20 @@ jobs:
         run: echo "${{ env.TAG_NAME }}" > version.txt
         shell: pwsh
 
+      - name: Replace version placeholder in ISS file
+        run: |
+          (Get-Content dist/installer_script.iss).replace('__VERSION__', '${{ env.TAG_NAME }}') | Set-Content dist/setup_script.iss
+
       # Step 6: Build the executable using PyInstaller and the provided spec file.
       - name: Build with PyInstaller
         run: pyinstaller video-conference-using-fisheye.spec
+        shell: pwsh
+
+      # Step 3: Install the project's dependencies from requirements.txt.
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install --no-cache-dir -r requirements.txt
         shell: pwsh
 
      # Step 7: Rename the built executable file.
@@ -55,10 +59,6 @@ jobs:
           Move-Item -Path $originalPath -Destination $newPath
           echo "ARTIFACT_PATH=$newPath" >> $env:GITHUB_ENV
         shell: pwsh
-
-      - name: Replace version placeholder in ISS file
-        run: |
-          (Get-Content dist/installer_script.iss).replace('__VERSION__', '${{ env.TAG_NAME }}') | Set-Content dist/installer_script.iss
 
       - name: Install Inno Setup
         run: choco install innosetup -y
