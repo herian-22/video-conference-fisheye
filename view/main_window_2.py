@@ -1212,6 +1212,7 @@ class Ui_MainWindow2(QMainWindow):
             )
             self.original_view_window.show()
         else:
+            self.original_view_window.update_worker(self.worker)
             if self.original_view_window.isHidden():
                 self.original_view_window.show()
             # Ensure it stays on top
@@ -1221,6 +1222,13 @@ class Ui_MainWindow2(QMainWindow):
             self.original_view_window.show()
             self.original_view_window.raise_()
             self.original_view_window.activateWindow()
+
+    def destroy_window_original_view(self):
+        """Close and destroy the original view window if it exists"""
+        if hasattr(self, 'original_view_window') and self.original_view_window:
+            self.original_view_window.close()  # Memicu closeEvent
+            self.original_view_window.deleteLater()  # Lepaskan dari memori Qt
+            self.original_view_window = None  # Reset referensi
 
     def set_status_ai_tracking(self):
         """Set the view mode dynamically."""
@@ -1290,6 +1298,7 @@ class Ui_MainWindow2(QMainWindow):
 
                 # Optionally, set worker to None to prevent accessing it again
                 self.worker = None
+                self.destroy_window_original_view()
 
     def pause_button_camera(self):
         if hasattr(self, 'worker') and self.worker.isRunning():

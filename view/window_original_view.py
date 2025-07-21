@@ -105,6 +105,15 @@ class OriginalViewWindow(QMainWindow):
             # Set the scaled pixmap on the QLabel
             self.label.setPixmap(scaled_pixmap)
 
+    def update_worker(self, new_worker):
+        """Update worker and reconnect signal"""
+
+        self.worker = new_worker
+
+        if self.worker:
+            self.worker.frame_original.connect(self.update_image)
+
+
     def closeEvent(self, event: QCloseEvent):
         """Handle window close event."""
         event.accept()
