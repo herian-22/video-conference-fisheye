@@ -58,21 +58,21 @@ jobs:
 
       - name: Replace version placeholder in ISS file
         run: |
-          (Get-Content installer_script.iss).replace('__VERSION__', '${{ env.TAG_NAME }}') | Set-Content installer_script.iss
+          (Get-Content dist/installer_script.iss).replace('__VERSION__', '${{ env.TAG_NAME }}') | Set-Content dist/installer_script.iss
 
       - name: Install Inno Setup
         run: choco install innosetup -y
 
       - name: Build Installer
         run: |
-          iscc installer_script.iss
+          iscc dist/installer_script.iss
 
       # Step 8: Create a GitHub Release and upload the renamed artifact.
       - name: Create GitHub Release and Upload Artifact
         uses: softprops/action-gh-release@v2
         with:
           # Use the artifact path from the environment variable created in the previous step.
-          files: ${{ env.ARTIFACT_PATH }}
+          files: "dist/Output/FisheyeVideoConferenceSystem${{ env.TAG_NAME }}.exe"
           tag_name: ${{ env.TAG_NAME }}
           body: |
             Automated release for build #${{ github.run_number }}.
