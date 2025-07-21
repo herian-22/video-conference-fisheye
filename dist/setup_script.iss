@@ -4,7 +4,7 @@
 #define MyAppName "FisheyeVideoConferenceSystem"
 #define MyAppVersion "__VERSION__"
 #define MyAppPublisher "Perseverance Technology"
-#define MyAppExeName MyAppName + MyAppVersion + ".exe"
+#define MyAppExeName MyAppName + ".exe"
 #define MyAppAssocName MyAppName + " File"
 #define MyAppAssocExt ".myp"
 #define MyAppAssocKey StringChange(MyAppAssocName, " ", "") + MyAppAssocExt

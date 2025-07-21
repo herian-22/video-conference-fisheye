@@ -51,16 +51,6 @@ jobs:
         run: pyinstaller video-conference-using-fisheye.spec
         shell: pwsh
 
-
-     # Step 7: Rename the built executable file.
-      - name: Rename Executable
-        run: |
-          $originalPath = "dist/FisheyeVideoConferenceSystem.exe"
-          $newPath = "dist/FisheyeVideoConferenceSystem${{ env.TAG_NAME }}.exe"
-          Move-Item -Path $originalPath -Destination $newPath
-          echo "ARTIFACT_PATH=$newPath" >> $env:GITHUB_ENV
-        shell: pwsh
-
       - name: Install Inno Setup
         run: choco install innosetup -y
 
@@ -73,7 +63,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           # Use the artifact path from the environment variable created in the previous step.
-          files: "dist/Output/FisheyeVideoConferenceSystem${{ env.TAG_NAME }}.exe"
+          files: "dist/Output/FisheyeVideoConferenceSystem.exe"
           tag_name: ${{ env.TAG_NAME }}
           body: |
             Automated release for build #${{ github.run_number }}.
