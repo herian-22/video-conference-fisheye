@@ -98,7 +98,7 @@ jobs:
           files: "dist/Output/FisheyeVideoConferenceSystem${{ env.TAG_NAME }}.exe"
           tag_name: ${{ env.TAG_NAME }}
           body: |
-            Automated release for build #${{ github.run_number }}.
+            Fisheye Video Conference System ${{ env.TAG_NAME }}
             Commit: ${{ github.sha }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
