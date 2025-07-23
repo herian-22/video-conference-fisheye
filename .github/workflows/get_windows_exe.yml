@@ -44,11 +44,12 @@ jobs:
       # Step 6: Build the executable using PyInstaller and the provided spec file.
       - name: Build with PyInstaller
         run: |
-          if [ "${{ runner.os }}" == "Windows" ]; then
+          if ($env:RUNNER_OS -eq "Windows") {
             pyinstaller video-conference-using-fisheye.spec
-          else
+          }
+          else {
             pyinstaller --onefile --distpath dist/linux video-conference-using-fisheye.spec
-          fi
+          }
         shell: pwsh
 
       # Step 7: Replace version placeholder in ISS file (Windows only)
