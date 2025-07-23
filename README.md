@@ -14,11 +14,13 @@
 
 - [User Instalation Guide](#user-instalation-guide)
   - [Download and Instal Moil Meeting (OS Windows)](#download-and-instal-moil-meeting-os-windows)
+  - [1. Install Program](#install-program)
+  - [2. Uninstall Program](#uninstall-program)
 ----
 
 ## [Need to Instal](#outline)
 ### [OS Windows](#outline)
-First, download OBS https://obsproject.com/download Once downloaded, proceed to install OBS on your device. Once the installation process is complete, open the OBS application and click the Start Virtual Camera button to begin. When you are finished using OBS, you can easily close the application. 
+First, download [OBS Studio](https://obsproject.com/download) Once downloaded, proceed to install OBS on your device. Once the installation process is complete, open the OBS application and click the Start Virtual Camera button to begin. When you are finished using OBS, you can easily close the application. 
 
 ### [OS Linux](#outline)
 -  First, Need to disable Secure Boot in BIOS. <br>
@@ -87,6 +89,7 @@ Now, you can run the Video Conference Using Fisheye project. Once the program is
  This guide provides step-by-step instructions to install and run the Moil Meeting on Windows. 
 
 ### [Download and Instal Moil Meeting (OS Windows)](#outline)
+### [1. Install Program](#outline)
 First,you can access GitHub at https://github.com/perseverance-tech-tw/video-conference-using-fisheye to get the necessary files. On the page, go to the lates releases section and download the file named wiht exstention .exe<br>
 <img width="1234" height="470" alt="image" src="https://github.com/user-attachments/assets/0bf18ce2-41c9-47dc-812d-3e7bf8370ec9" />
 
@@ -98,8 +101,12 @@ Once installed successfully, you can find the Fisheye Video
 Conference system in the folder you selected earlier.<br>
 <img width="395" height="311" alt="image" align="center" src="https://github.com/user-attachments/assets/c67cd3c9-415d-4bcd-90dd-8e7e57fe615e" />
 
+After everything is set up, you are ready to use the FisheyeVideoConference system.<br>
+<img width="679" height="370" alt="image" src="https://github.com/user-attachments/assets/62a726dc-ba47-4fdb-84b9-419b5a9477ff" />
+
+### [2. Uninstall Program](#outline)
 Inside the folder, you can open the FisheyeVideoConference application to start using it. There is also a file named unins000 which is used to uninstall the program if needed. <br>
 <img width="425" height="247" alt="image" src="https://github.com/user-attachments/assets/8714ba9a-1b81-462a-84d9-65fe95e8a8b5" />
 
-After everything is set up, you are ready to use the FisheyeVideoConference system.<br>
-<img width="679" height="370" alt="image" src="https://github.com/user-attachments/assets/62a726dc-ba47-4fdb-84b9-419b5a9477ff" />
+Or you can Uninstal by open Apps>Installed apps on your device for unistall the program
+<img width="1912" height="1024" alt="image" src="https://github.com/user-attachments/assets/0449c706-cf2e-4f7c-92e4-a2150061f794" />
