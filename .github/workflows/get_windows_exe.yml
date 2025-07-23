@@ -1,6 +1,3 @@
-# This workflow builds a Python application on Windows and creates a GitHub Release.
-# It triggers on every push to the 'pyside-development' branch.
-
 name: Fisheye Video Conference System
 
 on:
@@ -13,61 +10,90 @@ jobs:
     runs-on: windows-latest
 
     steps:
-      # Step 1: Check out the repository code so the workflow can access it.
+      # Step 1: Checkout repository code
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      # Step 2: Set up the specified Python version.
+      # Step 2: Set up Python version
       - name: Set up Python 3.9.13
         uses: actions/setup-python@v4
         with:
           python-version: '3.9.13'
 
-      # Step 4: Generate the tag name for the new release.
-      # The tag name will be like 'v1.0.1', 'v1.0.2', etc., based on the run number.
+      # Step 3: Cache the counter value (if it exists)
+      - name: Cache Counter
+        id: cache_counter
+        uses: actions/cache@v3
+        with:
+          path: .counter_cache
+          key: ${{ runner.os }}-counter-${{ github.ref }}
+          restore-keys: |
+            ${{ runner.os }}-counter-
+
+      # Step 4: Read the current counter from cache
+      - name: Read current counter
+        id: read_counter
+        run: |
+          if (Test-Path ".counter_cache/counter.txt") {
+            $counter = Get-Content ".counter_cache/counter.txt"
+          } else {
+            $counter = 0
+          }
+          echo "counter=$counter" >> $env:GITHUB_ENV
+
+      # Step 5: Increment counter
+      - name: Increment counter
+        id: increment_counter
+        run: |
+          $new_counter = $env:counter + 1
+          echo $new_counter | Set-Content ".counter_cache/counter.txt"
+          echo "new_counter=$new_counter" >> $env:GITHUB_ENV
+
+      # Step 6: Generate Tag Name
       - name: Generate Tag Name
         id: generate_tag
-        run: echo "TAG_NAME=v1.0.${{ github.run_number }}" >> $env:GITHUB_ENV
+        run: echo "TAG_NAME=v1.1.${{ env.new_counter }}" >> $env:GITHUB_ENV
         shell: pwsh
 
-      # Step 5: Update version.txt with the version number
+      # Step 7: Update version.txt with the version number
       - name: Update version.txt
         run: echo "${{ env.TAG_NAME }}" > version.txt
         shell: pwsh
 
+      # Step 8: Replace version placeholder in ISS file
       - name: Replace version placeholder in ISS file
         run: |
           (Get-Content dist/setup_script.iss).replace('__VERSION__', '${{ env.TAG_NAME }}') | Set-Content dist/setup_script.iss
 
-      # Step 3: Install the project's dependencies from requirements.txt.
+      # Step 9: Install dependencies
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
           pip install --no-cache-dir -r requirements.txt
         shell: pwsh
         
-      # Step 6: Build the executable using PyInstaller and the provided spec file.
+      # Step 10: Build with PyInstaller
       - name: Build with PyInstaller
         run: pyinstaller video-conference-using-fisheye.spec
         shell: pwsh
 
+      # Step 11: Install Inno Setup
       - name: Install Inno Setup
         run: choco install innosetup -y
 
+      # Step 12: Build Installer
       - name: Build Installer
         run: |
           iscc dist/setup_script.iss
 
-      # Step 8: Create a GitHub Release and upload the renamed artifact.
+      # Step 13: Create GitHub Release and Upload Artifact
       - name: Create GitHub Release and Upload Artifact
         uses: softprops/action-gh-release@v2
         with:
-          # Use the artifact path from the environment variable created in the previous step.
           files: "dist/Output/FisheyeVideoConferenceSystem${{ env.TAG_NAME }}.exe"
           tag_name: ${{ env.TAG_NAME }}
           body: |
-            Automated release for build #${{ github.run_number }}.
+            FisheyeVideoConferenceSystem Version ${{ env.new_counter }}
             Commit: ${{ github.sha }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
