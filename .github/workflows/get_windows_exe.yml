@@ -51,13 +51,13 @@ jobs:
             New-Item -Path ".counter_cache" -ItemType Directory
           }
           # Write the new counter value to the file without leading zeros
-          echo $counter_new | Set-Content ".counter_cache/counter.txt"
-          echo "counter_new=$counter_new" >> $env:GITHUB_ENV
+          echo $new_counter | Set-Content ".counter_cache/counter.txt"
+          echo "new_counter=$new_counter" >> $env:GITHUB_ENV
 
       # Step 6: Generate Tag Name
       - name: Generate Tag Name
         id: generate_tag
-        run: echo "TAG_NAME=v1.1.${{ env.counter_new }}" >> $env:GITHUB_ENV
+        run: echo "TAG_NAME=v1.0.${{ env.new_counter }}" >> $env:GITHUB_ENV
         shell: pwsh
 
       # Step 7: Update version.txt with the version number
@@ -98,7 +98,7 @@ jobs:
           files: "dist/Output/FisheyeVideoConferenceSystem${{ env.TAG_NAME }}.exe"
           tag_name: ${{ env.TAG_NAME }}
           body: |
-            FisheyeVideoConferenceSystem Version ${{ env.counter_new }}
+            Automated release for build #${{ github.run_number }}.
             Commit: ${{ github.sha }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
