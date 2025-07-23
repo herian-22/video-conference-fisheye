@@ -48,7 +48,7 @@ jobs:
             pyinstaller video-conference-using-fisheye.spec
           }
           else {
-            pyinstaller --onefile --distpath dist/linux video-conference-using-fisheye.spec
+            pyinstaller dist/linux video-conference-using-fisheye.spec
           }
         shell: pwsh
 
