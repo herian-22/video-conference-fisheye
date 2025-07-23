@@ -45,19 +45,19 @@ jobs:
       - name: Increment counter
         id: increment_counter
         run: |
-          $new_counter = $env:counter + 1
+          $new_counter = [int]$env:counter + 1  # Ensure counter is treated as an integer
           # Ensure .counter_cache directory exists
           if (-not (Test-Path ".counter_cache")) {
             New-Item -Path ".counter_cache" -ItemType Directory
           }
-          # Write the new counter value to the file
-          echo $new_counter | Set-Content ".counter_cache/counter.txt"
-          echo "new_counter=$new_counter" >> $env:GITHUB_ENV
+          # Write the new counter value to the file without leading zeros
+          echo $counter_new | Set-Content ".counter_cache/counter.txt"
+          echo "counter_new=$counter_new" >> $env:GITHUB_ENV
 
       # Step 6: Generate Tag Name
       - name: Generate Tag Name
         id: generate_tag
-        run: echo "TAG_NAME=v1.1.${{ env.new_counter }}" >> $env:GITHUB_ENV
+        run: echo "TAG_NAME=v1.1.${{ env.counter_new }}" >> $env:GITHUB_ENV
         shell: pwsh
 
       # Step 7: Update version.txt with the version number
@@ -98,7 +98,7 @@ jobs:
           files: "dist/Output/FisheyeVideoConferenceSystem${{ env.TAG_NAME }}.exe"
           tag_name: ${{ env.TAG_NAME }}
           body: |
-            FisheyeVideoConferenceSystem Version ${{ env.new_counter }}
+            FisheyeVideoConferenceSystem Version ${{ env.counter_new }}
             Commit: ${{ github.sha }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
