@@ -57,7 +57,7 @@ jobs:
       # Step 6: Generate Tag Name
       - name: Generate Tag Name
         id: generate_tag
-        run: echo "TAG_NAME=v1.0.${{ env.new_counter }}" >> $env:GITHUB_ENV
+        run: echo "TAG_NAME=v1.1.${{ env.new_counter }}" >> $env:GITHUB_ENV
         shell: pwsh
 
       # Step 7: Update version.txt with the version number
