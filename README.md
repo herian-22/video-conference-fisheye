@@ -1,7 +1,33 @@
 # Video Conference Using Fisheye
+## Outline
 
+- [Need to Instal](#need-to-instal)
+   - [OS Windows](#os-windows)
+   - [OS Linux](#os-linux)
+
+- [Developer Instalation Guid](#developer-instalation-guide)
+  - [1. Clone the Project from GitHub repository](#1-clone-this-repository)
+  - [2. Execute Directly Using Python Command](#2-execute-directly-using-python-command)
+    - [A. Change Working Directory](#a-change-working-directory)
+    - [B. Set Up Virtual Environment](#b-set-up-virtual-environment)
+  - [3. Run Program](#3-run-program)
+
+- [User Instalation Guide](#developer-instalation-guide)
+  - [Download and Instal Moil Meeting (OS Windows)](#download-and-instal-moil-meeting-os-windows)
 ----
 
+## [Need to Instal](#outline)
+### [OS Windows](#outline)
+First, download OBS https://obsproject.com/download Once downloaded, proceed to install OBS on your device. Once the installation process is complete, open the OBS application and click the Start Virtual Camera button to begin. When you are finished using OBS, you can easily close the application. 
+
+### [OS Linux](#outline)
+-  First, Need to disable Secure Boot in BIOS. <br>
+-  Second, Install v4l2loopback with this command in terminal .
+
+```
+sudo apt install v4l2loopback-dkms v4l2loopback-utils
+```
+## Developer Instalation Guide 
 ### [1. Clone this repository](#outline)
 To download the code from the repository to your local machine, use the following git clone command:
 ```
@@ -55,3 +81,25 @@ You can use the PyCharm IDE to develop or modify the code of Video Conference Us
 - Run the main.py
 
 Now, you can run the Video Conference Using Fisheye project. Once the program is running, you will see the view as shown in the figure below.
+
+
+## [User Instalation Guide](#outline)
+ This guide provides step-by-step instructions to install and run the Moil Meeting on Windows. 
+
+### [Download and Instal Moil Meeting (OS Windows)](#outline)
+First,you can access GitHub at https://github.com/perseverance-tech-tw/video-conference-using-fisheye to get the necessary files. On the page, go to the lates releases section and download the file named wiht exstention .exe<br>
+<img width="1234" height="470" alt="image" src="https://github.com/user-attachments/assets/0bf18ce2-41c9-47dc-812d-3e7bf8370ec9" />
+
+After downloading, run the file as an administrator by right-clicking and selecting Run as Administrator. Follow the installation steps by clicking Next, then choose the folder path where you want to save the program and click Next again. <br>
+Wait for the installation process to complete. <br>
+<img width="409" height="319" alt="image" align="center" src="https://github.com/user-attachments/assets/c2f43322-c419-47ea-9875-1f04d0a1dbb9" />
+
+Once installed successfully, you can find the Fisheye Video 	
+Conference system in the folder you selected earlier.<br>
+<img width="395" height="311" alt="image" align="center" src="https://github.com/user-attachments/assets/c67cd3c9-415d-4bcd-90dd-8e7e57fe615e" />
+
+Inside the folder, you can open the FisheyeVideoConference application to start using it. There is also a file named unins000 which is used to uninstall the program if needed. <br>
+<img width="425" height="247" alt="image" src="https://github.com/user-attachments/assets/8714ba9a-1b81-462a-84d9-65fe95e8a8b5" />
+
+After everything is set up, you are ready to use the FisheyeVideoConference system.<br>
+<img width="679" height="370" alt="image" src="https://github.com/user-attachments/assets/62a726dc-ba47-4fdb-84b9-419b5a9477ff" />
