@@ -14,8 +14,8 @@
 
 - [User Instalation Guide](#user-instalation-guide)
   - [Download and Instal Moil Meeting (OS Windows)](#download-and-instal-moil-meeting-os-windows)
-  - [1. Install Program](#install-program)
-  - [2. Uninstall Program](#uninstall-program)
+  - [1. Install Program](#1-install-program)
+  - [2. Uninstall Program](#2-uninstall-program)
 ----
 
 ## [Need to Instal](#outline)
