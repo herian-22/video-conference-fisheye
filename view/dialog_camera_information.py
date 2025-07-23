@@ -129,12 +129,19 @@ class CameraInformationDialog(QDialog):
         open_time_str = self.start_time.strftime("%Y-%m-%d %H:%M:%S")
         current_user = os.getlogin()
 
-        tag = app_version
-        latest_tag = get_latest_tag()
-        if tag == latest_tag:
-            version_tag = tag
+        if getattr(sys, 'frozen', False):
+            # Berjalan sebagai bundled app (.exe)
+            base_path = sys._MEIPASS
+            version_file_path = os.path.join(base_path, 'version.txt')
+            with open(version_file_path, 'r') as f:
+                version_tag = f.read().strip()
         else:
-            version_tag = f"{tag} (Version {latest_tag} is ready)"
+            tag = app_version
+            latest_tag = get_latest_tag()
+            if tag == latest_tag:
+                version_tag = tag
+            else:
+                version_tag = f"{tag} (Version {latest_tag} is ready)"
 
         info_data = [
             ("Camera Model", self.camera_name),
