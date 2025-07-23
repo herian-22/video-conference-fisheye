@@ -46,6 +46,11 @@ jobs:
         id: increment_counter
         run: |
           $new_counter = $env:counter + 1
+          # Ensure .counter_cache directory exists
+          if (-not (Test-Path ".counter_cache")) {
+            New-Item -Path ".counter_cache" -ItemType Directory
+          }
+          # Write the new counter value to the file
           echo $new_counter | Set-Content ".counter_cache/counter.txt"
           echo "new_counter=$new_counter" >> $env:GITHUB_ENV
 
