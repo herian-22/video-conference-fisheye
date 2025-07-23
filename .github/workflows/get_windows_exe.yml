@@ -48,7 +48,7 @@ jobs:
             pyinstaller video-conference-using-fisheye.spec
           }
           else {
-            pyinstaller dist/linux video-conference-using-fisheye.spec
+            pyinstaller video-conference-using-fisheye.spec
           }
         shell: pwsh
 
@@ -73,8 +73,8 @@ jobs:
       - name: Rename Executable (Linux only)
         if: runner.os == 'Linux'
         run: |
-          originalPath="dist/linux/FisheyeVideoConferenceSystem"
-          newPath="dist/linux/FisheyeVideoConferenceSystem-${{ env.TAG_NAME }}"
+          originalPath="dist/FisheyeVideoConferenceSystem"
+          newPath="dist/FisheyeVideoConferenceSystem-${{ env.TAG_NAME }}"
           mv $originalPath $newPath
           echo "ARTIFACT_PATH=$newPath" >> $env:GITHUB_ENV
 
