@@ -5,14 +5,14 @@
    - [OS Windows](#os-windows)
    - [OS Linux](#os-linux)
 
-- [Developer Instalation Guid](#developer-instalation-guide)
+- [Developer Instalation Guide](#developer-instalation-guide)
   - [1. Clone the Project from GitHub repository](#1-clone-this-repository)
   - [2. Execute Directly Using Python Command](#2-execute-directly-using-python-command)
     - [A. Change Working Directory](#a-change-working-directory)
     - [B. Set Up Virtual Environment](#b-set-up-virtual-environment)
   - [3. Run Program](#3-run-program)
 
-- [User Instalation Guide](#developer-instalation-guide)
+- [User Instalation Guide](#user-instalation-guide)
   - [Download and Instal Moil Meeting (OS Windows)](#download-and-instal-moil-meeting-os-windows)
 ----
 
