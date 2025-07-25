@@ -52,20 +52,6 @@ class DialogMediaModel:
 
         self._detected = True
 
-    def setup_v4l2loopback(self):
-        try:
-            # Lepas dulu module jika sudah ada
-            subprocess.run(["sudo", "modprobe", "-r", "v4l2loopback"], check=True)
-        except subprocess.CalledProcessError:
-            # Kalau gagal, mungkin module belum dimuat, lanjut saja
-            pass
-
-        # Muat ulang module dengan parameter
-        subprocess.run([
-            "sudo", "modprobe", "v4l2loopback",
-            "devices=1", "video_nr=0",
-            'card_label="VirtualCameraMoil"', "exclusive_caps=1"
-        ], check=True)
 
     def _detect_cameras_linux(self):
         """Detect available cameras on Linux and Raspberry Pi."""
@@ -89,7 +75,6 @@ class DialogMediaModel:
         if not self.available_cameras:
             logger.info("No cameras found on this system.")
         else:
-            self.setup_v4l2loopback()
             logger.info(f"Cameras detected: {self.available_cameras}")
 
     def _detect_cameras_windows(self):

@@ -27,10 +27,12 @@ from view.dialog_transformation import DialogTransformation
 from view.dialog_panorama_config import PanoramaConfiguration
 from view.dialog_resolution_config import ResolutionConfigDialog
 from view.dialog_camera_information import CameraInformationDialog
+from view.dialog_root_password import RootPasswordDialog
 from models.cache_model import CacheModel
 from models.config_cache_model import ConfigCacheModel
 import datetime
 import logging
+import platform
 
 from view.window_original_view import show_window_original_view
 
@@ -1429,12 +1431,41 @@ class Ui_MainWindow2(QMainWindow):
             print(f"Error in record_video: {e}")
             # Debugging: print available attributes
             print("Available buttons:", [attr for attr in dir(self) if attr.startswith('btn_')])
+    
+    def check_root(self):
+        """Memeriksa apakah aplikasi dijalankan dengan akses root"""
+        if os.geteuid() != 0:
+            # Membuka dialog untuk memasukkan password root
+            dialog = RootPasswordDialog()
+            dialog.exec()
+            if dialog.password_validated:
+                return True
+            else:
+                self.show_root_access_error()
+                return False
+        else:
+            return True
+            print("Skrip sudah dijalankan dengan akses root.")
+    
+    def show_root_access_error(self):
+        """Show a popup message that root access is required"""
+        msg = QMessageBox()
+        msg.setIcon(QMessageBox.Critical)
+        msg.setText("Root access is required to continue.")
+        msg.setInformativeText("Please enter the correct root password.")
+        msg.setWindowTitle("Root Access Required")
+        msg.exec_()
 
     def show_add_device_dialog(self):
         if not self.media_dialog_controller:
             self.dialog_media_model = DialogMediaModel()
             self.media_dialog_controller = MediaDialogController(self.dialog_media_model)
             self.controller = self.media_dialog_controller
+        
+        if platform.system() == 'Linux':
+            check = self.check_root()
+            if not check:
+                return None 
 
         dialog = MediaSourceDialog2(self.controller, self)
         if dialog.exec(): 
