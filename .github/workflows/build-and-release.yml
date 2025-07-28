@@ -53,7 +53,7 @@ jobs:
         shell: bash
 
       - name: Build with PyInstaller
-        run: pyinstaller video-conference-using-fisheye.spec
+        run: pyinstaller --clean video-conference-using-fisheye.spec
         shell: bash
 
       - name: Install Inno Setup
@@ -94,24 +94,30 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install --no-cache-dir -r requirements.txt
+          
+      - name: Create dist/linux folder
+        run: mkdir -p dist/linux
 
       - name: Build with PyInstaller
-        run: pyinstaller video-conference-using-fisheye.spec
+        run: pyinstaller --clean --distpath dist/linux video-conference-using-fisheye.spec
 
-      - name: Copy register.sh and unregister.sh into dist folder
+      - name: Copy register.sh and unregister.sh into dist/linux folder
         run: |
-          cp dist/register.sh dist/FisheyeVideoConferenceSystem/
-          cp dist/unregister.sh dist/FisheyeVideoConferenceSystem/
-          chmod +x dist/FisheyeVideoConferenceSystem/register.sh dist/FisheyeVideoConferenceSystem/unregister.sh
+          cp dist/register.sh dist/linux/FisheyeVideoConferenceSystem/
+          cp dist/unregister.sh dist/linux/FisheyeVideoConferenceSystem/
+          chmod +x dist/linux/FisheyeVideoConferenceSystem/register.sh dist/linux/FisheyeVideoConferenceSystem/unregister.sh
 
-      - name: Compress to .tar.gz
+      - name: Install p7zip
+        run: sudo apt-get update && sudo apt-get install -y p7zip-full
+
+      - name: Compress to .7z using LZMA
         run: |
-          tar -czvf dist/FisheyeVideoConferenceSystem-${{ env.TAG_NAME }}-linux.tar.gz -C dist FisheyeVideoConferenceSystem
+          7z a -t7z -m0=lzma -mx=9 -ms=on dist/linux/FisheyeVideoConferenceSystem-${{ env.TAG_NAME }}-linux.7z dist/linux/FisheyeVideoConferenceSystem
 
       - name: Upload Linux Artifact to GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          files: dist/FisheyeVideoConferenceSystem-${{ env.TAG_NAME }}-linux.tar.gz
+          files: dist/linux/FisheyeVideoConferenceSystem-${{ env.TAG_NAME }}-linux.7z
           tag_name: ${{ env.TAG_NAME }}
           body: |
             Fisheye Video Conference System ${{ env.TAG_NAME }}
