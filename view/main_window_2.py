@@ -16,7 +16,6 @@ from styles import StyleManager
 from models.dialog_media_model import DialogMediaModel
 from view.InteractiveVideoLabel import InteractiveVideoLabel
 from view.dialog_information_each_view import CameraInformationDialogEachView
-from view.dialog_media import MediaSourceDialog
 from view.dialog_media2 import MediaSourceDialog2
 from controller.virtual_camera_controller import VirtualCameraWorker
 from PySide6.QtGui import QDrag, QPixmap
