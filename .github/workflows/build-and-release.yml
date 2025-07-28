@@ -113,12 +113,12 @@ jobs:
       - name: Compress to .7z using LZMA
         run: |
           cd dist/linux
-          7z a -t7z -m0=lzma -mx=9 -ms=on ../FisheyeVideoConferenceSystem-${{ env.TAG_NAME }}-linux.7z dist/linux/FisheyeVideoConferenceSystem
+          7z a -t7z -m0=lzma -mx=9 -ms=on ../FisheyeVideoConferenceSystem-${{ env.TAG_NAME }}-linux.7z FisheyeVideoConferenceSystem
 
       - name: Upload Linux Artifact to GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          files: dist/linux/FisheyeVideoConferenceSystem-${{ env.TAG_NAME }}-linux.7z
+          files: dist/FisheyeVideoConferenceSystem-${{ env.TAG_NAME }}-linux.7z
           tag_name: ${{ env.TAG_NAME }}
           body: |
             Fisheye Video Conference System ${{ env.TAG_NAME }}
