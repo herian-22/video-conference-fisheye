@@ -17,6 +17,24 @@
     "parameter5": 534.76,
     "imageHeight": 1944
   },
+  "lrcp_imx586":{
+    "cameraName": "LRCP_IMX586_240_8000X6000",
+    "cameraFov": 240,
+    "cameraSensorWidth": 1,
+    "cameraSensorHeight": 1,
+    "iCx": 4307,
+    "iCy": 3437,
+    "ratio": 1,
+    "imageWidth": 8000,
+    "imageHeight": 6000,
+    "calibrationRatio": 1,
+    "parameter0": 0,
+    "parameter1": 0,
+    "parameter2": -487.35,
+    "parameter3": 1250.1,
+    "parameter4": -850.29,
+    "parameter5": 2147.5
+},
   "entaniya_vr220_8": {
     "ratio": 1,
     "cameraFov": 220,
