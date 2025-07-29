@@ -101,11 +101,11 @@ jobs:
       - name: Build with PyInstaller
         run: pyinstaller --clean --distpath dist/linux video-conference-using-fisheye.spec
 
-      - name: Copy register.sh and unregister.sh into dist/linux folder
+      - name: Copy install.sh and uninstall.sh into dist/linux folder
         run: |
-          cp dist/register.sh dist/linux/FisheyeVideoConferenceSystem/
-          cp dist/unregister.sh dist/linux/FisheyeVideoConferenceSystem/
-          chmod +x dist/linux/FisheyeVideoConferenceSystem/register.sh dist/linux/FisheyeVideoConferenceSystem/unregister.sh
+          cp dist/install.sh dist/linux/FisheyeVideoConferenceSystem/
+          cp dist/uninstall.sh dist/linux/FisheyeVideoConferenceSystem/
+          chmod +x dist/linux/FisheyeVideoConferenceSystem/install.sh dist/linux/FisheyeVideoConferenceSystem/uninstall.sh
 
       - name: Install p7zip
         run: sudo apt-get update && sudo apt-get install -y p7zip-full

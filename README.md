@@ -119,13 +119,13 @@ Or you can Uninstal by open Apps>Installed apps on your device for unistall the 
 First,you can access GitHub at https://github.com/perseverance-tech-tw/video-conference-using-fisheye to get the necessary files. On the page, go to the lates releases section and download the file named with .7z extention. After downloading, extract the FisheyeVideoConference file. You can either extract it here or to a specific folder. <br>
 ![WhatsApp Image 2025-07-28 at 11 33 41_e0da19b3](https://github.com/user-attachments/assets/91f39893-694c-4884-a95a-443f853f287c)
 
-Once extracted, open the folder and continue opening subfolders until you find the register.sh and unregister.sh files<br>
+Once extracted, open the folder and continue opening subfolders until you find the install.sh and uninstall.sh files<br>
 <img width="479" height="227" alt="open folder until see register sh" src="https://github.com/user-attachments/assets/0948818e-7b24-4bf3-b88a-ac0cf891e06e" />
 
-Next, open the terminal and run the following commands To install the application, type ./register.sh and press Enter. The system will begin the installation process. To uninstall the application, type ./unregister.sh and press Enter.  <br>
+Next, open the terminal and run the following commands To install the application, type ./install.sh and press Enter. The system will begin the installation process. To uninstall the application, type ./uninstall.sh and press Enter.  <br>
 <img width="1073" height="372" alt="open terminal and type register sh for register to dekstop" src="https://github.com/user-attachments/assets/415ae51a-5413-4c2c-9210-e8de70208a4f" />
 <img width="1079" height="379" alt="unregister" src="https://github.com/user-attachments/assets/7ca43eee-7851-4258-a367-a3f495fccd36" />
 
-After running the register.sh script, the Fisheye Video Conference application will be installed. Simply wait a moment, and the app will appear on your desktop.  <br>
+After running the install.sh script, the Fisheye Video Conference application will be installed. Simply wait a moment, and the app will appear on your desktop.  <br>
 ![WhatsApp Image 2025-07-28 at 11 39 41_39b17cf2](https://github.com/user-attachments/assets/16cd2b8d-4ab2-4655-9b97-d15992f18e97)
 

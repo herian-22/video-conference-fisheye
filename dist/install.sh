@@ -10,10 +10,6 @@ APP_PATH="$BASE_DIR/$APP_NAME"
 ICON_PATH="$BASE_DIR/_internal/assets/icons/moil.svg"
 DESKTOP_FILE="$HOME/.local/share/applications/$APP_NAME.desktop"
 
-echo "[*] Installing v4l2loopback modules (requires sudo)..."
-sudo apt update
-sudo apt install -y v4l2loopback-dkms v4l2loopback-utils
-
 echo "[*] Creating desktop entry..."
 
 cat <<EOF > "$DESKTOP_FILE"
