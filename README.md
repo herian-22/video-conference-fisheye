@@ -17,7 +17,7 @@
   - [1. Install Program](#1-install-program)
   - [2. Uninstall Program](#2-uninstall-program)
   - [Download and Instal Moil Meeting (OS Linux)](#download-and-instal-moil-meeting-os-linux)
-  - [1. Install and Uninstall Program](#1-install-and-unistall-program)
+  - [1. Install and Uninstall Program](#1-install-and-uninstall-program)
 ----
 
 ## [Need to Instal](#outline)
@@ -93,7 +93,7 @@ Now, you can run the Video Conference Using Fisheye project. Once the program is
 ### [Download and Instal Moil Meeting (OS Windows)](#outline)
 ### [1. Install Program](#outline)
 First,you can access GitHub at https://github.com/perseverance-tech-tw/video-conference-using-fisheye to get the necessary files. On the page, go to the lates releases section and download the file named wiht exstention .exe<br>
-<img width="1234" height="470" alt="image" src="https://github.com/user-attachments/assets/0bf18ce2-41c9-47dc-812d-3e7bf8370ec9" />
+<img width="617" height="235" alt="image" src="https://github.com/user-attachments/assets/0bf18ce2-41c9-47dc-812d-3e7bf8370ec9" />
 
 After downloading, run the file as an administrator by right-clicking and selecting Run as Administrator. Follow the installation steps by clicking Next, then choose the folder path where you want to save the program and click Next again. <br>
 Wait for the installation process to complete. <br>
@@ -111,7 +111,7 @@ Inside the folder, you can open the FisheyeVideoConference application to start 
 <img width="425" height="247" alt="image" src="https://github.com/user-attachments/assets/8714ba9a-1b81-462a-84d9-65fe95e8a8b5" />
 
 Or you can Uninstal by open Apps>Installed apps on your device for unistall the program
-<img width="1912" height="1024" alt="image" src="https://github.com/user-attachments/assets/0449c706-cf2e-4f7c-92e4-a2150061f794" />
+<img width="600" height="300" alt="image" src="https://github.com/user-attachments/assets/0449c706-cf2e-4f7c-92e4-a2150061f794" />
 
 
 ### [Download and Instal Moil Meeting (OS Linux)](#outline)
@@ -120,11 +120,12 @@ First,you can access GitHub at https://github.com/perseverance-tech-tw/video-con
 ![WhatsApp Image 2025-07-28 at 11 33 41_e0da19b3](https://github.com/user-attachments/assets/91f39893-694c-4884-a95a-443f853f287c)
 
 Once extracted, open the folder and continue opening subfolders until you find the install.sh and uninstall.sh files<br>
-<img width="479" height="227" alt="open folder until see register sh" src="https://github.com/user-attachments/assets/0948818e-7b24-4bf3-b88a-ac0cf891e06e" />
+<img width="497" height="220" alt="image" src="https://github.com/user-attachments/assets/8b5ef408-6a0a-4537-ae8a-9ee92fe866ef" />
 
 Next, open the terminal and run the following commands To install the application, type ./install.sh and press Enter. The system will begin the installation process. To uninstall the application, type ./uninstall.sh and press Enter.  <br>
-<img width="1073" height="372" alt="open terminal and type register sh for register to dekstop" src="https://github.com/user-attachments/assets/415ae51a-5413-4c2c-9210-e8de70208a4f" />
-<img width="1079" height="379" alt="unregister" src="https://github.com/user-attachments/assets/7ca43eee-7851-4258-a367-a3f495fccd36" />
+<img width="352" height="163" alt="Screenshot from 2025-07-29 14-35-49" src="https://github.com/user-attachments/assets/5dc40fd5-ae49-4e35-b4bd-a84965f1a2bf" />
+<img width="352" height="163" alt="Screenshot from 2025-07-29 14-36-38" src="https://github.com/user-attachments/assets/75b51889-7be1-4003-af84-0a3d451d091d" />
+
 
 After running the install.sh script, the Fisheye Video Conference application will be installed. Simply wait a moment, and the app will appear on your desktop.  <br>
 ![WhatsApp Image 2025-07-28 at 11 39 41_39b17cf2](https://github.com/user-attachments/assets/16cd2b8d-4ab2-4655-9b97-d15992f18e97)
