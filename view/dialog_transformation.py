@@ -31,20 +31,20 @@ class PaintableLabel(QLabel):
             return
 
         painter = QPainter(self)
-        pen = QPen(Qt.yellow, 2)
-        pen.setStyle(Qt.DashLine)
-        painter.setPen(pen)
+        colors = [Qt.red, Qt.green, Qt.blue, Qt.yellow]
 
-        # Gambar garis penghubung
         for i in range(len(self.points)):
             start_point = QPoint(self.points[i][0], self.points[i][1])
-            end_point = QPoint(self.points[(i + 1) % len(self.points)][0], 
-                             self.points[(i + 1) % len(self.points)][1])
+            end_point = QPoint(self.points[(i + 1) % len(self.points)][0],
+                               self.points[(i + 1) % len(self.points)][1])
+
+            pen = QPen(colors[i % len(colors)], 2)
+            pen.setStyle(Qt.DashLine)
+            painter.setPen(pen)
             painter.drawLine(start_point, end_point)
 
-        # Gambar titik-titik
-        painter.setBrush(Qt.yellow)
-        for pt in self.points:
+        for i, pt in enumerate(self.points):
+            painter.setBrush(colors[i % len(colors)])
             painter.drawEllipse(QPoint(pt[0], pt[1]), 6, 6)
 
         painter.end()
