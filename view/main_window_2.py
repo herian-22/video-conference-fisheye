@@ -445,7 +445,18 @@ class Ui_MainWindow2(QMainWindow):
         # Feature section
         feature_label = QLabel("Feature")
         feature_label.setStyleSheet("font-size: 18px; font-weight: bold;")
-        device_list_layout.addWidget(feature_label)
+
+        self.fps_label = QLabel("FPS: 0")
+        self.fps_label.setStyleSheet("font-size: 18px; font-weight: bold; color: yellow;")  # Agar rata kanan
+        self.fps_label.setAlignment(Qt.AlignRight)
+
+        # Membuat layout horizontal untuk menempatkan kedua label ini
+        feature_fps_layout = QHBoxLayout()
+        feature_fps_layout.addWidget(feature_label)
+        feature_fps_layout.addWidget(self.fps_label)
+
+        # Menambahkan layout ke dalam device_list_layout
+        device_list_layout.addLayout(feature_fps_layout)
 
         # Buttons layout
         buttons_layout = QVBoxLayout()
@@ -1520,6 +1531,7 @@ class Ui_MainWindow2(QMainWindow):
         self.device_list_widget.set_worker(self.worker)
         self.device_list_widget.update_device_list(self.worker.limit_anypoint_show)
         self.worker.frame_processed.connect(self.update_video_label)
+        self.worker.fps_updated.connect(self.update_fps_label)
         self.hide_show_qslider(self.worker.view_mode)
         self.default_toggle_buttons_placement()
         if not hasattr(self, 'worker') or not self.worker.isRunning():
@@ -1530,6 +1542,10 @@ class Ui_MainWindow2(QMainWindow):
         if self.generate_maps_thread is not None:
             self.generate_maps_thread.deleteLater()  # minta Qt hapus
             self.generate_maps_thread = None  # putus referensi Python
+
+    def update_fps_label(self, fps):
+        """Update the QLabel with the fps."""
+        self.fps_label.setText(f"FPS: {str(fps)}")
 
     def update_video_label(self, pixmap):
         """Update the QLabel with the processed frame."""

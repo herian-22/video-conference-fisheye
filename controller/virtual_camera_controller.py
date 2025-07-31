@@ -28,6 +28,7 @@ class VirtualCameraWorker(QThread):
     error_signal = Signal(str)  # Signal to handle errors
     frame_original = Signal(object)
     view_state_changed = Signal(int, bool)
+    fps_updated = Signal(int)
 
     # moildev = Moildev.Moildev("models/util/camera_parameters.json", "twarm_usb210_c")
     # moildev = Moildev.Moildev((resource_path('models/util/camera_parameters.json')), "syue_7730v1_7")
@@ -95,6 +96,9 @@ class VirtualCameraWorker(QThread):
         self.default_view_presentation = ConfigCacheModel().get_index_default_view_presentation_mode()
         self.choose_path_frame = source
         self.virtual_status = True
+
+        self.frame_count = 0
+        self.start_time = time.time()
 
     def cleanup(self):
         try:
@@ -259,6 +263,14 @@ class VirtualCameraWorker(QThread):
 
                     # Emit the processed frame to the main thread
                     self.frame_processed.emit(pixmap)
+
+                    self.frame_count += 1
+                    elapsed_time = time.time() - self.start_time
+                    if elapsed_time >= 1.0:  # Once per second
+                        fps = self.frame_count / elapsed_time
+                        self.fps_updated.emit(fps)  # Emit the FPS value to the main window
+                        self.start_time = time.time()  # Reset the start time
+                        self.frame_count = 0  # Reset the frame count
 
                     # Print FPS and processing time for the current frame
                     # frame_processing_time = time.time() - frame_start_time
