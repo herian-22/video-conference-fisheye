@@ -35,6 +35,7 @@ class VirtualCameraWorker(QThread):
 
     def __init__(self, source, camera_parameter, device, view, parent=None):
         super().__init__(parent)
+        self.rotation_angle_original_frame = ConfigCacheModel().get_rotation_angle_original_frame()
         self.outfile = None
         self.fps = 30
         self.record_status = None
@@ -242,8 +243,11 @@ class VirtualCameraWorker(QThread):
 
                     if not self.virtual_status and self.pause_original_frame is not None:
                         frame = self.pause_original_frame
-                    self.current_frame = frame
-                    self.frame_original.emit(frame)
+                    if self.rotation_angle_original_frame != 0:
+                        self.current_frame = MoilUtils.rotate_image(frame.copy(), self.rotation_angle_original_frame)
+                    else:
+                        self.current_frame = frame
+                    self.frame_original.emit(self.current_frame )
                     processed_frame = self.process_frame(frame)
                     self.put_icon_by_view(processed_frame)
                     self.last_frame = processed_frame
@@ -563,6 +567,33 @@ class VirtualCameraWorker(QThread):
             if reset_flip is not None:
                 config_data["views_config"][index]["vertical_flip"] = False
                 config_data["views_config"][index]["horizontal_flip"] = False
+
+            # Simpan perubahan kembali ke file JSON
+            with open(cache_file, "w") as file:
+                json.dump(config_data, file, indent=4)
+
+            self.reload_views_config()
+
+        except json.JSONDecodeError:
+            logger.error("Error: File views_config.json tidak valid.")
+
+    def update_json_rotation_angle_original_frame(self, value):
+        """Update JSON data untuk index tertentu lalu regenerasi maps."""
+        cache_dir = self.get_cache_dir_for_frame()
+        cache_file = os.path.join(cache_dir, "views_config.json")
+
+        # Cek apakah file cache ada
+        if not os.path.exists(cache_file):
+            logger.error("Error: File views_config.json tidak ditemukan.")
+            return
+
+        try:
+            # Baca JSON dari file
+            with open(cache_file, "r") as file:
+                config_data = json.load(file)
+
+            if value is not None:
+                config_data["rotation_angle_original_frame"] = value
 
             # Simpan perubahan kembali ke file JSON
             with open(cache_file, "w") as file:
@@ -928,6 +959,7 @@ class VirtualCameraWorker(QThread):
             "height"]
         self.pano_width, self.pano_height = config_data["resolution_maps"]["width"], config_data["resolution_maps"][
             "height"]
+        self.rotation_angle_original_frame = config_data["rotation_angle_original_frame"]
 
     def generate_specific_map(self, index):
         """Generate ulang maps hanya untuk indeks tertentu."""
@@ -1660,7 +1692,7 @@ class VirtualCameraWorker(QThread):
                 processed_frame = canvas
                 return processed_frame
         else:
-            fitting = self.place_with_aspect_ratio(frame, self.canvas_width, self.canvas_height)
+            fitting = self.place_with_aspect_ratio(self.current_frame, self.canvas_width, self.canvas_height)
             processed_frame = cv2.resize(fitting, (self.canvas_width, self.canvas_height),
                                          interpolation=cv2.INTER_LINEAR)
             return processed_frame

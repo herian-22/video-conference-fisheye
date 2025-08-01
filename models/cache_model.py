@@ -220,5 +220,9 @@ class CacheModel:
         if "limit_view" not in data:
             return invalid_and_delete("⚠️ Variabel limit_view tidak ditemukan.")
 
+        if "rotation_angle_original_frame" not in data:
+            return invalid_and_delete("⚠️ Variabel rotation_angle_original_frame tidak ditemukan.")
+
+
         logger.info("✅ Isi file cache sudah valid semua.")
         return True

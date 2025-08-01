@@ -141,6 +141,7 @@
   "show_panorama_discussion_mode": true,
   "index_default_view_presentation_mode": 0,
   "limit_view": 2,
+  "rotation_angle_original_frame": 0,
   "camera_parameters": "syue_7730v1_7",
   "media_parameters": "entaniya_vr220_13",
   "cameraurl_parameters": "entaniya_vr220_13",
