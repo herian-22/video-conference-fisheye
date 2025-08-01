@@ -19,7 +19,7 @@ from config import get_icon
 from models.cache_model import CacheModel
 
 from PySide6.QtWidgets import QLabel
-from PySide6.QtGui import QPixmap, QImage, QCloseEvent
+from PySide6.QtGui import QPixmap, QImage, QCloseEvent, QIntValidator
 from PySide6.QtCore import Qt, Signal, QSize
 import logging
 from styles import StyleManager
@@ -126,11 +126,12 @@ class CameraSettingsForm(QDialog):
 
         # Layout bawah (kontrol dan navigasi)
         bottom_layout = QHBoxLayout()
-        bottom_layout.setSpacing(20)
+        # bottom_layout.setSpacing(20)
 
         # Kontrol Parameter
         control_layout = QVBoxLayout()
         control_layout.setSpacing(5)
+        full_controll_layout = QVBoxLayout()
         control_split_layout = QHBoxLayout()
         control_left_layout = QVBoxLayout()
         control_right_layout = QVBoxLayout()
@@ -140,6 +141,7 @@ class CameraSettingsForm(QDialog):
         control_split_layout.addLayout(control_right_layout)
         control_split_layout.setStretch(0, 1)
         control_split_layout.setStretch(1, 1)
+        full_controll_layout.addLayout(control_split_layout)
 
         # Alpha
         self.alpha_input = QDoubleSpinBox()  # Menyimpan referensi ke alpha_input
@@ -365,7 +367,42 @@ class CameraSettingsForm(QDialog):
 
         bottom_layout.addLayout(control_split_layout)
 
+        # Rotate Anypoint View
+        self.rotate_anypoint_input = QDoubleSpinBox()
+        rotate_anypoint_layout = QHBoxLayout()
+        # rotate_anypoint_layout.setSpacing(5)
+        rotate_anypoint_label = QLabel("Rotate Anypoint View:")
+        rotate_anypoint_label.setStyleSheet("""font-size: 12px; padding: 2px; margin: 0px; font-weight: 800;""")
+        # rotate_anypoint_label.setMaximumWidth(70)
+        self.rotate_anypoint_input.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+        self.rotate_anypoint_input.setFixedWidth(90)
+        self.rotate_anypoint_input.setFixedHeight(30)
+        self.rotate_anypoint_input.setDecimals(0)
+        self.rotate_anypoint_input.setRange(-360, 360)
+        self.rotate_anypoint_input.setSingleStep(1)
+        self.rotate_anypoint_input.setStyleSheet("""
+            QDoubleSpinBox {
+                background: #2A3240;
+                color: white;
+                font-size: 12px;
+                padding: 6px;
+                border-radius: 5px;
+                border-color: white;
+            }
+        """)
+        rotate_anypoint_layout.addStretch()
+        rotate_anypoint_layout.addWidget(rotate_anypoint_label)
+        rotate_anypoint_layout.addWidget(self.rotate_anypoint_input)
+        rotate_anypoint_layout.addStretch()
+        full_controll_layout.addLayout(rotate_anypoint_layout)
+        bottom_layout.addLayout(full_controll_layout)
+
         # Navigasi
+        full_nav_layout = QVBoxLayout()
+        top_nav_layout = QHBoxLayout()
+        top_nav_layout.addStretch(1)
+        bottom_nav_layout = QHBoxLayout()
+        bottom_nav_layout.addStretch(1)
         nav_layout = QGridLayout()
         nav_layout.setHorizontalSpacing(2)
         nav_layout.setVerticalSpacing(2)
@@ -415,7 +452,11 @@ class CameraSettingsForm(QDialog):
         nav_layout.addWidget(right_button, 1, 2)
         nav_layout.addWidget(down_button, 2, 1)
 
-        bottom_layout.addLayout(nav_layout)
+        full_nav_layout.addLayout(top_nav_layout)
+        full_nav_layout.addLayout(nav_layout)
+        full_nav_layout.addLayout(bottom_nav_layout)
+
+        bottom_layout.addLayout(full_nav_layout)
 
         # Tambahkan spacer di kanan bawah
         bottom_layout.addSpacerItem(QSpacerItem(40, 20, QSizePolicy.Expanding, QSizePolicy.Minimum))
@@ -433,6 +474,7 @@ class CameraSettingsForm(QDialog):
         self.crop_right_input.valueChanged.connect(self.on_input_changed)
         self.crop_left_input.valueChanged.connect(self.on_input_changed)
         self.rotate_input.valueChanged.connect(self.on_input_changed)
+        self.rotate_anypoint_input.valueChanged.connect(self.on_input_changed)
 
         # Tambahkan original container (yang sekarang berisi video dan controls) ke video_layout
         video_layout.addLayout(original_layout)
@@ -723,6 +765,7 @@ class CameraSettingsForm(QDialog):
                 left = self.views_config[self.index]["crop_value"][3]
 
                 rotation_angle = self.views_config[self.index]["rotation_angle"]
+                rotate_anypoint = self.views_config[self.index]["rotation_angle_result_anypoint"]
 
                 # Perbarui input fields
                 self.alpha_input.setValue(alpha)
@@ -735,6 +778,7 @@ class CameraSettingsForm(QDialog):
                 self.crop_left_input.setValue(left)
 
                 self.rotate_input.setValue(rotation_angle)
+                self.rotate_anypoint_input.setValue(rotate_anypoint)
             else:
                 logger.error(f"Error: Index {self.index} out of range.")
 
@@ -759,10 +803,11 @@ class CameraSettingsForm(QDialog):
         right = self.crop_right_input.value()
         left = self.crop_left_input.value()
         rotation_angle = self.rotate_input.value()
+        rotation_anypoint = self.rotate_anypoint_input.value()
 
         logger.info(f"On input change {alpha, beta, zoom, rotation_angle}")
         # Memanggil fungsi untuk memperbarui JSON dan generate map
-        self.worker.update_json_and_generate_map(self.index, alpha, beta, zoom, rotation_angle, top, btm, right, left)
+        self.worker.update_json_and_generate_map(self.index, alpha, beta, zoom, rotation_angle, top, btm, right, left, rotation_anypoint)
         self.update_maps_anypoint()
         self.load_initial_values()
         # logger.info(f"Updated JSON with alpha={alpha}, beta={beta}, and zoom={zoom}")

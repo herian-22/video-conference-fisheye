@@ -515,6 +515,11 @@ class VirtualCameraWorker(QThread):
             crop_left = int(width_map * crop_left_percent)
             crop_right = int(width_map * crop_right_percent)
 
+            # Apply rotation to the cropped maps
+            rotation_angle = view["rotation_angle_result_anypoint"]  # for example, rotate by 90 degrees
+            if rotation_angle != 0:
+                self.map_x, self.map_y = self.rotate_map(self.map_x, self.map_y, rotation_angle)
+
             # Crop map_x dan map_y
             map_x_cropped = self.map_x[crop_top:height_map - crop_btm, crop_left:width_map - crop_right]
             map_y_cropped = self.map_y[crop_top:height_map - crop_btm, crop_left:width_map - crop_right]
@@ -789,7 +794,7 @@ class VirtualCameraWorker(QThread):
             logger.error(f"Error: File {old_image_path} does not exist or file {new_image_path} is missing.")
 
     def update_json_and_generate_map(self, index, alpha, beta, zoom, rotation_angle=0, top=None, btm=None, right=None,
-                                     left=None):
+                                     left=None, rotation_anypoint=None):
         """Update JSON data untuk index tertentu lalu regenerasi maps."""
         cache_dir = self.get_cache_dir_for_frame()
         cache_file = os.path.join(cache_dir, "views_config.json")
@@ -819,6 +824,8 @@ class VirtualCameraWorker(QThread):
                     config_data["views_config"][index]["crop_value"][2] = right
                 if left is not None:
                     config_data["views_config"][index]["crop_value"][3] = left
+                if rotation_anypoint is not None:
+                    config_data["views_config"][index]["rotation_angle_result_anypoint"] = rotation_anypoint
 
                 config_data["views_config"][index]["rotation_angle"] = rotation_angle
                 # Simpan perubahan kembali ke file JSON
@@ -943,6 +950,7 @@ class VirtualCameraWorker(QThread):
                 "method": method_mapping[view["method"]],
                 "args": tuple(view["args"]),
                 "rotation_angle": view["rotation_angle"],
+                "rotation_angle_result_anypoint": view["rotation_angle_result_anypoint"],
                 "crop_value": view["crop_value"],
                 "selected_point_transformation": view["selected_point_transformation"],
                 "vertical_flip": view["vertical_flip"],
@@ -960,6 +968,21 @@ class VirtualCameraWorker(QThread):
         self.pano_width, self.pano_height = config_data["resolution_maps"]["width"], config_data["resolution_maps"][
             "height"]
         self.rotation_angle_original_frame = config_data["rotation_angle_original_frame"]
+
+    def rotate_map(self, map_x, map_y, angle_degrees):
+        """Rotate map_x and map_y by the specified angle in degrees."""
+
+        # Get the center of the map (for the rotation)
+        center = (map_x.shape[1] // 2, map_x.shape[0] // 2)
+
+        # Generate the rotation matrix
+        rotation_matrix = cv2.getRotationMatrix2D(center, angle_degrees, 1)
+
+        # Apply the rotation matrix to map_x and map_y
+        rotated_map_x = cv2.warpAffine(map_x, rotation_matrix, (map_x.shape[1], map_x.shape[0]))
+        rotated_map_y = cv2.warpAffine(map_y, rotation_matrix, (map_y.shape[1], map_y.shape[0]))
+
+        return rotated_map_x, rotated_map_y
 
     def generate_specific_map(self, index):
         """Generate ulang maps hanya untuk indeks tertentu."""
@@ -989,9 +1012,15 @@ class VirtualCameraWorker(QThread):
         crop_left = int(width_map * crop_left_percent)
         crop_right = int(width_map * crop_right_percent)
 
+        # Apply rotation to the cropped maps
+        rotation_angle = view["rotation_angle_result_anypoint"]  # for example, rotate by 90 degrees
+        if rotation_angle != 0:
+            self.map_x, self.map_y = self.rotate_map(self.map_x, self.map_y, rotation_angle)
+
         # Crop map_x dan map_y
         map_x_cropped = self.map_x[crop_top:height_map - crop_btm, crop_left:width_map - crop_right]
         map_y_cropped = self.map_y[crop_top:height_map - crop_btm, crop_left:width_map - crop_right]
+
 
         # Simpan hasil crop ke self (jika ingin pakai ulang)
         self.map_x = map_x_cropped

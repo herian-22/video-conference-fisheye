@@ -7,6 +7,7 @@ import logging
 import cv2
 import datetime as dt
 from config import resource_path
+
 logger = logging.getLogger(__name__)
 
 
@@ -160,7 +161,8 @@ class CacheModel:
         if not isinstance(views, list) or len(views) == 0:
             return invalid_and_delete("⚠️ views_config tidak ditemukan atau kosong.")
         for view in views:
-            if not all(k in view for k in ("type", "method", "args", "crop_value", "rotation_angle", "selected_point_transformation",
+            if not all(k in view for k in ("type", "method", "args", "crop_value", "rotation_angle",
+                                           "rotation_angle_result_anypoint", "selected_point_transformation",
                                            "vertical_flip", "horizontal_flip", "pause_view", "lock_ai_tracking",
                                            "show_original_fisheye", "label")):
                 return invalid_and_delete("⚠️ Ada view di views_config yang tidak lengkap.")
@@ -222,7 +224,6 @@ class CacheModel:
 
         if "rotation_angle_original_frame" not in data:
             return invalid_and_delete("⚠️ Variabel rotation_angle_original_frame tidak ditemukan.")
-
 
         logger.info("✅ Isi file cache sudah valid semua.")
         return True

@@ -151,14 +151,14 @@ class OriginalViewWindow(QMainWindow):
     def rotate_left(self):
         """Rotate the image to the left by 1 degree."""
         current_rotation = int(self.rotation_input.text())  # Get current value from input field
-        current_rotation -= 1
+        current_rotation += 1
         self.rotation_input.setText(str(current_rotation))  # Update the input field
         self.apply_rotation()
 
     def rotate_right(self):
         """Rotate the image to the right by 1 degree."""
         current_rotation = int(self.rotation_input.text())  # Get current value from input field
-        current_rotation += 1
+        current_rotation -= 1
         self.rotation_input.setText(str(current_rotation))  # Update the input field
         self.apply_rotation()
 
