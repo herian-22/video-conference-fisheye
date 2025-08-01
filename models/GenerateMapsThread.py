@@ -1,3 +1,4 @@
+import cv2
 from PySide6.QtCore import QThread, Signal
 
 
@@ -9,6 +10,21 @@ class GenerateMapsThread(QThread):
     def __init__(self, controller):
         super().__init__()
         self.controller = controller
+
+    def rotate_map(self, map_x, map_y, angle_degrees):
+        """Rotate map_x and map_y by the specified angle in degrees."""
+
+        # Get the center of the map (for the rotation)
+        center = (map_x.shape[1] // 2, map_x.shape[0] // 2)
+
+        # Generate the rotation matrix
+        rotation_matrix = cv2.getRotationMatrix2D(center, angle_degrees, 1)
+
+        # Apply the rotation matrix to map_x and map_y
+        rotated_map_x = cv2.warpAffine(map_x, rotation_matrix, (map_x.shape[1], map_x.shape[0]))
+        rotated_map_y = cv2.warpAffine(map_y, rotation_matrix, (map_y.shape[1], map_y.shape[0]))
+
+        return rotated_map_x, rotated_map_y
 
     def run(self):
         try:
@@ -38,6 +54,12 @@ class GenerateMapsThread(QThread):
                 crop_btm = int(height_map * crop_btm_percent)
                 crop_left = int(width_map * crop_left_percent)
                 crop_right = int(width_map * crop_right_percent)
+
+
+                # Apply rotation to the cropped maps
+                rotation_angle = view["rotation_angle_result_anypoint"]  # for example, rotate by 90 degrees
+                if rotation_angle != 0:
+                    self.controller.map_x, self.controller.map_y = self.rotate_map(self.controller.map_x, self.controller.map_y, rotation_angle)
 
                 map_x_cropped = self.controller.map_x[crop_top:height_map - crop_btm, crop_left:width_map - crop_right]
                 map_y_cropped = self.controller.map_y[crop_top:height_map - crop_btm, crop_left:width_map - crop_right]
