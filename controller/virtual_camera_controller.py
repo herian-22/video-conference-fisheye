@@ -1160,8 +1160,13 @@ class VirtualCameraWorker(QThread):
         """
         Generate a grid layout for multiple views on the canvas with detection and padding for mouth openness.
         """
-        rows = int(len(views) ** 0.5)
-        cols = (len(views) + rows - 1) // rows
+        if len(views) == 4 and self.set_panorama_show == True:
+            rows = 1
+            cols = 4
+        else:
+            # Calculate rows and columns dynamically based on the number of views
+            rows = int(len(views) ** 0.5)
+            cols = (len(views) + rows - 1) // rows
         each_width = grid_width // cols
         each_height = grid_height // rows
 
