@@ -1714,9 +1714,11 @@ class VirtualCameraWorker(QThread):
             else:
                 frame = self.current_frame
 
+            if rotation_angle != 0:
+                frame = MoilUtils.rotate_image(frame.copy(), rotation_angle)
+
             if selected_point_transformation:
-                anypoint_frame = cv2.remap(frame, map_x, map_y,
-                                           interpolation=cv2.INTER_LINEAR)
+                anypoint_frame = cv2.remap(frame, map_x, map_y, interpolation=cv2.INTER_LINEAR)
                 anypoint_views.append(anypoint_frame)
                 remapped_view = self.perspective_transform(view_config["selected_point_transformation"], anypoint_frame)
             else:

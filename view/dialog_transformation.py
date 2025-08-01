@@ -8,6 +8,8 @@ from PySide6.QtWidgets import (
     QVBoxLayout, QDialog, QLabel, QSizePolicy, QPushButton, QHBoxLayout, QMessageBox
 )
 from PySide6.QtCore import Qt, QPoint
+
+from models.util.moilutils import MoilUtils
 from styles import StyleManager
 from config import get_icon
 import logging
@@ -225,9 +227,13 @@ class DialogTransformation(QDialog):
 
         view_config = self.worker.views_config[self.index + 1]
         pause_view = view_config["pause_view"]
+        rotation_angle = view_config["rotation_angle"]
 
         if pause_view:
             frame = self.worker.get_saved_original_pause_view(self.index + 1)
+
+        if rotation_angle != 0:
+            frame = MoilUtils.rotate_image(frame.copy(), rotation_angle)
 
         processed_frame = cv2.remap(frame, map_x_data, map_y_data, interpolation=cv2.INTER_LINEAR)
 
