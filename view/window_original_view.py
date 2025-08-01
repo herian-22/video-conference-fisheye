@@ -2,8 +2,9 @@ import os
 import datetime
 import sys
 import cv2
-from PySide6.QtGui import QCloseEvent, QPixmap, QImage
-from PySide6.QtWidgets import QDialog, QVBoxLayout, QLabel, QPushButton, QHBoxLayout, QFormLayout, QFrame, QMainWindow, QWidget
+from PySide6.QtGui import QCloseEvent, QPixmap, QImage, QTransform, QIntValidator
+from PySide6.QtWidgets import QDialog, QVBoxLayout, QLabel, QPushButton, QHBoxLayout, QFormLayout, QLineEdit, QFrame, \
+    QMainWindow, QWidget, QSpacerItem, QSizePolicy
 from PySide6.QtCore import Qt
 from config import get_icon
 from styles import StyleManager
@@ -11,6 +12,7 @@ import subprocess
 import logging
 
 logger = logging.getLogger(__name__)
+
 
 class OriginalViewWindow(QMainWindow):
     def __init__(self, parent=None, worker=None):
@@ -36,12 +38,51 @@ class OriginalViewWindow(QMainWindow):
         self.label.setAlignment(Qt.AlignCenter)  # Ensure image is centered
         layout.addWidget(self.label)
 
+        # Create a container for the rotation buttons and input field
+        self.rotation_layout = QHBoxLayout()
+
+
+        # Rotation Left Button
+        self.rotation_left_button = QPushButton("Rotate Left", self)
+        self.rotation_left_button.clicked.connect(self.rotate_left)
+
+        # Current Rotation Input Field
+        self.rotation_input = QLineEdit(self)
+        self.rotation_input.setText("0")  # Initial value of rotation
+        self.rotation_input.setAlignment(Qt.AlignCenter)
+
+        # Apply QIntValidator to allow only integer input
+        self.rotation_input.setValidator(QIntValidator(-360, 360))  # Limit input between -360 and 360
+        self.rotation_input.returnPressed.connect(self.apply_rotation)
+
+        # Rotation Right Button
+        self.rotation_right_button = QPushButton("Rotate Right", self)
+        self.rotation_right_button.clicked.connect(self.rotate_right)
+
+        # Add buttons and input field to the rotation layout
+        self.rotation_layout.addStretch()
+        self.rotation_layout.addWidget(self.rotation_left_button)
+        self.rotation_layout.addWidget(self.rotation_input)
+        self.rotation_layout.addWidget(self.rotation_right_button)
+        self.rotation_layout.addStretch()
+
+
+        # Center the rotation controls in the layout
+        self.rotation_layout.setAlignment(Qt.AlignCenter)
+
+        # Add the rotation controls to the main layout
+        layout.addLayout(self.rotation_layout)
+
         # Initialize worker and connect frame update signal
         self.worker = worker  # Save the worker
         self.pixmap = None  # Store the pixmap
         self.last_window_size = self.size()  # Track the last window size
+        self.current_rotation = 0  # Track the current rotation value
+
         if self.worker:
             self.worker.frame_original.connect(self.update_image)
+
+        self.update_rotation_default()
 
     def resizeEvent(self, event):
         """Handle window resizing and update the image."""
@@ -53,7 +94,9 @@ class OriginalViewWindow(QMainWindow):
             self.last_window_size = current_window_size  # Update the window size
             if self.pixmap:
                 self.scale_pixmap_to_window()
-
+    def update_rotation_default(self):
+        self.current_rotation = self.worker.rotation_angle_original_frame
+        self.rotation_input.setText(str(self.current_rotation))
     def update_image(self, frame):
         """Process the frame and update the image."""
         # Convert the frame from BGR to RGB format
@@ -105,6 +148,36 @@ class OriginalViewWindow(QMainWindow):
             # Set the scaled pixmap on the QLabel
             self.label.setPixmap(scaled_pixmap)
 
+    def rotate_left(self):
+        """Rotate the image to the left by 1 degree."""
+        current_rotation = int(self.rotation_input.text())  # Get current value from input field
+        current_rotation -= 1
+        self.rotation_input.setText(str(current_rotation))  # Update the input field
+        self.apply_rotation()
+
+    def rotate_right(self):
+        """Rotate the image to the right by 1 degree."""
+        current_rotation = int(self.rotation_input.text())  # Get current value from input field
+        current_rotation += 1
+        self.rotation_input.setText(str(current_rotation))  # Update the input field
+        self.apply_rotation()
+
+    def apply_rotation(self):
+        """Apply the rotation from the input field."""
+        try:
+            # Get the rotation value from the input field
+            rotation = int(self.rotation_input.text())
+
+            # Ensure the rotation value is within the range of -360 to 360 degrees
+            rotation = max(-360, min(360, rotation))
+
+            # Apply the rotation to the image
+            self.current_rotation = rotation  # Update the rotation
+            self.worker.update_json_rotation_angle_original_frame(self.current_rotation)
+
+        except ValueError:
+            logger.error("Invalid input for rotation. Please enter a valid number.")
+
     def update_worker(self, new_worker):
         """Update worker and reconnect signal"""
 
@@ -112,7 +185,6 @@ class OriginalViewWindow(QMainWindow):
 
         if self.worker:
             self.worker.frame_original.connect(self.update_image)
-
 
     def closeEvent(self, event: QCloseEvent):
         """Handle window close event."""

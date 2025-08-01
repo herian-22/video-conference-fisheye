@@ -7,6 +7,7 @@ logger = logging.getLogger(__name__)
 
 class ConfigCacheModel:
     def __init__(self, cache_path=os.path.join(get_cache_dir(), "cache/views_config.json")):
+        self.rotation_angle_original_frame = None
         self.limit_view = None
         self.cache_path = cache_path
         self.vertical_slider = None
@@ -25,6 +26,7 @@ class ConfigCacheModel:
                 self.show_panorama_discussion_mode = data["show_panorama_discussion_mode"]
                 self.index_default_view_presentation_mode = data["index_default_view_presentation_mode"]
                 self.limit_view = data["limit_view"]
+                self.rotation_angle_original_frame = data["rotation_angle_original_frame"]
 
         except (FileNotFoundError, json.JSONDecodeError, ValueError) as e:
             logger.error(f"Error loading config data: {e}")
@@ -52,6 +54,11 @@ class ConfigCacheModel:
     def get_limit_view(self):
         if self.limit_view is not None:
             return self.limit_view
+        return None
+
+    def get_rotation_angle_original_frame(self):
+        if self.rotation_angle_original_frame is not None:
+            return self.rotation_angle_original_frame
         return None
 
     def update_data_config(self, vertical_slider=None, horizontal_slider=None, show_panorama_discussion_mode=None , index_default_view_presentation_mode=None, limit_view=None):
