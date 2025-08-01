@@ -1079,6 +1079,10 @@ class CameraSettingsForm(QDialog):
         self.reject()
         event.accept()
 
+    def keyPressEvent(self, event):
+        if event.key() == 16777220:  # Enter key code
+            event.ignore()  # Ignore the event, effectively disabling Enter
+
     def safe_set_stylesheet(widget, style):
         try:
             widget.setStyleSheet(style)
