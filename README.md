@@ -2,6 +2,7 @@
 ## Outline
 
 - [Need to Instal](#need-to-instal)
+   - [Python](#python)
    - [OS Windows](#os-windows)
    - [OS Linux](#os-linux)
 
@@ -21,6 +22,7 @@
 ----
 
 ## [Need to Instal](#outline)
+### [Python](#outline)
 ### [OS Windows](#outline)
 First, download [OBS Studio](https://obsproject.com/download) Once downloaded, proceed to install OBS on your device. Once the installation process is complete, open the OBS application and click the Start Virtual Camera button to begin. When you are finished using OBS, you can easily close the application. 
 
@@ -49,7 +51,8 @@ $ cd video-conference-using-fisheye
 
 #### [B. Set Up Virtual Environment](#outline)
 
-Before installing the library requirements, you should upgrade the existing PIP package to the latest version. You can use the command:
+Before installing the library requirements, you must have Python 3.9.13 and update your existing PIP packages to the latest version. You can use the command:
+- [Python 3.9.13](https://www.python.org/downloads/release/python-3913/)
 ```
 $ pip install --upgrade pip
 ```
