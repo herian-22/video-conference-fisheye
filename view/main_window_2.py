@@ -562,9 +562,13 @@ class Ui_MainWindow2(QMainWindow):
         newlayout = QHBoxLayout()
         newlayout.setContentsMargins(0, 0, 0, 0)
 
-        self.reset_all_config_button = QPushButton()
+        feature_cache_label = QLabel("Cache Feature ")
+        feature_cache_label.setStyleSheet("font-size: 18px; font-weight: bold;")
+        buttons_layout.addWidget(feature_cache_label)
+
+        self.reset_all_config_button = QPushButton(" Reset")
         self.reset_all_config_button.setStyleSheet(
-            StyleManager.SIDEBAR_SMALL_BUTTON_STYLE + StyleManager.TOOLTIP_STYLE
+            StyleManager.SIDEBAR_SMALL_BUTTON_STYLE + StyleManager.TOOLTIP_STYLE + "font-size: 14px"
         )
         self.reset_all_config_button.setIcon(get_icon("reset_all"))
         self.reset_all_config_button.setIconSize(QSize(16, 16))
@@ -573,14 +577,9 @@ class Ui_MainWindow2(QMainWindow):
         self.reset_all_config_button.setToolTip("Reset All Configuration")
         newlayout.addWidget(self.reset_all_config_button)
 
-        self.import_button = QPushButton()
-        self.import_button.setStyleSheet(
-            StyleManager.SIDEBAR_SMALL_BUTTON_STYLE + StyleManager.TOOLTIP_STYLE
-        )
-
-        self.export_button = QPushButton()
+        self.export_button = QPushButton(" Export")
         self.export_button.setStyleSheet(
-            StyleManager.SIDEBAR_SMALL_BUTTON_STYLE + StyleManager.TOOLTIP_STYLE
+            StyleManager.SIDEBAR_SMALL_BUTTON_STYLE + StyleManager.TOOLTIP_STYLE + "font-size: 14px"
         )
         self.export_button.setIcon(get_icon("export"))
         self.export_button.setIconSize(QSize(16, 16))
@@ -592,6 +591,10 @@ class Ui_MainWindow2(QMainWindow):
         buttons_layout.addLayout(newlayout)
         device_list_layout.addLayout(buttons_layout)
 
+        self.import_button = QPushButton(" Import")
+        self.import_button.setStyleSheet(
+            StyleManager.SIDEBAR_SMALL_BUTTON_STYLE + StyleManager.TOOLTIP_STYLE + "font-size: 14px"
+        )
         self.import_button.setIcon(get_icon("import"))
         self.import_button.setIconSize(QSize(16, 16))
         self.import_button.setMinimumHeight(30)
