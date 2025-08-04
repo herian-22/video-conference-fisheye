@@ -1,4 +1,6 @@
 import json
+import shutil
+
 from controller.dialog_media_controller import MediaDialogController
 from models.GenerateMapsThread import GenerateMapsThread
 from models.cache_model import get_cache_dir, get_record_dir
@@ -575,12 +577,6 @@ class Ui_MainWindow2(QMainWindow):
         self.import_button.setStyleSheet(
             StyleManager.SIDEBAR_SMALL_BUTTON_STYLE + StyleManager.TOOLTIP_STYLE
         )
-        self.import_button.setIcon(get_icon("import"))
-        self.import_button.setIconSize(QSize(16, 16))
-        self.import_button.setMinimumHeight(30)
-        # self.import_button.clicked.connect(self.import_settings)
-        self.import_button.setToolTip("Import Configuration")
-        newlayout.addWidget(self.import_button)
 
         self.export_button = QPushButton()
         self.export_button.setStyleSheet(
@@ -589,12 +585,19 @@ class Ui_MainWindow2(QMainWindow):
         self.export_button.setIcon(get_icon("export"))
         self.export_button.setIconSize(QSize(16, 16))
         self.export_button.setMinimumHeight(30)
-        # self.export_button.clicked.connect(self.export_settings)
+        self.export_button.clicked.connect(self.export_settings)
         self.export_button.setToolTip("Export Configuration")
         newlayout.addWidget(self.export_button)
 
         buttons_layout.addLayout(newlayout)
         device_list_layout.addLayout(buttons_layout)
+
+        self.import_button.setIcon(get_icon("import"))
+        self.import_button.setIconSize(QSize(16, 16))
+        self.import_button.setMinimumHeight(30)
+        self.import_button.clicked.connect(self.import_settings)
+        self.import_button.setToolTip("Import Configuration")
+        newlayout.addWidget(self.import_button)
 
         # View List section
         self.view_list_label = QLabel("View List")
@@ -1831,3 +1834,72 @@ class Ui_MainWindow2(QMainWindow):
         for index in range(8):
             self.worker.update_json_label_settings(index, None, 16, "Center")
         self.views_config = self.worker.views_config
+
+    def export_settings(self):
+        # Get the path to the config file
+        cache_dir = self.worker.get_cache_dir_for_frame()
+        cache_path = os.path.join(cache_dir, "views_config.json")
+        cache_choosen_path = self.worker.choose_path_frame
+
+        # Get the current date and time to format the filename
+        current_time = datetime.datetime.now()
+        formatted_time = current_time.strftime("%Y-%m-%d_%H-%M")  # Format: YYYY-MM-DD_HH-MM
+
+        # Define the destination filename with the timestamp
+        destination_filename = f"view_config_{cache_choosen_path}_{formatted_time}.json"
+
+        # Open a file dialog to select the destination path
+        destination_path, _ = QFileDialog.getSaveFileName(
+            self,
+            "Save Configuration",
+            destination_filename,  # Set the default filename
+            "JSON Files (*.json);;All Files (*)"
+        )
+
+        # If a destination was selected, copy the file
+        if destination_path:
+            try:
+                shutil.copy(cache_path, destination_path)
+                QMessageBox.information(self, "Success", "Configuration exported successfully!")
+            except Exception as e:
+                QMessageBox.warning(self, "Error", f"Failed to export configuration: {str(e)}")
+
+    def import_settings(self):
+        # Get the path to the current config file (views_config.json)
+        cache_dir = self.worker.get_cache_dir_for_frame()
+        cache_path = os.path.join(cache_dir, "views_config.json")
+
+        # Open a file dialog to select the configuration file to import
+        import_path, _ = QFileDialog.getOpenFileName(
+            self,
+            "Open Configuration",
+            "",
+            "JSON Files (*.json);;All Files (*)"
+        )
+
+        # If a file was selected
+        if import_path:
+            try:
+                # Check if the old config exists and delete it
+                if os.path.exists(cache_path):
+                    os.remove(cache_path)
+
+                # Rename the selected file to views_config.json in the cache directory
+                shutil.copy(import_path, cache_path)
+
+                # Inform the user of success
+                QMessageBox.information(self, "Success", "Configuration imported successfully!")
+            except Exception as e:
+                # In case of an error
+                QMessageBox.warning(self, "Error", f"Failed to import configuration: {str(e)}")
+
+        self.worker.reload_views_config()
+        self.hide_show_qslider(None)
+        self.video_label.hide()
+        self.worker.frame_processed.disconnect()
+        self.loading_dialog.progress_bar.setValue(0)
+        self.generate_maps_thread = GenerateMapsThread(self.worker)
+        self.generate_maps_thread.progress.connect(self.loading_dialog.update_progress)
+        self.generate_maps_thread.finished.connect(self.on_generate_finished)
+        self.loading_dialog.show()
+        self.generate_maps_thread.start()
