@@ -533,16 +533,16 @@ class Ui_MainWindow2(QMainWindow):
         self.resolution_button.setToolTip("Change Resolution")
         buttons_layout.addWidget(self.resolution_button)
 
-        self.reset_all_config_button = QPushButton(" Reset All Settings")
-        self.reset_all_config_button.setStyleSheet(
-            StyleManager.SIDEBAR_BUTTON_STYLE + StyleManager.TOOLTIP_STYLE
-        )
-        self.reset_all_config_button.setIcon(get_icon("reset_all"))
-        self.reset_all_config_button.setIconSize(QSize(16, 16))
-        self.reset_all_config_button.setMinimumHeight(30)
-        self.reset_all_config_button.clicked.connect(self.reset_all_config)
-        self.reset_all_config_button.setToolTip("Reset All Configuration")
-        buttons_layout.addWidget(self.reset_all_config_button)
+        # self.reset_all_config_button = QPushButton(" Reset All Settings")
+        # self.reset_all_config_button.setStyleSheet(
+        #     StyleManager.SIDEBAR_BUTTON_STYLE + StyleManager.TOOLTIP_STYLE
+        # )
+        # self.reset_all_config_button.setIcon(get_icon("reset_all"))
+        # self.reset_all_config_button.setIconSize(QSize(16, 16))
+        # self.reset_all_config_button.setMinimumHeight(30)
+        # self.reset_all_config_button.clicked.connect(self.reset_all_config)
+        # self.reset_all_config_button.setToolTip("Reset All Configuration")
+        # buttons_layout.addWidget(self.reset_all_config_button)
 
         self.window_original_view_button = QPushButton(" Original View Window")
         self.window_original_view_button.setStyleSheet(
@@ -556,6 +556,44 @@ class Ui_MainWindow2(QMainWindow):
         self.window_original_view_button.setToolTip("Open Original View in New Window")
         buttons_layout.addWidget(self.window_original_view_button)
 
+        # layout for 3 buttons
+        newlayout = QHBoxLayout()
+        newlayout.setContentsMargins(0, 0, 0, 0)
+
+        self.reset_all_config_button = QPushButton()
+        self.reset_all_config_button.setStyleSheet(
+            StyleManager.SIDEBAR_SMALL_BUTTON_STYLE + StyleManager.TOOLTIP_STYLE
+        )
+        self.reset_all_config_button.setIcon(get_icon("reset_all"))
+        self.reset_all_config_button.setIconSize(QSize(16, 16))
+        self.reset_all_config_button.setMinimumHeight(30)
+        self.reset_all_config_button.clicked.connect(self.reset_all_config)
+        self.reset_all_config_button.setToolTip("Reset All Configuration")
+        newlayout.addWidget(self.reset_all_config_button)
+
+        self.import_button = QPushButton()
+        self.import_button.setStyleSheet(
+            StyleManager.SIDEBAR_SMALL_BUTTON_STYLE + StyleManager.TOOLTIP_STYLE
+        )
+        self.import_button.setIcon(get_icon("import"))
+        self.import_button.setIconSize(QSize(16, 16))
+        self.import_button.setMinimumHeight(30)
+        # self.import_button.clicked.connect(self.import_settings)
+        self.import_button.setToolTip("Import Configuration")
+        newlayout.addWidget(self.import_button)
+
+        self.export_button = QPushButton()
+        self.export_button.setStyleSheet(
+            StyleManager.SIDEBAR_SMALL_BUTTON_STYLE + StyleManager.TOOLTIP_STYLE
+        )
+        self.export_button.setIcon(get_icon("export"))
+        self.export_button.setIconSize(QSize(16, 16))
+        self.export_button.setMinimumHeight(30)
+        # self.export_button.clicked.connect(self.export_settings)
+        self.export_button.setToolTip("Export Configuration")
+        newlayout.addWidget(self.export_button)
+
+        buttons_layout.addLayout(newlayout)
         device_list_layout.addLayout(buttons_layout)
 
         # View List section

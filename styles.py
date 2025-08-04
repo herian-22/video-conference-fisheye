@@ -448,6 +448,28 @@ class StyleManager:
         }
     """
 
+    SIDEBAR_SMALL_BUTTON_STYLE = """
+        QPushButton {
+            background-color: #00BFA5; 
+            color: white; 
+            font-size: 16px;
+            border-radius: 8px;
+            font-weight: 600;
+            padding: 5px;
+            min-width: 30px;
+        }
+        QPushButton:hover {
+            background-color: #008E76;
+        }
+        QPushButton:pressed {
+            background-color: #00735C;
+        }
+        QPushButton::icon {
+            padding-left: 5px;
+            margin-right: 8px;
+        }
+    """
+
     @staticmethod
     def get_style(style_name):
         return getattr(StyleManager, style_name, "")
