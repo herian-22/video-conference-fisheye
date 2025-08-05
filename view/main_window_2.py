@@ -733,6 +733,11 @@ class Ui_MainWindow2(QMainWindow):
             bottom_bar_layout.addWidget(btn)
             attr_name = "btn_" + text.lower().strip().replace(" ", "_")
             setattr(self, attr_name, btn)
+        self.btn_presentation.hide()
+        self.btn_original_mode.hide()
+        self.btn_discussion_mode.hide()
+        self.btn_global_mode.hide()
+        self.btn_patrol_mode.hide()
 
         # Panorama visibility toggle
         self.remove_panorama_button = QPushButton("Panorama Show")
@@ -1316,7 +1321,7 @@ class Ui_MainWindow2(QMainWindow):
         current_text = self.btn_start_camera.text()
         if current_text == "START CAMERA":
             self.show_add_device_dialog()
-            self.remove_panorama_button.hide()  
+            self.remove_panorama_button.hide()
             self.identify_camera_button.hide()
             self.camera_orientation_button.hide()
             self.panorama_button.hide()
@@ -1345,6 +1350,11 @@ class Ui_MainWindow2(QMainWindow):
                 self.btn_start_record.setStyleSheet(StyleManager.ON_BUTTON_STYLE)
                 self.btn_start_record.hide()
                 self.hide_show_qslider(None)
+                self.btn_presentation.hide()
+                self.btn_original_mode.hide()
+                self.btn_discussion_mode.hide()
+                self.btn_global_mode.hide()
+                self.btn_patrol_mode.hide()
 
                 # Optionally, wait for the worker to finish before deleting it
                 self.worker.wait()  # This ensures the worker thread has finished all tasks
@@ -1534,14 +1544,6 @@ class Ui_MainWindow2(QMainWindow):
                 self.start_virtual_camera(source, params, device)
             except Exception as e:
                 logger.error(f"Error starting virtual camera from cache: {e}")
-            self.btn_start_camera.setText("STOP CAMERA")
-            self.btn_start_camera.setStyleSheet(StyleManager.OFF_BUTTON_STYLE)
-            self.btn_start_camera.setIcon(get_icon('stop'))
-            self.config_button.show()
-            self.btn_pause_camera.show()
-            self.btn_pause_camera.setStyleSheet(StyleManager.SECONDARY_BUTTON_STYLE)
-            self.default_toggle_buttons_placement()
-            self.btn_start_record.show()
         else:
             logger.info("Dialog cancelled")
 
@@ -1562,7 +1564,7 @@ class Ui_MainWindow2(QMainWindow):
 
     def start_virtual_camera(self, source, parameters, device):
         """Start the virtual camera worker."""
-        self.worker = VirtualCameraWorker(source, parameters, device, None)
+        self.worker = VirtualCameraWorker(source, parameters, device, view="discussion_mode")
         self.video_label.hide()
         self.loading_dialog.progress_bar.setValue(0)
         self.generate_maps_thread = GenerateMapsThread(self.worker)
@@ -1577,7 +1579,37 @@ class Ui_MainWindow2(QMainWindow):
         self.worker.frame_processed.connect(self.update_video_label)
         self.worker.fps_updated.connect(self.update_fps_label)
         self.hide_show_qslider(self.worker.view_mode)
+
         self.default_toggle_buttons_placement()
+        self.btn_start_camera.setText("STOP CAMERA")
+        self.btn_start_camera.setStyleSheet(StyleManager.OFF_BUTTON_STYLE)
+        self.btn_start_camera.setIcon(get_icon('stop'))
+        self.config_button.show()
+        self.btn_pause_camera.show()
+        self.btn_pause_camera.setStyleSheet(StyleManager.SECONDARY_BUTTON_STYLE)
+        self.default_toggle_buttons_placement()
+        self.btn_start_record.show()
+        self.btn_presentation.show()
+        self.btn_presentation.show()
+        self.btn_original_mode.show()
+        self.btn_discussion_mode.show()
+        self.btn_global_mode.show()
+        self.btn_patrol_mode.show()
+
+        #discussion view mode
+        self.identify_camera_button.show()
+        self.remove_panorama_button.show()
+        self.camera_orientation_button.show()
+        self.panorama_button.show()
+        self.view_list_label.show()
+        self.device_list_widget.show()
+        self.limit_label.show()
+        self.limit_dropdown.show()
+        self.ai_tracking.show()
+        self.set_limit_anypoint_view()
+        self.cek_panorama_show()
+        self.reset_label_button.show()
+
         if not hasattr(self, 'worker') or not self.worker.isRunning():
             self.worker.error_signal.connect(self.handle_error)
             self.worker.start()
