@@ -733,6 +733,11 @@ class Ui_MainWindow2(QMainWindow):
             bottom_bar_layout.addWidget(btn)
             attr_name = "btn_" + text.lower().strip().replace(" ", "_")
             setattr(self, attr_name, btn)
+        self.btn_presentation.hide()
+        self.btn_original_mode.hide()
+        self.btn_discussion_mode.hide()
+        self.btn_global_mode.hide()
+        self.btn_patrol_mode.hide()
 
         # Panorama visibility toggle
         self.remove_panorama_button = QPushButton("Panorama Show")
@@ -1345,6 +1350,11 @@ class Ui_MainWindow2(QMainWindow):
                 self.btn_start_record.setStyleSheet(StyleManager.ON_BUTTON_STYLE)
                 self.btn_start_record.hide()
                 self.hide_show_qslider(None)
+                self.btn_presentation.hide()
+                self.btn_original_mode.hide()
+                self.btn_discussion_mode.hide()
+                self.btn_global_mode.hide()
+                self.btn_patrol_mode.hide()
 
                 # Optionally, wait for the worker to finish before deleting it
                 self.worker.wait()  # This ensures the worker thread has finished all tasks
@@ -1542,6 +1552,12 @@ class Ui_MainWindow2(QMainWindow):
             self.btn_pause_camera.setStyleSheet(StyleManager.SECONDARY_BUTTON_STYLE)
             self.default_toggle_buttons_placement()
             self.btn_start_record.show()
+            self.btn_presentation.show()
+            self.btn_presentation.show()
+            self.btn_original_mode.show()
+            self.btn_discussion_mode.show()
+            self.btn_global_mode.show()
+            self.btn_patrol_mode.show()
         else:
             logger.info("Dialog cancelled")
 
