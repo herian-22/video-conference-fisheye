@@ -151,13 +151,14 @@ class DialogMediaModel:
             with open(self.cache_path, "w") as file:
                 json.dump(config_data, file, indent=4)
 
+        print(config_data)
         self.current_camera_parameters = config_data["camera_parameters"]
         self.current_media_parameters = config_data["media_parameters"]
-        self.cache_media_path = config_data["media_path"]
+        self.cache_media_path = config_data["camera_parameters"][0]
         self.current_cameraurl_parameters = config_data["cameraurl_parameters"]
         self.cache_cameraurl_path = config_data["cameraurl_path"]
 
-    def update_camera_parameters_cache_from_json(self, params):
+    def update_camera_parameters_cache_from_json(self, media, params):
         try:
             with open(self.cache_path, "r") as file:
                 data = json.load(file)  # Load data JSON
@@ -167,7 +168,8 @@ class DialogMediaModel:
         except json.JSONDecodeError:
             logger.error("File cache memiliki format JSON yang tidak valid!")
             return
-        data["camera_parameters"] = params
+        data["camera_parameters"] = [media, params]
+        # data["camera_parameters"] = params
         # Simpan kembali file JSON yang sudah diperbarui
         with open(self.cache_path, "w") as file:
             json.dump(data, file, indent=4)

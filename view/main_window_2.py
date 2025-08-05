@@ -795,6 +795,8 @@ class Ui_MainWindow2(QMainWindow):
         self.btn_start_record.hide()
         self.default_value_slider()
 
+        self.start_stop_button_camera()
+
     def default_value_slider(self):
         vertical = ConfigCacheModel().get_vertical_slider() * 100
         horizontal = ConfigCacheModel().get_horizontal_slider() * 100
@@ -1330,6 +1332,7 @@ class Ui_MainWindow2(QMainWindow):
             self.limit_label.hide()
             self.limit_dropdown.hide()
             self.ai_tracking.hide()
+
         else:
             if hasattr(self, 'worker') and self.worker.isRunning():
                 self.worker.stop_recording()
@@ -1529,23 +1532,43 @@ class Ui_MainWindow2(QMainWindow):
         if platform.system() == 'Linux':
             check = self.check_root()
             if not check:
-                return None 
+                return None
 
-        dialog = MediaSourceDialog2(self.controller, self)
-        if dialog.exec(): 
-            selected_values = dialog.get_selected_values()
-            selected_name = dialog.get_selected_name()
-            params = selected_values["parameter"]
-            device = selected_values["media_path"]
-            source = selected_values["source"]
-            self.device_name = selected_name["device_name"]
+        # if
+        media_cache = self.controller.model.cache_media_path
+        media_param_cache = self.controller.model.current_media_parameters
+
+        if media_cache is not None and media_param_cache is not None:
+            print("Goess heree")
+            source = "camera"
+            params = media_param_cache
+            device = media_cache
             self.controller.set_selected_values(params, device)
+
             try:
                 self.start_virtual_camera(source, params, device)
             except Exception as e:
                 logger.error(f"Error starting virtual camera from cache: {e}")
+
         else:
-            logger.info("Dialog cancelled")
+            print("Goess sdfafasdfdf")
+            dialog = MediaSourceDialog2(self.controller, self)
+            if dialog.exec():
+                selected_values = dialog.get_selected_values()
+                selected_name = dialog.get_selected_name()
+                params = selected_values["parameter"]
+                device = selected_values["media_path"]
+                source = selected_values["source"]
+                self.device_name = selected_name["device_name"]
+                self.controller.set_selected_values(params, device)
+
+                try:
+                    self.start_virtual_camera(source, params, device)
+                except Exception as e:
+                    logger.error(f"Error starting virtual camera from cache: {e}")
+
+            else:
+                logger.info("Dialog cancelled")
 
     def reset_all_config(self):
         cache_dir = self.worker.get_cache_dir_for_frame()
@@ -1564,6 +1587,7 @@ class Ui_MainWindow2(QMainWindow):
 
     def start_virtual_camera(self, source, parameters, device):
         """Start the virtual camera worker."""
+        print(source, parameters, device)
         self.worker = VirtualCameraWorker(source, parameters, device, view="discussion_mode")
         self.video_label.hide()
         self.loading_dialog.progress_bar.setValue(0)
