@@ -807,6 +807,12 @@ class Ui_MainWindow2(QMainWindow):
     def on_slider_vertical_value_change(self):
         # This function will be called every time the value of the slider changes
         slider_value = self.vertical_slider.value()
+        if slider_value < 2:
+            slider_value = 2
+            self.vertical_slider.setValue(slider_value)
+        if slider_value > 98:
+            slider_value = 98
+            self.vertical_slider.setValue(slider_value)
         self.worker.change_value_slider_vertical(slider_value)
         logger.info(f"Slider vertical value changed to: {slider_value}")
 
