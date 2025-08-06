@@ -20,7 +20,7 @@ from view.InteractiveVideoLabel import InteractiveVideoLabel
 from view.dialog_information_each_view import CameraInformationDialogEachView
 from view.dialog_media2 import MediaSourceDialog2
 from controller.virtual_camera_controller import VirtualCameraWorker
-from PySide6.QtGui import QDrag, QPixmap
+from PySide6.QtGui import QDrag, QPixmap, QTransform, QIcon
 from PySide6.QtCore import QMimeData, Signal
 from PySide6.QtWidgets import QFrame, QVBoxLayout, QLabel, QPushButton, QHBoxLayout, QWidget
 from view.dialog_camera_settings import CameraSettingsForm
@@ -1254,14 +1254,19 @@ class Ui_MainWindow2(QMainWindow):
         self.camera_orientation_button.setStyleSheet(
             StyleManager.TOOLTIP_STYLE + StyleManager.SIDEBAR_BUTTON_STYLE
         )
-        # Update the button text and connect to the appropriate handler
         if selected == "UP":
             self.camera_orientation_button.setText("Flip Camera Downside")
             self.camera_orientation_button.setToolTip("Switch Flip Camera Upside")
-
+            self.camera_orientation_button.setIcon(get_icon("fisheyecam"))
         else:
             self.camera_orientation_button.setText("Flip Camera Upside")
             self.camera_orientation_button.setToolTip("Switch Flip Camera Downside")
+            original_icon = get_icon("fisheyecam")
+            pixmap = original_icon.pixmap(QSize(24, 24)) 
+            transform = QTransform().rotate(180)
+            flipped_pixmap = pixmap.transformed(transform, Qt.SmoothTransformation)
+            flipped_icon = QIcon(flipped_pixmap)
+            self.camera_orientation_button.setIcon(flipped_icon)
 
         # Ensure the worker is running before changing the mode
         if hasattr(self, 'worker') and self.worker.isRunning():
@@ -1276,6 +1281,9 @@ class Ui_MainWindow2(QMainWindow):
             new_orientation = "DOWN"
         else:
             new_orientation = "UP"
+
+        self.toggle_buttons_placement(new_orientation)
+        
         self.worker.switch_status_placement_camera(new_orientation)
         self.hide_show_qslider(None)
         self.video_label.hide()
