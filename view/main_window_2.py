@@ -156,7 +156,7 @@ class DeviceListWidget(QWidget):
             button.setIcon(get_icon(icon))
             button.setIconSize(icon_size)
             button.setToolTip(tooltip)
-            button.setStyleSheet(StyleManager.SIDEBAR_CARD_BUTTON_STYLE)
+            button.setStyleSheet(StyleManager.SIDEBAR_CARD_BUTTON_STYLE + StyleManager.TOOLTIP_STYLE)
             
             if callback:
                 button.clicked.connect(callback)
