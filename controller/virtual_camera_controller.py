@@ -30,6 +30,7 @@ class VirtualCameraWorker(QThread):
     frame_original = Signal(object)
     view_state_changed = Signal(int, bool)
     fps_updated = Signal(int)
+    placement_changed = Signal(str)
 
     # moildev = Moildev.Moildev("models/util/camera_parameters.json", "twarm_usb210_c")
     # moildev = Moildev.Moildev((resource_path('models/util/camera_parameters.json')), "syue_7730v1_7")
@@ -399,6 +400,8 @@ class VirtualCameraWorker(QThread):
             self.face_tracker.stop_processing()
 
     def switch_status_placement_camera(self, status):
+        self.placement_camera = status
+        self.placement_changed.emit(status)
         cache_dir = self.get_cache_dir_for_frame()
         cache_path = os.path.join(cache_dir, "views_config.json")
 

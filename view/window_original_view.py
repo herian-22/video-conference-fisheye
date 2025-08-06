@@ -50,6 +50,7 @@ class OriginalViewWindow(QMainWindow):
         self.rotation_input = QLineEdit(self)
         self.rotation_input.setText("0")  # Initial value of rotation
         self.rotation_input.setAlignment(Qt.AlignCenter)
+        self.rotation_input.setFixedWidth(100)
 
         # Apply QIntValidator to allow only integer input
         self.rotation_input.setValidator(QIntValidator(-360, 360))  # Limit input between -360 and 360

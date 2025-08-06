@@ -199,6 +199,7 @@ class CameraInformationDialog(QDialog):
                         background-color: red;
                         color: white;
                         font-size: 14px;
+                        font-weight: normal;
                         padding: 8px 16px;  
                         border-radius: 5px;
                         border: none;

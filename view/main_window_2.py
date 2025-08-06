@@ -20,7 +20,7 @@ from view.InteractiveVideoLabel import InteractiveVideoLabel
 from view.dialog_information_each_view import CameraInformationDialogEachView
 from view.dialog_media2 import MediaSourceDialog2
 from controller.virtual_camera_controller import VirtualCameraWorker
-from PySide6.QtGui import QDrag, QPixmap
+from PySide6.QtGui import QDrag, QPixmap, QTransform, QIcon
 from PySide6.QtCore import QMimeData, Signal
 from PySide6.QtWidgets import QFrame, QVBoxLayout, QLabel, QPushButton, QHBoxLayout, QWidget
 from view.dialog_camera_settings import CameraSettingsForm
@@ -68,55 +68,99 @@ class DeviceListWidget(QWidget):
             self.index = -1
             self.pause_view = None
             self.view_config = None
-            self.setObjectName(name)
             self.associated_map = None
+            
+            # Initialize UI
+            self.setup_ui(name)
+            
+        def setup_ui(self, name):
+            """Setup the card UI components and layout"""
+            self.setObjectName(name)
+            self.setFixedSize(260, 45)
+            
+            # Main styling
             self.setStyleSheet("""
-                background-color: #00BFA5;
-                border-radius: 4px;
-                padding: 2px;
+                DeviceCard {
+                    background-color: #00BFA5;
+                    border-radius: 4px;
+                    padding: 5px;
+                }
+                QLabel {
+                    font-size: 14px;
+                    font-weight: bold;
+                }
             """)
-            self.setFixedHeight(50)
-
-            layout = QVBoxLayout(self)
-            layout.setContentsMargins(10, 10, 10, 10)
-            layout.setSpacing(5)
-
+            
+            # Main layout
+            main_layout = QVBoxLayout(self)
+            main_layout.setContentsMargins(5, 5, 5, 5)
+            main_layout.setSpacing(5)
+            
+            # Top row layout (label + buttons)
             top_layout = QHBoxLayout()
+            top_layout.setContentsMargins(0, 0, 0, 0)
             top_layout.setSpacing(5)
-
-            self.label = QLabel(name, self)
-            self.label.setStyleSheet("font-size: 16px; font-weight: bold;")
-            top_layout.addWidget(self.label, alignment=Qt.AlignLeft)
-
-            self.up_button = QPushButton()
-            self.up_button.setToolTip("Set Card Move Up")
-            self.up_button.setIcon(get_icon("up_dark"))
-            self.up_button.setIconSize(QSize(30, 30))
-            self.down_button = QPushButton()
-            self.down_button.setToolTip("Set Card Move Down")
-            self.down_button.setIconSize(QSize(30, 30))
-
-            self.down_button.setIcon(get_icon("down_dark"))
-
-            self.setting_button = QPushButton()
-            self.setting_button.setToolTip("Camera Settings")
-            self.setting_button.setIconSize(QSize(16, 16))
-            self.setting_button.setIcon(get_icon("configuration_dark"))
-            self.setting_button.clicked.connect(self.show_camera_setting)
-
-            self.play_button = QPushButton()
-            self.play_button.setIconSize(QSize(18, 18))
-            self.play_button.clicked.connect(self.toggle_play)
-
+            
+            # Label
+            self.label = QLabel(name)
+            top_layout.addWidget(self.label)
+            top_layout.addStretch()
+            
+            # Buttons
+            self.setup_buttons(top_layout)
+            
+            main_layout.addLayout(top_layout)
+            
+        def setup_buttons(self, layout):
+            """Initialize and setup all buttons"""
+            # Create buttons
+            self.up_button = self.create_button(
+                icon="up_dark", 
+                tooltip="Set Card Move Up",
+                icon_size=QSize(22, 22)
+            )
+            
+            self.down_button = self.create_button(
+                icon="down_dark", 
+                tooltip="Set Card Move Down",
+                icon_size=QSize(22, 22)
+            )
+            
+            self.setting_button = self.create_button(
+                icon="configuration_dark", 
+                tooltip="Camera Settings",
+                icon_size=QSize(16, 16),
+                callback=self.show_camera_setting
+            )
+            
+            self.play_button = self.create_button(
+                icon="play_dark",  # Will be updated in toggle_play
+                tooltip="Play View",
+                icon_size=QSize(18, 18),
+                callback=self.toggle_play
+            )
+            
+            # Add buttons to layout
             for button in [self.play_button, self.up_button, self.down_button, self.setting_button]:
-                button.setFixedSize(40, 30)
-                button.setStyleSheet(StyleManager.SIDEBAR_CARD_BUTTON_STYLE)
-                top_layout.addWidget(button, alignment=Qt.AlignRight)
-            top_layout.addWidget(self.play_button)
-
+                button.setFixedSize(30, 25)  # Smaller buttons
+                layout.addWidget(button)
+                
+            # Connect signals
             self.up_button.clicked.connect(lambda: self.moved_up.emit(self.objectName()))
             self.down_button.clicked.connect(lambda: self.moved_down.emit(self.objectName()))
-            layout.addLayout(top_layout)
+            
+        def create_button(self, icon, tooltip, icon_size, callback=None):
+            """Helper method to create consistent buttons"""
+            button = QPushButton()
+            button.setIcon(get_icon(icon))
+            button.setIconSize(icon_size)
+            button.setToolTip(tooltip)
+            button.setStyleSheet(StyleManager.SIDEBAR_CARD_BUTTON_STYLE + StyleManager.TOOLTIP_STYLE)
+            
+            if callback:
+                button.clicked.connect(callback)
+                
+            return button
 
         def mousePressEvent(self, event):
             if event.button() == Qt.LeftButton:
@@ -208,6 +252,13 @@ class DeviceListWidget(QWidget):
         # Add new cards if limit is increased
         for i in range(len(self.cards), limit):
             card = self.DeviceCard(f"VIEW {i + 1}", self, self.worker)
+            card.label.setStyleSheet("""
+                QLabel {
+                    background: transparent;
+                    font-size: 14px;
+                    font-weight: bold;
+                }
+            """)
             card.moved_up.connect(self.move_card_up)
             card.moved_down.connect(self.move_card_down)
             self.main_layout.insertWidget(i, card)
@@ -612,7 +663,7 @@ class Ui_MainWindow2(QMainWindow):
         # Device list scroll area
         scroll_area = QScrollArea()
         scroll_area.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
-        scroll_area.setStyleSheet("border: none;")
+        scroll_area.setStyleSheet(StyleManager.SIDEBAR_CARD_SCROLLBAR_STYLE)
         scroll_area.setWidgetResizable(True)
 
         self.device_list_widget = DeviceListWidget()
@@ -776,7 +827,6 @@ class Ui_MainWindow2(QMainWindow):
         self.config_button.setIconSize(QSize(24, 24)) 
         self.config_button.setStyleSheet(StyleManager.BOTTOM_MENU_BUTTON_STYLE)
         self.config_button.setToolTip("Open configuration settings")
-        self.config_button.setStyleSheet(StyleManager.TOOLTIP_STYLE)
         bottom_bar_layout.addWidget(self.config_button)
         self.config_button.hide()
         self.config_button.clicked.connect(self.toggle_device_list)
@@ -1209,14 +1259,19 @@ class Ui_MainWindow2(QMainWindow):
         self.camera_orientation_button.setStyleSheet(
             StyleManager.TOOLTIP_STYLE + StyleManager.SIDEBAR_BUTTON_STYLE
         )
-        # Update the button text and connect to the appropriate handler
         if selected == "UP":
             self.camera_orientation_button.setText("Flip Camera Downside")
             self.camera_orientation_button.setToolTip("Switch Flip Camera Upside")
-
+            self.camera_orientation_button.setIcon(get_icon("fisheyecam"))
         else:
             self.camera_orientation_button.setText("Flip Camera Upside")
             self.camera_orientation_button.setToolTip("Switch Flip Camera Downside")
+            original_icon = get_icon("fisheyecam")
+            pixmap = original_icon.pixmap(QSize(24, 24)) 
+            transform = QTransform().rotate(180)
+            flipped_pixmap = pixmap.transformed(transform, Qt.SmoothTransformation)
+            flipped_icon = QIcon(flipped_pixmap)
+            self.camera_orientation_button.setIcon(flipped_icon)
 
         # Ensure the worker is running before changing the mode
         if hasattr(self, 'worker') and self.worker.isRunning():
@@ -1231,6 +1286,9 @@ class Ui_MainWindow2(QMainWindow):
             new_orientation = "DOWN"
         else:
             new_orientation = "UP"
+
+        self.toggle_buttons_placement(new_orientation)
+        
         self.worker.switch_status_placement_camera(new_orientation)
         self.hide_show_qslider(None)
         self.video_label.hide()
@@ -1525,10 +1583,11 @@ class Ui_MainWindow2(QMainWindow):
     def show_root_access_error(self):
         """Show a popup message that root access is required"""
         msg = QMessageBox()
-        msg.setIcon(QMessageBox.Critical)
+        # msg.setIcon(QMessageBox.Critical)
         msg.setText("Root access is required to continue.")
         msg.setInformativeText("Please enter the correct root password.")
         msg.setWindowTitle("Root Access Required")
+        msg.setStyleSheet(StyleManager.ALERT_STYLE)
         msg.exec_()
 
     def show_add_device_dialog(self):
@@ -1544,14 +1603,15 @@ class Ui_MainWindow2(QMainWindow):
 
         # check latest source
         latest_source = self.controller.model.latest_source
+        msg_box = QMessageBox()  
         if latest_source is not None:
-            reply = QMessageBox.question(
-                None,
-                "Use Last Resource?",
-                f"Do you want to use the last used resource from {latest_source} ?",
-                QMessageBox.Yes | QMessageBox.No,
-                QMessageBox.No
-            )
+            msg_box.setWindowTitle("Use Last Resource?")
+            msg_box.setText(f"Do you want to use the last used resource from {latest_source} ?")
+            msg_box.setStandardButtons(QMessageBox.Yes | QMessageBox.No)
+            msg_box.setDefaultButton(QMessageBox.No)
+            msg_box.setWindowIcon(get_icon('moil'))
+            msg_box.setStyleSheet(StyleManager.ALERT_STYLE)
+            reply = msg_box.exec_()
         else:
             reply = QMessageBox.No
 

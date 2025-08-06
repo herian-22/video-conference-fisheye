@@ -106,10 +106,10 @@ class PanoramaConfiguration(QDialog):
         controls_layout.addWidget(create_labeled_spinbox("Alpha Max", self.alphamax_spin))
         controls_layout.addWidget(create_labeled_spinbox("Alpha", self.alpha_spin))
         controls_layout.addWidget(create_labeled_spinbox("Beta", self.beta_spin))
-        controls_layout.addWidget(create_labeled_spinbox("Top", self.crop_top_spin))
-        controls_layout.addWidget(create_labeled_spinbox("Bottom", self.crop_btm_spin))
-        controls_layout.addWidget(create_labeled_spinbox("Left", self.crop_left_spin))
-        controls_layout.addWidget(create_labeled_spinbox("Right", self.crop_right_spin))
+        controls_layout.addWidget(create_labeled_spinbox("Crop Top", self.crop_top_spin))
+        controls_layout.addWidget(create_labeled_spinbox("Crop Bottom", self.crop_btm_spin))
+        controls_layout.addWidget(create_labeled_spinbox("Crop Left", self.crop_left_spin))
+        controls_layout.addWidget(create_labeled_spinbox("Crop Right", self.crop_right_spin))
 
         main_layout.addLayout(controls_layout)
         main_layout.addStretch()
@@ -152,30 +152,34 @@ class PanoramaConfiguration(QDialog):
 
         # Play/Pause Button
         self.play_button = QPushButton()
-        self.play_button.setStyleSheet(button_style_primary)
+        self.play_button.setToolTip("Play/Pause Panorama View")
+        self.play_button.setStyleSheet(button_style_primary + StyleManager.TOOLTIP_STYLE)
         button_layout.addWidget(self.play_button)
 
         # Tombol Flip Horizontal
         self.flip_h_button = QPushButton("Flip Horizontal")
+        self.flip_h_button.setToolTip("Flip Panorama View Horizontally")
         self.flip_h_button.setIcon(get_icon("flip_h"))
         self.flip_h_button.setIconSize(QSize(16, 16)) 
-        self.flip_h_button.setStyleSheet(button_style_primary)
+        self.flip_h_button.setStyleSheet(button_style_primary + StyleManager.TOOLTIP_STYLE)
         self.flip_h_button.clicked.connect(self.flip_horizontal)
         button_layout.addWidget(self.flip_h_button)
 
         # Tombol Flip Vertical
         self.flip_v_button = QPushButton("Flip Vertical")
+        self.flip_v_button.setToolTip("Flip Panorama View Vertically")
         self.flip_v_button.setIcon(get_icon("flip_v"))
         self.flip_v_button.setIconSize(QSize(16, 16)) 
-        self.flip_v_button.setStyleSheet(button_style_primary)
+        self.flip_v_button.setStyleSheet(button_style_primary + StyleManager.TOOLTIP_STYLE)
         self.flip_v_button.clicked.connect(self.flip_vertical)
         button_layout.addWidget(self.flip_v_button)
 
         # Tombol Flip Reset
         self.flip_reset_button = QPushButton("Reset Flip")
+        self.flip_reset_button.setToolTip("Reset Flip Panorama View")
         self.flip_reset_button.setIcon(get_icon("refresh"))
         self.flip_reset_button.setIconSize(QSize(16, 16)) 
-        self.flip_reset_button.setStyleSheet(button_style_danger)
+        self.flip_reset_button.setStyleSheet(button_style_danger + StyleManager.TOOLTIP_STYLE)
         self.flip_reset_button.clicked.connect(self.flip_reset)
         button_layout.addWidget(self.flip_reset_button)
 
@@ -183,57 +187,21 @@ class PanoramaConfiguration(QDialog):
 
         # OK button
         self.ok_button = QPushButton("OK")
+        self.ok_button.setStyleSheet(StyleManager.OK_BUTTON_STYLE)
         self.ok_button.setFixedWidth(100)
         self.ok_button.clicked.connect(self.accept)
         button_layout.addWidget(self.ok_button)
 
         # Cancel button
         self.cancel_button = QPushButton("Cancel")
-        self.cancel_button.setStyleSheet("""
-            QPushButton {
-                background-color: red;
-                color: white;
-                font-size: 14px;
-                padding: 8px 14px; 
-                border-radius: 5px;
-                border: none;
-            }
-            QPushButton:hover {
-                background-color: #FF4C4C;
-            }
-            QPushButton:pressed {
-                background-color: #CC0000;
-            }
-        """)
+        self.cancel_button.setStyleSheet(StyleManager.CANCEL_BUTTON_STYLE)
         self.cancel_button.setFixedWidth(100)
         self.cancel_button.clicked.connect(self.reject)
         button_layout.addWidget(self.cancel_button)
 
         main_layout.addLayout(button_layout)
 
-        self.setStyleSheet("""
-            QSpinBox, QDoubleSpinBox {
-                background: #2A3240;
-                color: white;
-                font-size: 12px;
-                padding: 6px; 
-                border-radius: 5px;
-                border-color: #2A3240;
-            }
-            QPushButton {
-                background-color: #00BFA5;
-                color: white;
-                border-radius: 5px;
-                padding: 8px;
-                min-width: 80px;
-            }
-            QPushButton:hover {
-                background-color: #008E76;
-            }
-            QLabel {
-                font-size: 13px;
-            }
-        """)
+        self.setStyleSheet(StyleManager.SPINBOX_STYLE)
 
         self.load_initial_values()
         self.update_pano_input_fields_from_controller()
