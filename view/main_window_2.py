@@ -88,7 +88,6 @@ class DeviceListWidget(QWidget):
                 QLabel {
                     font-size: 14px;
                     font-weight: bold;
-                    padding-left: 5px;
                 }
             """)
             
