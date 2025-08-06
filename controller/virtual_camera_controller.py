@@ -1681,23 +1681,22 @@ class VirtualCameraWorker(QThread):
 
                 # Geser panorama dari kiri ke kanan
                 display_width = int(self.canvas_width * ratio_panorama_width)
-                self.current_offset += self.direction * 2  # Kecepatan geser
-                # Check if the current offset + display width goes beyond the image width or if it's below 0
-                if self.current_offset + display_width >= remapped_view.shape[1]:
-                    self.current_offset = remapped_view.shape[1] - display_width  # Keep within bounds
-                    self.direction *= -1  # Ubah arah jika mencapai batas
+                if original_width <= display_width:
+                    self.current_offset = 0
+                    cropped_panorama = remapped_view
+                else:
+                    # ✅ Lanjutkan patroli seperti biasa
+                    self.current_offset += self.direction * 2
 
-                elif self.current_offset < 0:
-                    self.current_offset = 0  # Keep within bounds
-                    self.direction *= -1  # Ubah arah jika mencapai batas
+                    if self.current_offset + display_width >= original_width:
+                        self.current_offset = original_width - display_width
+                        self.direction *= -1
 
-                cropped_panorama = remapped_view[:, self.current_offset:self.current_offset + display_width]
-                if cropped_panorama.shape[1] != display_width:
-                    # Tambal kekurangan jika width tidak mencukupi
-                    cropped_panorama = cv2.copyMakeBorder(
-                        cropped_panorama, 0, 0, 0, display_width - cropped_panorama.shape[1],
-                        cv2.BORDER_CONSTANT, value=0
-                    )
+                    elif self.current_offset < 0:
+                        self.current_offset = 0
+                        self.direction *= -1
+
+                    cropped_panorama = remapped_view[:, self.current_offset:self.current_offset + display_width]
 
                 # Gunakan fungsi untuk menempatkan panorama di canvas
                 self.place_view_on_canvas(
