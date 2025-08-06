@@ -990,11 +990,13 @@ class VirtualCameraWorker(QThread):
 
         return rotated_map_x, rotated_map_y
 
-    def largest_rotated_rect(self, w, h, angle):
+    def largest_rotated_rect(self, w, h, angle, margin: float = 0.98):
         """
         Given a rectangle of size wxh that has been rotated by 'angle' (in radians),
         computes the width and height of the largest possible axis-aligned rectangle
         within the rotated rectangle.
+
+        margin: float (0 < margin <= 1), applies additional safety crop to avoid edge artifacts
         """
         quadrant = int(math.floor(angle / (math.pi / 2))) & 3
         sign_alpha = angle if ((quadrant & 1) == 0) else math.pi - angle
@@ -1013,7 +1015,11 @@ class VirtualCameraWorker(QThread):
         y = a * math.cos(gamma)
         x = y * math.tan(gamma)
 
-        return (bb_w - 2 * x, bb_h - 2 * y)
+        cropped_w = bb_w - 2 * x
+        cropped_h = bb_h - 2 * y
+
+        # Tambahkan margin kecil agar tidak menyentuh sisi hitam setelah rotasi
+        return cropped_w * margin, cropped_h * margin
 
     def crop_around_center(self, image, width, height):
         """Crop the image to the specified width and height around its center."""
