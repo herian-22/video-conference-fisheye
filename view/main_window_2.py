@@ -367,6 +367,7 @@ class LoadingDialog(QDialog):
 class Ui_MainWindow2(QMainWindow):
     def __init__(self):
         super().__init__()
+        self._first_load = False
         self.worker = None
         self.params_cache = {}
         self.device_name = None
@@ -794,6 +795,8 @@ class Ui_MainWindow2(QMainWindow):
         self.btn_pause_camera.hide()
         self.btn_start_record.hide()
         self.default_value_slider()
+
+        self.start_stop_button_camera()
 
     def default_value_slider(self):
         vertical = ConfigCacheModel().get_vertical_slider() * 100
@@ -1330,6 +1333,7 @@ class Ui_MainWindow2(QMainWindow):
             self.limit_label.hide()
             self.limit_dropdown.hide()
             self.ai_tracking.hide()
+
         else:
             if hasattr(self, 'worker') and self.worker.isRunning():
                 self.worker.stop_recording()
@@ -1365,6 +1369,7 @@ class Ui_MainWindow2(QMainWindow):
                 # Optionally, set worker to None to prevent accessing it again
                 self.worker = None
                 self.destroy_window_original_view()
+                self._first_load = False
 
     def pause_button_camera(self):
         if hasattr(self, 'worker') and self.worker.isRunning():
@@ -1529,23 +1534,61 @@ class Ui_MainWindow2(QMainWindow):
         if platform.system() == 'Linux':
             check = self.check_root()
             if not check:
-                return None 
+                return None
 
-        dialog = MediaSourceDialog2(self.controller, self)
-        if dialog.exec(): 
-            selected_values = dialog.get_selected_values()
-            selected_name = dialog.get_selected_name()
-            params = selected_values["parameter"]
-            device = selected_values["media_path"]
-            source = selected_values["source"]
-            self.device_name = selected_name["device_name"]
+        # check latest source
+        latest_source = self.controller.model.latest_source
+        if latest_source is not None:
+            reply = QMessageBox.question(
+                None,
+                "Use Last Resource?",
+                f"Do you want to use the last used resource from {latest_source} ?",
+                QMessageBox.Yes | QMessageBox.No,
+                QMessageBox.No
+            )
+        else:
+            reply = QMessageBox.No
+
+        if reply == QMessageBox.Yes:
+            source = latest_source
+            if source == "camera":
+                camera_param_cache = self.controller.model.current_camera_parameters
+                params = camera_param_cache[1]
+                device = camera_param_cache[0]
+            elif source == "media":
+                media_param_cache = self.controller.model.current_media_parameters
+                media_path_cache = self.controller.model.cache_media_path
+                params = media_param_cache
+                device = media_path_cache
+            elif source == "camUrl":
+                camUrl_param_cache = self.controller.model.current_cameraurl_parameters
+                camUrl_path_cache = self.controller.model.cache_cameraurl_path
+                params = camUrl_param_cache
+                device = camUrl_path_cache
             self.controller.set_selected_values(params, device)
             try:
                 self.start_virtual_camera(source, params, device)
             except Exception as e:
                 logger.error(f"Error starting virtual camera from cache: {e}")
+
         else:
-            logger.info("Dialog cancelled")
+            dialog = MediaSourceDialog2(self.controller, self)
+            if dialog.exec():
+                selected_values = dialog.get_selected_values()
+                selected_name = dialog.get_selected_name()
+                params = selected_values["parameter"]
+                device = selected_values["media_path"]
+                source = selected_values["source"]
+                self.device_name = selected_name["device_name"]
+                self.controller.set_selected_values(params, device)
+                self.controller.model.update_latest_source_cache_from_json(source)
+                try:
+                    self.start_virtual_camera(source, params, device)
+                except Exception as e:
+                    logger.error(f"Error starting virtual camera from cache: {e}")
+
+            else:
+                logger.info("Dialog cancelled")
 
     def reset_all_config(self):
         cache_dir = self.worker.get_cache_dir_for_frame()
@@ -1578,37 +1621,6 @@ class Ui_MainWindow2(QMainWindow):
         self.device_list_widget.update_device_list(self.worker.limit_anypoint_show)
         self.worker.frame_processed.connect(self.update_video_label)
         self.worker.fps_updated.connect(self.update_fps_label)
-        self.hide_show_qslider(self.worker.view_mode)
-
-        self.default_toggle_buttons_placement()
-        self.btn_start_camera.setText("STOP CAMERA")
-        self.btn_start_camera.setStyleSheet(StyleManager.OFF_BUTTON_STYLE)
-        self.btn_start_camera.setIcon(get_icon('stop'))
-        self.config_button.show()
-        self.btn_pause_camera.show()
-        self.btn_pause_camera.setStyleSheet(StyleManager.SECONDARY_BUTTON_STYLE)
-        self.default_toggle_buttons_placement()
-        self.btn_start_record.show()
-        self.btn_presentation.show()
-        self.btn_presentation.show()
-        self.btn_original_mode.show()
-        self.btn_discussion_mode.show()
-        self.btn_global_mode.show()
-        self.btn_patrol_mode.show()
-
-        #discussion view mode
-        self.identify_camera_button.show()
-        self.remove_panorama_button.show()
-        self.camera_orientation_button.show()
-        self.panorama_button.show()
-        self.view_list_label.show()
-        self.device_list_widget.show()
-        self.limit_label.show()
-        self.limit_dropdown.show()
-        self.ai_tracking.show()
-        self.set_limit_anypoint_view()
-        self.cek_panorama_show()
-        self.reset_label_button.show()
 
         if not hasattr(self, 'worker') or not self.worker.isRunning():
             self.worker.error_signal.connect(self.handle_error)
@@ -1628,6 +1640,39 @@ class Ui_MainWindow2(QMainWindow):
         self.video_label.setPixmap(pixmap)
         self.loading_dialog.hide()
         self.video_label.show()
+        if not hasattr(self, "_first_load") or not self._first_load:
+            if self.worker is not None:
+                self.hide_show_qslider(self.worker.view_mode)
+                self.default_toggle_buttons_placement()
+                self.btn_start_camera.setText("STOP CAMERA")
+                self.btn_start_camera.setStyleSheet(StyleManager.OFF_BUTTON_STYLE)
+                self.btn_start_camera.setIcon(get_icon('stop'))
+                self.config_button.show()
+                self.btn_pause_camera.show()
+                self.btn_pause_camera.setStyleSheet(StyleManager.SECONDARY_BUTTON_STYLE)
+                self.default_toggle_buttons_placement()
+                self.btn_start_record.show()
+                self.btn_presentation.show()
+                self.btn_presentation.show()
+                self.btn_original_mode.show()
+                self.btn_discussion_mode.show()
+                self.btn_global_mode.show()
+                self.btn_patrol_mode.show()
+
+                # discussion view mode
+                self.identify_camera_button.show()
+                self.remove_panorama_button.show()
+                self.camera_orientation_button.show()
+                self.panorama_button.show()
+                self.view_list_label.show()
+                self.device_list_widget.show()
+                self.limit_label.show()
+                self.limit_dropdown.show()
+                self.ai_tracking.show()
+                self.set_limit_anypoint_view()
+                self.cek_panorama_show()
+                self.reset_label_button.show()
+                self._first_load = True
 
     def handle_error(self, error_message):
         """Handle errors emitted from the worker."""
@@ -1637,12 +1682,14 @@ class Ui_MainWindow2(QMainWindow):
         self.btn_start_camera.setIcon(get_icon('start'))
         self.config_button.hide()
         self.worker.deleteLater()  # minta Qt hapus
+        self._first_load = False
         logger.error(f"Error: {error_message}")
 
     def closeEvent(self, event):
         """Ensure the worker thread stops when the application closes."""
         if hasattr(self, 'worker') and self.worker.isRunning():
             self.worker.stop()
+            self._first_load = False
         event.accept()
 
     def set_view_mode(self, view_mode):

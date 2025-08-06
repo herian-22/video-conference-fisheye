@@ -193,7 +193,7 @@ class CacheModel:
         ):
             return invalid_and_delete("⚠️ resolution_maps tidak lengkap atau tidak ditemukan.")
         # cek camera parameters value
-        if "camera_parameters" not in data:
+        if "camera_parameters" not in data or not isinstance(data["camera_parameters"], list) or len(data["camera_parameters"]) != 2:
             return invalid_and_delete("⚠️ Variabel camera_parameters tidak ditemukan.")
         # cek media parameters value
         if "media_parameters" not in data:
@@ -224,6 +224,9 @@ class CacheModel:
 
         if "rotation_angle_original_frame" not in data:
             return invalid_and_delete("⚠️ Variabel rotation_angle_original_frame tidak ditemukan.")
+
+        if "latest_source" not in data:
+            return invalid_and_delete("⚠️ Variabel latest_source tidak ditemukan.")
 
         logger.info("✅ Isi file cache sudah valid semua.")
         return True

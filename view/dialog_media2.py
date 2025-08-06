@@ -235,7 +235,7 @@ class MediaSourceDialog2(QDialog):
             else:
                 self.media_path_input.setText(media_cache)
         elif self.selected_source == "Open Camera":
-            cache_params = self.controller.model.current_camera_parameters
+            cache_params = self.controller.model.current_camera_parameters[1]
             self.param_combo.setCurrentText(cache_params)
         elif self.selected_source == "Camera URL":
             cache_params = self.controller.model.current_cameraurl_parameters
@@ -338,7 +338,8 @@ class MediaSourceDialog2(QDialog):
             if self.camera_device_index is not None and self.camera_device_index != -1:
                 self.selected_device_index = self.camera_device_index
                 self.selected_camera_name = self.device_id_combo.currentText()
-                self.controller.model.update_camera_parameters_cache_from_json(self.selected_camera_parameter)
+                self.controller.model.update_camera_parameters_cache_from_json(self.selected_device_index,
+                                                                               self.selected_camera_parameter)
             else:
                 logger.error("No valid camera selected.")
                 return
