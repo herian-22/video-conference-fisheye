@@ -18,6 +18,7 @@ elif platform.system() == 'Darwin':  # MacOS
 
 class DialogMediaModel:
     def __init__(self):
+        self.latest_source = None
         self.cache_cameraurl_path = None
         self.current_cameraurl_parameters = None
         self.current_media_parameters = None
@@ -151,12 +152,12 @@ class DialogMediaModel:
             with open(self.cache_path, "w") as file:
                 json.dump(config_data, file, indent=4)
 
-        print(config_data)
         self.current_camera_parameters = config_data["camera_parameters"]
         self.current_media_parameters = config_data["media_parameters"]
-        self.cache_media_path = config_data["camera_parameters"][0]
+        self.cache_media_path = config_data["media_path"]
         self.current_cameraurl_parameters = config_data["cameraurl_parameters"]
         self.cache_cameraurl_path = config_data["cameraurl_path"]
+        self.latest_source = config_data["latest_source"]
 
     def update_camera_parameters_cache_from_json(self, media, params):
         try:
@@ -234,6 +235,29 @@ class DialogMediaModel:
 
         self.current_cameraurl_parameters = params
         self.cache_cameraurl_path = path
+
+    def update_latest_source_cache_from_json(self, source):
+        try:
+            with open(self.cache_path, "r") as file:
+                data = json.load(file)  # Load data JSON
+        except FileNotFoundError:
+            logger.error("File cache tidak ditemukan!")
+            return
+        except json.JSONDecodeError:
+            logger.error("File cache memiliki format JSON yang tidak valid!")
+            return
+
+        data["latest_source"] = source
+
+        # Simpan kembali file JSON yang sudah diperbarui
+        try:
+            with open(self.cache_path, "w") as file:
+                json.dump(data, file, indent=4)
+        except IOError as e:
+            logger.error(f"Gagal menyimpan file cache: {e}")
+            return
+
+        self.latest_source = source
 
     def get_camera_names(self):
         """Get the list of camera names from parameters."""

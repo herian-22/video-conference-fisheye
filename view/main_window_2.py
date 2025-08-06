@@ -1534,24 +1534,42 @@ class Ui_MainWindow2(QMainWindow):
             if not check:
                 return None
 
-        # if
-        media_cache = self.controller.model.cache_media_path
-        media_param_cache = self.controller.model.current_media_parameters
+        # check latest source
+        latest_source = self.controller.model.latest_source
+        if latest_source is not None:
+            reply = QMessageBox.question(
+                None,
+                "Use Last Resource?",
+                f"Do you want to use the last used resource from {latest_source} ?",
+                QMessageBox.Yes | QMessageBox.No,
+                QMessageBox.No
+            )
+        else:
+            reply = QMessageBox.No
 
-        if media_cache is not None and media_param_cache is not None:
-            print("Goess heree")
-            source = "camera"
-            params = media_param_cache
-            device = media_cache
+        if reply == QMessageBox.Yes:
+            source = latest_source
+            if source == "camera":
+                camera_param_cache = self.controller.model.current_camera_parameters
+                params = camera_param_cache[1]
+                device = camera_param_cache[0]
+            elif source == "media":
+                media_param_cache = self.controller.model.current_media_parameters
+                media_path_cache = self.controller.model.cache_media_path
+                params = media_param_cache
+                device = media_path_cache
+            elif source == "camUrl":
+                camUrl_param_cache = self.controller.model.current_cameraurl_parameters
+                camUrl_path_cache = self.controller.model.cache_cameraurl_path
+                params = camUrl_param_cache
+                device = camUrl_path_cache
             self.controller.set_selected_values(params, device)
-
             try:
                 self.start_virtual_camera(source, params, device)
             except Exception as e:
                 logger.error(f"Error starting virtual camera from cache: {e}")
 
         else:
-            print("Goess sdfafasdfdf")
             dialog = MediaSourceDialog2(self.controller, self)
             if dialog.exec():
                 selected_values = dialog.get_selected_values()
@@ -1561,7 +1579,7 @@ class Ui_MainWindow2(QMainWindow):
                 source = selected_values["source"]
                 self.device_name = selected_name["device_name"]
                 self.controller.set_selected_values(params, device)
-
+                self.controller.model.update_latest_source_cache_from_json(source)
                 try:
                     self.start_virtual_camera(source, params, device)
                 except Exception as e:
@@ -1587,7 +1605,6 @@ class Ui_MainWindow2(QMainWindow):
 
     def start_virtual_camera(self, source, parameters, device):
         """Start the virtual camera worker."""
-        print(source, parameters, device)
         self.worker = VirtualCameraWorker(source, parameters, device, view="discussion_mode")
         self.video_label.hide()
         self.loading_dialog.progress_bar.setValue(0)

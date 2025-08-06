@@ -340,9 +340,6 @@ class MediaSourceDialog2(QDialog):
                 self.selected_camera_name = self.device_id_combo.currentText()
                 self.controller.model.update_camera_parameters_cache_from_json(self.selected_device_index,
                                                                                self.selected_camera_parameter)
-
-                print(self.selected_device_index)
-                print(self.selected_camera_parameter)
             else:
                 logger.error("No valid camera selected.")
                 return
