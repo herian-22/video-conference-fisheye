@@ -152,6 +152,7 @@ class ParameterConfigurationDialog(QDialog):
                 background-color: #2A3240;
                 color: white;
                 font-size: 12px;
+                font-weight: normal;
                 padding: 6px;
                 border-radius: 5px;
                 border: 1px solid #444;

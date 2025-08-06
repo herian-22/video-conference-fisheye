@@ -1,4 +1,5 @@
 from PySide6.QtGui import QPalette, QColor
+import os
 
 def apply_theme(app):
     """Menerapkan tema dark mode ke seluruh aplikasi."""
@@ -61,15 +62,6 @@ def apply_theme(app):
             selection-background-color: ;
         }
 
-        QDoubleSpinBox {
-            background: #2A3240;
-            color: white;
-            font-size: 12px;
-            padding: 6px;
-            border-radius: 5px;
-            border-color: white;
-        }
-
         QCheckBox {
             color: white;
         }
@@ -95,13 +87,6 @@ def apply_theme(app):
         QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {
             border: none;
             background: none;
-        }
-
-        QDoubleSpinBox {
-            color: white;
-            font-size: 12px;
-            border: 2px solid #cccccc;    /* Warna border */
-            border-radius: 4px;        /* Border melengkung */
         }
         QPushButton#CloseButton {
             background-color: #FF1744; 
@@ -140,7 +125,7 @@ class StyleManager:
             background-color: #28a745; 
             color: white; 
             font-size: 14px;
-            padding: 8px 16px; 
+            padding: 6px 14px; 
             border-radius: 5px;
             border: none;  
         }
@@ -567,6 +552,60 @@ class StyleManager:
             background-color: #00735C;
             }
         """
+    
+    SPINBOX_STYLE = """
+        QDoubleSpinBox, QSpinBox {
+            background-color: #2A3240;
+            color: white;
+            font-size: 12px;
+            padding: 6px;
+            border-radius: 5px;
+            border: 1px solid #ffffff;
+        }
+
+        QDoubleSpinBox::up-button, QDoubleSpinBox::down-button,
+        QSpinBox::up-button, QSpinBox::down-button {
+            background-color: #2A3240;
+            border: 1px solid #ffffff;
+            width: 20px;
+            subcontrol-origin: border;
+        }
+
+        QDoubleSpinBox::up-button, QSpinBox::up-button {
+            subcontrol-position: top right;
+            border-bottom: 1px solid #ffffff;
+            border-top-right-radius: 4px;
+        }
+
+        QDoubleSpinBox::down-button, QSpinBox::down-button {
+            subcontrol-position: bottom right;
+            border-bottom-right-radius: 4px;
+        }
+
+        /* Custom SVG Icons */
+        QDoubleSpinBox::up-arrow, QSpinBox::up-arrow {
+            image: url(assets/icons/arrow_drop_up_dark.svg);  
+            width: 16px;
+            height: 16px;
+        }
+
+        QDoubleSpinBox::down-arrow, QSpinBox::down-arrow {
+            image: url(assets/icons/arrow_drop_down_dark.svg);  
+            width: 16px;
+            height: 16px;
+        }
+
+        /* Hover & Pressed Effects */
+        QDoubleSpinBox::up-button:hover, QDoubleSpinBox::down-button:hover,
+        QSpinBox::up-button:hover, QSpinBox::down-button:hover {
+            background-color: #393E46;
+        }
+
+        QDoubleSpinBox::up-button:pressed, QDoubleSpinBox::down-button:pressed,
+        QSpinBox::up-button:pressed, QSpinBox::down-button:pressed {
+            background-color: #00ADB5;
+        }
+    """
 
     @staticmethod
     def get_style(style_name):

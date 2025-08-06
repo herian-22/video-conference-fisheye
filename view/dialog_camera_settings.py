@@ -156,14 +156,7 @@ class CameraSettingsForm(QDialog):
         self.alpha_input.setDecimals(2)  # Atur jumlah angka desimal
         self.alpha_input.setRange(-100.0, 100.0)  # Rentang nilai
         self.alpha_input.setSingleStep(1)  # Langkah kenaikan/penurunan
-        self.alpha_input.setStyleSheet("""QDoubleSpinBox {
-                                             background: #2A3240;
-                                             color: white;
-                                             font-size: 12px;
-                                             padding: 6px;
-                                             border-radius: 5px;
-                                             border-color: white;
-                                          }""")
+        self.alpha_input.setStyleSheet(StyleManager.SPINBOX_STYLE)
         alpha_layout.addWidget(alpha_label)
         alpha_layout.addWidget(self.alpha_input)
         control_left_layout.addLayout(alpha_layout)
@@ -181,14 +174,7 @@ class CameraSettingsForm(QDialog):
         self.beta_input.setRange(-1000.0, 1000.0)  # Rentang nilai
         self.beta_input.setDecimals(2)
         self.beta_input.setSingleStep(1)
-        self.beta_input.setStyleSheet("""QDoubleSpinBox {
-                                             background: #2A3240;
-                                             color: white;
-                                             font-size: 12px;
-                                             padding: 6px;
-                                             border-radius: 5px;
-                                             border-color: white;
-                                          }""")
+        self.beta_input.setStyleSheet(StyleManager.SPINBOX_STYLE)
         beta_layout.addWidget(beta_label)
         beta_layout.addWidget(self.beta_input)
         control_left_layout.addLayout(beta_layout)
@@ -208,19 +194,7 @@ class CameraSettingsForm(QDialog):
         self.zoom_input.setDecimals(2)
         self.zoom_input.setRange(1, 20.0)
         self.zoom_input.setSingleStep(0.5)
-        self.zoom_input.setStyleSheet("""
-                QDoubleSpinBox {
-                    background: #2A3240;
-                    color: white;
-                    font-size: 12px;
-                    padding: 6px;
-                    border-radius: 5px;
-                    border-color: white;
-                    }
-                QDoubleSpinBox QAbstractItemView {
-                    selection-background-color: transparent ;
-                    }
-                    """)
+        self.zoom_input.setStyleSheet(StyleManager.SPINBOX_STYLE)
 
         zoom_layout.addWidget(zoom_label)
         zoom_layout.addWidget(self.zoom_input)
@@ -239,19 +213,7 @@ class CameraSettingsForm(QDialog):
         self.rotate_input.setDecimals(2)
         self.rotate_input.setRange(0.0, 360.0)
         self.rotate_input.setSingleStep(10)
-        self.rotate_input.setStyleSheet("""
-                QDoubleSpinBox {
-                    background: #2A3240;
-                    color: white;
-                    font-size: 12px;
-                    padding: 6px;
-                    border-radius: 5px;
-                    border-color: white;
-                    }
-                QDoubleSpinBox QAbstractItemView {
-                    selection-background-color: transparent ;
-                    }
-                    """)
+        self.rotate_input.setStyleSheet(StyleManager.SPINBOX_STYLE)
 
         rotate_layout.addWidget(rotate_label)
         rotate_layout.addWidget(self.rotate_input)
@@ -270,16 +232,7 @@ class CameraSettingsForm(QDialog):
         self.crop_top_input.setDecimals(0)
         self.crop_top_input.setRange(0, 99)
         self.crop_top_input.setSingleStep(1)
-        self.crop_top_input.setStyleSheet("""
-            QDoubleSpinBox {
-                background: #2A3240;
-                color: white;
-                font-size: 12px;
-                padding: 6px;
-                border-radius: 5px;
-                border-color: white;
-            }
-        """)
+        self.crop_top_input.setStyleSheet(StyleManager.SPINBOX_STYLE)
         crop_top_layout.addWidget(crop_top_label)
         crop_top_layout.addWidget(self.crop_top_input)
         control_right_layout.addLayout(crop_top_layout)
@@ -297,16 +250,7 @@ class CameraSettingsForm(QDialog):
         self.crop_left_input.setDecimals(0)
         self.crop_left_input.setRange(0, 99)
         self.crop_left_input.setSingleStep(1)
-        self.crop_left_input.setStyleSheet("""
-            QDoubleSpinBox {
-                background: #2A3240;
-                color: white;
-                font-size: 12px;
-                padding: 6px;
-                border-radius: 5px;
-                border-color: white;
-            }
-        """)
+        self.crop_left_input.setStyleSheet(StyleManager.SPINBOX_STYLE)
         crop_left_layout.addWidget(crop_left_label)
         crop_left_layout.addWidget(self.crop_left_input)
         control_right_layout.addLayout(crop_left_layout)
@@ -324,16 +268,7 @@ class CameraSettingsForm(QDialog):
         self.crop_right_input.setDecimals(0)
         self.crop_right_input.setRange(0, 99)
         self.crop_right_input.setSingleStep(1)
-        self.crop_right_input.setStyleSheet("""
-            QDoubleSpinBox {
-                background: #2A3240;
-                color: white;
-                font-size: 12px;
-                padding: 6px;
-                border-radius: 5px;
-                border-color: white;
-            }
-        """)
+        self.crop_right_input.setStyleSheet(StyleManager.SPINBOX_STYLE)
         crop_right_layout.addWidget(crop_right_label)
         crop_right_layout.addWidget(self.crop_right_input)
         control_right_layout.addLayout(crop_right_layout)
@@ -351,16 +286,7 @@ class CameraSettingsForm(QDialog):
         self.crop_bottom_input.setDecimals(0)
         self.crop_bottom_input.setRange(0, 99)
         self.crop_bottom_input.setSingleStep(1)
-        self.crop_bottom_input.setStyleSheet("""
-            QDoubleSpinBox {
-                background: #2A3240;
-                color: white;
-                font-size: 12px;
-                padding: 6px;
-                border-radius: 5px;
-                border-color: white;
-            }
-        """)
+        self.crop_bottom_input.setStyleSheet(StyleManager.SPINBOX_STYLE)
         crop_bottom_layout.addWidget(crop_bottom_label)
         crop_bottom_layout.addWidget(self.crop_bottom_input)
         control_right_layout.addLayout(crop_bottom_layout)
@@ -380,16 +306,7 @@ class CameraSettingsForm(QDialog):
         self.rotate_anypoint_input.setDecimals(0)
         self.rotate_anypoint_input.setRange(-360, 360)
         self.rotate_anypoint_input.setSingleStep(1)
-        self.rotate_anypoint_input.setStyleSheet("""
-            QDoubleSpinBox {
-                background: #2A3240;
-                color: white;
-                font-size: 12px;
-                padding: 6px;
-                border-radius: 5px;
-                border-color: white;
-            }
-        """)
+        self.rotate_anypoint_input.setStyleSheet(StyleManager.SPINBOX_STYLE)
         rotate_anypoint_layout.addStretch()
         rotate_anypoint_layout.addWidget(rotate_anypoint_label)
         rotate_anypoint_layout.addWidget(self.rotate_anypoint_input)
@@ -517,48 +434,55 @@ class CameraSettingsForm(QDialog):
 
         # Play/Pause Button
         self.play_button = QPushButton()
-        self.play_button.setStyleSheet(self.button_style_primary)
+        self.play_button.setStyleSheet(self.button_style_primary + StyleManager.TOOLTIP_STYLE)
+        self.play_button.setToolTip("Play/Pause View")
 
         # Flip Horizontal Button
         self.flip_h_button = QPushButton("Flip Horizontal")
+        self.flip_h_button.setToolTip("Flip View Horizontally")
         self.flip_h_button.setIcon(get_icon("flip_h"))
         self.flip_h_button.setIconSize(QSize(16, 16))
-        self.flip_h_button.setStyleSheet(self.button_style_primary)
+        self.flip_h_button.setStyleSheet(self.button_style_primary + StyleManager.TOOLTIP_STYLE)
         self.flip_h_button.clicked.connect(self.flip_horizontal)
 
         # Flip Vertical Button
         self.flip_v_button = QPushButton("Flip Vertical")
+        self.flip_v_button.setToolTip("Flip View Vertically")
         self.flip_v_button.setIcon(get_icon("flip_v"))
         self.flip_v_button.setIconSize(QSize(16, 16))
-        self.flip_v_button.setStyleSheet(self.button_style_primary)
+        self.flip_v_button.setStyleSheet(self.button_style_primary + StyleManager.TOOLTIP_STYLE)
         self.flip_v_button.clicked.connect(self.flip_vertical)
 
         # Reset Flip Button
         self.flip_reset_button = QPushButton("Reset Flip")
+        self.flip_reset_button.setToolTip("Reset Flip Transformations")
         self.flip_reset_button.setIcon(get_icon("refresh"))
         self.flip_reset_button.setIconSize(QSize(16, 16))
-        self.flip_reset_button.setStyleSheet(self.button_style_danger)
+        self.flip_reset_button.setStyleSheet(self.button_style_danger + StyleManager.TOOLTIP_STYLE)
         self.flip_reset_button.clicked.connect(self.flip_reset)
 
         # Transformation Button
         self.transformation_button = QPushButton("Transformation")
+        self.transformation_button.setToolTip("Open Transformation Dialog")
         self.transformation_button.setIcon(get_icon("transform"))
         self.transformation_button.setIconSize(QSize(16, 16))
-        self.transformation_button.setStyleSheet(self.button_style_primary)
+        self.transformation_button.setStyleSheet(self.button_style_primary + StyleManager.TOOLTIP_STYLE)
         self.transformation_button.clicked.connect(lambda: self.show_transformation_dialog(index - 1))
 
         # Lock AI Button
         self.lock_ai_button = QPushButton("Lock AI")
+        self.lock_ai_button.setToolTip("Lock/Unlock AI Tracking")
         self.lock_ai_button.setIcon(get_icon("lock_open_dark"))
         self.lock_ai_button.setIconSize(QSize(16, 16))
-        self.lock_ai_button.setStyleSheet(self.button_style_primary)
+        self.lock_ai_button.setStyleSheet(self.button_style_primary + StyleManager.TOOLTIP_STYLE)
         self.lock_ai_button.clicked.connect(self.toggle_lock)
 
         # camera label button
         self.camera_label_button = QPushButton("Edit Label")
+        self.camera_label_button.setToolTip("Edit Camera Label")
         self.camera_label_button.setIcon(get_icon("label"))
         self.camera_label_button.setIconSize(QSize(16, 16))
-        self.camera_label_button.setStyleSheet(self.button_style_primary)
+        self.camera_label_button.setStyleSheet(self.button_style_primary + StyleManager.TOOLTIP_STYLE)
         self.camera_label_button.clicked.connect(self.show_camera_label_dialog)
 
         # OK button
@@ -638,14 +562,14 @@ class CameraSettingsForm(QDialog):
             self.lock_ai_button.setIcon(get_icon("lock_close_dark"))
             self.lock_ai_button.setIconSize(QSize(16, 16))
             self.lock_ai_button.setText("Unlock AI")
-            self.lock_ai_button.setStyleSheet(self.button_style_danger)
+            self.lock_ai_button.setStyleSheet(self.button_style_danger + StyleManager.TOOLTIP_STYLE)
             self.worker.update_json_lock_ai(self.index, True)
             self.views_config = self.worker.views_config
         else:
             self.lock_ai_button.setIcon(get_icon("lock_open_dark"))
             self.lock_ai_button.setIconSize(QSize(16, 16))
             self.lock_ai_button.setText("Lock AI")
-            self.lock_ai_button.setStyleSheet(self.button_style_primary)
+            self.lock_ai_button.setStyleSheet(self.button_style_primary + StyleManager.TOOLTIP_STYLE)
             self.worker.update_json_lock_ai(self.index, False)
             self.views_config = self.worker.views_config
 
@@ -655,12 +579,12 @@ class CameraSettingsForm(QDialog):
             self.lock_ai_button.setIcon(get_icon("lock_close_dark"))
             self.lock_ai_button.setIconSize(QSize(16, 16))
             self.lock_ai_button.setText("Unlock AI")
-            self.lock_ai_button.setStyleSheet(self.button_style_danger)
+            self.lock_ai_button.setStyleSheet(self.button_style_danger + StyleManager.TOOLTIP_STYLE)
         else:
             self.lock_ai_button.setIcon(get_icon("lock_open_dark"))
             self.lock_ai_button.setIconSize(QSize(16, 16))
             self.lock_ai_button.setText("Lock AI")
-            self.lock_ai_button.setStyleSheet(self.button_style_primary)
+            self.lock_ai_button.setStyleSheet(self.button_style_primary + StyleManager.TOOLTIP_STYLE)
 
     def flip_horizontal(self):
         self.worker.update_json_flip(self.index, horizontal_flip=True)
