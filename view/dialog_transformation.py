@@ -268,7 +268,8 @@ class DialogTransformation(QDialog):
         msg_box = QMessageBox()
         msg_box.setWindowTitle("Confirm Reset")
         msg_box.setText("Are you sure you want to reset the transformation points?")
-        msg_box.setIcon(QMessageBox.Question)
+        msg_box.setStyleSheet(StyleManager.ALERT_STYLE)
+        msg_box.setIcon(get_icon("moil"))
         msg_box.setStandardButtons(QMessageBox.Yes | QMessageBox.No)
         msg_box.setDefaultButton(QMessageBox.No)
         
@@ -377,47 +378,9 @@ class DialogTransformation(QDialog):
         msg_box.setText("Are you sure you want to save the transformation point?")
         msg_box.setStandardButtons(QMessageBox.Yes | QMessageBox.No)
         msg_box.setDefaultButton(QMessageBox.No)
-        
-        # Atur CSS untuk seluruh message box
-        # msg_box.setStyleSheet("""
-        #     QMessageBox {
-        #         background-color: #f0f0f0;
-        #         font-family: Arial;
-        #         font-size: 14px;
-        #     }
-        # """)
-        
-        # Akses tombol-tombolnya
-        yes_button = msg_box.button(QMessageBox.Yes)
-        no_button = msg_box.button(QMessageBox.No)
-        
-        # Atur CSS khusus untuk tombol Yes
-        yes_button.setStyleSheet("""
-            QPushButton {
-                background-color: #00BFA5;
-                color: white;
-                border-radius: 5px;
-                padding: 8px 16px;
-                min-width: 80px;
-            }
-            QPushButton:hover {
-                background-color: #008E76;
-            }
-        """)
-        
-        # Atur CSS khusus untuk tombol No
-        no_button.setStyleSheet("""
-            QPushButton {
-                background-color: red;
-                color: white;
-                border-radius: 5px;
-                padding: 8px 16px;
-                min-width: 80px;
-            }
-            QPushButton:hover {
-                background-color: #FF4C4C;
-            }
-        """)
+        msg_box.setIcon(get_icon("moil"))
+        msg_box.setStyleSheet(StyleManager.ALERT_STYLE)
+
         
         reply = msg_box.exec()
 
