@@ -1658,6 +1658,20 @@ class Ui_MainWindow2(QMainWindow):
                 self.btn_discussion_mode.show()
                 self.btn_global_mode.show()
                 self.btn_patrol_mode.show()
+
+                # discussion view mode
+                self.identify_camera_button.show()
+                self.remove_panorama_button.show()
+                self.camera_orientation_button.show()
+                self.panorama_button.show()
+                self.view_list_label.show()
+                self.device_list_widget.show()
+                self.limit_label.show()
+                self.limit_dropdown.show()
+                self.ai_tracking.show()
+                self.set_limit_anypoint_view()
+                self.cek_panorama_show()
+                self.reset_label_button.show()
                 self._first_load = True
 
     def handle_error(self, error_message):
