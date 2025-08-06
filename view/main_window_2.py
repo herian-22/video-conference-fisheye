@@ -68,55 +68,100 @@ class DeviceListWidget(QWidget):
             self.index = -1
             self.pause_view = None
             self.view_config = None
-            self.setObjectName(name)
             self.associated_map = None
+            
+            # Initialize UI
+            self.setup_ui(name)
+            
+        def setup_ui(self, name):
+            """Setup the card UI components and layout"""
+            self.setObjectName(name)
+            self.setFixedSize(260, 45)
+            
+            # Main styling
             self.setStyleSheet("""
-                background-color: #00BFA5;
-                border-radius: 4px;
-                padding: 2px;
+                DeviceCard {
+                    background-color: #00BFA5;
+                    border-radius: 4px;
+                    padding: 5px;
+                }
+                QLabel {
+                    font-size: 14px;
+                    font-weight: bold;
+                    padding-left: 5px;
+                }
             """)
-            self.setFixedHeight(50)
-
-            layout = QVBoxLayout(self)
-            layout.setContentsMargins(10, 10, 10, 10)
-            layout.setSpacing(5)
-
+            
+            # Main layout
+            main_layout = QVBoxLayout(self)
+            main_layout.setContentsMargins(5, 5, 5, 5)
+            main_layout.setSpacing(5)
+            
+            # Top row layout (label + buttons)
             top_layout = QHBoxLayout()
+            top_layout.setContentsMargins(0, 0, 0, 0)
             top_layout.setSpacing(5)
-
-            self.label = QLabel(name, self)
-            self.label.setStyleSheet("font-size: 16px; font-weight: bold;")
-            top_layout.addWidget(self.label, alignment=Qt.AlignLeft)
-
-            self.up_button = QPushButton()
-            self.up_button.setToolTip("Set Card Move Up")
-            self.up_button.setIcon(get_icon("up_dark"))
-            self.up_button.setIconSize(QSize(30, 30))
-            self.down_button = QPushButton()
-            self.down_button.setToolTip("Set Card Move Down")
-            self.down_button.setIconSize(QSize(30, 30))
-
-            self.down_button.setIcon(get_icon("down_dark"))
-
-            self.setting_button = QPushButton()
-            self.setting_button.setToolTip("Camera Settings")
-            self.setting_button.setIconSize(QSize(16, 16))
-            self.setting_button.setIcon(get_icon("configuration_dark"))
-            self.setting_button.clicked.connect(self.show_camera_setting)
-
-            self.play_button = QPushButton()
-            self.play_button.setIconSize(QSize(18, 18))
-            self.play_button.clicked.connect(self.toggle_play)
-
+            
+            # Label
+            self.label = QLabel(name)
+            top_layout.addWidget(self.label)
+            top_layout.addStretch()
+            
+            # Buttons
+            self.setup_buttons(top_layout)
+            
+            main_layout.addLayout(top_layout)
+            
+        def setup_buttons(self, layout):
+            """Initialize and setup all buttons"""
+            # Create buttons
+            self.up_button = self.create_button(
+                icon="up_dark", 
+                tooltip="Set Card Move Up",
+                icon_size=QSize(22, 22)
+            )
+            
+            self.down_button = self.create_button(
+                icon="down_dark", 
+                tooltip="Set Card Move Down",
+                icon_size=QSize(22, 22)
+            )
+            
+            self.setting_button = self.create_button(
+                icon="configuration_dark", 
+                tooltip="Camera Settings",
+                icon_size=QSize(16, 16),
+                callback=self.show_camera_setting
+            )
+            
+            self.play_button = self.create_button(
+                icon="play_dark",  # Will be updated in toggle_play
+                tooltip="Play View",
+                icon_size=QSize(18, 18),
+                callback=self.toggle_play
+            )
+            
+            # Add buttons to layout
             for button in [self.play_button, self.up_button, self.down_button, self.setting_button]:
-                button.setFixedSize(40, 30)
-                button.setStyleSheet(StyleManager.SIDEBAR_CARD_BUTTON_STYLE)
-                top_layout.addWidget(button, alignment=Qt.AlignRight)
-            top_layout.addWidget(self.play_button)
-
+                button.setFixedSize(30, 25)  # Smaller buttons
+                layout.addWidget(button)
+                
+            # Connect signals
             self.up_button.clicked.connect(lambda: self.moved_up.emit(self.objectName()))
             self.down_button.clicked.connect(lambda: self.moved_down.emit(self.objectName()))
-            layout.addLayout(top_layout)
+            
+        def create_button(self, icon, tooltip, icon_size, callback=None):
+            """Helper method to create consistent buttons"""
+            button = QPushButton()
+            button.setIcon(get_icon(icon))
+            button.setIconSize(icon_size)
+            button.setToolTip(tooltip)
+            button.setStyleSheet(StyleManager.SIDEBAR_CARD_BUTTON_STYLE)
+            
+            if callback:
+                button.clicked.connect(callback)
+                
+            return button
 
         def mousePressEvent(self, event):
             if event.button() == Qt.LeftButton:
@@ -208,6 +253,13 @@ class DeviceListWidget(QWidget):
         # Add new cards if limit is increased
         for i in range(len(self.cards), limit):
             card = self.DeviceCard(f"VIEW {i + 1}", self, self.worker)
+            card.label.setStyleSheet("""
+                QLabel {
+                    background: transparent;
+                    font-size: 14px;
+                    font-weight: bold;
+                }
+            """)
             card.moved_up.connect(self.move_card_up)
             card.moved_down.connect(self.move_card_down)
             self.main_layout.insertWidget(i, card)
@@ -612,7 +664,7 @@ class Ui_MainWindow2(QMainWindow):
         # Device list scroll area
         scroll_area = QScrollArea()
         scroll_area.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
-        scroll_area.setStyleSheet("border: none;")
+        scroll_area.setStyleSheet(StyleManager.SIDEBAR_CARD_SCROLLBAR_STYLE)
         scroll_area.setWidgetResizable(True)
 
         self.device_list_widget = DeviceListWidget()

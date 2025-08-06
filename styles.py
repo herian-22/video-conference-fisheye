@@ -470,6 +470,41 @@ class StyleManager:
         }
     """
 
+    SIDEBAR_CARD_SCROLLBAR_STYLE = """
+            QScrollArea {
+                border: none;
+            }
+            
+            /* Vertical Scrollbar */
+            QScrollBar:vertical {
+                border: none;
+                background: #2D2D2D;
+                width: 8px;
+                margin: 0px 0px 0px 0px;
+            }
+            
+            QScrollBar::handle:vertical {
+                background: #555555;
+                min-height: 20px;
+                border-radius: 4px;
+            }
+            
+            QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {
+                border: none;
+                background: none;
+                height: 0px;
+            }
+            
+            QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical {
+                background: none;
+            }
+            
+            /* Horizontal Scrollbar (disabled in your case) */
+            QScrollBar:horizontal {
+                height: 0px;
+            }
+        """
+
     @staticmethod
     def get_style(style_name):
         return getattr(StyleManager, style_name, "")
