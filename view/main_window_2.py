@@ -1571,10 +1571,11 @@ class Ui_MainWindow2(QMainWindow):
     def show_root_access_error(self):
         """Show a popup message that root access is required"""
         msg = QMessageBox()
-        msg.setIcon(QMessageBox.Critical)
+        # msg.setIcon(QMessageBox.Critical)
         msg.setText("Root access is required to continue.")
         msg.setInformativeText("Please enter the correct root password.")
         msg.setWindowTitle("Root Access Required")
+        msg.setStyleSheet(StyleManager.ALERT_STYLE)
         msg.exec_()
 
     def show_add_device_dialog(self):
@@ -1590,14 +1591,15 @@ class Ui_MainWindow2(QMainWindow):
 
         # check latest source
         latest_source = self.controller.model.latest_source
+        msg_box = QMessageBox()  
         if latest_source is not None:
-            reply = QMessageBox.question(
-                None,
-                "Use Last Resource?",
-                f"Do you want to use the last used resource from {latest_source} ?",
-                QMessageBox.Yes | QMessageBox.No,
-                QMessageBox.No
-            )
+            msg_box.setWindowTitle("Use Last Resource?")
+            msg_box.setText(f"Do you want to use the last used resource from {latest_source} ?")
+            msg_box.setStandardButtons(QMessageBox.Yes | QMessageBox.No)
+            msg_box.setDefaultButton(QMessageBox.No)
+            msg_box.setWindowIcon(get_icon('moil'))
+            msg_box.setStyleSheet(StyleManager.ALERT_STYLE)
+            reply = msg_box.exec_()
         else:
             reply = QMessageBox.No
 

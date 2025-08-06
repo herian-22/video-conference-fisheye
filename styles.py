@@ -126,7 +126,6 @@ class StyleManager:
             background-color: #FF1744; 
             color: white; 
             font-size: 14px;
-            font-weight: bold;
             padding: 8px 16px; 
             border-radius: 5px;
             border: none;  
@@ -141,7 +140,6 @@ class StyleManager:
             background-color: #28a745; 
             color: white; 
             font-size: 14px;
-            font-weight: bold;
             padding: 8px 16px; 
             border-radius: 5px;
             border: none;  
@@ -169,7 +167,6 @@ class StyleManager:
             background-color: red;
             color: white;
             font-size: 14px;
-            font-weight: bold;
             padding: 6px 14px; 
             border-radius: 5px;
             border: none;
@@ -404,38 +401,38 @@ class StyleManager:
         }
     """
     LOADER_STYLE = """
-    QDialog {
-        border-radius: 12px;
-    }
-    QLabel#titleLabel {
-        font-size: 16px;
-        font-weight: bold;
-        qproperty-alignment: AlignCenter;
-    }
-    QProgressBar {
-        font-size: 16px;
-        height: 20px;
-        border: 1px solid #4c566a;
-        border-radius: 10px;
-        background-color: #3b4252;
-        text-align: center;
-        color: white;
-    }
-    QProgressBar::chunk {
-        background-color: #00BFA5;
-        border-radius: 10px;
-    }
-    QPushButton {
-        background-color: #4c566a;
-        border: none;
-        border-radius: 8px;
-        color: #d8dee9;
-        padding: 6px 12px;
-    }
-    QPushButton:hover {
-        background-color: #81a1c1;
-    }
-    """
+        QDialog {
+            border-radius: 12px;
+        }
+        QLabel#titleLabel {
+            font-size: 16px;
+            font-weight: bold;
+            qproperty-alignment: AlignCenter;
+        }
+        QProgressBar {
+            font-size: 16px;
+            height: 20px;
+            border: 1px solid #4c566a;
+            border-radius: 10px;
+            background-color: #3b4252;
+            text-align: center;
+            color: white;
+        }
+        QProgressBar::chunk {
+            background-color: #00BFA5;
+            border-radius: 10px;
+        }
+        QPushButton {
+            background-color: #4c566a;
+            border: none;
+            border-radius: 8px;
+            color: #d8dee9;
+            padding: 6px 12px;
+        }
+        QPushButton:hover {
+            background-color: #81a1c1;
+        }
+        """
     SIDEBAR_CARD_BUTTON_STYLE = """
         QPushButton {
             background-color: white;
@@ -502,6 +499,72 @@ class StyleManager:
             /* Horizontal Scrollbar (disabled in your case) */
             QScrollBar:horizontal {
                 height: 0px;
+            }
+        """
+    
+    ALERT_STYLE = """
+            QMessageBox {
+                background-color: #222831;
+                color: white;
+                font-family: Arial;
+                min-width: 900px;
+                min-height: 900px;
+            }
+            
+            QMessageBox QLabel#qt_msgbox_label,
+            QMessageBox QLabel#qt_msgbox_informativelabel {
+                qproperty-alignment: AlignCenter;
+                font-size: 14px;
+                padding: 32px;
+                background-color: transparent;
+            }
+            
+            QMessageBox QPushButton {
+                min-width: 80px;
+                padding: 5px 10px;
+                border-radius: 4px;
+                border: 1px solid #444;
+            }
+            
+            QMessageBox QPushButton[text="Yes"],
+            QMessageBox QPushButton[text="&Yes"] {  /* Menangkap juga versi dengan shortcut '&' */
+                background-color: #00BFA5; 
+                color: white; 
+                font-size: 14px;
+                padding: 4px 8px; 
+                border-radius: 5px;
+                border: none;  
+            }
+            QMessageBox QPushButton[text="Yes"]:hover,
+            QMessageBox QPushButton[text="&Yes"]:hover {
+                background-color: #008E76;
+            }
+            
+            QMessageBox QPushButton[text="No"],
+            QMessageBox QPushButton[text="&No"] {
+                background-color: red; 
+                color: white; 
+                font-size: 14px;
+                padding: 4px 8px; 
+                border-radius: 5px;
+                border: none;  
+            }
+            QMessageBox QPushButton[text="No"]:hover,
+            QMessageBox QPushButton[text="&No"]:hover {
+                background-color: #FF4C4C;
+            }
+            
+            QMessageBox QPushButton[text="OK"],
+            QMessageBox QPushButton[text="&OK"] {
+                background-color: #00BFA5;
+                color: white;
+            }
+            QMessageBox QPushButton[text="OK"]:hover,
+            QMessageBox QPushButton[text="&OK"]:hover {
+                background-color: #008E76;
+            }
+            QPushButton[text="OK"]:pressed {
+            background-color: #00735C;
             }
         """
 
