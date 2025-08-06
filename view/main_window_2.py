@@ -828,7 +828,6 @@ class Ui_MainWindow2(QMainWindow):
         self.config_button.setIconSize(QSize(24, 24)) 
         self.config_button.setStyleSheet(StyleManager.BOTTOM_MENU_BUTTON_STYLE)
         self.config_button.setToolTip("Open configuration settings")
-        self.config_button.setStyleSheet(StyleManager.TOOLTIP_STYLE)
         bottom_bar_layout.addWidget(self.config_button)
         self.config_button.hide()
         self.config_button.clicked.connect(self.toggle_device_list)
