@@ -1569,8 +1569,18 @@ class Ui_MainWindow2(QMainWindow):
         """Memeriksa apakah aplikasi dijalankan dengan akses root"""
         if os.geteuid() != 0:
             # Membuka dialog untuk memasukkan password root
+            password_linux = self.controller.model.password_linux
             dialog = RootPasswordDialog()
-            dialog.exec()
+            if password_linux is not None:
+                cek_password = dialog.validate_password(password_linux)
+                if cek_password:
+
+                    dialog.setup_v4l2loopback(password_linux)
+                else:
+                    dialog.exec()
+            else:
+                dialog.exec()
+
             if dialog.password_validated:
                 return True
             else:

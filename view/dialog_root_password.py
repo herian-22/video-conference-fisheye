@@ -6,6 +6,8 @@ import sys
 import subprocess
 from PySide6.QtWidgets import QApplication, QWidget, QVBoxLayout, QLineEdit, QPushButton, QLabel, QDialog, QFormLayout, QMessageBox
 
+from models.dialog_media_model import DialogMediaModel
+
 class RootPasswordDialog(QDialog):
     def __init__(self):
         super().__init__()
@@ -43,6 +45,7 @@ class RootPasswordDialog(QDialog):
             self.result_label.setText("Password accepted! Running command with sudo...")
             self.accept()  # Close the dialog
             self.setup_v4l2loopback(password)
+            DialogMediaModel().update_password_linux_cache_from_json(password)
         else:
             self.result_label.setText("Incorrect password. Please try again.")
 

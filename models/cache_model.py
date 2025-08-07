@@ -228,5 +228,8 @@ class CacheModel:
         if "latest_source" not in data:
             return invalid_and_delete("⚠️ Variabel latest_source tidak ditemukan.")
 
+        if "password_linux" not in data:
+            return invalid_and_delete("⚠️ Variabel password_linux tidak ditemukan.")
+
         logger.info("✅ Isi file cache sudah valid semua.")
         return True

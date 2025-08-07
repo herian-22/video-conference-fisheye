@@ -18,6 +18,7 @@ elif platform.system() == 'Darwin':  # MacOS
 
 class DialogMediaModel:
     def __init__(self):
+        self.password_linux = None
         self.latest_source = None
         self.cache_cameraurl_path = None
         self.current_cameraurl_parameters = None
@@ -158,6 +159,7 @@ class DialogMediaModel:
         self.current_cameraurl_parameters = config_data["cameraurl_parameters"]
         self.cache_cameraurl_path = config_data["cameraurl_path"]
         self.latest_source = config_data["latest_source"]
+        self.password_linux = config_data["password_linux"]
 
     def update_camera_parameters_cache_from_json(self, media, params):
         try:
@@ -258,6 +260,29 @@ class DialogMediaModel:
             return
 
         self.latest_source = source
+
+    def update_password_linux_cache_from_json(self, source):
+        try:
+            with open(self.cache_path, "r") as file:
+                data = json.load(file)  # Load data JSON
+        except FileNotFoundError:
+            logger.error("File cache tidak ditemukan!")
+            return
+        except json.JSONDecodeError:
+            logger.error("File cache memiliki format JSON yang tidak valid!")
+            return
+
+        data["password_linux"] = source
+
+        # Simpan kembali file JSON yang sudah diperbarui
+        try:
+            with open(self.cache_path, "w") as file:
+                json.dump(data, file, indent=4)
+        except IOError as e:
+            logger.error(f"Gagal menyimpan file cache: {e}")
+            return
+
+        self.password_linux = source
 
     def get_camera_names(self):
         """Get the list of camera names from parameters."""
