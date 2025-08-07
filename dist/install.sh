@@ -10,7 +10,14 @@ APP_PATH="$BASE_DIR/$APP_NAME"
 ICON_PATH="$BASE_DIR/_internal/assets/icons/moil.svg"
 DESKTOP_FILE="$HOME/.local/share/applications/$APP_NAME.desktop"
 
-echo "[*] Creating desktop entry..."
+echo "[*] Checking for existing desktop entry..."
+
+if [ -f "$DESKTOP_FILE" ]; then
+    echo "[*] Removing old desktop entry..."
+    rm -f "$DESKTOP_FILE"
+fi
+
+echo "[*] Creating new desktop entry..."
 
 cat <<EOF > "$DESKTOP_FILE"
 [Desktop Entry]
@@ -24,4 +31,4 @@ EOF
 
 chmod +x "$DESKTOP_FILE"
 
-echo "Desktop entry created at $DESKTOP_FILE"
+echo "✅ Desktop entry created at $DESKTOP_FILE"
