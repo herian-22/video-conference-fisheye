@@ -1667,19 +1667,32 @@ class Ui_MainWindow2(QMainWindow):
                 logger.info("Dialog cancelled")
 
     def reset_all_config(self):
-        cache_dir = self.worker.get_cache_dir_for_frame()
-        cache_file = os.path.join(cache_dir, "views_config.json")
-        CacheModel.reset_cache(cache_file)
-        self.worker.reload_views_config()
-        self.hide_show_qslider(None)
-        self.video_label.hide()
-        self.worker.frame_processed.disconnect()
-        self.loading_dialog.progress_bar.setValue(0)
-        self.generate_maps_thread = GenerateMapsThread(self.worker)
-        self.generate_maps_thread.progress.connect(self.loading_dialog.update_progress)
-        self.generate_maps_thread.finished.connect(self.on_generate_finished)
-        self.loading_dialog.show()
-        self.generate_maps_thread.start()
+        msg_box = QMessageBox()
+        msg_box.setWindowTitle("Confirm Reset")
+        msg_box.setText("Are you sure you want to reset all configuration?")
+        msg_box.setStyleSheet(StyleManager.ALERT_STYLE)
+        msg_box.setWindowIcon(get_icon("moil"))
+        msg_box.setStandardButtons(QMessageBox.Yes | QMessageBox.No)
+        msg_box.setDefaultButton(QMessageBox.No)
+
+        # Akses tombol Yes dan No
+        yes_button = msg_box.button(QMessageBox.Yes)
+        no_button = msg_box.button(QMessageBox.No)
+        reply = msg_box.exec()
+        if reply == QMessageBox.Yes:
+            cache_dir = self.worker.get_cache_dir_for_frame()
+            cache_file = os.path.join(cache_dir, "views_config.json")
+            CacheModel.reset_cache(cache_file)
+            self.worker.reload_views_config()
+            self.hide_show_qslider(None)
+            self.video_label.hide()
+            self.worker.frame_processed.disconnect()
+            self.loading_dialog.progress_bar.setValue(0)
+            self.generate_maps_thread = GenerateMapsThread(self.worker)
+            self.generate_maps_thread.progress.connect(self.loading_dialog.update_progress)
+            self.generate_maps_thread.finished.connect(self.on_generate_finished)
+            self.loading_dialog.show()
+            self.generate_maps_thread.start()
 
     def start_virtual_camera(self, source, parameters, device):
         """Start the virtual camera worker."""
