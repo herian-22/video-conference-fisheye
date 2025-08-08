@@ -1697,6 +1697,7 @@ class Ui_MainWindow2(QMainWindow):
 
     def start_virtual_camera(self, source, parameters, device):
         """Start the virtual camera worker."""
+        self.worker = None
         self.worker = VirtualCameraWorker(source, parameters, device, view="discussion_mode")
         self.video_label.hide()
         self.loading_dialog.progress_bar.setValue(0)

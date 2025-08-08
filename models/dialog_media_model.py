@@ -176,7 +176,7 @@ class DialogMediaModel:
         # Simpan kembali file JSON yang sudah diperbarui
         with open(self.cache_path, "w") as file:
             json.dump(data, file, indent=4)
-        self.current_camera_parameters = params
+        self.current_camera_parameters = [media, params]
 
     def update_media_parameters_cache_from_json(self, params, media):
         try:

@@ -215,7 +215,6 @@ class VirtualCameraWorker(QThread):
 
             if self.file_extension not in ['.jpg', '.jpeg', '.png', '.bmp', '.gif']:
                 self.fps = cap.get(cv2.CAP_PROP_FPS)
-                print(self.fps)
                 if self.fps <= 0 or self.fps >= 60:  # Ensure FPS is valid (sometimes it can return 0 or negative values)
                     self.fps = 30  # Default FPS if the capture device doesn't provide it
 
