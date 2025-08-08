@@ -201,7 +201,7 @@ class PanoramaConfiguration(QDialog):
 
         main_layout.addLayout(button_layout)
 
-        self.setStyleSheet(StyleManager.SPINBOX_STYLE)
+        self.setStyleSheet(StyleManager.generate_spinbox_style())
 
         self.load_initial_values()
         self.update_pano_input_fields_from_controller()

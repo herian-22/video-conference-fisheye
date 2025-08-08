@@ -1,6 +1,14 @@
 from PySide6.QtGui import QPalette, QColor
 import os
 
+def get_icon(name):
+    base_path = os.path.abspath("assets/icons")
+    icons = {
+        "up_dark": os.path.join(base_path, "arrow_drop_up_dark.svg"),
+        "down_dark": os.path.join(base_path, "arrow_drop_down_dark.svg"),
+    }
+    return icons.get(name, "")
+
 def apply_theme(app):
     """Menerapkan tema dark mode ke seluruh aplikasi."""
 
@@ -106,6 +114,66 @@ def apply_theme(app):
 
 
 class StyleManager:
+    @staticmethod
+    def generate_spinbox_style():
+        up_icon = get_icon("up_dark")
+        down_icon = get_icon("down_dark")
+
+        style = f"""
+        QDoubleSpinBox, QSpinBox {{
+            background-color: #2A3240;
+            color: white;
+            font-size: 12px;
+            padding: 6px;
+            border-radius: 5px;
+            border: 1px solid #ffffff;
+        }}
+
+        QDoubleSpinBox::up-button, QDoubleSpinBox::down-button,
+        QSpinBox::up-button, QSpinBox::down-button {{
+            background-color: #2A3240;
+            border: 1px solid #ffffff;
+            width: 20px;
+            subcontrol-origin: border;
+        }}
+
+        QDoubleSpinBox::up-button, QSpinBox::up-button {{
+            subcontrol-position: top right;
+            border-bottom: 1px solid #ffffff;
+            border-top-right-radius: 4px;
+        }}
+
+        QDoubleSpinBox::down-button, QSpinBox::down-button {{
+            subcontrol-position: bottom right;
+            border-bottom-right-radius: 4px;
+        }}
+
+        /* Custom SVG Icons */
+        QDoubleSpinBox::up-arrow, QSpinBox::up-arrow {{
+            image: url({up_icon});
+            width: 16px;
+            height: 16px;
+        }}
+
+        QDoubleSpinBox::down-arrow, QSpinBox::down-arrow {{
+            image: url({down_icon});
+            width: 16px;
+            height: 16px;
+        }}
+
+        /* Hover & Pressed Effects */
+        QDoubleSpinBox::up-button:hover, QDoubleSpinBox::down-button:hover,
+        QSpinBox::up-button:hover, QSpinBox::down-button:hover {{
+            background-color: #393E46;
+        }}
+
+        QDoubleSpinBox::up-button:pressed, QDoubleSpinBox::down-button:pressed,
+        QSpinBox::up-button:pressed, QSpinBox::down-button:pressed {{
+            background-color: #00ADB5;
+        }}
+        """
+        return style
+
     CLOSE_BUTTON_STYLE = """
         QPushButton {
             background-color: #FF1744; 
@@ -552,60 +620,6 @@ class StyleManager:
             background-color: #00735C;
             }
         """
-    
-    SPINBOX_STYLE = """
-        QDoubleSpinBox, QSpinBox {
-            background-color: #2A3240;
-            color: white;
-            font-size: 12px;
-            padding: 6px;
-            border-radius: 5px;
-            border: 1px solid #ffffff;
-        }
-
-        QDoubleSpinBox::up-button, QDoubleSpinBox::down-button,
-        QSpinBox::up-button, QSpinBox::down-button {
-            background-color: #2A3240;
-            border: 1px solid #ffffff;
-            width: 20px;
-            subcontrol-origin: border;
-        }
-
-        QDoubleSpinBox::up-button, QSpinBox::up-button {
-            subcontrol-position: top right;
-            border-bottom: 1px solid #ffffff;
-            border-top-right-radius: 4px;
-        }
-
-        QDoubleSpinBox::down-button, QSpinBox::down-button {
-            subcontrol-position: bottom right;
-            border-bottom-right-radius: 4px;
-        }
-
-        /* Custom SVG Icons */
-        QDoubleSpinBox::up-arrow, QSpinBox::up-arrow {
-            image: url(assets/icons/arrow_drop_up_dark.svg);  
-            width: 16px;
-            height: 16px;
-        }
-
-        QDoubleSpinBox::down-arrow, QSpinBox::down-arrow {
-            image: url(assets/icons/arrow_drop_down_dark.svg);  
-            width: 16px;
-            height: 16px;
-        }
-
-        /* Hover & Pressed Effects */
-        QDoubleSpinBox::up-button:hover, QDoubleSpinBox::down-button:hover,
-        QSpinBox::up-button:hover, QSpinBox::down-button:hover {
-            background-color: #393E46;
-        }
-
-        QDoubleSpinBox::up-button:pressed, QDoubleSpinBox::down-button:pressed,
-        QSpinBox::up-button:pressed, QSpinBox::down-button:pressed {
-            background-color: #00ADB5;
-        }
-    """
 
     @staticmethod
     def get_style(style_name):
