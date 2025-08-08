@@ -1621,6 +1621,7 @@ class Ui_MainWindow2(QMainWindow):
             msg_box.setDefaultButton(QMessageBox.No)
             msg_box.setWindowIcon(get_icon('moil'))
             msg_box.setStyleSheet(StyleManager.ALERT_STYLE)
+            msg_box.raise_()
             reply = msg_box.exec_()
         else:
             reply = QMessageBox.No

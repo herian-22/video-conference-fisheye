@@ -174,7 +174,7 @@ class VirtualCameraWorker(QThread):
                     if frame is None:
                         logger.error(f"Error: Unable to read image file '{image_path}'.")
                         return
-                elif self.file_extension in ['.mp4', '.avi', '.mov', '.mkv']:
+                elif self.file_extension in ['.mp4', '.avi', '.mov', '.mkv', '.webm']:
                     video_path = self.device
                     cap = cv2.VideoCapture(video_path)
                     if not cap.isOpened():
@@ -198,14 +198,13 @@ class VirtualCameraWorker(QThread):
 
             if self.choose_path_frame == "camUrl":
                 video_path = self.device
-                print(video_path)
                 cap = cv2.VideoCapture(video_path)
                 if not cap.isOpened():
                     self.error_signal.emit(f"Error: Unable to open video device '{video_path}'.")
                     return
 
             if self.choose_path_frame == "camera" or self.choose_path_frame == "camUrl" or self.file_extension in [
-                '.mp4', '.avi', '.mov', '.mkv']:
+                '.mp4', '.avi', '.mov', '.mkv', '.webm']:
                 imageWidth, imageHeight = self.moildev.image_width, self.moildev.image_height
                 cap.set(cv2.CAP_PROP_FRAME_WIDTH, imageWidth)
                 cap.set(cv2.CAP_PROP_FRAME_HEIGHT, imageHeight)
@@ -216,7 +215,8 @@ class VirtualCameraWorker(QThread):
 
             if self.file_extension not in ['.jpg', '.jpeg', '.png', '.bmp', '.gif']:
                 self.fps = cap.get(cv2.CAP_PROP_FPS)
-                if self.fps <= 0:  # Ensure FPS is valid (sometimes it can return 0 or negative values)
+                print(self.fps)
+                if self.fps <= 0 or self.fps >= 60:  # Ensure FPS is valid (sometimes it can return 0 or negative values)
                     self.fps = 30  # Default FPS if the capture device doesn't provide it
 
             with pyvirtualcam.Camera(width=self.canvas_width, height=self.canvas_height, fps=self.fps,
@@ -231,7 +231,7 @@ class VirtualCameraWorker(QThread):
                     if self.virtual_status:  # Start
                         if self.choose_path_frame == "camera" or self.choose_path_frame == "camUrl" or self.file_extension in [
                             '.mp4', '.avi', '.mov',
-                            '.mkv']:
+                            '.mkv', '.webm']:
                             ret, frame = cap.read()
 
                             if not ret:
@@ -729,7 +729,7 @@ class VirtualCameraWorker(QThread):
                 cache_dir = os.path.join(get_cache_dir(), "cache/media/image")
                 image_path = os.path.join(cache_dir, f"original_view_{index}.png")
                 frame = cv2.imread(image_path)
-            elif self.file_extension in ['.mp4', '.avi', '.mov', '.mkv']:
+            elif self.file_extension in ['.mp4', '.avi', '.mov', '.mkv', '.webm']:
                 cache_dir = os.path.join(get_cache_dir(), "cache/media/video")
                 image_path = os.path.join(cache_dir, f"original_view_{index}.png")
                 frame = cv2.imread(image_path)
@@ -783,7 +783,7 @@ class VirtualCameraWorker(QThread):
                 cache_dir = os.path.join(get_cache_dir(), "cache/media/image")
                 old_image_path = os.path.join(cache_dir, f"original_view_{old}.png")
                 new_image_path = os.path.join(cache_dir, f"original_view_{new}.png")
-            elif self.file_extension in ['.mp4', '.avi', '.mov', '.mkv']:
+            elif self.file_extension in ['.mp4', '.avi', '.mov', '.mkv', '.webm']:
                 cache_dir = os.path.join(get_cache_dir(), "cache/media/video")
                 old_image_path = os.path.join(cache_dir, f"original_view_{old}.png")
                 new_image_path = os.path.join(cache_dir, f"original_view_{new}.png")
@@ -1996,7 +1996,7 @@ class VirtualCameraWorker(QThread):
             self.file_extension = os.path.splitext(self.device)[1].lower()
             if self.file_extension in ['.jpg', '.jpeg', '.png', '.bmp', '.gif']:
                 cache_dir = os.path.join(get_cache_dir(), "cache/media/image")
-            elif self.file_extension in ['.mp4', '.avi', '.mov', '.mkv']:
+            elif self.file_extension in ['.mp4', '.avi', '.mov', '.mkv', '.webm']:
                 cache_dir = os.path.join(get_cache_dir(), "cache/media/video")
         elif self.choose_path_frame == "camera":
             cache_dir = os.path.join(get_cache_dir(), "cache/camera")

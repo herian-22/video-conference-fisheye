@@ -315,7 +315,7 @@ class MediaSourceDialog2(QDialog):
             self, 
             "Select Media File", 
             "", 
-            "Images & Videos (*.png *.jpg *.jpeg *.bmp *.gif *.mp4 *.avi *.mov *.mkv);"
+            "Images & Videos (*.png *.jpg *.jpeg *.bmp *.gif *.mp4 *.avi *.mov *.mkv *.webm);"
         )
         if file_path:
             self.media_path_input.setText(file_path)
