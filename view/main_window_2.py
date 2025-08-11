@@ -987,22 +987,32 @@ class Ui_MainWindow2(QMainWindow):
 
     def delete_cache_when_reset(self, index):
         """Delete the selected_point_transformation and save it to the cache file."""
-        cache_dir = self.worker.get_cache_dir_for_frame()
-        cache_path = os.path.join(cache_dir, "views_config.json")
-        # Read the existing data from the cache
-        try:
-            with open(cache_path, 'r') as file:
-                data = json.load(file)
-            # Update resolution_maps
-            data["views_config"][index + 1]["selected_point_transformation"] = None
-            # Save the updated resolution_maps back to the cache file
-            with open(cache_path, 'w') as file:
-                json.dump(data, file, indent=4)
-            # Call generate_maps() in VirtualCameraWorker after updating the resolution
-            if self.worker.isRunning():
-                self.worker.reload_views_config()
-        except IOError as e:
-            logger.error(f"Error saving when delete to cache: {e}")
+        msg_box_rst_pers = QMessageBox()
+        msg_box_rst_pers.setWindowTitle("Confirm Reset")
+        msg_box_rst_pers.setText("Are you sure you want to reset perspective configuration?")
+        msg_box_rst_pers.setStyleSheet(StyleManager.ALERT_STYLE)
+        msg_box_rst_pers.setWindowIcon(get_icon("moil"))
+        msg_box_rst_pers.setStandardButtons(QMessageBox.Yes | QMessageBox.No)
+        msg_box_rst_pers.setDefaultButton(QMessageBox.No)
+
+        reply_conf_pers = msg_box_rst_pers.exec()
+        if reply_conf_pers == QMessageBox.Yes:
+            cache_dir = self.worker.get_cache_dir_for_frame()
+            cache_path = os.path.join(cache_dir, "views_config.json")
+            # Read the existing data from the cache
+            try:
+                with open(cache_path, 'r') as file:
+                    data = json.load(file)
+                # Update resolution_maps
+                data["views_config"][index + 1]["selected_point_transformation"] = None
+                # Save the updated resolution_maps back to the cache file
+                with open(cache_path, 'w') as file:
+                    json.dump(data, file, indent=4)
+                # Call generate_maps() in VirtualCameraWorker after updating the resolution
+                if self.worker.isRunning():
+                    self.worker.reload_views_config()
+            except IOError as e:
+                logger.error(f"Error saving when delete to cache: {e}")
 
     def show_transformation_dialog(self, index_view):
         if self.worker.isRunning():
@@ -1267,7 +1277,7 @@ class Ui_MainWindow2(QMainWindow):
             self.camera_orientation_button.setText("Flip Camera Upside")
             self.camera_orientation_button.setToolTip("Switch Flip Camera Downside")
             original_icon = get_icon("fisheyecam")
-            pixmap = original_icon.pixmap(QSize(24, 24)) 
+            pixmap = original_icon.pixmap(QSize(24, 24))
             transform = QTransform().rotate(180)
             flipped_pixmap = pixmap.transformed(transform, Qt.SmoothTransformation)
             flipped_icon = QIcon(flipped_pixmap)
@@ -1668,19 +1678,16 @@ class Ui_MainWindow2(QMainWindow):
                 logger.info("Dialog cancelled")
 
     def reset_all_config(self):
-        msg_box = QMessageBox()
-        msg_box.setWindowTitle("Confirm Reset")
-        msg_box.setText("Are you sure you want to reset all configuration?")
-        msg_box.setStyleSheet(StyleManager.ALERT_STYLE)
-        msg_box.setWindowIcon(get_icon("moil"))
-        msg_box.setStandardButtons(QMessageBox.Yes | QMessageBox.No)
-        msg_box.setDefaultButton(QMessageBox.No)
+        msg_box_rst_conf = QMessageBox()
+        msg_box_rst_conf.setWindowTitle("Confirm Reset")
+        msg_box_rst_conf.setText("Are you sure you want to reset all configuration?")
+        msg_box_rst_conf.setStyleSheet(StyleManager.ALERT_STYLE)
+        msg_box_rst_conf.setWindowIcon(get_icon("moil"))
+        msg_box_rst_conf.setStandardButtons(QMessageBox.Yes | QMessageBox.No)
+        msg_box_rst_conf.setDefaultButton(QMessageBox.No)
 
-        # Akses tombol Yes dan No
-        yes_button = msg_box.button(QMessageBox.Yes)
-        no_button = msg_box.button(QMessageBox.No)
-        reply = msg_box.exec()
-        if reply == QMessageBox.Yes:
+        reply_conf = msg_box_rst_conf.exec()
+        if reply_conf == QMessageBox.Yes:
             cache_dir = self.worker.get_cache_dir_for_frame()
             cache_file = os.path.join(cache_dir, "views_config.json")
             CacheModel.reset_cache(cache_file)
@@ -2004,9 +2011,19 @@ class Ui_MainWindow2(QMainWindow):
         self.loader.hide()
 
     def reset_label(self):
-        for index in range(8):
-            self.worker.update_json_label_settings(index, None, 16, "Center")
-        self.views_config = self.worker.views_config
+        msg_box_rst_lbl = QMessageBox()
+        msg_box_rst_lbl.setWindowTitle("Confirm Reset")
+        msg_box_rst_lbl.setText("Are you sure you want to reset all label?")
+        msg_box_rst_lbl.setStyleSheet(StyleManager.ALERT_STYLE)
+        msg_box_rst_lbl.setWindowIcon(get_icon("moil"))
+        msg_box_rst_lbl.setStandardButtons(QMessageBox.Yes | QMessageBox.No)
+        msg_box_rst_lbl.setDefaultButton(QMessageBox.No)
+
+        reply_label = msg_box_rst_lbl.exec()
+        if reply_label == QMessageBox.Yes:
+            for index in range(8):
+                self.worker.update_json_label_settings(index, None, 16, "Center")
+            self.views_config = self.worker.views_config
 
     def export_settings(self):
         # Get the path to the config file
