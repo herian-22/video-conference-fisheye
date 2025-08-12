@@ -63,6 +63,18 @@ jobs:
         run: iscc dist/setup_script.iss
         shell: cmd
 
+      - name: Upload Windows Artifact to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/Output/FisheyeVideoConferenceSystem${{ env.TAG_NAME }}.exe
+          tag_name: ${{ env.TAG_NAME }}
+
+          body: |
+            Fisheye Video Conference System ${{ env.TAG_NAME }}
+            Commit: ${{ github.sha }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
       - name: Upload Windows Artifact to External Release Repo
         uses: softprops/action-gh-release@v2
         with:
@@ -74,18 +86,6 @@ jobs:
           repository: perseverance-tech-tw/video-conference-app-release
         env:
           GITHUB_TOKEN: ${{ secrets.TOKEN }}
-
-      - name: Create release in external repo via gh CLI
-        env:
-          GH_TOKEN: ${{ secrets.TOKEN }}
-        run: |
-          gh release create "${{ env.TAG_NAME }}" \
-            "dist/Output/FisheyeVideoConferenceSystem${{ env.TAG_NAME }}.exe" \
-            --repo perseverance-tech-tw/video-conference-app-release \
-            --title "Fisheye Video Conference System ${{ env.TAG_NAME }} \
-            --notes "Fisheye Video Conference System ${{ env.TAG_NAME }}"
-        shell: bash
-
 
   build-linux:
     runs-on: ubuntu-latest
@@ -139,14 +139,15 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.TOKEN }}
 
-      - name: Create release in external repo via gh CLI
+      - name: Upload Windows Artifact to External Release Repo
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/FisheyeVideoConferenceSystem-${{ env.TAG_NAME }}-linux.7z
+          tag_name: ${{ env.TAG_NAME }}
+          name: Fisheye Video Conference System ${{ env.TAG_NAME }}
+          body: |
+            Fisheye Video Conference System ${{ env.TAG_NAME }}
+          repository: perseverance-tech-tw/video-conference-app-release
         env:
-          GH_TOKEN: ${{ secrets.TOKEN }}
-        run: |
-          gh release create "${{ env.TAG_NAME }}" \
-            "dist/Output/FisheyeVideoConferenceSystem${{ env.TAG_NAME }}.exe" \
-            --repo perseverance-tech-tw/video-conference-app-release \
-            --title "Fisheye Video Conference System ${{ env.TAG_NAME }}" \
-            --notes "Fisheye Video Conference System ${{ env.TAG_NAME }}"
-        shell: bash
+          GITHUB_TOKEN: ${{ secrets.TOKEN }}
 
