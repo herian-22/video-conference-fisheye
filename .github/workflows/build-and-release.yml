@@ -103,6 +103,10 @@ jobs:
         with:
           python-version: '3.9.13'
 
+      - name: Update version.txt
+        run: echo "${{ env.TAG_NAME }}" > version.txt
+        shell: bash
+
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
