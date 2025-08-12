@@ -1,11 +1,10 @@
 import os
-import datetime
 import sys
-
+import platform
 from PySide6.QtGui import QCloseEvent
 from PySide6.QtWidgets import QDialog, QVBoxLayout, QLabel, QPushButton, QHBoxLayout, QFormLayout, QFrame, QMessageBox, \
     QProgressDialog, QFileDialog
-from PySide6.QtCore import Qt, QThread
+from PySide6.QtCore import Qt
 from config import get_icon
 from controller.download_worker import QtDownloader
 import subprocess
@@ -243,7 +242,10 @@ class CameraInformationDialog(QDialog):
             QMessageBox.warning(self, "Update", "Unable to fetch latest tags from GitHub.")
             return
 
-        filename = f"FisheyeVideoConferenceSystem{latest_tag}.exe"
+        if platform.system() == "Windows":
+            filename = f"FisheyeVideoConferenceSystem{latest_tag}.exe"
+        elif platform.system() == "Linux":
+            filename = f"FisheyeVideoConferenceSystem-{latest_tag}-linux.7z"
         download_url = f"https://github.com/{owner}/{repo}/releases/download/{latest_tag}/{filename}"
 
         suggested_dir = os.path.expanduser("~/Downloads")
