@@ -73,16 +73,17 @@ jobs:
             Fisheye Video Conference System ${{ env.TAG_NAME }}
           repository: perseverance-tech-tw/video-conference-app-release
         env:
-          GITHUB_TOKEN: ${{ secrets.TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Create release in external repo via gh CLI
         env:
-          GH_TOKEN: ${{ secrets.TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           gh release create "${{ env.TAG_NAME }}" \
             "dist/Output/FisheyeVideoConferenceSystem${{ env.TAG_NAME }}.exe" \
             --repo perseverance-tech-tw/video-conference-app-release \
-            --${{ env.TAG_NAME }}" 
+            --title "Fisheye Video Conference System ${{ env.TAG_NAME }} \
+            --notes "Fisheye Video Conference System ${{ env.TAG_NAME }}"
         shell: bash
 
 
@@ -137,3 +138,15 @@ jobs:
             Commit: ${{ github.sha }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Create release in external repo via gh CLI
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "${{ env.TAG_NAME }}" \
+            "dist/Output/FisheyeVideoConferenceSystem${{ env.TAG_NAME }}.exe" \
+            --repo perseverance-tech-tw/video-conference-app-release \
+            --title "Fisheye Video Conference System ${{ env.TAG_NAME }}" \
+            --notes "Fisheye Video Conference System ${{ env.TAG_NAME }}"
+        shell: bash
+
