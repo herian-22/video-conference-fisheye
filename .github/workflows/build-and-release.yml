@@ -80,7 +80,7 @@ jobs:
         with:
           files: dist/Output/FisheyeVideoConferenceSystem${{ env.TAG_NAME }}.exe
           tag_name: ${{ env.TAG_NAME }}
-          name: Fisheye Video Conference System ${{ env.TAG_NAME }}
+          name: ${{ env.TAG_NAME }}
           body: |
             Fisheye Video Conference System ${{ env.TAG_NAME }}
           repository: perseverance-tech-tw/video-conference-app-release
@@ -144,7 +144,7 @@ jobs:
         with:
           files: dist/FisheyeVideoConferenceSystem-${{ env.TAG_NAME }}-linux.7z
           tag_name: ${{ env.TAG_NAME }}
-          name: Fisheye Video Conference System ${{ env.TAG_NAME }}
+          name: ${{ env.TAG_NAME }}
           body: |
             Fisheye Video Conference System ${{ env.TAG_NAME }}
           repository: perseverance-tech-tw/video-conference-app-release
