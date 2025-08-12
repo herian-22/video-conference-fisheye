@@ -3,27 +3,29 @@ import datetime
 import sys
 
 from PySide6.QtGui import QCloseEvent
-from PySide6.QtWidgets import QDialog, QVBoxLayout, QLabel, QPushButton, QHBoxLayout, QFormLayout, QFrame, QMessageBox
-from PySide6.QtCore import Qt
+from PySide6.QtWidgets import QDialog, QVBoxLayout, QLabel, QPushButton, QHBoxLayout, QFormLayout, QFrame, QMessageBox, \
+    QProgressDialog, QFileDialog
+from PySide6.QtCore import Qt, QThread
 from config import get_icon
-from styles import StyleManager
+from controller.download_worker import QtDownloader
 import subprocess
 import logging
-import requests
 logger = logging.getLogger(__name__)
 
 
-def get_latest_tag_from_github(owner="mfarchan-arm", repo="testmoilweb"):
+import requests
+
+def get_latest_tag_from_github(owner="perseverance-tech-tw", repo="video-conference-app-release"):
     url = f"https://api.github.com/repos/{owner}/{repo}/tags"
     try:
         response = requests.get(url, timeout=10)
-        response.raise_for_status()  # Raise exception for HTTP errors
+        response.raise_for_status()
         tags = response.json()
 
         if not tags:
             return None  # No tags found
 
-        # Tags are usually sorted newest → oldest, so take the first
+        # API GitHub biasanya mengembalikan newest → oldest
         latest_tag = tags[0]["name"]
         return latest_tag
     except requests.RequestException as e:
@@ -125,6 +127,30 @@ class CameraInformationDialog(QDialog):
         form_layout.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.AllNonFixedFieldsGrow)
         form_layout.setLabelAlignment(Qt.AlignLeft)
 
+        # Button layout
+        button_layout = QHBoxLayout()
+
+        # checkupdate button
+        self.check_update_button = QPushButton("Download new version")
+        self.check_update_button.setStyleSheet("""
+                            QPushButton {
+                                background-color: #00ADB5;
+                                color: white;
+                                font-size: 14px;
+                                padding: 8px 16px;
+                                border-radius: 5px;
+                                border: none;
+                            }
+                            QPushButton:hover {
+                                background-color: #00B2B8;
+                            }
+                            QPushButton:pressed {
+                                background-color: #008C8F;
+                            }
+                        """)
+        self.check_update_button.clicked.connect(self.check_for_updates)
+        button_layout.addWidget(self.check_update_button)
+
         # Get camera information
         open_time_str = self.start_time.strftime("%Y-%m-%d %H:%M:%S")
         current_user = os.getlogin()
@@ -134,14 +160,23 @@ class CameraInformationDialog(QDialog):
             base_path = sys._MEIPASS
             version_file_path = os.path.join(base_path, 'version.txt')
             with open(version_file_path, 'r') as f:
-                version_tag = f.read().strip()
+                tag = f.read().strip()
+            latest_tag = get_latest_tag_from_github()
+            if tag == latest_tag:
+                version_tag = tag
+                self.check_update_button.hide()
+            else:
+                version_tag = f"{tag} (Version {latest_tag} is ready)"
+                self.check_update_button.show()
         else:
             tag = app_version
             latest_tag = get_latest_tag_from_github()
             if tag == latest_tag:
                 version_tag = tag
+                self.check_update_button.hide()
             else:
                 version_tag = f"{tag} (Version {latest_tag} is ready)"
+                self.check_update_button.show()
 
         info_data = [
             ("Camera Model", self.camera_name),
@@ -166,31 +201,6 @@ class CameraInformationDialog(QDialog):
 
         main_layout.addWidget(info_frame)
         main_layout.addStretch()  # Add stretch to push button to the bottom
-
-        # Button layout
-        button_layout = QHBoxLayout()
-
-        # checkupdate button
-        check_update_button = QPushButton("Check for Updates")
-        check_update_button.setStyleSheet("""
-                    QPushButton {
-                        background-color: #00ADB5;
-                        color: white;
-                        font-size: 14px;
-                        padding: 8px 16px;
-                        border-radius: 5px;
-                        border: none;
-                    }
-                    QPushButton:hover {
-                        background-color: #00B2B8;
-                    }
-                    QPushButton:pressed {
-                        background-color: #008C8F;
-                    }
-                """)
-        check_update_button.clicked.connect(self.check_for_updates)
-        button_layout.addWidget(check_update_button)
-
 
         # close button
         close_button = QPushButton("Close")
@@ -225,57 +235,144 @@ class CameraInformationDialog(QDialog):
         event.accept()
 
     def check_for_updates(self):
-        """Check for updates and show a message box with the result."""
-        try:
-            latest_version = get_latest_tag_from_github()
-            app_version = get_app_version()
-            if latest_version != app_version:
-                message = f"Latest version: {latest_version}\n\nYou are running version: {app_version}"
+        owner = "perseverance-tech-tw"
+        repo = "video-conference-app-release"
+
+        latest_tag = get_latest_tag_from_github(owner, repo)
+        if not latest_tag:
+            QMessageBox.warning(self, "Update", "Unable to fetch latest tags from GitHub.")
+            return
+
+        filename = f"FisheyeVideoConferenceSystem{latest_tag}.exe"
+        download_url = f"https://github.com/{owner}/{repo}/releases/download/{latest_tag}/{filename}"
+
+        suggested_dir = os.path.expanduser("~/Downloads")
+        suggested_path = os.path.join(suggested_dir, filename)
+        save_path, _ = QFileDialog.getSaveFileName(
+            self, "Save Installer", suggested_path, "Executable (*.exe);;All Files (*)"
+        )
+        if not save_path:
+            return
+
+        # Progress dialog (non-blocking; tetap di main thread)
+        progress = QProgressDialog("Preparing for download...", "Cancel", 0, 0, self)
+        progress.setWindowTitle("Downloading")
+        progress.setWindowModality(Qt.WindowModal)
+        progress.setMinimumDuration(0)
+
+        # Ambil tombol Cancel dan beri style seperti close_button
+        cancel_button = progress.findChild(QPushButton)
+        if cancel_button:
+            cancel_button.setStyleSheet("""
+                QPushButton {
+                    background-color: red;
+                    color: white;
+                    font-size: 14px;
+                    font-weight: normal;
+                    padding: 8px 16px;  
+                    border-radius: 5px;
+                    border: none;
+                }
+                QPushButton:hover {
+                    background-color: #FF4C4C;
+                }
+                QPushButton:pressed {
+                    background-color: #CC0000;
+                }
+            """)
+
+        # Simpan sebagai atribut agar tidak di-GC
+        self._downloader = QtDownloader(self)
+
+        def on_meta(total: int):
+            if total > 0:
+                progress.setRange(0, 100)
+                progress.setValue(0)
+                progress.setLabelText(f"Size: {total // (1024 * 1024)} MB")
             else:
-                message = "No updates found."
-        except Exception as e:
-            logger.error(f"Error checking for updates: {e}")
-            message = "Error checking for updates."
+                progress.setRange(0, 0)
 
-        # Create and style the message box
-        msg_box = QMessageBox(self)
-        msg_box.setText(message)
+        def on_status(text: str):
+            progress.setLabelText(text)
 
-        # Apply custom styling
-        msg_box.setStyleSheet("""
-            QMessageBox {
-                background-color: #222831;
-                color: #EEEEEE;
-                font-size: 14px;
-            }
+        def on_progress(pct: int):
+            if progress.maximum() == 0:
+                progress.setRange(0, 100)
+            progress.setValue(pct)
 
-            QMessageBox QLabel {
-                color: #EEEEEE;
-            }
+        def on_finished(path: str):
+            progress.close()
+            msg = QMessageBox(self)
+            msg.setWindowTitle("Finish")
+            msg.setText(f"Download complete:\n{path}")
+            msg.setIcon(QMessageBox.Information)
 
-            QMessageBox QPushButton {
-                background-color: #00ADB5;
-                color: white;
-                border: none;
-                padding: 8px 16px;
-                border-radius: 4px;
-                font-size: 14px;
-                min-width: 80px;
-            }
+            ok_button = msg.addButton(QMessageBox.Ok)
+            ok_button.setStyleSheet("""
+                QPushButton {
+                    background-color: red;
+                    color: white;
+                    font-size: 14px;
+                    font-weight: normal;
+                    padding: 8px 16px;  
+                    border-radius: 5px;
+                    border: none;
+                }
+                QPushButton:hover {
+                    background-color: #FF4C4C;
+                }
+                QPushButton:pressed {
+                    background-color: #CC0000;
+                }
+            """)
 
-            QMessageBox QPushButton:hover {
-                background-color: #00B2B8;
-            }
+            msg.exec()
 
-            QMessageBox QPushButton:pressed {
-                background-color: #008C8F;
-            }
-        """)
+        def on_failed(msg: str):
+            progress.close()
+            QMessageBox.critical(self, "Fail", msg)
 
-        # Add standard button
-        msg_box.setStandardButtons(QMessageBox.Ok)
+        def on_cancelled():
+            progress.close()
+            msg = QMessageBox(self)
+            msg.setWindowTitle("Canceled")
+            msg.setText("Download canceled.")
+            msg.setIcon(QMessageBox.Warning)
 
-        # Execute the message box
-        msg_box.exec()
+            ok_button = msg.addButton(QMessageBox.Ok)
+            ok_button.setStyleSheet("""
+                QPushButton {
+                    background-color: red;
+                    color: white;
+                    font-size: 14px;
+                    font-weight: normal;
+                    padding: 8px 16px;  
+                    border-radius: 5px;
+                    border: none;
+                }
+                QPushButton:hover {
+                    background-color: #FF4C4C;
+                }
+                QPushButton:pressed {
+                    background-color: #CC0000;
+                }
+            """)
+
+            msg.exec()
+
+        # connect signals
+        self._downloader.meta.connect(on_meta)
+        self._downloader.status.connect(on_status)
+        self._downloader.progress.connect(on_progress)
+        self._downloader.finished.connect(on_finished)
+        self._downloader.failed.connect(on_failed)
+        self._downloader.cancelled.connect(on_cancelled)
+
+        progress.canceled.connect(self._downloader.cancel)
+
+        # Start (asynchronous, tidak nge-freeze)
+        self._downloader.start(download_url, save_path)
+
+
 
 
