@@ -1,11 +1,21 @@
+import sys
 from PySide6.QtGui import QPalette, QColor
 import os
 
+
+def resource_path(relative_path):
+    try:
+        base_path = sys._MEIPASS
+    except Exception:
+        base_path = os.path.abspath(".")
+    return os.path.join(base_path, relative_path)
+
+ICON_DIR = resource_path("assets/icons")
+
 def get_icon(name):
-    base_path = os.path.abspath("assets/icons")
     icons = {
-        "up_dark": os.path.join(base_path, "arrow_drop_up_dark.svg"),
-        "down_dark": os.path.join(base_path, "arrow_drop_down_dark.svg"),
+        "up_dark": os.path.join(ICON_DIR, "arrow_drop_up_dark.svg"),
+        "down_dark": os.path.join(ICON_DIR, "arrow_drop_down_dark.svg"),
     }
     return icons.get(name, "")
 
