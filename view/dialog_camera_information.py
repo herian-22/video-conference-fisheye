@@ -251,6 +251,16 @@ class CameraInformationDialog(QDialog):
             filename = f"FisheyeVideoConferenceSystem-{latest_tag}-linux.7z"
         download_url = f"https://github.com/{owner}/{repo}/releases/download/{latest_tag}/{filename}"
 
+        # Check if the URL is available (HTTP status 200 means ready)
+        try:
+            response = requests.head(download_url)
+            if response.status_code != 200:
+                QMessageBox.warning(self, "URL Not Ready", "The URL is not ready, please wait and try again later.")
+                return
+        except requests.RequestException:
+            QMessageBox.warning(self, "URL Not Ready", "The URL is not ready, please wait and try again later.")
+            return
+
         suggested_dir = os.path.expanduser("~/Downloads")
         suggested_path = os.path.join(suggested_dir, filename)
         save_path, _ = QFileDialog.getSaveFileName(
