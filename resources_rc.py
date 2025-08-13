@@ -1,0 +1,99 @@
+# Resource object code (Python 3)
+# Created by: object code
+# Created by: The Resource Compiler for Qt version 6.9.1
+# WARNING! All changes made in this file will be lost!
+
+from PySide6 import QtCore
+
+qt_resource_data = b"\
+\x00\x00\x01F\
+<\
+svg xmlns=\x22http:\
+//www.w3.org/200\
+0/svg\x22 height=\x224\
+8px\x22 viewBox=\x220 \
+-960 960 960\x22 wi\
+dth=\x2248px\x22 fill=\
+\x22#ffffff\x22><path \
+d=\x22M464-376 306-\
+533q-2-2-3.5-4.7\
+6-1.5-2.77-1.5-5\
+.92 0-6.32 4.13-\
+10.82 4.12-4.5 1\
+0.87-4.5h328q6.7\
+5 0 10.88 4.64 4\
+.12 4.63 4.12 10\
+.81 0 1.55-5 10.\
+55L496-376q-3 3-\
+7.06 5t-8.94 2q-\
+4.87 0-8.94-2-4.\
+06-2-7.06-5Z\x22/><\
+/svg>\
+\x00\x00\x01C\
+<\
+svg xmlns=\x22http:\
+//www.w3.org/200\
+0/svg\x22 height=\x224\
+8px\x22 viewBox=\x220 \
+-960 960 960\x22 wi\
+dth=\x2248px\x22 fill=\
+\x22#ffffff\x22><path \
+d=\x22M316-400q-6.7\
+5 0-10.87-4.64-4\
+.13-4.63-4.13-10\
+.81 0-1.55 5-10.\
+55l158-157q3-3 7\
+.06-5 4.07-2 8.9\
+4-2 4.88 0 8.94 \
+2t7.06 5l158 157\
+q2 2 3.5 4.76 1.\
+5 2.77 1.5 5.92 \
+0 6.32-4.12 10.8\
+2-4.13 4.5-10.88\
+ 4.5H316Z\x22/></sv\
+g>\
+"
+
+qt_resource_name = b"\
+\x00\x05\
+\x00o\xa6S\
+\x00i\
+\x00c\x00o\x00n\x00s\
+\x00\x06\
+\x06\x8a\x9c\xb3\
+\x00a\
+\x00s\x00s\x00e\x00t\x00s\
+\x00\x18\
+\x0c\xfb\xfe'\
+\x00a\
+\x00r\x00r\x00o\x00w\x00_\x00d\x00r\x00o\x00p\x00_\x00d\x00o\x00w\x00n\x00_\x00d\
+\x00a\x00r\x00k\x00.\x00s\x00v\x00g\
+\x00\x16\
+\x0f88\xa7\
+\x00a\
+\x00r\x00r\x00o\x00w\x00_\x00d\x00r\x00o\x00p\x00_\x00u\x00p\x00_\x00d\x00a\x00r\
+\x00k\x00.\x00s\x00v\x00g\
+"
+
+qt_resource_struct = b"\
+\x00\x00\x00\x00\x00\x02\x00\x00\x00\x01\x00\x00\x00\x01\
+\x00\x00\x00\x00\x00\x00\x00\x00\
+\x00\x00\x00\x00\x00\x02\x00\x00\x00\x01\x00\x00\x00\x02\
+\x00\x00\x00\x00\x00\x00\x00\x00\
+\x00\x00\x00\x10\x00\x02\x00\x00\x00\x01\x00\x00\x00\x03\
+\x00\x00\x00\x00\x00\x00\x00\x00\
+\x00\x00\x00\x00\x00\x02\x00\x00\x00\x02\x00\x00\x00\x04\
+\x00\x00\x00\x00\x00\x00\x00\x00\
+\x00\x00\x00\x22\x00\x00\x00\x00\x00\x01\x00\x00\x00\x00\
+\x00\x00\x01\x98\x87|\x9dk\
+\x00\x00\x00X\x00\x00\x00\x00\x00\x01\x00\x00\x01J\
+\x00\x00\x01\x98\x87|\x9dk\
+"
+
+def qInitResources():
+    QtCore.qRegisterResourceData(0x03, qt_resource_struct, qt_resource_name, qt_resource_data)
+
+def qCleanupResources():
+    QtCore.qUnregisterResourceData(0x03, qt_resource_struct, qt_resource_name, qt_resource_data)
+
+qInitResources()
