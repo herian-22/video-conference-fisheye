@@ -154,22 +154,25 @@ class CameraInformationDialog(QDialog):
         open_time_str = self.start_time.strftime("%Y-%m-%d %H:%M:%S")
         current_user = os.getlogin()
 
+        latest_tag = get_latest_tag_from_github()
+
         if getattr(sys, 'frozen', False):
             # Berjalan sebagai bundled app (.exe)
             base_path = sys._MEIPASS
             version_file_path = os.path.join(base_path, 'version.txt')
             with open(version_file_path, 'r') as f:
                 tag = f.read().strip()
-            latest_tag = get_latest_tag_from_github()
             if tag == latest_tag:
                 version_tag = tag
                 self.check_update_button.hide()
             else:
                 version_tag = f"{tag} (Version {latest_tag} is ready)"
                 self.check_update_button.show()
+        elif latest_tag == None:
+            version_tag = tag
+            self.check_update_button.hide()
         else:
             tag = app_version
-            latest_tag = get_latest_tag_from_github()
             if tag == latest_tag:
                 version_tag = tag
                 self.check_update_button.hide()
