@@ -1,6 +1,7 @@
 import sys
 from PySide6.QtGui import QPalette, QColor
 import os
+import resources_rc
 
 
 def resource_path(relative_path):
@@ -14,8 +15,8 @@ ICON_DIR = resource_path("assets/icons")
 
 def get_icon(name):
     icons = {
-        "up_dark": os.path.join(ICON_DIR, "arrow_drop_up_dark.svg"),
-        "down_dark": os.path.join(ICON_DIR, "arrow_drop_down_dark.svg"),
+        "up_dark": ":/icons/assets/icons/arrow_drop_up_dark.svg",
+        "down_dark": ":/icons/assets/icons/arrow_drop_down_dark.svg",
     }
     return icons.get(name, "")
 
