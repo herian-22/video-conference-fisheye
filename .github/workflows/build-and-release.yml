@@ -3,7 +3,7 @@ name: Fisheye Video Conference System
 on:
   push:
     branches:
-      - pyside-development
+      - video-conference-using-fisheye-release
 
 jobs:
   build-windows:
