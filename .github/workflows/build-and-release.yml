@@ -3,7 +3,7 @@ name: Fisheye Video Conference System
 on:
   push:
     branches:
-      - video-conference-using-fisheye-release
+      - release
 
 jobs:
   build-windows:
