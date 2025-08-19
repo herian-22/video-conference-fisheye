@@ -1,6 +1,6 @@
 # -- Project information -----------------------------------------------------
 project = 'Moil Meeting'
-copyright = '2025'
+copyright = '2025 Preseverance Technology , Taiwan'
 author = 'Preseverance Technology , Taiwan'
 release = '1.0'
 
@@ -11,7 +11,7 @@ exclude_patterns = []
 
 # -- Options for HTML output -------------------------------------------------
 html_theme = 'sphinx_rtd_theme'
-html_theme = 'sphinx_rtd_theme'
+#html_theme = 'sphinx_rtd_theme'
 html_static_path = ['_static']
 html_css_files = ['custom.css']
 

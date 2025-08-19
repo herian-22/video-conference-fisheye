@@ -18,10 +18,10 @@ Operating System Requirements
 
 .. figure:: _static/start_camera.png
    :alt: start camera
-   :width: 60%
+   :width: 100%
    :align: center
 
-
+   Start Camera in OBS
 3. To stop using OBS, simply close the application.
 
 
@@ -66,7 +66,7 @@ Windows Installation
 
 .. figure:: _static/run_administrator.png
    :alt: run administrator
-   :width: 30%
+   :width: 60%
    :align: center
 
 
@@ -74,7 +74,7 @@ Windows Installation
 
 .. figure:: _static/wait.png
    :alt: wait
-   :width: 40%
+   :width: 60%
    :align: center
 
 
@@ -83,7 +83,7 @@ You will find the program in the selected folder:
 
 .. figure:: _static/run_app.png
    :alt: wait
-   :width: 40%
+   :width: 80%
    :align: center
 
 
@@ -97,8 +97,10 @@ After everything is set up, you are ready to use the Fisheye Video Conference sy
 
 .. figure:: _static/moil_app.png
    :alt: wait
-   :width: 40%
+   :width: 100%
    :align: center
+
+   Moil Meeting Application
 
 
 Linux Installation
@@ -118,8 +120,10 @@ Once installed, the app will appear on your desktop.
 
 .. figure:: _static/linux_app.png
    :alt: run administrator
-   :width: 40%
+   :width: 80%
    :align: center
+
+   Linux Moil Meeting Application
 
 Developer Installation Guide
 ----------------------------
@@ -177,15 +181,26 @@ Install dependencies:
 
 .. code-block:: bash
 
-   pip install -r requirements.txt
+   pip install opencv-python pyvirtualcam ultralytics pygrabber mediapipe
 
 Verify installation by importing packages in Python:
 
 .. code-block:: python
 
    import cv2
-   import numpy
+   import pyvirtualcam
+   import ultralytics
+   import pygrabber
+   import mediapipe 
    print("All packages loaded successfully!")
+
+
+Then, install everything at once by running:
+
+.. code-block:: bash
+
+   pip install -r requirements.txt
+
 
 Run the Application
 ~~~~~~~~~~~~~~~~~~~
