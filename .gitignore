@@ -1,9 +1,6 @@
 # Byte-compiled / optimized / DLL files
 __pycache__/
 
-# C extensions
-*.so
-
 # Distribution / packaging
 .Python
 build/
@@ -124,6 +121,7 @@ celerybeat.pid
 .venv
 env/
 venv/
+myenv/
 ENV/
 env.bak/
 venv.bak/
@@ -162,5 +160,5 @@ cython_debug/
 
 # Ignore specific files
 # models/camera_parameters.json
-models/token_params.txt
+models/util/token_params.txt
 cache/
