@@ -1,0 +1,33 @@
+/* Area biru atas sidebar RTD */
+.wy-side-nav-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Logo */
+.wy-side-nav-search a img {
+  height: 40px;
+  width: auto;
+  margin: 0;
+}
+
+/* Teks judul project */
+.wy-side-nav-search .project {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* Matikan ikon home kalau masih nongol dari iconset lama */
+.fa-home, .icon-home {
+  display: none !important;
+}
+
+.bordered-image {
+    border: 2px solid black;
+    padding: 2px;   /* opsional, biar ada jarak dalam */
+    box-sizing: border-box;
+}
+
