@@ -62,6 +62,18 @@ jobs:
       - name: Build Installer
         run: iscc dist/setup_script.iss
         shell: cmd
+        
+      - name: Get previous tag
+        id: previoustag
+        run: |
+          echo "tag=$(git describe --tags --abbrev=0 HEAD^)" >> $GITHUB_OUTPUT
+      
+      - name: Generate changelog
+        id: changelog
+        run: |
+          echo "log<<EOF" >> $GITHUB_OUTPUT
+          git log ${{ steps.previoustag.outputs.tag }}..HEAD --pretty=format:"- %s (%h)" >> $GITHUB_OUTPUT
+          echo "EOF" >> $GITHUB_OUTPUT
 
       - name: Upload Windows Artifact to GitHub Release
         uses: softprops/action-gh-release@v2
@@ -71,7 +83,7 @@ jobs:
 
           body: |
             Fisheye Video Conference System ${{ env.TAG_NAME }}
-            Commit: ${{ github.sha }}
+            ${{ steps.changelog.outputs.log }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
@@ -120,6 +132,18 @@ jobs:
           cd dist/linux
           7z a -t7z -m0=lzma -mx=9 -ms=on ../FisheyeVideoConferenceSystem-${{ env.TAG_NAME }}-linux.7z FisheyeVideoConferenceSystem
 
+      - name: Get previous tag
+        id: previoustag
+        run: |
+          echo "tag=$(git describe --tags --abbrev=0 HEAD^)" >> $GITHUB_OUTPUT
+      
+      - name: Generate changelog
+        id: changelog
+        run: |
+          echo "log<<EOF" >> $GITHUB_OUTPUT
+          git log ${{ steps.previoustag.outputs.tag }}..HEAD --pretty=format:"- %s (%h)" >> $GITHUB_OUTPUT
+          echo "EOF" >> $GITHUB_OUTPUT
+
       - name: Upload Linux Artifact to GitHub Release
         uses: softprops/action-gh-release@v2
         with:
@@ -127,6 +151,6 @@ jobs:
           tag_name: ${{ env.TAG_NAME }}
           body: |
             Fisheye Video Conference System ${{ env.TAG_NAME }}
-            Commit: ${{ github.sha }}
+            ${{ steps.changelog.outputs.log }}
         env:
           GITHUB_TOKEN: ${{ secrets.TOKEN }}
