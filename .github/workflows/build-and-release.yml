@@ -75,18 +75,6 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Upload Windows Artifact to External Release Repo
-        uses: softprops/action-gh-release@v2
-        with:
-          files: dist/Output/FisheyeVideoConferenceSystem${{ env.TAG_NAME }}.exe
-          tag_name: ${{ env.TAG_NAME }}
-          name: ${{ env.TAG_NAME }}
-          body: |
-            Fisheye Video Conference System ${{ env.TAG_NAME }}
-          repository: perseverance-tech-tw/video-conference-app-release
-        env:
-          GITHUB_TOKEN: ${{ secrets.TOKEN }}
-
   build-linux:
     runs-on: ubuntu-latest
     needs: build-windows
@@ -142,16 +130,3 @@ jobs:
             Commit: ${{ github.sha }}
         env:
           GITHUB_TOKEN: ${{ secrets.TOKEN }}
-
-      - name: Upload Windows Artifact to External Release Repo
-        uses: softprops/action-gh-release@v2
-        with:
-          files: dist/FisheyeVideoConferenceSystem-${{ env.TAG_NAME }}-linux.7z
-          tag_name: ${{ env.TAG_NAME }}
-          name: ${{ env.TAG_NAME }}
-          body: |
-            Fisheye Video Conference System ${{ env.TAG_NAME }}
-          repository: perseverance-tech-tw/video-conference-app-release
-        env:
-          GITHUB_TOKEN: ${{ secrets.TOKEN }}
-
