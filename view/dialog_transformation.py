@@ -7,7 +7,7 @@ from PySide6.QtGui import QImage, QPixmap, QMouseEvent, QPainter, QPen, QCloseEv
 from PySide6.QtWidgets import (
     QVBoxLayout, QDialog, QLabel, QSizePolicy, QPushButton, QHBoxLayout, QMessageBox
 )
-from PySide6.QtCore import Qt, QPoint
+from PySide6.QtCore import Qt, QPoint, QRect
 
 from models.util.moilutils import MoilUtils
 from styles import StyleManager
@@ -20,7 +20,7 @@ class PaintableLabel(QLabel):
         super().__init__(*args, **kwargs)
         self.points = []
         self.dragging_point_index = None
-        self.drag_radius = 10 
+        self.drag_radius = 10
 
     def set_points(self, points):
         """Method untuk mengupdate titik-titik yang akan digambar"""
@@ -33,21 +33,44 @@ class PaintableLabel(QLabel):
             return
 
         painter = QPainter(self)
+        painter.setRenderHint(QPainter.Antialiasing, True)
+
         colors = [Qt.red, Qt.green, Qt.blue, Qt.yellow]
+        point_radius = 10
 
+        # Garis putus-putus yang menghubungkan titik
         for i in range(len(self.points)):
-            start_point = QPoint(self.points[i][0], self.points[i][1])
-            end_point = QPoint(self.points[(i + 1) % len(self.points)][0],
-                               self.points[(i + 1) % len(self.points)][1])
-
-            pen = QPen(colors[i % len(colors)], 2)
-            pen.setStyle(Qt.DashLine)
+            p1 = QPoint(int(self.points[i][0]), int(self.points[i][1]))
+            p2 = QPoint(int(self.points[(i + 1) % len(self.points)][0]),
+                        int(self.points[(i + 1) % len(self.points)][1]))
+            pen = QPen(colors[i % len(colors)], 2, Qt.DashLine)
             painter.setPen(pen)
-            painter.drawLine(start_point, end_point)
+            painter.setBrush(Qt.NoBrush)
+            painter.drawLine(p1, p2)
 
-        for i, pt in enumerate(self.points):
+        # Titik + angka berurutan
+        for i, (x, y) in enumerate(self.points):
+            cx, cy = int(x), int(y)
+
+            # lingkaran berwarna
+            painter.setPen(Qt.NoPen)
             painter.setBrush(colors[i % len(colors)])
-            painter.drawEllipse(QPoint(pt[0], pt[1]), 6, 6)
+            painter.drawEllipse(QPoint(cx, cy), point_radius, point_radius)
+
+            # outline putih tipis biar angka/tepi terlihat di warna gelap
+            painter.setBrush(Qt.NoBrush)
+            painter.setPen(QPen(Qt.white, 1))
+            painter.drawEllipse(QPoint(cx, cy), point_radius, point_radius)
+
+            # angka di tengah
+            rect = QRect(cx - point_radius, cy - point_radius,
+                         point_radius * 2, point_radius * 2)
+            font = painter.font()
+            font.setBold(True)
+            font.setPointSize(9)  # sesuaikan bila perlu
+            painter.setFont(font)
+            painter.setPen(Qt.black)  # ganti ke Qt.white jika latar gelap
+            painter.drawText(rect, Qt.AlignCenter, str(i + 1))
 
         painter.end()
 
