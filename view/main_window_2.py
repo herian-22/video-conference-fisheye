@@ -910,8 +910,23 @@ class Ui_MainWindow2(QMainWindow):
             camera_info_action = context_menu.addAction(get_icon("info"), "View Information")
             camera_info_action.triggered.connect(lambda checked=False, idx=index_view: self.show_camera_information_each_view(idx))
 
-        save_action = context_menu.addAction(get_icon("download"), "Save Image As")
-        save_action.triggered.connect(lambda checked=False, idx=index_view: self.save_video_image_as(idx))
+        # Parent "Save" dengan icon + panah kanan (submenu)
+        save_menu = context_menu.addMenu(get_icon("download"), "Save Image")
+
+        act_save_all = save_menu.addAction("Save Views As…")
+        act_save_all.triggered.connect(self._download_current_frame)
+
+        # Item di dalam submenu
+        save_idx = index_view + 1
+        if save_idx <= 0:
+            save_idx_name = "Panorama View"
+        else:
+            save_idx_name = f"View {save_idx}"
+
+        act_save_image = save_menu.addAction(f"Save {save_idx_name} As…")
+        act_save_image.triggered.connect(
+            lambda _=False, idx=index_view: self.save_video_image_as(idx)
+        )
 
         if index_view < 0:
             index_view = -1
@@ -968,6 +983,25 @@ class Ui_MainWindow2(QMainWindow):
 
         # Show the context menu
         context_menu.exec_(self.video_label.mapToGlobal(pos))
+
+    def _download_current_frame(self):
+        pix = self.video_label.pixmap()
+        if pix is None or pix.isNull():
+            pix = self.video_label.grab()
+
+        if pix and not pix.isNull():
+            # Buat nama default: moil_meeting_hh_mm_yyyy_jam_menit_detik
+            now = datetime.datetime.now()
+            default_name = now.strftime("moil_meeting_%d_%m_%Y_%H_%M_%S.png")
+
+            fn, _ = QFileDialog.getSaveFileName(
+                self,
+                "Save Image As",
+                default_name,
+                "PNG (*.png);;JPEG (*.jpg *.jpeg);;BMP (*.bmp)"
+            )
+            if fn:
+                pix.save(fn)
 
     def show_camera_setting_action(self, index):
         current_status = self.worker.virtual_status
