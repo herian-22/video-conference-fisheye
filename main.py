@@ -7,10 +7,11 @@ from controller.logging_config import setup_logging
 
 if __name__ == "__main__":
 
+    scale_factor = os.environ.get("QT_SCALE_FACTOR", "1")
 
     os.environ["QT_ENABLE_HIGHDPI_SCALING"] = "0"
     os.environ["QT_AUTO_SCREEN_SCALE_FACTOR"] = "0"
-    os.environ["QT_SCALE_FACTOR"] = "1"
+    os.environ["QT_SCALE_FACTOR"] = scale_factor
     os.environ["QT_LOGGING_RULES"] = "*.info=false;*.warning=false"
 
     setup_logging()
