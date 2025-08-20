@@ -30,6 +30,7 @@ class DialogMediaModel:
         self.path_file = os.path.dirname(os.path.realpath(__file__))
         self.available_cameras = []  # To store detected cameras
         self._detected = False  # Detect cameras during initialization
+        self.sizes = None
         self.cache_path = os.path.join(get_cache_dir(), "cache/views_config.json")
         self.load_parameters_from_json()
         self.load_camera_parameters_cache_from_json()
@@ -54,7 +55,6 @@ class DialogMediaModel:
 
         self._detected = True
 
-
     def _detect_cameras_linux(self):
         """Detect available cameras on Linux and Raspberry Pi."""
         logger.info("Detecting cameras on Linux (including Raspberry Pi)...")
@@ -64,14 +64,24 @@ class DialogMediaModel:
         while consecutive_failures < max_consecutive_failures:
             source = f"/dev/video{index}"
             cap = cv2.VideoCapture(source, cv2.CAP_V4L2)
-            if cap.isOpened():
-                # Append both index and device name (e.g., "/dev/video0")
-                self.available_cameras.append((index, f"/dev/video{index}"))
-                logger.info(f"Camera detected at index {index}.")
-                cap.release()
-                consecutive_failures=0
-            else:
-                consecutive_failures+=1
+            fourcc = cv2.VideoWriter_fourcc(*'MJPG')
+            cap.set(cv2.CAP_PROP_FOURCC, fourcc)
+            for w, h in self.sizes:
+                cap.set(cv2.CAP_PROP_FRAME_WIDTH, w)
+                cap.set(cv2.CAP_PROP_FRAME_HEIGHT, h)
+                if cap.isOpened():
+                    ret, frame = cap.read()
+                    h, w = frame.shape[:2]
+                    match = (self.sizes is not None) and ((w, h) in self.sizes)
+                    if ret & match:
+                        # Append both index and device name (e.g., "/dev/video0")
+                        self.available_cameras.append((index, f"/dev/video{index}"))
+                        logger.info(f"Camera detected at index {index}.")
+                        cap.release()
+                        consecutive_failures = 0
+                        break
+                else:
+                    consecutive_failures+=1
             index += 1
 
         if not self.available_cameras:
@@ -86,17 +96,27 @@ class DialogMediaModel:
         camera_list = graph.get_input_devices()  # Get camera names from pygrabber
 
         for index, camera_name in enumerate(camera_list):
+            if camera_name == "OBS Virtual Camera":
+                continue
             cap = cv2.VideoCapture(index, cv2.CAP_DSHOW)  # Use DirectShow backend
-            if cap.isOpened():
-                ret, _ = cap.read()
-                if ret:
-                    self.available_cameras.append((index, camera_name))
-                    logger.info(f"Camera {index}: {camera_name}")
+            fourcc = cv2.VideoWriter_fourcc(*'MJPG')
+            cap.set(cv2.CAP_PROP_FOURCC, fourcc)
+            for w, h in self.sizes:
+                cap.set(cv2.CAP_PROP_FRAME_WIDTH, w)
+                cap.set(cv2.CAP_PROP_FRAME_HEIGHT, h)
+                if cap.isOpened():
+                    ret, frame = cap.read()
+                    h, w = frame.shape[:2]
+                    match = (self.sizes is not None) and ((w, h) in self.sizes)
+                    if ret & match:
+                        self.available_cameras.append((index, camera_name))
+                        logger.info(f"Camera {index}: {camera_name}")
+                        break
+                    else:
+                        logger.error(f"Invalid camera detected at index {index} ({camera_name})")
+                    cap.release()
                 else:
-                    logger.error(f"Invalid camera detected at index {index} ({camera_name})")
-                cap.release()
-            else:
-                logger.error(f"Failed to open camera at index {index} ({camera_name})")
+                    logger.error(f"Failed to open camera at index {index} ({camera_name})")
 
     def _detect_cameras_mac(self):
         """Detect cameras on MacOS using AVFoundation."""
@@ -129,6 +149,13 @@ class DialogMediaModel:
                     key: self.data[key]
                     for key in sorted(self.data.keys())
                 }
+                self.sizes = set()
+                for v in self.data.values():
+                    w = v.get("imageWidth")
+                    h = v.get("imageHeight")
+                    if isinstance(w, int) and isinstance(h, int):
+                        self.sizes.add((w, h))
+
         except Exception as e:
             logger.error(f"Error reading JSON file: {e}")
             self.camera_parameters = {}
