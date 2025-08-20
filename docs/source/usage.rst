@@ -384,7 +384,7 @@ Accessed by **Config Button**:
        
          .. figure:: _static/reset_seting.png
             :alt: reset_setting
-            :width: 80%
+            :width: 60%
             :align: center
 
             Reset All Settings
@@ -407,12 +407,59 @@ Mouse Press Events
 The Mouse Press Event is a versatile feature available across all modes of the system, including Original Mode, Discussion Mode, Global Mode, Patrol Mode, and Presentation Mode. This feature enhances user interaction by responding to various mouse actions, making navigation and control much easier and more intuitive. The Mouse Press Event supports multiple types of mouse inputs such as right-click, scroll up, scroll down, double click, and drag and drop. Mouse Press Event is an essential interactive feature that works consistently across all modes, providing users with flexible and efficient.          
 Available in all modes:
 
+.. figure:: _static/clicked.png
+            :alt: Right-clicked
+            :width: 40%
+            :align: center
+
+            Right clicked
+
 - **View Information**: The 'View Information' feature allows users to view details about the selected view, as shown in the image below.
+
+.. figure:: _static/information.png
+            :alt: Information
+            :width: 80%
+            :align: center
+
+            Camera information
+
 - **Save Image As**: The 'Save Image As' feature allows users to save the image from the selected view, with the option to choose the desired storage location.
+
+.. figure:: _static/save_image.png
+            :alt: save_image
+            :width: 80%
+            :align: center
+
+            Save Image
+
 - **Show Original Image**: The 'Show Original Image' feature displays the original image of the selected view and allows users to return to the previous view.
+
+.. figure:: _static/show_original.png
+            :alt: show original
+            :width: 100%
+            :align: center
+
+            Show and Hide Original Image
+
 - **Pause View**: The 'Pause View' feature stops the selected video and allows it to be resumed.
+
+.. figure:: _static/pause_and_resume.png
+            :alt: pause_and_resume
+            :width: 100%
+            :align: center
+
+            Pause and Resume View
+
 - **Configuration View Setting**: The Configuration View Setting menu is used to adjust the camera view that has been transformed from the Original View (fisheye lens view) into a more readable Anypoint View. This menu provides several essential features:
-  
+
+   .. figure:: _static/configuration.png
+               :alt: configuration
+               :width: 100%
+               :align: center
+
+               Cofiguration view
+
+
    **1. Alpha Max, Alpha, Beta**
       These three parameters form a group of settings used to control the viewing angle in the panorama.
       
@@ -431,7 +478,6 @@ Available in all modes:
       •	**Crop Left**: Crops the left side of the image.
       •	**Crop Right**: Crops the right side of the image.
 
-
       The crop feature is especially useful for removing unwanted areas from the panorama or narrowing the focus to a more specific section.
 
    **3. Pause**
@@ -445,44 +491,31 @@ Available in all modes:
    **6. Reset Flip**
       This button resets any flip settings applied and restores the view to its default (original) orientation.
       
-      **a). Resolution Config**
-         The 'Resolution Config' feature is used to adjust the resolution for each view in the application. Several resolution options are available, which can be customized to meet the user's needs.
-       
-         .. figure:: _static/resolution.png
-            :alt: resolution
-            :width: 80%
-            :align: center
+   **7. Transformation**
+      The 'Transformation' feature allows users to adjust the view of the fisheye lens to a more readable Anypoint View. This feature is particularly useful for transforming the fisheye lens view into a more standard perspective, making it easier to read and understand the content. 
 
-            Resolution Configuration
+   **8. Lock AI**
+      The 'Lock AI' feature allows users to lock the AI focus on a specific area of the view. This is particularly useful when users want to keep a certain area in focus while adjusting other settings or views.
 
+   **9. Edit Label** 
+     This feature allows users to edit or add labels to the view, making it easier to identify.
 
-      **b).Reset All Settings**
-         The 'Reset All Settings' feature restores all configurations made by the user to the application's default settings.
-       
-         .. figure:: _static/reset_seting.png
-            :alt: reset_setting
-            :width: 80%
-            :align: center
+            .. figure:: _static/edit_label.png
+                     :alt: edit_label
+                     :width: 80%
+                     :align: center
 
-            Reset All Settings
+                     Edit label
 
+   **10. Adjusted Transform**
+         This feature is designed to help you focus more easily on a specific object by allowing customized transformation adjustments as needed. When you activate the transform, the original appearance of the object (before any transformation) will appear in the corner as a reference, allowing you to compare the changes with the original version. If you wish to revert back to the initial state, simply press the Reset button to discard all adjustments and restore the object to its original form.
+         
+            .. figure:: _static/adjust_transform.png
+                     :alt: adjust_transform
+                     :width: 80%
+                     :align: center
 
-      **c). Original View Window**
-         The 'Original View Window' feature allows the application to open a new window dedicated to displaying the original video, enabling users to view the original video in a separate window while making configurations in the application.
-
-         .. figure:: _static/original_image_window.png
-            :alt: original_mode_window
-            :width: 80%
-            :align: center
-
-            Original Image Window
-
-- **Right-click**: Access contextual menu (view info, save image, pause, edit label, transform, AI lock).
-- **Right-click**:
-
-- **Double-click**: Fullscreen view.
-- **Scroll Up/Down**: Zoom in/out.
-- **Drag**: Select regions or navigate.
+                     adjust_transform
 
 .. note::
 
@@ -492,23 +525,33 @@ Available in all modes:
 Right-Clicked Features
 ~~~~~~~~~~~~~~~~~~~~~~
 
-- **View Information**: Show details of selected view.
-- **Save Image As**: Save current image to file.
-- **Show/Hide Original Image**
-- **Pause View / Resume View**
-- **Configuration View Setting**:
+- **Mouse Drag**: The feature allows users to drag the mouse to select a desired region easily and switch between maps seamlessly, enhancing navigation and interaction within the application.
 
-  - Alpha Max, Alpha, Beta → control panorama angles.
-  - Crop (Top/Bottom/Left/Right) → trim view.
-  - Pause, Flip Horizontal/Vertical, Reset Flip.
-  - Transformation → straighten fisheye to Anypoint view.
-  - Lock AI → keep area in focus.
-  - Edit Label → add/edit labels.
-  - Adjusted Transform → refine view and compare to original.
+.. figure:: _static/mouse_drag.png
+            :alt: mouse_drag
+            :width: 100%
+            :align: center
+      
+            Mouse drag
 
-- **Mouse Drag**: Select region or switch maps.
-- **Double-clicked**: Expand to fullscreen.
-- **Scroll Up/Down**: Zoom control.
+- **Double-clicked**: When the selection view is double-clicked, the view will expand to display the selected area in full-screen mode, allowing users to focus entirely on the chosen content.
+
+.. figure:: _static/double_clicked.png
+               :alt: double_clicked
+               :width: 100%
+               :align: center
+      
+               Double-clicked
+ 
+
+- **Scroll Up/Down**: The zoom in and zoom out feature allows users to easily control the view by using the mouse scroll wheel, enabling precise adjustments to the zoom level. By simply scrolling the mouse while pointing at the desired area, users can quickly zoom in to get a closer look or zoom out to see a broader perspective. This intuitive control enhances the overall user experience by making navigation smoother and more efficient, allowing users to focus on specific details or get an overview without needing additional buttons or controls.
+
+.. figure:: _static/scroll_up_down.png
+            :alt: scroll_up_down
+            :width: 100%
+            :align: center
+      
+            Scroll Up and Down
 
 
 .. tip::

@@ -29,8 +29,6 @@ New Features
 - **Instant Meeting** — Start a meeting with just one click, no complicated setup required.
 - **Screen Sharing** — Share your entire screen or a specific application window.
 - **Meeting Recording** — Record your meetings for replay or documentation.
-- **Chat & File Sharing** — Send instant messages and share files directly within the meeting room.
-- **Virtual Backgrounds** — Stay professional anywhere with customizable virtual backgrounds.
 
 Improvements
 ------------
