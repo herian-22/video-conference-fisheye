@@ -16,7 +16,7 @@ html_static_path = ['_static']
 html_css_files = ['custom.css']
 
 # pakai logo SVG di sidebar (atas)
-html_logo = "_static/moil.svg"
+html_logo = "_static/moil_logo_app.png"
 
 # supaya tema tidak menaruh judul versi dsb
 html_theme_options = {
