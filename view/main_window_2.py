@@ -913,20 +913,24 @@ class Ui_MainWindow2(QMainWindow):
         # Parent "Save" dengan icon + panah kanan (submenu)
         save_menu = context_menu.addMenu(get_icon("download"), "Save Image")
 
-        act_save_all = save_menu.addAction("Save Views As…")
+        act_save_all = save_menu.addAction("Save All Views As…")
         act_save_all.triggered.connect(self._download_current_frame)
+
 
         # Item di dalam submenu
         save_idx = index_view + 1
         if save_idx <= 0:
             save_idx_name = "Panorama View"
+            panorama_save = save_menu.addAction("Save Adjust Crop Panorama As")
+            panorama_save.triggered.connect(self._download_adjust_panorama)
         else:
             save_idx_name = f"View {save_idx}"
-
-        act_save_image = save_menu.addAction(f"Save {save_idx_name} As…")
-        act_save_image.triggered.connect(
-            lambda _=False, idx=index_view: self.save_video_image_as(idx)
-        )
+            act_save_image = save_menu.addAction(f"Save {save_idx_name} As…")
+            act_save_image.triggered.connect(
+                lambda _=False, idx=index_view: self.save_video_image_as(idx)
+            )
+            adj_anypoint_save = save_menu.addAction(f"Save Adjust Crop {save_idx_name} As")
+            adj_anypoint_save.triggered.connect(lambda _=False, idx=index_view: self._download_anypoint_single(idx))
 
         if index_view < 0:
             index_view = -1
@@ -1002,6 +1006,87 @@ class Ui_MainWindow2(QMainWindow):
             )
             if fn:
                 pix.save(fn)
+
+    def _download_adjust_panorama(self):
+        img = getattr(self.worker, "panorama_image", None)
+        if img is None:
+            # handle gracefully
+            print("No panorama image to save.")
+            return
+
+        now = datetime.datetime.now()
+        default_name = now.strftime("adjust_panorama_%d_%m_%Y_%H_%M_%S.png")
+
+        fn, selected_filter = QFileDialog.getSaveFileName(
+            self,
+            "Save Adjust Panorama As",
+            default_name,
+            "PNG (*.png);;JPEG (*.jpg *.jpeg);;BMP (*.bmp)"
+        )
+        if not fn:
+            return  # user canceled
+
+        # Ensure file has an extension that matches the selected filter
+        ext_map = {
+            "PNG": ".png",
+            "JPEG": ".jpg",
+            "BMP": ".bmp",
+        }
+        if os.path.splitext(fn)[1].lower() == "":
+            for k, v in ext_map.items():
+                if selected_filter.startswith(k):
+                    fn += v
+                    break
+
+        # OpenCV expects BGR; saving directly is fine
+        ok = cv2.imwrite(fn, img)
+        if not ok:
+            print(f"Failed to save image to {fn}")
+
+    def _download_anypoint_single(self, index_1_based: int):
+        """
+        Simpan satu anypoint image sesuai index (1..8) dari worker.anypoint_image.
+        """
+        imgs = getattr(self.worker, "anypoint_image", None)
+        if not imgs or not isinstance(imgs, list):
+            QMessageBox.warning(None, "Download Anypoint", "Data anypoint_image belum tersedia.")
+            return
+
+        img = imgs[index_1_based]
+        if img is None:
+            QMessageBox.warning(None, "Download Anypoint", f"Gambar index {index_1_based} tidak ada.")
+            return
+        print(index_1_based)
+
+        ts = datetime.datetime.now().strftime("%d_%m_%Y_%H_%M_%S")
+        default_name = f"adjust_anypoint_{index_1_based}_{ts}.png"
+
+        fn, selected_filter = QFileDialog.getSaveFileName(
+            None,
+            "Simpan Anypoint View",
+            default_name,
+            "PNG (*.png);;JPEG (*.jpg *.jpeg);;BMP (*.bmp)"
+        )
+        if not fn:
+            return
+
+        # auto tambah ekstensi jika user belum isi
+        ext = os.path.splitext(fn)[1].lower()
+        if ext == "":
+            if selected_filter.startswith("PNG"):
+                fn += ".png"
+            elif selected_filter.startswith("JPEG"):
+                fn += ".jpg"
+            elif selected_filter.startswith("BMP"):
+                fn += ".bmp"
+            else:
+                fn += ".png"
+
+        ok = cv2.imwrite(fn, img)  # OpenCV save langsung dari NumPy (BGR)
+        if ok:
+            QMessageBox.information(None, "Download Anypoint", f"Tersimpan: {fn}")
+        else:
+            QMessageBox.critical(None, "Download Anypoint", f"Gagal menyimpan ke: {fn}")
 
     def show_camera_setting_action(self, index):
         current_status = self.worker.virtual_status
