@@ -37,6 +37,8 @@ class VirtualCameraWorker(QThread):
 
     def __init__(self, source, camera_parameter, device, view, parent=None):
         super().__init__(parent)
+        self.anypoint_image = None
+        self.panorama_image = None
         self.rotation_angle_original_frame = ConfigCacheModel().get_rotation_angle_original_frame()
         self.outfile = None
         self.fps = 30
@@ -1517,6 +1519,8 @@ class VirtualCameraWorker(QThread):
                 if view_config.get("vertical_flip", False):
                     remapped_view = cv2.flip(remapped_view, 0)  # Flip vertically
 
+                self.panorama_image = remapped_view
+
                 # Split the remapped view vertically into two parts
                 height, width, _ = remapped_view.shape
                 split_index = width // 2  # Calculate the midpoint of the width
@@ -1570,6 +1574,8 @@ class VirtualCameraWorker(QThread):
                         remapped_view = cv2.flip(remapped_view, 1)  # Flip horizontally
                     if view_config.get("vertical_flip", False):
                         remapped_view = cv2.flip(remapped_view, 0)  # Flip vertically
+                        
+                    self.panorama_image = remapped_view
 
                     # Resize panorama to fit 25% of canvas height
                     panorama_height = int(self.canvas_height * ratio_panorama_height)
@@ -1579,6 +1585,16 @@ class VirtualCameraWorker(QThread):
                     # Anypoint views at bottom
                     if len(self.maps) > 0:
                         remapped_views, anypoint_views = self.anypoint_process_show(self.maps, frame)
+
+                        images = list(remapped_views)
+
+                        # normalisasi ke max 8 slot
+                        if len(images) > 8:
+                            images = images[:8]
+                        elif len(images) < 8:
+                            images += [None] * (8 - len(images))
+
+                        self.anypoint_image = images
 
                         # Generate grid layout for anypoint views
                         anypoint_height = int(self.canvas_height * anypoint_height)
@@ -1590,6 +1606,16 @@ class VirtualCameraWorker(QThread):
                         remapped_views, anypoint_views = self.anypoint_process_show(self.maps, frame)
                         self.generate_grid_layout(canvas, remapped_views, self.canvas_width, self.canvas_height,
                                                   anypoint_views=anypoint_views)
+
+                        images = list(remapped_views)
+
+                        # normalisasi ke max 8 slot
+                        if len(images) > 8:
+                            images = images[:8]
+                        elif len(images) < 8:
+                            images += [None] * (8 - len(images))
+
+                        self.anypoint_image = images
 
                 processed_frame = cv2.resize(canvas, (self.canvas_width, self.canvas_height),
                                              interpolation=cv2.INTER_LINEAR)
@@ -1618,6 +1644,8 @@ class VirtualCameraWorker(QThread):
                 if selected_point_transformation:
                     anypoint_view_original = anypoint_view
                     anypoint_view = self.perspective_transform(selected_point_transformation, anypoint_view)
+
+                self.anypoint_image = anypoint_view
 
                 # split ratio horizontal slider
                 ratio_anypoint_width = self.slider_horizontal
@@ -1684,6 +1712,8 @@ class VirtualCameraWorker(QThread):
                 if view_config.get("vertical_flip", False):
                     remapped_view = cv2.flip(remapped_view, 0)  # Flip vertically
 
+                self.panorama_image = remapped_view
+
                 original_height, original_width, _ = remapped_view.shape  # Get the dimensions of the remapped view
                 custom_y_offset = original_height - int(original_height * 0.3)
 
@@ -1746,6 +1776,8 @@ class VirtualCameraWorker(QThread):
                 if selected_point_transformation:
                     anypoint_view_original = anypoint_view
                     anypoint_view = self.perspective_transform(selected_point_transformation, anypoint_view)
+
+                self.anypoint_image = anypoint_view
                 # Tentukan dimensi target untuk area 25%
                 target_width = self.canvas_width
                 target_height = self.canvas_height
