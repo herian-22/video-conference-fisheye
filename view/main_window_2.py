@@ -7,12 +7,12 @@ from models.cache_model import get_cache_dir, get_record_dir
 import os
 import cv2
 import numpy as np
-from PySide6.QtGui import QFont, QShortcut
+from PySide6.QtGui import QFont, QShortcut, QKeySequence
 from PySide6.QtWidgets import (
     QApplication, QMainWindow, QGridLayout, QStackedWidget, QComboBox, QScrollArea, QMenu, QFileDialog, QSlider,
-    QDialog, QProgressBar, QMessageBox
+    QDialog, QProgressBar, QMessageBox, QToolBar, QSizePolicy
 )
-from PySide6.QtCore import Qt, QSize, QTimer
+from PySide6.QtCore import Qt, QSize, QTimer, QRect
 from config import get_icon
 from styles import StyleManager
 from models.dialog_media_model import DialogMediaModel
@@ -415,9 +415,91 @@ class LoadingDialog(QDialog):
     def update_progress(self, val):
         self.progress_bar.setValue(val)
 
+
+class FullscreenHintOverlay(QWidget):
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setAttribute(Qt.WA_TransparentForMouseEvents, True)
+        self.setWindowFlags(Qt.FramelessWindowHint | Qt.ToolTip)
+
+        # panel transparan tipis
+        self.setFixedSize(400, 60)
+        self.setStyleSheet("""
+            QWidget { background-color: rgba(0, 0, 0, 40); border-radius: 12px; }
+        """)
+
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(12, 12, 12, 12)
+        outer.setAlignment(Qt.AlignCenter)
+
+        row = QHBoxLayout()
+        row.setSpacing(8)
+        row.setAlignment(Qt.AlignCenter)
+
+        # label teks biasa
+        lbl_text1 = QLabel("To exit full screen, press")
+        lbl_text1.setAlignment(Qt.AlignCenter)
+        lbl_text1.setStyleSheet("color: white; font-size: 15px;")
+        row.addWidget(lbl_text1)
+
+        # label keycap ESC
+        key_esc = QLabel("ESC")
+        key_esc.setAlignment(Qt.AlignCenter)
+        key_esc.setFixedHeight(28)
+        key_esc.setMinimumWidth(48)
+        key_esc.setStyleSheet("""
+            QLabel {
+                color: white;
+                border: 1px solid rgba(255,255,255,140);
+                background: rgba(0,0,0,160);
+                border-radius: 6px;
+                padding: 2px 8px;
+                font-weight: 600;
+            }
+        """)
+        row.addWidget(key_esc)
+
+        # label "or"
+        lbl_or = QLabel("or")
+        lbl_or.setAlignment(Qt.AlignCenter)
+        lbl_or.setStyleSheet("color: white; font-size: 15px;")
+        row.addWidget(lbl_or)
+
+        # label keycap F11
+        key_f11 = QLabel("F11")
+        key_f11.setAlignment(Qt.AlignCenter)
+        key_f11.setFixedHeight(28)
+        key_f11.setMinimumWidth(48)
+        key_f11.setStyleSheet("""
+            QLabel {
+                color: white;
+                border: 1px solid rgba(255,255,255,140);
+                background: rgba(0,0,0,160);
+                border-radius: 6px;
+                padding: 2px 8px;
+                font-weight: 600;
+            }
+        """)
+        row.addWidget(key_f11)
+
+        outer.addLayout(row)
+
+    def show_for(self, ms=4000, y_ratio_from_top=0.05):
+        """Posisi di tengah horizontal, dan y pada persentase dari atas parent."""
+        rect = QRect(0, 0, 1920, 1080)
+
+        x = rect.x() + (rect.width() - self.width()) // 2
+        y = rect.y() + int(rect.height() * y_ratio_from_top)
+        self.move(x, y)
+
+        self.raise_()
+        self.show()
+        QTimer.singleShot(ms, self.hide)
+
 class Ui_MainWindow2(QMainWindow):
     def __init__(self):
         super().__init__()
+        self.window_primary = None
         self._first_load = False
         self.worker = None
         self.params_cache = {}
@@ -430,6 +512,8 @@ class Ui_MainWindow2(QMainWindow):
         self.media_dialog_controller = None
         self.dialog_media_model = None
         self.start_time = datetime.datetime.now()
+        self._label_fs_container = False
+        self._fs_overlay = None
 
     def setupUi(self, MainWindow):
         self.cache_model = CacheModel()
@@ -439,6 +523,9 @@ class Ui_MainWindow2(QMainWindow):
         self.loading_dialog.hide()
 
         # Main window setup
+        # Simpan referensi ke window utama YANG BENAR
+        self.window_primary = MainWindow
+
         MainWindow.setObjectName("MainWindow")
         MainWindow.resize(1920, 1080)
         MainWindow.setWindowIcon(get_icon("moil"))
@@ -452,7 +539,7 @@ class Ui_MainWindow2(QMainWindow):
         main_layout.setContentsMargins(0, 0, 0, 0)
         main_layout.setSpacing(0)
 
-        # Toast notification label 
+        # Toast notification label
         self.toast_label = QLabel("")
         self.toast_label.setStyleSheet("""
             background-color: #222831;  
@@ -484,7 +571,7 @@ class Ui_MainWindow2(QMainWindow):
         content_layout.setContentsMargins(0, 0, 0, 0)
         content_layout.setSpacing(0)
         main_layout.addWidget(content_widget, stretch=1)
-        
+
 
         # Sidebar (Device List)
         self.device_list_pages = QStackedWidget()
@@ -523,7 +610,7 @@ class Ui_MainWindow2(QMainWindow):
             StyleManager.SIDEBAR_BUTTON_STYLE + StyleManager.TOOLTIP_STYLE
         )
         self.camera_information_button.setIcon(get_icon("info"))
-        self.camera_information_button.setIconSize(QSize(16, 16)) 
+        self.camera_information_button.setIconSize(QSize(16, 16))
         self.camera_information_button.setMinimumHeight(30)
         self.camera_information_button.clicked.connect(self.show_camera_information)
         self.camera_information_button.setToolTip("Information about camera")
@@ -535,7 +622,7 @@ class Ui_MainWindow2(QMainWindow):
             StyleManager.DANGER_BUTTON_STYLE + StyleManager.TOOLTIP_STYLE
         )
         self.identify_camera_button.setIcon(get_icon("identify_view"))
-        self.identify_camera_button.setIconSize(QSize(16, 16)) 
+        self.identify_camera_button.setIconSize(QSize(16, 16))
         self.identify_camera_button.setMinimumHeight(30)
         self.identify_camera_button.clicked.connect(self.toggle_identify_camera)
         self.identify_camera_button.hide()
@@ -547,7 +634,7 @@ class Ui_MainWindow2(QMainWindow):
             StyleManager.SIDEBAR_BUTTON_STYLE + StyleManager.TOOLTIP_STYLE
         )
         self.reset_label_button.setIcon(get_icon("refresh"))
-        self.reset_label_button.setIconSize(QSize(16, 16)) 
+        self.reset_label_button.setIconSize(QSize(16, 16))
         self.reset_label_button.setMinimumHeight(30)
         self.reset_label_button.clicked.connect(self.reset_label)
         self.reset_label_button.hide()
@@ -557,7 +644,7 @@ class Ui_MainWindow2(QMainWindow):
         self.camera_orientation_button = QPushButton()
         self.camera_orientation_button.setStyleSheet(StyleManager.SIDEBAR_BUTTON_STYLE)
         self.camera_orientation_button.setIcon(get_icon("fisheyecam"))
-        self.camera_orientation_button.setIconSize(QSize(16, 16)) 
+        self.camera_orientation_button.setIconSize(QSize(16, 16))
         self.camera_orientation_button.setMinimumHeight(30)
         self.camera_orientation_button.clicked.connect(lambda: self.generate_maps_switch_camera())
         self.camera_orientation_button.hide()
@@ -568,7 +655,7 @@ class Ui_MainWindow2(QMainWindow):
             StyleManager.SIDEBAR_BUTTON_STYLE + StyleManager.TOOLTIP_STYLE
         )
         self.panorama_button.setIcon(get_icon("settings_panorama"))
-        self.panorama_button.setIconSize(QSize(16, 16)) 
+        self.panorama_button.setIconSize(QSize(16, 16))
         self.panorama_button.setMinimumHeight(30)
         self.panorama_button.clicked.connect(self.show_panorama_config)
         self.panorama_button.hide()
@@ -684,8 +771,8 @@ class Ui_MainWindow2(QMainWindow):
         video_area_layout.addWidget(self.toast_container)
         video_area_layout.addStretch(1)
         # Main video container
-        video_container = QWidget()
-        main_container_layout = QHBoxLayout(video_container)
+        self.video_container = QWidget()
+        main_container_layout = QHBoxLayout(self.video_container)
         main_container_layout.setContentsMargins(0, 0, 0, 0)
         main_container_layout.setSpacing(0)
 
@@ -703,6 +790,8 @@ class Ui_MainWindow2(QMainWindow):
 
         # Video label
         self.video_label = InteractiveVideoLabel("Waiting for video...")
+        self.video_label.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
+        # self.video_label.setScaledContents(False)  # biar kita yang atur scaling
         self.video_label.doubleClicked.connect(self.on_double_click)
         self.video_label.scrolledUp.connect(self.on_scroll_up)
         self.video_label.scrolledDown.connect(self.on_scroll_down)
@@ -739,7 +828,7 @@ class Ui_MainWindow2(QMainWindow):
         main_container_layout.addStretch(1)  # Left stretch
         main_container_layout.addWidget(center_slider_wrapper)  # Centered content
         main_container_layout.addStretch(1)  # Right stretch
-        video_area_layout.addWidget(video_container, stretch=1)
+        video_area_layout.addWidget(self.video_container, stretch=1)
         content_layout.addWidget(self.video_area, stretch=1)
 
         video_area_layout.addStretch(1)
@@ -772,16 +861,16 @@ class Ui_MainWindow2(QMainWindow):
             btn.setIconSize(QSize(24, 24))
             btn.setToolTip(tooltip)
 
-            
+
             # Set default style untuk Record Button
             if text.strip() == "START RECORD":
                 btn.setStyleSheet(StyleManager.ON_BUTTON_STYLE)  # Default OFF style
             else:
                 btn.setStyleSheet(StyleManager.BOTTOM_MENU_BUTTON_STYLE)  # Style normal
-            
+
             if callback:
                 btn.clicked.connect(callback)
-            
+
             bottom_bar_layout.addWidget(btn)
             attr_name = "btn_" + text.lower().strip().replace(" ", "_")
             setattr(self, attr_name, btn)
@@ -794,7 +883,7 @@ class Ui_MainWindow2(QMainWindow):
         # Panorama visibility toggle
         self.remove_panorama_button = QPushButton("Panorama Show")
         self.remove_panorama_button.setIcon(get_icon("visible"))
-        self.remove_panorama_button.setIconSize(QSize(24, 24)) 
+        self.remove_panorama_button.setIconSize(QSize(24, 24))
         self.remove_panorama_button.setStyleSheet(StyleManager.ON_BUTTON_STYLE)
         self.remove_panorama_button.setToolTip("Toggle panorama visibility")
         bottom_bar_layout.addWidget(self.remove_panorama_button)
@@ -824,7 +913,7 @@ class Ui_MainWindow2(QMainWindow):
         # Config button
         self.config_button = QPushButton("Config")
         self.config_button.setIcon(get_icon("configuration"))
-        self.config_button.setIconSize(QSize(24, 24)) 
+        self.config_button.setIconSize(QSize(24, 24))
         self.config_button.setStyleSheet(StyleManager.BOTTOM_MENU_BUTTON_STYLE)
         self.config_button.setToolTip("Open configuration settings")
         bottom_bar_layout.addWidget(self.config_button)
@@ -847,6 +936,52 @@ class Ui_MainWindow2(QMainWindow):
         self.default_value_slider()
 
         self.start_stop_button_camera()
+
+        # Simpan referensinya biar tidak di-GC
+        self.sc_fullscreen = QShortcut(QKeySequence(Qt.Key_F11), MainWindow)
+        self.sc_fullscreen.setContext(Qt.WindowShortcut)  # atau Qt.ApplicationShortcut jika mau global
+        self.sc_fullscreen.activated.connect(self._toggle_label_fullscreen)
+
+        self.sc_escape = QShortcut(QKeySequence(Qt.Key_Escape), MainWindow)
+        self.sc_escape.setContext(Qt.WindowShortcut)
+        self.sc_escape.activated.connect(self._exit_label_fullscreen)
+
+    def _toggle_label_fullscreen(self):
+        if self._label_fs_container:
+            self._exit_label_fullscreen()
+        else:
+            self._enter_label_fullscreen()
+
+    def _ensure_fs_overlay(self):
+        if self._fs_overlay is None:
+            # parent = self (QMainWindow) supaya nutup semua area
+            self._fs_overlay = FullscreenHintOverlay(self)
+        # pastikan ukurannya pas
+        self._fs_overlay.setGeometry(self.rect())
+        return self._fs_overlay
+
+    def _enter_label_fullscreen(self):
+        self._label_fs_container = True
+        overlay = self._ensure_fs_overlay()
+        overlay.show_for()
+        self.window_primary.showFullScreen()
+        self.device_list_pages.hide()
+        self.bottom_bar.hide()
+        self.hide_show_qslider(False)
+        width, height = int(1920), int(1080)
+        self.worker.change_canvas_resolution(width, height)
+        self.video_label.setFixedSize(width, height)
+
+    def _exit_label_fullscreen(self):
+        self._label_fs_container = False
+        if self._fs_overlay:
+            self._fs_overlay.hide()
+        self.window_primary.showMaximized()
+        self.bottom_bar.show()
+        self.worker.change_canvas_resolution(1280, 720)
+        self.video_label.setFixedSize(1280, 720)
+        self.hide_show_qslider(self.worker.view_mode)
+
 
     def default_value_slider(self):
         vertical = ConfigCacheModel().get_vertical_slider() * 100
