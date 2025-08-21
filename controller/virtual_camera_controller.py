@@ -37,6 +37,7 @@ class VirtualCameraWorker(QThread):
 
     def __init__(self, source, camera_parameter, device, view, parent=None):
         super().__init__(parent)
+        self.panorama_image_adjust = None
         self.anypoint_image = None
         self.panorama_image = None
         self.rotation_angle_original_frame = ConfigCacheModel().get_rotation_angle_original_frame()
@@ -1519,8 +1520,6 @@ class VirtualCameraWorker(QThread):
                 if view_config.get("vertical_flip", False):
                     remapped_view = cv2.flip(remapped_view, 0)  # Flip vertically
 
-                self.panorama_image = remapped_view
-
                 # Split the remapped view vertically into two parts
                 height, width, _ = remapped_view.shape
                 split_index = width // 2  # Calculate the midpoint of the width
@@ -1574,32 +1573,24 @@ class VirtualCameraWorker(QThread):
                         remapped_view = cv2.flip(remapped_view, 1)  # Flip horizontally
                     if view_config.get("vertical_flip", False):
                         remapped_view = cv2.flip(remapped_view, 0)  # Flip vertically
-                        
                     self.panorama_image = remapped_view
-
                     # Resize panorama to fit 25% of canvas height
                     panorama_height = int(self.canvas_height * ratio_panorama_height)
                     self.place_view_on_canvas(canvas, remapped_view, 0, 0, self.canvas_width, panorama_height)
+                    self.panorama_image_adjust = canvas[0:panorama_height, 0:self.canvas_width].copy()
                     if pause_view:
                         self.put_icon_pause(canvas)
                     # Anypoint views at bottom
                     if len(self.maps) > 0:
                         remapped_views, anypoint_views = self.anypoint_process_show(self.maps, frame)
-
-                        images = list(remapped_views)
-
-                        # normalisasi ke max 8 slot
-                        if len(images) > 8:
-                            images = images[:8]
-                        elif len(images) < 8:
-                            images += [None] * (8 - len(images))
-
-                        self.anypoint_image = images
-
                         # Generate grid layout for anypoint views
                         anypoint_height = int(self.canvas_height * anypoint_height)
                         self.generate_grid_layout(canvas, remapped_views, self.canvas_width, anypoint_height,
                                                   start_y=panorama_height, anypoint_views=anypoint_views)
+                        # pastikan grid_info sudah diisi seperti yang kamu tunjukkan
+                        self.grid_info.update({"start_x": 0, "start_y": panorama_height})
+
+                        self.anypoint_image = canvas
                 else:
                     # Anypoint views fill all canvas
                     if len(self.maps) > 0:
@@ -1607,15 +1598,7 @@ class VirtualCameraWorker(QThread):
                         self.generate_grid_layout(canvas, remapped_views, self.canvas_width, self.canvas_height,
                                                   anypoint_views=anypoint_views)
 
-                        images = list(remapped_views)
-
-                        # normalisasi ke max 8 slot
-                        if len(images) > 8:
-                            images = images[:8]
-                        elif len(images) < 8:
-                            images += [None] * (8 - len(images))
-
-                        self.anypoint_image = images
+                        self.anypoint_image = canvas
 
                 processed_frame = cv2.resize(canvas, (self.canvas_width, self.canvas_height),
                                              interpolation=cv2.INTER_LINEAR)
@@ -1644,8 +1627,6 @@ class VirtualCameraWorker(QThread):
                 if selected_point_transformation:
                     anypoint_view_original = anypoint_view
                     anypoint_view = self.perspective_transform(selected_point_transformation, anypoint_view)
-
-                self.anypoint_image = anypoint_view
 
                 # split ratio horizontal slider
                 ratio_anypoint_width = self.slider_horizontal
@@ -1692,6 +1673,8 @@ class VirtualCameraWorker(QThread):
                     # Tempatkan mini-map pada canvas dengan 1px jarak
                     canvas[mini_map_y:mini_map_y + mini_map_height, mini_map_x:mini_map_x + mini_map_width] = mini_map
 
+                self.anypoint_image = canvas
+
                 if pause_view:
                     self.put_icon_pause(canvas)
 
@@ -1711,8 +1694,6 @@ class VirtualCameraWorker(QThread):
                     remapped_view = cv2.flip(remapped_view, 1)  # Flip horizontally
                 if view_config.get("vertical_flip", False):
                     remapped_view = cv2.flip(remapped_view, 0)  # Flip vertically
-
-                self.panorama_image = remapped_view
 
                 original_height, original_width, _ = remapped_view.shape  # Get the dimensions of the remapped view
                 custom_y_offset = original_height - int(original_height * 0.3)
@@ -1777,7 +1758,6 @@ class VirtualCameraWorker(QThread):
                     anypoint_view_original = anypoint_view
                     anypoint_view = self.perspective_transform(selected_point_transformation, anypoint_view)
 
-                self.anypoint_image = anypoint_view
                 # Tentukan dimensi target untuk area 25%
                 target_width = self.canvas_width
                 target_height = self.canvas_height
@@ -1816,6 +1796,8 @@ class VirtualCameraWorker(QThread):
                     # Tempatkan mini-map pada canvas dengan 1px jarak
                     canvas[mini_map_y:mini_map_y + mini_map_height, mini_map_x:mini_map_x + mini_map_width] = mini_map
 
+                self.anypoint_image = canvas
+
                 if pause_view:
                     self.put_icon_pause(canvas)
                 # Tampilkan canvas
@@ -1826,6 +1808,55 @@ class VirtualCameraWorker(QThread):
             processed_frame = cv2.resize(fitting, (self.canvas_width, self.canvas_height),
                                          interpolation=cv2.INTER_LINEAR)
             return processed_frame
+
+    def save_grid_cell_from_canvas(self, canvas, grid_info, idx, out_path, assume_bgr=True):
+        """
+        Simpan sel grid ke-idx dari kanvas berdasarkan grid_info.
+        Urutan index diasumsikan row-major:
+            [0, 1, ..., cols-1]
+            [cols, ..., 2*cols-1]
+            ...
+        """
+        rows = int(grid_info["rows"])
+        cols = int(grid_info["cols"])
+        ew = int(grid_info["each_width"])
+        eh = int(grid_info["each_height"])
+        sx = int(grid_info.get("start_x", 0))
+        sy = int(grid_info.get("start_y", 0))
+        views_count = int(grid_info.get("views_count", rows * cols))
+
+        if idx < 0 or idx >= views_count:
+            raise ValueError(f"idx {idx} di luar jangkauan (views_count={views_count}).")
+
+        # Hitung baris/kolom (row-major)
+        r = idx // cols
+        c = idx % cols
+
+        x1 = sx + c * ew
+        y1 = sy + r * eh
+        x2 = x1 + ew
+        y2 = y1 + eh
+
+        # Clamp ke batas kanvas biar aman
+        H, W = canvas.shape[:2]
+        x1c, y1c = max(0, x1), max(0, y1)
+        x2c, y2c = min(W, x2), min(H, y2)
+        if x1c >= x2c or y1c >= y2c:
+            raise ValueError("ROI di luar kanvas—cek grid_info dan ukuran kanvas.")
+
+        cell = canvas[y1c:y2c, x1c:x2c].copy()
+
+        # Pastikan tipe & channel
+        if cell.dtype != np.uint8:
+            cell = np.clip(cell, 0, 255).astype(np.uint8)
+        # Jika sumbernya RGB (bukan BGR), ubah dulu
+        if not assume_bgr and cell.ndim == 3 and cell.shape[2] == 3:
+            cell = cv2.cvtColor(cell, cv2.COLOR_RGB2BGR)
+
+        ok = cv2.imwrite(out_path, cell)
+        if not ok:
+            raise IOError(f"Gagal menyimpan ke {out_path}")
+        return out_path
 
     def anypoint_process_show(self, anypoint_maps, frame):
         # Proses anypoint_maps menggunakan indeks dari anypoint_maps
