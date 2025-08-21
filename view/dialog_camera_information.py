@@ -14,7 +14,7 @@ logger = logging.getLogger(__name__)
 
 import requests
 
-def get_latest_tag_from_github(owner="perseverance-tech-tw", repo="video-conference-app-release"):
+def get_latest_tag_from_github(owner="perseverance-tech-tw", repo="video-conference-using-fisheye"):
     url = f"https://api.github.com/repos/{owner}/{repo}/tags"
     try:
         response = requests.get(url, timeout=10)
@@ -238,7 +238,7 @@ class CameraInformationDialog(QDialog):
 
     def check_for_updates(self):
         owner = "perseverance-tech-tw"
-        repo = "video-conference-app-release"
+        repo = "video-conference-using-fisheye"
 
         latest_tag = get_latest_tag_from_github(owner, repo)
         if not latest_tag:
@@ -249,7 +249,7 @@ class CameraInformationDialog(QDialog):
             filename = f"FisheyeVideoConferenceSystem{latest_tag}.exe"
         elif platform.system() == "Linux":
             filename = f"FisheyeVideoConferenceSystem-{latest_tag}-linux.7z"
-        download_url = f"https://github.com/perseverance-tech-tw/video-conference-app-release/releases/download/v1.1.41/FisheyeVideoConferenceSystem-v1.1.41-linux.7z"
+        download_url = f"https://github.com/{owner}/{repo}/releases/download/{latest_tag}/{filename}"
 
         suggested_dir = os.path.expanduser("~/Downloads")
         suggested_path = os.path.join(suggested_dir, filename)
