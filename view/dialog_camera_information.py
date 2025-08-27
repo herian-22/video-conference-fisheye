@@ -14,7 +14,7 @@ logger = logging.getLogger(__name__)
 
 import requests
 
-def get_latest_tag_from_github(owner="perseverance-tech-tw", repo="video-conference-using-fisheye"):
+def get_latest_tag_from_github(owner="perseverance-tech-tw", repo="video-conference-app-release"):
     url = f"https://api.github.com/repos/{owner}/{repo}/tags"
     try:
         response = requests.get(url, timeout=10)
@@ -169,7 +169,7 @@ class CameraInformationDialog(QDialog):
                 version_tag = f"{tag} (Version {latest_tag} is ready)"
                 self.check_update_button.show()
         elif latest_tag == None:
-            version_tag = tag
+            version_tag = f"You are in development mode."
             self.check_update_button.hide()
         else:
             tag = app_version
