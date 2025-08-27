@@ -5,6 +5,7 @@ import platform
 from config import resource_path
 from models.cache_model import get_cache_dir
 import logging
+import re
 
 import subprocess
 logger = logging.getLogger(__name__)
@@ -140,14 +141,24 @@ class DialogMediaModel:
                     logger.error(f"Failed to open camera at index {video_index} ({device.localizedName()})")
                 video_index += 1  # Increment only for valid video devices
 
+    # Function to remove symbols from the key and sort numerically
+    def numeric_sort_key(self, key):
+        # Split by non-digit characters, which also splits the digits for numerical sorting
+        parts = re.split(r'(\d+)', key)
+        return [int(part) if part.isdigit() else part.lower() for part in
+                parts]  # Sort parts with integers where applicable
+
     def load_parameters_from_json(self):
         # Membaca data dari file JSON
         try:
             with open(resource_path("models/util/camera_parameters.json"), "r") as file:
                 self.data = json.load(file)
+
+                # Sorting keys based on numeric sorting
                 self.camera_parameters = {
                     key: self.data[key]
-                    for key in sorted(self.data.keys())
+                    for key in sorted(self.data.keys(), key=self.numeric_sort_key)
+                    # Sort the keys numerically after cleaning
                 }
                 self.sizes = set()
                 for v in self.data.values():
