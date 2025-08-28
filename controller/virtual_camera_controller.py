@@ -1448,7 +1448,7 @@ class VirtualCameraWorker(QThread):
         else:
             return -1
 
-    def create_pixmap_from_map(self, view):
+    def create_pixmap_from_map(self, view, resolution=None):
         # Dapatkan map_x dan map_y
         map_x, map_y = view["method"](*view["args"])  # map_x, map_y biasanya numpy arrays
         is_panorama = view["type"] == "panorama"
@@ -1470,6 +1470,10 @@ class VirtualCameraWorker(QThread):
         selected_point_transformation = view["selected_point_transformation"]
         if selected_point_transformation:
             remapped = self.perspective_transform(selected_point_transformation, remapped)
+
+        if resolution is not None:
+            width, height = map(int, resolution.split('x'))
+            remapped = cv2.resize(remapped, (width, height), interpolation=cv2.INTER_LINEAR)
 
         # Konversi BGR ke RGB
         remapped_rgb = cv2.cvtColor(remapped, cv2.COLOR_BGR2RGB)

@@ -946,35 +946,6 @@ class Ui_MainWindow2(QMainWindow):
         self.sc_escape.setContext(Qt.WindowShortcut)
         self.sc_escape.activated.connect(self._exit_label_fullscreen)
 
-    def save_image_with_resolution(self, resolution, view_index=None):
-        """Handle the image saving based on the selected resolution and view index."""
-        # Tentukan pixmap berdasarkan view_index
-        if view_index is not None:
-            # Dapatkan pixmap dari view tertentu (sesuaikan dengan implementasi Anda)
-            pixmap = self.get_pixmap_from_view(view_index)
-        else:
-            # Get the current image (pixmap) from the video label
-            pixmap = self.video_label.pixmap()
-            if pixmap is None or pixmap.isNull():
-                pixmap = self.video_label.grab()  # Take a screenshot if no pixmap available
-
-        if pixmap and not pixmap.isNull():
-            # Resize the image according to the selected resolution
-            width, height = map(int, resolution.split('x'))
-            resized_pixmap = pixmap.scaled(width, height, Qt.KeepAspectRatio)  # Keep aspect ratio
-
-            # Ask user for the file path to save the resized image
-            file_path, _ = QFileDialog.getSaveFileName(self, "Save Image As", f"image_{resolution}.png",
-                                                       "PNG (*.png);;JPEG (*.jpg *.jpeg);;BMP (*.bmp)")
-
-            # If user selects a file path, save the image
-            if file_path:
-                resized_pixmap.save(file_path)  # Save the resized image
-                QMessageBox.information(self, "Image Saved", f"Image saved as {file_path}")
-            else:
-                QMessageBox.warning(self, "Save Cancelled", "Image saving was cancelled.")
-        else:
-            QMessageBox.warning(self, "No Image", "No image available to save.")
 
 
     def _toggle_label_fullscreen(self):
@@ -1055,6 +1026,19 @@ class Ui_MainWindow2(QMainWindow):
             self.horizontal_slider.hide()
 
     def show_video_context_menu(self, pos):
+        self.resolutions = [
+            ("640 x 480 (Very Low)", "640x480"),
+            ("960 x 720 (Low)", "960x720"),
+            ("1280 x 960 (Medium)", "1280x960"),
+            ("1600 x 1200 (High)", "1600x1200"),
+            ("1920 x 1440 (Very High)", "1920x1440"),
+            ("2240 x 1680 (Ultra High)", "2240x1680"),
+            ("2560 x 1920 (Extreme)", "2560x1920"),
+            ("2880 x 2160 (Super Extreme)", "2880x2160"),
+            ("3200 x 2400 (Max)", "3200x2400"),
+            ("3520 x 2640 (Ultra Max)", "3520x2640")
+        ]
+
         x, y = pos.x(), pos.y()
 
         # Create context menu
@@ -1072,34 +1056,17 @@ class Ui_MainWindow2(QMainWindow):
         else:
             index_view = -1
 
-        if view_mode is not None:
-            camera_info_action = context_menu.addAction(get_icon("info"), "View Information")
-            camera_info_action.triggered.connect(lambda checked=False, idx=index_view: self.show_camera_information_each_view(idx))
+        camera_info_action = context_menu.addAction(get_icon("info"), "View Information")
+        camera_info_action.triggered.connect(lambda checked=False, idx=index_view: self.show_camera_information_each_view(idx))
 
         # Parent "Save" dengan icon + panah kanan (submenu)
-        if view_mode is not None:
-            save_menu = context_menu.addMenu(get_icon("download"), "Save Image")
+        save_menu = context_menu.addMenu(get_icon("download"), "Save Image")
+        # Ubah dari addAction menjadi addMenu untuk membuat submenu
+        resolution_main_menu = save_menu.addMenu("Save All Views As…")
 
-        if view_mode == "discussion_mode":
-            # Ubah dari addAction menjadi addMenu untuk membuat submenu
-            resolution_main_menu = save_menu.addMenu("Save All Views As…")
-
-            self.resolutions = [
-                ("640 x 480 (Very Low)", "640x480"),
-                ("960 x 720 (Low)", "960x720"),
-                ("1280 x 960 (Medium)", "1280x960"),
-                ("1600 x 1200 (High)", "1600x1200"),
-                ("1920 x 1440 (Very High)", "1920x1440"),
-                ("2240 x 1680 (Ultra High)", "2240x1680"),
-                ("2560 x 1920 (Extreme)", "2560x1920"),
-                ("2880 x 2160 (Super Extreme)", "2880x2160"),
-                ("3200 x 2400 (Max)", "3200x2400"),
-                ("3520 x 2640 (Ultra Max)", "3520x2640")
-            ]
-
-            for label, resolution in self.resolutions:
-                action = resolution_main_menu.addAction(label)
-                action.triggered.connect(lambda checked=False, res=resolution: self.save_image_with_resolution(res))
+        for label, resolution in self.resolutions:
+            action = resolution_main_menu.addAction(label)
+            action.triggered.connect(lambda checked=False, res=resolution: self._download_current_frame_with_resolution(res))
 
         if view_mode is not None:
             save_idx = index_view + 1
@@ -1112,7 +1079,7 @@ class Ui_MainWindow2(QMainWindow):
                 panorama_save = save_menu.addAction("Save Adjust Panorama View As")
                 panorama_save.triggered.connect(self._download_adjust_panorama)
             else:
-                save_idx_name = f"View {save_idx}"
+                save_idx_name = f"Anypoint View {save_idx}"
 
                 # Mengubah menjadi submenu untuk konsistensi
                 view_save_menu = save_menu.addMenu(f"Save {save_idx_name}")
@@ -1122,7 +1089,7 @@ class Ui_MainWindow2(QMainWindow):
                     resolution_action = view_save_menu.addAction(f"{label}")
                     resolution_action.triggered.connect(
                         lambda checked=False, idx=index_view, res=resolution:
-                        self.save_image_with_resolution(res)  # Langsung panggil fungsi save dengan resolusi
+                        self.save_video_image_as(idx, res)  # Langsung panggil fungsi save dengan resolusi
                     )
 
                 # Jika bukan dalam "presentation_mode", tambahkan submenu untuk tampilan yang disesuaikan
@@ -1130,6 +1097,9 @@ class Ui_MainWindow2(QMainWindow):
                     adj_anypoint_save = save_menu.addAction(f"Save Adjust {save_idx_name} As")
                     adj_anypoint_save.triggered.connect(
                         lambda _=False, idx=index_view: self._download_anypoint_single(idx))
+        else:
+            original_fisheye = save_menu.addAction("Save Original Fisheye")
+            original_fisheye.triggered.connect(self._download_original_frame)
 
         if index_view < 0:
             index_view = -1
@@ -1187,24 +1157,70 @@ class Ui_MainWindow2(QMainWindow):
         # Show the context menu
         context_menu.exec_(self.video_label.mapToGlobal(pos))
 
-    def _download_current_frame(self):
-        pix = self.video_label.pixmap()
-        if pix is None or pix.isNull():
-            pix = self.video_label.grab()
+    def _download_current_frame_with_resolution(self, resolution):
+        """Handle the image saving based on the selected resolution and view index."""
 
-        if pix and not pix.isNull():
-            # Buat nama default: moil_meeting_hh_mm_yyyy_jam_menit_detik
+        # Get the current image (pixmap) from the video label
+        pixmap = self.video_label.pixmap()
+        if pixmap is None or pixmap.isNull():
+            pixmap = self.video_label.grab()  # Take a screenshot if no pixmap available
+
+        if pixmap and not pixmap.isNull():
+            # Resize the image according to the selected resolution
+            width, height = map(int, resolution.split('x'))
+            resized_pixmap = pixmap.scaled(width, height, Qt.KeepAspectRatio)  # Keep aspect ratio
+
             now = datetime.datetime.now()
             default_name = now.strftime("moil_meeting_%d_%m_%Y_%H_%M_%S.png")
 
-            fn, _ = QFileDialog.getSaveFileName(
-                self,
-                "Save Image As",
-                default_name,
-                "PNG (*.png);;JPEG (*.jpg *.jpeg);;BMP (*.bmp)"
-            )
-            if fn:
-                pix.save(fn)
+            # Ask user for the file path to save the resized image
+            file_path, _ = QFileDialog.getSaveFileName(self, "Save Image As", default_name,
+                                                       "PNG (*.png);;JPEG (*.jpg *.jpeg);;BMP (*.bmp)")
+
+            # If user selects a file path, save the image
+            if file_path:
+                resized_pixmap.save(file_path)  # Save the resized image
+                QMessageBox.information(self, "Image Saved", f"Image saved as {file_path}")
+            else:
+                QMessageBox.warning(self, "Save Cancelled", "Image saving was cancelled.")
+        else:
+            QMessageBox.warning(self, "No Image", "No image available to save.")
+
+    def _download_original_frame(self):
+        img = getattr(self.worker, "current_frame", None)
+        if img is None:
+            # handle gracefully
+            print("No Original Fisheye to save.")
+            return
+
+        now = datetime.datetime.now()
+        default_name = now.strftime("original_fisheye_%d_%m_%Y_%H_%M_%S.png")
+
+        fn, selected_filter = QFileDialog.getSaveFileName(
+            self,
+            "Save Original Fisheye as",
+            default_name,
+            "PNG (*.png);;JPEG (*.jpg *.jpeg);;BMP (*.bmp)"
+        )
+        if not fn:
+            return  # user canceled
+
+        # Ensure file has an extension that matches the selected filter
+        ext_map = {
+            "PNG": ".png",
+            "JPEG": ".jpg",
+            "BMP": ".bmp",
+        }
+        if os.path.splitext(fn)[1].lower() == "":
+            for k, v in ext_map.items():
+                if selected_filter.startswith(k):
+                    fn += v
+                    break
+
+        # OpenCV expects BGR; saving directly is fine
+        ok = cv2.imwrite(fn, img)
+        if not ok:
+            print(f"Failed to save image to {fn}")
 
     def _download_adjust_panorama(self):
         img = getattr(self.worker, "panorama_image_adjust", None)
@@ -1414,7 +1430,7 @@ class Ui_MainWindow2(QMainWindow):
             logger.info("Dialog Transformation dibatalkan.")
             self.worker.virtual_status = True
             
-    def save_video_image_as(self, index_view):
+    def save_video_image_as(self, index_view, res):
         if index_view < 0:
             index_view = 0
             filename = "panorama_view"
@@ -1428,10 +1444,10 @@ class Ui_MainWindow2(QMainWindow):
             filename = "Original_Fisheye_"
         elif view_mode == "discussion_mode":
             view = self.worker.views_config[index_view]
-            pixmap = self.worker.create_pixmap_from_map(view)
+            pixmap = self.worker.create_pixmap_from_map(view, res)
         elif view_mode == "presentation_mode":
             view = self.worker.views_config[self.worker.default_view_presentation+1]
-            pixmap = self.worker.create_pixmap_from_map(view)
+            pixmap = self.worker.create_pixmap_from_map(view, res)
             filename = str(view_mode) + "_view_"
         else:
             pixmap = self.video_label.pixmap()
