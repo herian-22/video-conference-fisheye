@@ -35,7 +35,7 @@ class ResolutionConfigDialog(QDialog):
             ("2240 x 1680 (Ultra High)", "2240x1680"),  # 3.5x of 640x480
             ("2560 x 1920 (Extreme)", "2560x1920"),  # 4x of 640x480
             ("2880 x 2160 (Super Extreme)", "2880x2160"),  # 4.5x of 640x480
-            ("3200 x 2400 (Max)", "3200x2400"),  # 5x of 640x480
+            ("3200 x 2F400 (Max)", "3200x2400"),  # 5x of 640x480
             ("3520 x 2640 (Ultra Max)", "3520x2640")  # 5.5x of 640x480
         ]
 

@@ -946,6 +946,37 @@ class Ui_MainWindow2(QMainWindow):
         self.sc_escape.setContext(Qt.WindowShortcut)
         self.sc_escape.activated.connect(self._exit_label_fullscreen)
 
+    def save_image_with_resolution(self, resolution, view_index=None):
+        """Handle the image saving based on the selected resolution and view index."""
+        # Tentukan pixmap berdasarkan view_index
+        if view_index is not None:
+            # Dapatkan pixmap dari view tertentu (sesuaikan dengan implementasi Anda)
+            pixmap = self.get_pixmap_from_view(view_index)
+        else:
+            # Get the current image (pixmap) from the video label
+            pixmap = self.video_label.pixmap()
+            if pixmap is None or pixmap.isNull():
+                pixmap = self.video_label.grab()  # Take a screenshot if no pixmap available
+
+        if pixmap and not pixmap.isNull():
+            # Resize the image according to the selected resolution
+            width, height = map(int, resolution.split('x'))
+            resized_pixmap = pixmap.scaled(width, height, Qt.KeepAspectRatio)  # Keep aspect ratio
+
+            # Ask user for the file path to save the resized image
+            file_path, _ = QFileDialog.getSaveFileName(self, "Save Image As", f"image_{resolution}.png",
+                                                       "PNG (*.png);;JPEG (*.jpg *.jpeg);;BMP (*.bmp)")
+
+            # If user selects a file path, save the image
+            if file_path:
+                resized_pixmap.save(file_path)  # Save the resized image
+                QMessageBox.information(self, "Image Saved", f"Image saved as {file_path}")
+            else:
+                QMessageBox.warning(self, "Save Cancelled", "Image saving was cancelled.")
+        else:
+            QMessageBox.warning(self, "No Image", "No image available to save.")
+
+
     def _toggle_label_fullscreen(self):
         if self._label_fs_container:
             self._exit_label_fullscreen()
@@ -1050,27 +1081,55 @@ class Ui_MainWindow2(QMainWindow):
             save_menu = context_menu.addMenu(get_icon("download"), "Save Image")
 
         if view_mode == "discussion_mode":
-            act_save_all = save_menu.addAction("Save All Views As…")
-            act_save_all.triggered.connect(self._download_current_frame)
+            # Ubah dari addAction menjadi addMenu untuk membuat submenu
+            resolution_main_menu = save_menu.addMenu("Save All Views As…")
 
+            self.resolutions = [
+                ("640 x 480 (Very Low)", "640x480"),
+                ("960 x 720 (Low)", "960x720"),
+                ("1280 x 960 (Medium)", "1280x960"),
+                ("1600 x 1200 (High)", "1600x1200"),
+                ("1920 x 1440 (Very High)", "1920x1440"),
+                ("2240 x 1680 (Ultra High)", "2240x1680"),
+                ("2560 x 1920 (Extreme)", "2560x1920"),
+                ("2880 x 2160 (Super Extreme)", "2880x2160"),
+                ("3200 x 2400 (Max)", "3200x2400"),
+                ("3520 x 2640 (Ultra Max)", "3520x2640")
+            ]
 
-        # Item di dalam submenu
+            for label, resolution in self.resolutions:
+                action = resolution_main_menu.addAction(label)
+                action.triggered.connect(lambda checked=False, res=resolution: self.save_image_with_resolution(res))
+
         if view_mode is not None:
             save_idx = index_view + 1
             if save_idx <= 0:
+                # Untuk menyimpan panorama asli
                 panorama_ori_save = save_menu.addAction("Save Panorama View As")
                 panorama_ori_save.triggered.connect(self._download_panorama)
+
+                # Untuk menyimpan panorama yang disesuaikan
                 panorama_save = save_menu.addAction("Save Adjust Panorama View As")
                 panorama_save.triggered.connect(self._download_adjust_panorama)
             else:
                 save_idx_name = f"View {save_idx}"
-                act_save_image = save_menu.addAction(f"Save {save_idx_name} As…")
-                act_save_image.triggered.connect(
-                    lambda _=False, idx=index_view: self.save_video_image_as(idx)
-                )
+
+                # Mengubah menjadi submenu untuk konsistensi
+                view_save_menu = save_menu.addMenu(f"Save {save_idx_name}")
+
+                # Langsung menambahkan pilihan resolusi tanpa submenu tambahan
+                for label, resolution in self.resolutions:
+                    resolution_action = view_save_menu.addAction(f"{label}")
+                    resolution_action.triggered.connect(
+                        lambda checked=False, idx=index_view, res=resolution:
+                        self.save_image_with_resolution(res)  # Langsung panggil fungsi save dengan resolusi
+                    )
+
+                # Jika bukan dalam "presentation_mode", tambahkan submenu untuk tampilan yang disesuaikan
                 if view_mode is not None and view_mode != "presentation_mode":
                     adj_anypoint_save = save_menu.addAction(f"Save Adjust {save_idx_name} As")
-                    adj_anypoint_save.triggered.connect(lambda _=False, idx=index_view: self._download_anypoint_single(idx))
+                    adj_anypoint_save.triggered.connect(
+                        lambda _=False, idx=index_view: self._download_anypoint_single(idx))
 
         if index_view < 0:
             index_view = -1
