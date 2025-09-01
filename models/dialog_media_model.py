@@ -1,7 +1,12 @@
 import os
+from pathlib import Path
+
 import cv2
 import json
 import platform
+
+import requests
+
 from config import resource_path
 from models.cache_model import get_cache_dir
 import logging
@@ -326,3 +331,67 @@ class DialogMediaModel:
         """Get the list of camera names from parameters."""
         return list(self.camera_parameters.keys())
 
+    def is_camera_available(self, index: int, test_frames: int = 1) -> (bool, str):
+        try:
+            idx = int(index)
+        except (TypeError, ValueError):
+            return False, f"Invalid device index: {index!r}"
+
+        system_platform = platform.system()
+        if system_platform == 'Windows':
+            graph = FilterGraph()
+            camera_list = graph.get_input_devices()  # Get camera names from pygrabber
+            if idx < len(camera_list) and camera_list[idx].lower() == "obs virtual camera":
+                return False, "Camera Not Available"
+
+        cap = cv2.VideoCapture(idx, cv2.CAP_ANY)
+        if not cap.isOpened():
+            return False, f"Camera with index {idx} could not be opened."
+
+        # Try to read a frame to confirm it actually streams
+        ok, _ = cap.read()
+        cap.release()
+        if not ok:
+            return False, f"Camera with index {idx} opened, but failed to read a frame."
+
+        return True, f"Camera index {idx} is available."
+
+    def is_file_available(self, pathlike) -> (bool, str):
+        if not pathlike:
+            return False, "Media path is empty."
+        p = Path(pathlike)
+        if not p.exists():
+            return False, f"File not found: {p}"
+        if not p.is_file():
+            return False, f"Path is not a file: {p}"
+        if not os.access(str(p), os.R_OK):
+            return False, f"File is not readable (permission denied): {p}"
+        return True, f"File is available: {p}"
+
+    def is_stream_available(self, url: str, timeout: float = 3.0) -> (bool, str):
+        if not url:
+            return False, "URL is empty."
+
+        # 1) Quick HEAD request (not all RTSP/WS servers support it)
+        try:
+            if url.lower().startswith(("http://", "https://")):
+                r = requests.head(url, timeout=timeout, allow_redirects=True)
+                if r.status_code >= 400:
+                    head_info = f"HEAD {r.status_code}"
+                else:
+                    head_info = "HEAD OK"
+            else:
+                head_info = "HEAD skipped (not HTTP[S])"
+        except Exception as e:
+            head_info = f"HEAD failed: {e}"
+
+        # 2) Try to open with OpenCV (supports rtsp/http/file/…)
+        cap = cv2.VideoCapture(url, cv2.CAP_ANY)
+        if not cap.isOpened():
+            return False, f"Stream could not be opened: {url} ({head_info})"
+        ok, _ = cap.read()
+        cap.release()
+        if not ok:
+            return False, f"Stream opened but failed to read a frame: {url} ({head_info})"
+
+        return True, f"Stream is available: {url} ({head_info})"
