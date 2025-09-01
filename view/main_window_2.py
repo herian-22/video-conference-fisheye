@@ -9,12 +9,12 @@ from models.cache_model import get_cache_dir, get_record_dir
 import os
 import cv2
 import numpy as np
-from PySide6.QtGui import QFont, QShortcut
+from PySide6.QtGui import QFont, QShortcut, QKeySequence
 from PySide6.QtWidgets import (
     QApplication, QMainWindow, QGridLayout, QStackedWidget, QComboBox, QScrollArea, QMenu, QFileDialog, QSlider,
-    QDialog, QProgressBar, QMessageBox
+    QDialog, QProgressBar, QMessageBox, QToolBar, QSizePolicy
 )
-from PySide6.QtCore import Qt, QSize, QTimer, QProcess
+from PySide6.QtCore import Qt, QSize, QTimer, QRect, QProcess
 from config import get_icon
 from styles import StyleManager
 from models.dialog_media_model import DialogMediaModel
@@ -417,9 +417,91 @@ class LoadingDialog(QDialog):
     def update_progress(self, val):
         self.progress_bar.setValue(val)
 
+
+class FullscreenHintOverlay(QWidget):
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setAttribute(Qt.WA_TransparentForMouseEvents, True)
+        self.setWindowFlags(Qt.FramelessWindowHint | Qt.ToolTip)
+
+        # panel transparan tipis
+        self.setFixedSize(400, 60)
+        self.setStyleSheet("""
+            QWidget { background-color: rgba(0, 0, 0, 40); border-radius: 12px; }
+        """)
+
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(12, 12, 12, 12)
+        outer.setAlignment(Qt.AlignCenter)
+
+        row = QHBoxLayout()
+        row.setSpacing(8)
+        row.setAlignment(Qt.AlignCenter)
+
+        # label teks biasa
+        lbl_text1 = QLabel("To exit full screen, press")
+        lbl_text1.setAlignment(Qt.AlignCenter)
+        lbl_text1.setStyleSheet("color: white; font-size: 15px;")
+        row.addWidget(lbl_text1)
+
+        # label keycap ESC
+        key_esc = QLabel("ESC")
+        key_esc.setAlignment(Qt.AlignCenter)
+        key_esc.setFixedHeight(28)
+        key_esc.setMinimumWidth(48)
+        key_esc.setStyleSheet("""
+            QLabel {
+                color: white;
+                border: 1px solid rgba(255,255,255,140);
+                background: rgba(0,0,0,160);
+                border-radius: 6px;
+                padding: 2px 8px;
+                font-weight: 600;
+            }
+        """)
+        row.addWidget(key_esc)
+
+        # label "or"
+        lbl_or = QLabel("or")
+        lbl_or.setAlignment(Qt.AlignCenter)
+        lbl_or.setStyleSheet("color: white; font-size: 15px;")
+        row.addWidget(lbl_or)
+
+        # label keycap F11
+        key_f11 = QLabel("F11")
+        key_f11.setAlignment(Qt.AlignCenter)
+        key_f11.setFixedHeight(28)
+        key_f11.setMinimumWidth(48)
+        key_f11.setStyleSheet("""
+            QLabel {
+                color: white;
+                border: 1px solid rgba(255,255,255,140);
+                background: rgba(0,0,0,160);
+                border-radius: 6px;
+                padding: 2px 8px;
+                font-weight: 600;
+            }
+        """)
+        row.addWidget(key_f11)
+
+        outer.addLayout(row)
+
+    def show_for(self, ms=4000, y_ratio_from_top=0.05):
+        """Posisi di tengah horizontal, dan y pada persentase dari atas parent."""
+        rect = QRect(0, 0, 1920, 1080)
+
+        x = rect.x() + (rect.width() - self.width()) // 2
+        y = rect.y() + int(rect.height() * y_ratio_from_top)
+        self.move(x, y)
+
+        self.raise_()
+        self.show()
+        QTimer.singleShot(ms, self.hide)
+
 class Ui_MainWindow2(QMainWindow):
     def __init__(self):
         super().__init__()
+        self.window_primary = None
         self._first_load = False
         self.worker = None
         self.params_cache = {}
@@ -432,6 +514,8 @@ class Ui_MainWindow2(QMainWindow):
         self.media_dialog_controller = None
         self.dialog_media_model = None
         self.start_time = datetime.datetime.now()
+        self._label_fs_container = False
+        self._fs_overlay = None
 
     def setupUi(self, MainWindow):
         self.cache_model = CacheModel()
@@ -441,6 +525,9 @@ class Ui_MainWindow2(QMainWindow):
         self.loading_dialog.hide()
 
         # Main window setup
+        # Simpan referensi ke window utama YANG BENAR
+        self.window_primary = MainWindow
+
         MainWindow.setObjectName("MainWindow")
         MainWindow.resize(1920, 1080)
         MainWindow.setWindowIcon(get_icon("moil"))
@@ -454,7 +541,7 @@ class Ui_MainWindow2(QMainWindow):
         main_layout.setContentsMargins(0, 0, 0, 0)
         main_layout.setSpacing(0)
 
-        # Toast notification label 
+        # Toast notification label
         self.toast_label = QLabel("")
         self.toast_label.setStyleSheet("""
             background-color: #222831;  
@@ -486,7 +573,7 @@ class Ui_MainWindow2(QMainWindow):
         content_layout.setContentsMargins(0, 0, 0, 0)
         content_layout.setSpacing(0)
         main_layout.addWidget(content_widget, stretch=1)
-        
+
 
         # Sidebar (Device List)
         self.device_list_pages = QStackedWidget()
@@ -525,7 +612,7 @@ class Ui_MainWindow2(QMainWindow):
             StyleManager.SIDEBAR_BUTTON_STYLE + StyleManager.TOOLTIP_STYLE
         )
         self.camera_information_button.setIcon(get_icon("info"))
-        self.camera_information_button.setIconSize(QSize(16, 16)) 
+        self.camera_information_button.setIconSize(QSize(16, 16))
         self.camera_information_button.setMinimumHeight(30)
         self.camera_information_button.clicked.connect(self.show_camera_information)
         self.camera_information_button.setToolTip("Information about camera")
@@ -537,7 +624,7 @@ class Ui_MainWindow2(QMainWindow):
             StyleManager.DANGER_BUTTON_STYLE + StyleManager.TOOLTIP_STYLE
         )
         self.identify_camera_button.setIcon(get_icon("identify_view"))
-        self.identify_camera_button.setIconSize(QSize(16, 16)) 
+        self.identify_camera_button.setIconSize(QSize(16, 16))
         self.identify_camera_button.setMinimumHeight(30)
         self.identify_camera_button.clicked.connect(self.toggle_identify_camera)
         self.identify_camera_button.hide()
@@ -549,7 +636,7 @@ class Ui_MainWindow2(QMainWindow):
             StyleManager.SIDEBAR_BUTTON_STYLE + StyleManager.TOOLTIP_STYLE
         )
         self.reset_label_button.setIcon(get_icon("refresh"))
-        self.reset_label_button.setIconSize(QSize(16, 16)) 
+        self.reset_label_button.setIconSize(QSize(16, 16))
         self.reset_label_button.setMinimumHeight(30)
         self.reset_label_button.clicked.connect(self.reset_label)
         self.reset_label_button.hide()
@@ -559,7 +646,7 @@ class Ui_MainWindow2(QMainWindow):
         self.camera_orientation_button = QPushButton()
         self.camera_orientation_button.setStyleSheet(StyleManager.SIDEBAR_BUTTON_STYLE)
         self.camera_orientation_button.setIcon(get_icon("fisheyecam"))
-        self.camera_orientation_button.setIconSize(QSize(16, 16)) 
+        self.camera_orientation_button.setIconSize(QSize(16, 16))
         self.camera_orientation_button.setMinimumHeight(30)
         self.camera_orientation_button.clicked.connect(lambda: self.generate_maps_switch_camera())
         self.camera_orientation_button.hide()
@@ -570,7 +657,7 @@ class Ui_MainWindow2(QMainWindow):
             StyleManager.SIDEBAR_BUTTON_STYLE + StyleManager.TOOLTIP_STYLE
         )
         self.panorama_button.setIcon(get_icon("settings_panorama"))
-        self.panorama_button.setIconSize(QSize(16, 16)) 
+        self.panorama_button.setIconSize(QSize(16, 16))
         self.panorama_button.setMinimumHeight(30)
         self.panorama_button.clicked.connect(self.show_panorama_config)
         self.panorama_button.hide()
@@ -696,8 +783,8 @@ class Ui_MainWindow2(QMainWindow):
         video_area_layout.addWidget(self.toast_container)
         video_area_layout.addStretch(1)
         # Main video container
-        video_container = QWidget()
-        main_container_layout = QHBoxLayout(video_container)
+        self.video_container = QWidget()
+        main_container_layout = QHBoxLayout(self.video_container)
         main_container_layout.setContentsMargins(0, 0, 0, 0)
         main_container_layout.setSpacing(0)
 
@@ -715,6 +802,8 @@ class Ui_MainWindow2(QMainWindow):
 
         # Video label
         self.video_label = InteractiveVideoLabel("Waiting for video...")
+        self.video_label.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
+        # self.video_label.setScaledContents(False)  # biar kita yang atur scaling
         self.video_label.doubleClicked.connect(self.on_double_click)
         self.video_label.scrolledUp.connect(self.on_scroll_up)
         self.video_label.scrolledDown.connect(self.on_scroll_down)
@@ -751,7 +840,7 @@ class Ui_MainWindow2(QMainWindow):
         main_container_layout.addStretch(1)  # Left stretch
         main_container_layout.addWidget(center_slider_wrapper)  # Centered content
         main_container_layout.addStretch(1)  # Right stretch
-        video_area_layout.addWidget(video_container, stretch=1)
+        video_area_layout.addWidget(self.video_container, stretch=1)
         content_layout.addWidget(self.video_area, stretch=1)
 
         video_area_layout.addStretch(1)
@@ -784,16 +873,16 @@ class Ui_MainWindow2(QMainWindow):
             btn.setIconSize(QSize(24, 24))
             btn.setToolTip(tooltip)
 
-            
+
             # Set default style untuk Record Button
             if text.strip() == "START RECORD":
                 btn.setStyleSheet(StyleManager.ON_BUTTON_STYLE)  # Default OFF style
             else:
                 btn.setStyleSheet(StyleManager.BOTTOM_MENU_BUTTON_STYLE)  # Style normal
-            
+
             if callback:
                 btn.clicked.connect(callback)
-            
+
             bottom_bar_layout.addWidget(btn)
             attr_name = "btn_" + text.lower().strip().replace(" ", "_")
             setattr(self, attr_name, btn)
@@ -806,7 +895,7 @@ class Ui_MainWindow2(QMainWindow):
         # Panorama visibility toggle
         self.remove_panorama_button = QPushButton("Panorama Show")
         self.remove_panorama_button.setIcon(get_icon("visible"))
-        self.remove_panorama_button.setIconSize(QSize(24, 24)) 
+        self.remove_panorama_button.setIconSize(QSize(24, 24))
         self.remove_panorama_button.setStyleSheet(StyleManager.ON_BUTTON_STYLE)
         self.remove_panorama_button.setToolTip("Toggle panorama visibility")
         bottom_bar_layout.addWidget(self.remove_panorama_button)
@@ -836,7 +925,7 @@ class Ui_MainWindow2(QMainWindow):
         # Config button
         self.config_button = QPushButton("Config")
         self.config_button.setIcon(get_icon("configuration"))
-        self.config_button.setIconSize(QSize(24, 24)) 
+        self.config_button.setIconSize(QSize(24, 24))
         self.config_button.setStyleSheet(StyleManager.BOTTOM_MENU_BUTTON_STYLE)
         self.config_button.setToolTip("Open configuration settings")
         bottom_bar_layout.addWidget(self.config_button)
@@ -859,6 +948,54 @@ class Ui_MainWindow2(QMainWindow):
         self.default_value_slider()
 
         self.start_stop_button_camera()
+
+        # Simpan referensinya biar tidak di-GC
+        self.sc_fullscreen = QShortcut(QKeySequence(Qt.Key_F11), MainWindow)
+        self.sc_fullscreen.setContext(Qt.WindowShortcut)  # atau Qt.ApplicationShortcut jika mau global
+        self.sc_fullscreen.activated.connect(self._toggle_label_fullscreen)
+
+        self.sc_escape = QShortcut(QKeySequence(Qt.Key_Escape), MainWindow)
+        self.sc_escape.setContext(Qt.WindowShortcut)
+        self.sc_escape.activated.connect(self._exit_label_fullscreen)
+
+
+
+    def _toggle_label_fullscreen(self):
+        if self._label_fs_container:
+            self._exit_label_fullscreen()
+        else:
+            self._enter_label_fullscreen()
+
+    def _ensure_fs_overlay(self):
+        if self._fs_overlay is None:
+            # parent = self (QMainWindow) supaya nutup semua area
+            self._fs_overlay = FullscreenHintOverlay(self)
+        # pastikan ukurannya pas
+        self._fs_overlay.setGeometry(self.rect())
+        return self._fs_overlay
+
+    def _enter_label_fullscreen(self):
+        self._label_fs_container = True
+        overlay = self._ensure_fs_overlay()
+        overlay.show_for()
+        self.window_primary.showFullScreen()
+        self.device_list_pages.hide()
+        self.bottom_bar.hide()
+        self.hide_show_qslider(False)
+        width, height = int(1920), int(1080)
+        self.worker.change_canvas_resolution(width, height)
+        self.video_label.setFixedSize(width, height)
+
+    def _exit_label_fullscreen(self):
+        self._label_fs_container = False
+        if self._fs_overlay:
+            self._fs_overlay.hide()
+        self.window_primary.showMaximized()
+        self.bottom_bar.show()
+        self.worker.change_canvas_resolution(1280, 720)
+        self.video_label.setFixedSize(1280, 720)
+        self.hide_show_qslider(self.worker.view_mode)
+
 
     def default_value_slider(self):
         vertical = ConfigCacheModel().get_vertical_slider() * 100
@@ -901,6 +1038,19 @@ class Ui_MainWindow2(QMainWindow):
             self.horizontal_slider.hide()
 
     def show_video_context_menu(self, pos):
+        self.resolutions = [
+            ("640 x 480 (Very Low)", "640x480"),
+            ("960 x 720 (Low)", "960x720"),
+            ("1280 x 960 (Medium)", "1280x960"),
+            ("1600 x 1200 (High)", "1600x1200"),
+            ("1920 x 1440 (Very High)", "1920x1440"),
+            ("2240 x 1680 (Ultra High)", "2240x1680"),
+            ("2560 x 1920 (Extreme)", "2560x1920"),
+            ("2880 x 2160 (Super Extreme)", "2880x2160"),
+            ("3200 x 2400 (Max)", "3200x2400"),
+            ("3520 x 2640 (Ultra Max)", "3520x2640")
+        ]
+
         x, y = pos.x(), pos.y()
 
         # Create context menu
@@ -918,27 +1068,50 @@ class Ui_MainWindow2(QMainWindow):
         else:
             index_view = -1
 
-        if view_mode is not None:
-            camera_info_action = context_menu.addAction(get_icon("info"), "View Information")
-            camera_info_action.triggered.connect(lambda checked=False, idx=index_view: self.show_camera_information_each_view(idx))
+        camera_info_action = context_menu.addAction(get_icon("info"), "View Information")
+        camera_info_action.triggered.connect(lambda checked=False, idx=index_view: self.show_camera_information_each_view(idx))
 
         # Parent "Save" dengan icon + panah kanan (submenu)
         save_menu = context_menu.addMenu(get_icon("download"), "Save Image")
+        # Ubah dari addAction menjadi addMenu untuk membuat submenu
+        resolution_main_menu = save_menu.addMenu("Save All Views As…")
 
-        act_save_all = save_menu.addAction("Save Views As…")
-        act_save_all.triggered.connect(self._download_current_frame)
+        for label, resolution in self.resolutions:
+            action = resolution_main_menu.addAction(label)
+            action.triggered.connect(lambda checked=False, res=resolution: self._download_current_frame_with_resolution(res))
 
-        # Item di dalam submenu
-        save_idx = index_view + 1
-        if save_idx <= 0:
-            save_idx_name = "Panorama View"
+        if view_mode is not None:
+            save_idx = index_view + 1
+            if save_idx <= 0:
+                # Untuk menyimpan panorama asli
+                panorama_ori_save = save_menu.addAction("Save Panorama View As")
+                panorama_ori_save.triggered.connect(self._download_panorama)
+
+                # Untuk menyimpan panorama yang disesuaikan
+                panorama_save = save_menu.addAction("Save Adjust Panorama View As")
+                panorama_save.triggered.connect(self._download_adjust_panorama)
+            else:
+                save_idx_name = f"Anypoint View {save_idx}"
+
+                # Mengubah menjadi submenu untuk konsistensi
+                view_save_menu = save_menu.addMenu(f"Save {save_idx_name}")
+
+                # Langsung menambahkan pilihan resolusi tanpa submenu tambahan
+                for label, resolution in self.resolutions:
+                    resolution_action = view_save_menu.addAction(f"{label}")
+                    resolution_action.triggered.connect(
+                        lambda checked=False, idx=index_view, res=resolution:
+                        self.save_video_image_as(idx, res)  # Langsung panggil fungsi save dengan resolusi
+                    )
+
+                # Jika bukan dalam "presentation_mode", tambahkan submenu untuk tampilan yang disesuaikan
+                if view_mode is not None and view_mode != "presentation_mode":
+                    adj_anypoint_save = save_menu.addAction(f"Save Adjust {save_idx_name} As")
+                    adj_anypoint_save.triggered.connect(
+                        lambda _=False, idx=index_view: self._download_anypoint_single(idx))
         else:
-            save_idx_name = f"View {save_idx}"
-
-        act_save_image = save_menu.addAction(f"Save {save_idx_name} As…")
-        act_save_image.triggered.connect(
-            lambda _=False, idx=index_view: self.save_video_image_as(idx)
-        )
+            original_fisheye = save_menu.addAction("Save Original Fisheye")
+            original_fisheye.triggered.connect(self._download_original_frame)
 
         if index_view < 0:
             index_view = -1
@@ -996,28 +1169,223 @@ class Ui_MainWindow2(QMainWindow):
         # Show the context menu
         context_menu.exec_(self.video_label.mapToGlobal(pos))
 
-    def _download_current_frame(self):
-        pix = self.video_label.pixmap()
-        if pix is None or pix.isNull():
-            pix = self.video_label.grab()
+    def _download_current_frame_with_resolution(self, resolution):
+        """Handle the image saving based on the selected resolution and view index."""
 
-        if pix and not pix.isNull():
-            # Buat nama default: moil_meeting_hh_mm_yyyy_jam_menit_detik
+        # Get the current image (pixmap) from the video label
+        pixmap = self.video_label.pixmap()
+        if pixmap is None or pixmap.isNull():
+            pixmap = self.video_label.grab()  # Take a screenshot if no pixmap available
+
+        if pixmap and not pixmap.isNull():
+            # Resize the image according to the selected resolution
+            width, height = map(int, resolution.split('x'))
+            resized_pixmap = pixmap.scaled(width, height, Qt.KeepAspectRatio)  # Keep aspect ratio
+
             now = datetime.datetime.now()
             default_name = now.strftime("moil_meeting_%d_%m_%Y_%H_%M_%S.png")
 
-            fn, _ = QFileDialog.getSaveFileName(
-                self,
-                "Save Image As",
-                default_name,
-                "PNG (*.png);;JPEG (*.jpg *.jpeg);;BMP (*.bmp)"
-            )
-            if fn:
-                pix.save(fn)
-                
+            # Ask user for the file path to save the resized image
+            file_path, _ = QFileDialog.getSaveFileName(self, "Save Image As", default_name,
+                                                       "PNG (*.png);;JPEG (*.jpg *.jpeg);;BMP (*.bmp)")
+
+            # If user selects a file path, save the image
+            if file_path:
+                resized_pixmap.save(file_path)  # Save the resized image
+                QMessageBox.information(self, "Image Saved", f"Image saved as {file_path}")
+            else:
+                QMessageBox.warning(self, "Save Cancelled", "Image saving was cancelled.")
+        else:
+            QMessageBox.warning(self, "No Image", "No image available to save.")
+
+    def _download_original_frame(self):
+        img = getattr(self.worker, "current_frame", None)
+        if img is None:
+            # handle gracefully
+            print("No Original Fisheye to save.")
+            return
+
+        now = datetime.datetime.now()
+        default_name = now.strftime("original_fisheye_%d_%m_%Y_%H_%M_%S.png")
+
+        fn, selected_filter = QFileDialog.getSaveFileName(
+            self,
+            "Save Original Fisheye as",
+            default_name,
+            "PNG (*.png);;JPEG (*.jpg *.jpeg);;BMP (*.bmp)"
+        )
+        if not fn:
+            return  # user canceled
+
+        # Ensure file has an extension that matches the selected filter
+        ext_map = {
+            "PNG": ".png",
+            "JPEG": ".jpg",
+            "BMP": ".bmp",
+        }
+        if os.path.splitext(fn)[1].lower() == "":
+            for k, v in ext_map.items():
+                if selected_filter.startswith(k):
+                    fn += v
+                    break
+
+        # OpenCV expects BGR; saving directly is fine
+        ok = cv2.imwrite(fn, img)
+        if not ok:
+            print(f"Failed to save image to {fn}")
+
+    def _download_adjust_panorama(self):
+        img = getattr(self.worker, "panorama_image_adjust", None)
+        if img is None:
+            # handle gracefully
+            print("No panorama image to save.")
+            return
+
+        now = datetime.datetime.now()
+        default_name = now.strftime("adjust_panorama_%d_%m_%Y_%H_%M_%S.png")
+
+        fn, selected_filter = QFileDialog.getSaveFileName(
+            self,
+            "Save Adjust Panorama As",
+            default_name,
+            "PNG (*.png);;JPEG (*.jpg *.jpeg);;BMP (*.bmp)"
+        )
+        if not fn:
+            return  # user canceled
+
+        # Ensure file has an extension that matches the selected filter
+        ext_map = {
+            "PNG": ".png",
+            "JPEG": ".jpg",
+            "BMP": ".bmp",
+        }
+        if os.path.splitext(fn)[1].lower() == "":
+            for k, v in ext_map.items():
+                if selected_filter.startswith(k):
+                    fn += v
+                    break
+
+        # OpenCV expects BGR; saving directly is fine
+        ok = cv2.imwrite(fn, img)
+        if not ok:
+            print(f"Failed to save image to {fn}")
+
+    def _download_panorama(self):
+        img = getattr(self.worker, "panorama_image", None)
+        if img is None:
+            # handle gracefully
+            print("No panorama image to save.")
+            return
+
+        now = datetime.datetime.now()
+        default_name = now.strftime("original_panorama_%d_%m_%Y_%H_%M_%S.png")
+
+        fn, selected_filter = QFileDialog.getSaveFileName(
+            self,
+            "Save Adjust Panorama As",
+            default_name,
+            "PNG (*.png);;JPEG (*.jpg *.jpeg);;BMP (*.bmp)"
+        )
+        if not fn:
+            return  # user canceled
+
+        # Ensure file has an extension that matches the selected filter
+        ext_map = {
+            "PNG": ".png",
+            "JPEG": ".jpg",
+            "BMP": ".bmp",
+        }
+        if os.path.splitext(fn)[1].lower() == "":
+            for k, v in ext_map.items():
+                if selected_filter.startswith(k):
+                    fn += v
+                    break
+
+        # OpenCV expects BGR; saving directly is fine
+        ok = cv2.imwrite(fn, img)
+        if not ok:
+            print(f"Failed to save image to {fn}")
+
+    def _download_anypoint_single(self, index_1_based: int):
+        """
+        Simpan satu anypoint image sesuai index (1..8) dari worker.anypoint_image.
+        """
+        # pastikan state ada
+        if getattr(self.worker, "anypoint_image", None) is None or getattr(self.worker, "grid_info", None) is None:
+            QMessageBox.warning(self, "Download Anypoint", "Canvas/grid belum tersedia.")
+            return
+
+        gi = self.worker.grid_info
+        rows = int(gi["rows"])
+        cols = int(gi["cols"])
+        ew = int(gi["each_width"])
+        eh = int(gi["each_height"])
+        sx = int(gi.get("start_x", 0))
+        sy = int(gi.get("start_y", 0))
+        views_count = int(gi.get("views_count", rows * cols))
+
+        # konversi 1-based → 0-based
+        idx0 = int(index_1_based)
+
+        # hitung baris/kolom (row-major)
+        r = idx0 // cols
+        c = idx0 % cols
+
+        x1 = sx + c * ew
+        y1 = sy + r * eh
+        x2 = x1 + ew
+        y2 = y1 + eh
+
+        canvas = self.worker.anypoint_image
+        H, W = canvas.shape[:2]
+        # clamp supaya aman
+        x1c, y1c = max(0, x1), max(0, y1)
+        x2c, y2c = min(W, x2), min(H, y2)
+        if x1c >= x2c or y1c >= y2c:
+            QMessageBox.critical(self, "Download Anypoint", "ROI di luar kanvas. Cek grid_info.")
+            return
+
+        # crop (copy saat save untuk menghindari perubahan saat loop terus jalan)
+        cell = canvas[y1c:y2c, x1c:x2c].copy()
+
+        # dialog simpan
+        ts = datetime.datetime.now().strftime("%d_%m_%Y_%H_%M_%S")
+        default_name = f"adjust_anypoint_{index_1_based}_{ts}.png"
+
+        fn, selected_filter = QFileDialog.getSaveFileName(
+            self,
+            "Simpan Anypoint View",
+            default_name,
+            "PNG (*.png);;JPEG (*.jpg *.jpeg);;BMP (*.bmp)"
+        )
+        if not fn:
+            return
+
+        ext = os.path.splitext(fn)[1].lower()
+        if ext == "":
+            if selected_filter.startswith("PNG"):
+                fn += ".png"
+            elif selected_filter.startswith("JPEG"):
+                fn += ".jpg"
+            elif selected_filter.startswith("BMP"):
+                fn += ".bmp"
+            else:
+                fn += ".png"
+
+        # pastikan uint8 BGR untuk OpenCV
+        if cell.dtype != np.uint8:
+            cell = np.clip(cell, 0, 255).astype(np.uint8)
+        # kalau sumbernya RGB, convert: cell = cv2.cvtColor(cell, cv2.COLOR_RGB2BGR)
+
+        ok = cv2.imwrite(fn, cell)
+        if ok:
+            QMessageBox.information(self, "Download Anypoint", f"Saved: {fn}")
+        else:
+            QMessageBox.critical(self, "Download Anypoint", f"Failed Save : {fn}")
+
     def get_current_scale_factor(self):
-            """Mendapatkan scale factor saat ini dari environment"""
-            return float(os.environ.get("QT_SCALE_FACTOR", "1"))
+        """Mendapatkan scale factor saat ini dari environment"""
+        return float(os.environ.get("QT_SCALE_FACTOR", "1"))
     
     def restart_application(self):
         """Restart aplikasi menggunakan QProcess"""
@@ -1068,8 +1436,7 @@ class Ui_MainWindow2(QMainWindow):
                 
         except Exception as e:
             QMessageBox.critical(self, "Error", f"Failed to toggle zoom: {str(e)}")
-
-
+            
     def show_camera_setting_action(self, index):
         current_status = self.worker.virtual_status
         if index < 0:
@@ -1129,7 +1496,7 @@ class Ui_MainWindow2(QMainWindow):
             logger.info("Dialog Transformation dibatalkan.")
             self.worker.virtual_status = True
             
-    def save_video_image_as(self, index_view):
+    def save_video_image_as(self, index_view, res):
         if index_view < 0:
             index_view = 0
             filename = "panorama_view"
@@ -1143,10 +1510,10 @@ class Ui_MainWindow2(QMainWindow):
             filename = "Original_Fisheye_"
         elif view_mode == "discussion_mode":
             view = self.worker.views_config[index_view]
-            pixmap = self.worker.create_pixmap_from_map(view)
+            pixmap = self.worker.create_pixmap_from_map(view, res)
         elif view_mode == "presentation_mode":
             view = self.worker.views_config[self.worker.default_view_presentation+1]
-            pixmap = self.worker.create_pixmap_from_map(view)
+            pixmap = self.worker.create_pixmap_from_map(view, res)
             filename = str(view_mode) + "_view_"
         else:
             pixmap = self.video_label.pixmap()
@@ -1716,15 +2083,15 @@ class Ui_MainWindow2(QMainWindow):
             self.dialog_media_model = DialogMediaModel()
             self.media_dialog_controller = MediaDialogController(self.dialog_media_model)
             self.controller = self.media_dialog_controller
-        
+
         if platform.system() == 'Linux':
             check = self.check_root()
             if not check:
                 return None
 
-        # check latest source
         latest_source = self.controller.model.latest_source
-        msg_box = QMessageBox()  
+        msg_box = QMessageBox()
+
         if latest_source is not None:
             msg_box.setWindowTitle("Use Last Resource?")
             msg_box.setText(f"Do you want to use the last used resource from {latest_source} ?")
@@ -1743,40 +2110,55 @@ class Ui_MainWindow2(QMainWindow):
                 camera_param_cache = self.controller.model.current_camera_parameters
                 params = camera_param_cache[1]
                 device = camera_param_cache[0]
+                ok, reason = self.controller.model.is_camera_available(device)
             elif source == "media":
                 media_param_cache = self.controller.model.current_media_parameters
                 media_path_cache = self.controller.model.cache_media_path
                 params = media_param_cache
                 device = media_path_cache
+                ok, reason = self.controller.model.is_file_available(device)
             elif source == "camUrl":
                 camUrl_param_cache = self.controller.model.current_cameraurl_parameters
                 camUrl_path_cache = self.controller.model.cache_cameraurl_path
                 params = camUrl_param_cache
                 device = camUrl_path_cache
+                ok, reason = self.controller.model.is_stream_available(device)
+            else:
+                ok, reason = False, f"Unknown source {source}"
+
+            if ok:
+                self.controller.set_selected_values(params, device)
+                try:
+                    self.start_virtual_camera(source, params, device)
+                    return  # sukses, stop disini
+                except Exception as e:
+                    logger.error(f"Error starting virtual camera from cache: {e}")
+            else:
+                # tampilkan error dulu
+                err_box = QMessageBox()
+                err_box.setIcon(QMessageBox.Critical)
+                err_box.setWindowTitle("Resource Unavailable")
+                err_box.setText(reason)
+                err_box.exec_()
+                # lanjut ke blok else (buka dialog manual)
+
+        # kalau reply == No ATAU ok == False
+        dialog = MediaSourceDialog2(self.controller, self)
+        if dialog.exec():
+            selected_values = dialog.get_selected_values()
+            selected_name = dialog.get_selected_name()
+            params = selected_values["parameter"]
+            device = selected_values["media_path"]
+            source = selected_values["source"]
+            self.device_name = selected_name["device_name"]
             self.controller.set_selected_values(params, device)
+            self.controller.model.update_latest_source_cache_from_json(source)
             try:
                 self.start_virtual_camera(source, params, device)
             except Exception as e:
-                logger.error(f"Error starting virtual camera from cache: {e}")
-
+                logger.error(f"Error starting virtual camera from dialog: {e}")
         else:
-            dialog = MediaSourceDialog2(self.controller, self)
-            if dialog.exec():
-                selected_values = dialog.get_selected_values()
-                selected_name = dialog.get_selected_name()
-                params = selected_values["parameter"]
-                device = selected_values["media_path"]
-                source = selected_values["source"]
-                self.device_name = selected_name["device_name"]
-                self.controller.set_selected_values(params, device)
-                self.controller.model.update_latest_source_cache_from_json(source)
-                try:
-                    self.start_virtual_camera(source, params, device)
-                except Exception as e:
-                    logger.error(f"Error starting virtual camera from cache: {e}")
-
-            else:
-                logger.info("Dialog cancelled")
+            logger.info("Dialog cancelled")
 
     def reset_all_config(self):
         msg_box_rst_conf = QMessageBox()

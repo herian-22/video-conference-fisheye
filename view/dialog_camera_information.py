@@ -169,7 +169,7 @@ class CameraInformationDialog(QDialog):
                 version_tag = f"{tag} (Version {latest_tag} is ready)"
                 self.check_update_button.show()
         elif latest_tag == None:
-            version_tag = tag
+            version_tag = f"You are in development mode."
             self.check_update_button.hide()
         else:
             tag = app_version
@@ -249,7 +249,7 @@ class CameraInformationDialog(QDialog):
             filename = f"FisheyeVideoConferenceSystem{latest_tag}.exe"
         elif platform.system() == "Linux":
             filename = f"FisheyeVideoConferenceSystem-{latest_tag}-linux.7z"
-        download_url = f"https://github.com/perseverance-tech-tw/video-conference-app-release/releases/download/v1.1.41/FisheyeVideoConferenceSystem-v1.1.41-linux.7z"
+        download_url = f"https://github.com/{owner}/{repo}/releases/download/{latest_tag}/{filename}"
 
         suggested_dir = os.path.expanduser("~/Downloads")
         suggested_path = os.path.join(suggested_dir, filename)

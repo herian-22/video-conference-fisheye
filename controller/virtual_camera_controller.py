@@ -37,6 +37,9 @@ class VirtualCameraWorker(QThread):
 
     def __init__(self, source, camera_parameter, device, view, parent=None):
         super().__init__(parent)
+        self.panorama_image_adjust = None
+        self.anypoint_image = None
+        self.panorama_image = None
         self.rotation_angle_original_frame = ConfigCacheModel().get_rotation_angle_original_frame()
         self.outfile = None
         self.fps = 30
@@ -256,7 +259,8 @@ class VirtualCameraWorker(QThread):
                     if self.record_status == "record" and self.writer:
                         self.writer.write(processed_frame)
 
-                    cam.send(processed_frame)
+                    send_frame_virtual = cv2.resize(processed_frame, (1280, 720))
+                    cam.send(send_frame_virtual)
                     cam.sleep_until_next_frame()
 
                     # Convert the frame to QPixmap for QLabel
@@ -288,6 +292,12 @@ class VirtualCameraWorker(QThread):
             self.emit_moil_icon()
         finally:
             self.cleanup()  # Ensure cleanup happens after worker is stopped or finished
+
+    def change_canvas_resolution(self, width, height):
+        self.canvas_width, self.canvas_height = width, height
+        self.frame_width = width  # Width for the panorama
+        self.frame_height = height // 2  # Height for the panorama (top half)
+        return True
 
     def start_recording(self):
         if self.record_status == "record":
@@ -1438,7 +1448,7 @@ class VirtualCameraWorker(QThread):
         else:
             return -1
 
-    def create_pixmap_from_map(self, view):
+    def create_pixmap_from_map(self, view, resolution=None):
         # Dapatkan map_x dan map_y
         map_x, map_y = view["method"](*view["args"])  # map_x, map_y biasanya numpy arrays
         is_panorama = view["type"] == "panorama"
@@ -1460,6 +1470,10 @@ class VirtualCameraWorker(QThread):
         selected_point_transformation = view["selected_point_transformation"]
         if selected_point_transformation:
             remapped = self.perspective_transform(selected_point_transformation, remapped)
+
+        if resolution is not None:
+            width, height = map(int, resolution.split('x'))
+            remapped = cv2.resize(remapped, (width, height), interpolation=cv2.INTER_LINEAR)
 
         # Konversi BGR ke RGB
         remapped_rgb = cv2.cvtColor(remapped, cv2.COLOR_BGR2RGB)
@@ -1492,9 +1506,11 @@ class VirtualCameraWorker(QThread):
         return pixmap
 
     def process_frame(self, frame):
+        temp_canvas_height, temp_canvas_width = self.canvas_height, self.canvas_width
+        temp_frame_height = self.frame_height
         if self.view_mode is not None:
             if self.view_mode == "global_mode":
-                canvas = np.zeros((self.canvas_height, self.canvas_width, 3), dtype=np.uint8)
+                canvas = np.zeros((temp_canvas_height, temp_canvas_width, 3), dtype=np.uint8)
 
                 panorama_maps = [maps_pano for i, maps_pano in enumerate(self.maps_pano)]
                 map_x, map_y = panorama_maps[0]
@@ -1525,11 +1541,11 @@ class VirtualCameraWorker(QThread):
                 remapped_right = remapped_view[:, split_index:]  # Right half
 
                 # Fit remapped_left into the top half of the canvas
-                self.place_view_on_canvas(canvas, remapped_left, 0, 0, self.canvas_width, self.frame_height)
+                self.place_view_on_canvas(canvas, remapped_left, 0, 0, temp_canvas_width, temp_frame_height)
 
                 # Fit remapped_right into the bottom half of the canvas
-                self.place_view_on_canvas(canvas, remapped_right, 0, self.frame_height, self.canvas_width,
-                                          self.frame_height)
+                self.place_view_on_canvas(canvas, remapped_right, 0, temp_frame_height, temp_canvas_width,
+                                          temp_frame_height)
 
                 if pause_view:
                     self.put_icon_pause(canvas)
@@ -1539,7 +1555,7 @@ class VirtualCameraWorker(QThread):
                 return processed_frame
 
             elif self.view_mode == "discussion_mode":
-                canvas = np.zeros((self.canvas_height, self.canvas_width, 3), dtype=np.uint8)
+                canvas = np.zeros((temp_canvas_height, temp_canvas_width, 3), dtype=np.uint8)
                 # Check panorama show
                 has_panorama = self.set_panorama_show
 
@@ -1570,33 +1586,39 @@ class VirtualCameraWorker(QThread):
                         remapped_view = cv2.flip(remapped_view, 1)  # Flip horizontally
                     if view_config.get("vertical_flip", False):
                         remapped_view = cv2.flip(remapped_view, 0)  # Flip vertically
-
+                    self.panorama_image = remapped_view
                     # Resize panorama to fit 25% of canvas height
-                    panorama_height = int(self.canvas_height * ratio_panorama_height)
-                    self.place_view_on_canvas(canvas, remapped_view, 0, 0, self.canvas_width, panorama_height)
+                    panorama_height = int(temp_canvas_height * ratio_panorama_height)
+                    self.place_view_on_canvas(canvas, remapped_view, 0, 0, temp_canvas_width, panorama_height)
+                    self.panorama_image_adjust = canvas[0:panorama_height, 0:temp_canvas_width].copy()
                     if pause_view:
                         self.put_icon_pause(canvas)
                     # Anypoint views at bottom
                     if len(self.maps) > 0:
                         remapped_views, anypoint_views = self.anypoint_process_show(self.maps, frame)
-
                         # Generate grid layout for anypoint views
-                        anypoint_height = int(self.canvas_height * anypoint_height)
-                        self.generate_grid_layout(canvas, remapped_views, self.canvas_width, anypoint_height,
+                        anypoint_height = int(temp_canvas_height * anypoint_height)
+                        self.generate_grid_layout(canvas, remapped_views, temp_canvas_width, anypoint_height,
                                                   start_y=panorama_height, anypoint_views=anypoint_views)
+                        # pastikan grid_info sudah diisi seperti yang kamu tunjukkan
+                        self.grid_info.update({"start_x": 0, "start_y": panorama_height})
+
+                        self.anypoint_image = canvas
                 else:
                     # Anypoint views fill all canvas
                     if len(self.maps) > 0:
                         remapped_views, anypoint_views = self.anypoint_process_show(self.maps, frame)
-                        self.generate_grid_layout(canvas, remapped_views, self.canvas_width, self.canvas_height,
+                        self.generate_grid_layout(canvas, remapped_views, temp_canvas_width, temp_canvas_height,
                                                   anypoint_views=anypoint_views)
 
-                processed_frame = cv2.resize(canvas, (self.canvas_width, self.canvas_height),
+                        self.anypoint_image = canvas
+
+                processed_frame = cv2.resize(canvas, (temp_canvas_width, temp_canvas_height),
                                              interpolation=cv2.INTER_LINEAR)
                 return processed_frame
             elif self.view_mode == "patrol_mode":
                 # Create a blank canvas
-                canvas = np.zeros((self.canvas_height, self.canvas_width, 3), dtype=np.uint8)
+                canvas = np.zeros((temp_canvas_height, temp_canvas_width, 3), dtype=np.uint8)
 
                 # Bagian 25% untuk anypoint_maps
                 map_x, map_y = self.maps[0]
@@ -1627,8 +1649,8 @@ class VirtualCameraWorker(QThread):
                 ratio_panorama_width = round(ratio_panorama_width, 2)
 
                 # Tentukan dimensi target untuk area 25%
-                target_width = int(self.canvas_width * ratio_anypoint_width)
-                target_height = self.canvas_height
+                target_width = int(temp_canvas_width * ratio_anypoint_width)
+                target_height = temp_canvas_height
 
                 # Gunakan fungsi untuk menempatkan gambar di canvas dengan rasio yang terjaga
                 self.place_view_on_canvas(
@@ -1663,6 +1685,8 @@ class VirtualCameraWorker(QThread):
 
                     # Tempatkan mini-map pada canvas dengan 1px jarak
                     canvas[mini_map_y:mini_map_y + mini_map_height, mini_map_x:mini_map_x + mini_map_width] = mini_map
+
+                self.anypoint_image = canvas
 
                 if pause_view:
                     self.put_icon_pause(canvas)
@@ -1688,7 +1712,7 @@ class VirtualCameraWorker(QThread):
                 custom_y_offset = original_height - int(original_height * 0.3)
 
                 # Geser panorama dari kiri ke kanan
-                display_width = int(self.canvas_width * ratio_panorama_width)
+                display_width = int(temp_canvas_width * ratio_panorama_width)
                 if original_width <= display_width:
                     self.current_offset = 0
                     cropped_panorama = remapped_view
@@ -1710,22 +1734,22 @@ class VirtualCameraWorker(QThread):
                 self.place_view_on_canvas(
                     canvas=canvas,
                     view=cropped_panorama,
-                    x_start=int(self.canvas_width * ratio_anypoint_width),  # Mulai dari batas kanan 25% area anypoint
+                    x_start=int(temp_canvas_width * ratio_anypoint_width),  # Mulai dari batas kanan 25% area anypoint
                     y_start=0,  # Mulai dari atas canvas
                     target_width=display_width,
-                    target_height=self.canvas_height,
+                    target_height=temp_canvas_height,
                     custom_x_offset=None,
                     custom_y_offset=custom_y_offset,
                 )
                 if pause_view:
-                    self.put_icon_pause(canvas, x_start=int(self.canvas_width * ratio_anypoint_width))
+                    self.put_icon_pause(canvas, x_start=int(temp_canvas_width * ratio_anypoint_width))
 
                 # Tampilkan canvas
                 processed_frame = canvas
                 return processed_frame
             elif self.view_mode == "presentation_mode":
                 # Create a blank canvas
-                canvas = np.zeros((self.canvas_height, self.canvas_width, 3), dtype=np.uint8)
+                canvas = np.zeros((temp_canvas_height, temp_canvas_width, 3), dtype=np.uint8)
                 anypoint_maps = [maps for i, maps in enumerate(self.maps)]
                 map_x, map_y = anypoint_maps[self.default_view_presentation]
                 view_config = self.views_config[self.default_view_presentation + 1]
@@ -1746,9 +1770,10 @@ class VirtualCameraWorker(QThread):
                 if selected_point_transformation:
                     anypoint_view_original = anypoint_view
                     anypoint_view = self.perspective_transform(selected_point_transformation, anypoint_view)
+
                 # Tentukan dimensi target untuk area 25%
-                target_width = self.canvas_width
-                target_height = self.canvas_height
+                target_width = temp_canvas_width
+                target_height = temp_canvas_height
 
                 # Gunakan fungsi untuk menempatkan gambar di canvas dengan rasio yang terjaga
                 self.place_view_on_canvas(
@@ -1784,16 +1809,67 @@ class VirtualCameraWorker(QThread):
                     # Tempatkan mini-map pada canvas dengan 1px jarak
                     canvas[mini_map_y:mini_map_y + mini_map_height, mini_map_x:mini_map_x + mini_map_width] = mini_map
 
+                self.anypoint_image = canvas
+
                 if pause_view:
                     self.put_icon_pause(canvas)
                 # Tampilkan canvas
                 processed_frame = canvas
                 return processed_frame
         else:
-            fitting = self.place_with_aspect_ratio(self.current_frame, self.canvas_width, self.canvas_height)
-            processed_frame = cv2.resize(fitting, (self.canvas_width, self.canvas_height),
+            fitting = self.place_with_aspect_ratio(self.current_frame, temp_canvas_width, temp_canvas_height)
+            processed_frame = cv2.resize(fitting, (temp_canvas_width, temp_canvas_height),
                                          interpolation=cv2.INTER_LINEAR)
             return processed_frame
+
+    def save_grid_cell_from_canvas(self, canvas, grid_info, idx, out_path, assume_bgr=True):
+        """
+        Simpan sel grid ke-idx dari kanvas berdasarkan grid_info.
+        Urutan index diasumsikan row-major:
+            [0, 1, ..., cols-1]
+            [cols, ..., 2*cols-1]
+            ...
+        """
+        rows = int(grid_info["rows"])
+        cols = int(grid_info["cols"])
+        ew = int(grid_info["each_width"])
+        eh = int(grid_info["each_height"])
+        sx = int(grid_info.get("start_x", 0))
+        sy = int(grid_info.get("start_y", 0))
+        views_count = int(grid_info.get("views_count", rows * cols))
+
+        if idx < 0 or idx >= views_count:
+            raise ValueError(f"idx {idx} di luar jangkauan (views_count={views_count}).")
+
+        # Hitung baris/kolom (row-major)
+        r = idx // cols
+        c = idx % cols
+
+        x1 = sx + c * ew
+        y1 = sy + r * eh
+        x2 = x1 + ew
+        y2 = y1 + eh
+
+        # Clamp ke batas kanvas biar aman
+        H, W = canvas.shape[:2]
+        x1c, y1c = max(0, x1), max(0, y1)
+        x2c, y2c = min(W, x2), min(H, y2)
+        if x1c >= x2c or y1c >= y2c:
+            raise ValueError("ROI di luar kanvas—cek grid_info dan ukuran kanvas.")
+
+        cell = canvas[y1c:y2c, x1c:x2c].copy()
+
+        # Pastikan tipe & channel
+        if cell.dtype != np.uint8:
+            cell = np.clip(cell, 0, 255).astype(np.uint8)
+        # Jika sumbernya RGB (bukan BGR), ubah dulu
+        if not assume_bgr and cell.ndim == 3 and cell.shape[2] == 3:
+            cell = cv2.cvtColor(cell, cv2.COLOR_RGB2BGR)
+
+        ok = cv2.imwrite(out_path, cell)
+        if not ok:
+            raise IOError(f"Gagal menyimpan ke {out_path}")
+        return out_path
 
     def anypoint_process_show(self, anypoint_maps, frame):
         # Proses anypoint_maps menggunakan indeks dari anypoint_maps
