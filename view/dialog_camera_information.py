@@ -238,7 +238,7 @@ class CameraInformationDialog(QDialog):
 
     def check_for_updates(self):
         owner = "perseverance-tech-tw"
-        repo = "video-conference-using-fisheye"
+        repo = "video-conference-app-release"
 
         latest_tag = get_latest_tag_from_github(owner, repo)
         if not latest_tag:
