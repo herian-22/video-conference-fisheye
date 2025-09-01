@@ -1,5 +1,7 @@
 import json
 import shutil
+import sys
+import subprocess
 
 from controller.dialog_media_controller import MediaDialogController
 from models.GenerateMapsThread import GenerateMapsThread
@@ -12,7 +14,7 @@ from PySide6.QtWidgets import (
     QApplication, QMainWindow, QGridLayout, QStackedWidget, QComboBox, QScrollArea, QMenu, QFileDialog, QSlider,
     QDialog, QProgressBar, QMessageBox, QToolBar, QSizePolicy
 )
-from PySide6.QtCore import Qt, QSize, QTimer, QRect
+from PySide6.QtCore import Qt, QSize, QTimer, QRect, QProcess
 from config import get_icon
 from styles import StyleManager
 from models.dialog_media_model import DialogMediaModel
@@ -693,9 +695,19 @@ class Ui_MainWindow2(QMainWindow):
         self.window_original_view_button.setIconSize(QSize(16, 16))
         self.window_original_view_button.setMinimumHeight(30)
         self.window_original_view_button.clicked.connect(lambda: self.show_window_original_view())
-
-        self.window_original_view_button.setToolTip("Open Original View in New Window")
+        self.window_original_view_button.setToolTip("Show Original View Window")
         buttons_layout.addWidget(self.window_original_view_button)
+
+        self.zoom_ui_button = QPushButton(" Zoom UI")
+        self.zoom_ui_button.setStyleSheet(
+            StyleManager.SIDEBAR_BUTTON_STYLE + StyleManager.TOOLTIP_STYLE
+        )
+        self.zoom_ui_button.setIcon(get_icon("original_window"))
+        self.zoom_ui_button.setIconSize(QSize(16, 16))
+        self.zoom_ui_button.setMinimumHeight(30)
+        self.zoom_ui_button.clicked.connect(self.toggle_zoom_ui)
+        self.zoom_ui_button.setToolTip("Toggle Zoom UI")
+        buttons_layout.addWidget(self.zoom_ui_button)
 
         # layout for 3 buttons
         newlayout = QHBoxLayout()
@@ -1371,6 +1383,60 @@ class Ui_MainWindow2(QMainWindow):
         else:
             QMessageBox.critical(self, "Download Anypoint", f"Failed Save : {fn}")
 
+    def get_current_scale_factor(self):
+        """Mendapatkan scale factor saat ini dari environment"""
+        return float(os.environ.get("QT_SCALE_FACTOR", "1"))
+    
+    def restart_application(self):
+        """Restart aplikasi menggunakan QProcess"""
+        try:
+            # Dapatkan path executable dan arguments
+            python = sys.executable
+            args = sys.argv
+            
+            # Buat QProcess untuk restart
+            process = QProcess()
+            process.setProgram(python)
+            process.setArguments(args)
+            
+            # Start process baru
+            process.startDetached()
+            
+            # Tutup aplikasi saat ini
+            QApplication.quit()
+            
+        except Exception as e:
+            QMessageBox.critical(self, "Error", f"Failed to restart: {str(e)}")
+    
+    def toggle_zoom_ui(self):
+        """Toggle zoom UI dengan mengubah scale factor"""
+        try:
+            current_scale = self.get_current_scale_factor()
+            
+            # Toggle antara 1x dan 2x scale
+            new_scale = 2.0 if current_scale == 1.0 else 1.0
+            
+            # Set environment variable untuk restart
+            os.environ["QT_SCALE_FACTOR"] = str(new_scale)
+            
+            # Tampilkan konfirmasi
+            reply = QMessageBox.question(
+                self,
+                "Restart Required",
+                f"UI scale will be changed to {new_scale}x. Restart now?",
+                QMessageBox.Yes | QMessageBox.No,
+                QMessageBox.Yes
+            )
+            
+            if reply == QMessageBox.Yes:
+                self.restart_application()
+            else:
+                # Kembalikan ke nilai semula jika user memilih No
+                os.environ["QT_SCALE_FACTOR"] = str(current_scale)
+                
+        except Exception as e:
+            QMessageBox.critical(self, "Error", f"Failed to toggle zoom: {str(e)}")
+            
     def show_camera_setting_action(self, index):
         current_status = self.worker.virtual_status
         if index < 0:
