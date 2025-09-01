@@ -2017,15 +2017,15 @@ class Ui_MainWindow2(QMainWindow):
             self.dialog_media_model = DialogMediaModel()
             self.media_dialog_controller = MediaDialogController(self.dialog_media_model)
             self.controller = self.media_dialog_controller
-        
+
         if platform.system() == 'Linux':
             check = self.check_root()
             if not check:
                 return None
 
-        # check latest source
         latest_source = self.controller.model.latest_source
-        msg_box = QMessageBox()  
+        msg_box = QMessageBox()
+
         if latest_source is not None:
             msg_box.setWindowTitle("Use Last Resource?")
             msg_box.setText(f"Do you want to use the last used resource from {latest_source} ?")
@@ -2044,40 +2044,55 @@ class Ui_MainWindow2(QMainWindow):
                 camera_param_cache = self.controller.model.current_camera_parameters
                 params = camera_param_cache[1]
                 device = camera_param_cache[0]
+                ok, reason = self.controller.model.is_camera_available(device)
             elif source == "media":
                 media_param_cache = self.controller.model.current_media_parameters
                 media_path_cache = self.controller.model.cache_media_path
                 params = media_param_cache
                 device = media_path_cache
+                ok, reason = self.controller.model.is_file_available(device)
             elif source == "camUrl":
                 camUrl_param_cache = self.controller.model.current_cameraurl_parameters
                 camUrl_path_cache = self.controller.model.cache_cameraurl_path
                 params = camUrl_param_cache
                 device = camUrl_path_cache
+                ok, reason = self.controller.model.is_stream_available(device)
+            else:
+                ok, reason = False, f"Unknown source {source}"
+
+            if ok:
+                self.controller.set_selected_values(params, device)
+                try:
+                    self.start_virtual_camera(source, params, device)
+                    return  # sukses, stop disini
+                except Exception as e:
+                    logger.error(f"Error starting virtual camera from cache: {e}")
+            else:
+                # tampilkan error dulu
+                err_box = QMessageBox()
+                err_box.setIcon(QMessageBox.Critical)
+                err_box.setWindowTitle("Resource Unavailable")
+                err_box.setText(reason)
+                err_box.exec_()
+                # lanjut ke blok else (buka dialog manual)
+
+        # kalau reply == No ATAU ok == False
+        dialog = MediaSourceDialog2(self.controller, self)
+        if dialog.exec():
+            selected_values = dialog.get_selected_values()
+            selected_name = dialog.get_selected_name()
+            params = selected_values["parameter"]
+            device = selected_values["media_path"]
+            source = selected_values["source"]
+            self.device_name = selected_name["device_name"]
             self.controller.set_selected_values(params, device)
+            self.controller.model.update_latest_source_cache_from_json(source)
             try:
                 self.start_virtual_camera(source, params, device)
             except Exception as e:
-                logger.error(f"Error starting virtual camera from cache: {e}")
-
+                logger.error(f"Error starting virtual camera from dialog: {e}")
         else:
-            dialog = MediaSourceDialog2(self.controller, self)
-            if dialog.exec():
-                selected_values = dialog.get_selected_values()
-                selected_name = dialog.get_selected_name()
-                params = selected_values["parameter"]
-                device = selected_values["media_path"]
-                source = selected_values["source"]
-                self.device_name = selected_name["device_name"]
-                self.controller.set_selected_values(params, device)
-                self.controller.model.update_latest_source_cache_from_json(source)
-                try:
-                    self.start_virtual_camera(source, params, device)
-                except Exception as e:
-                    logger.error(f"Error starting virtual camera from cache: {e}")
-
-            else:
-                logger.info("Dialog cancelled")
+            logger.info("Dialog cancelled")
 
     def reset_all_config(self):
         msg_box_rst_conf = QMessageBox()
