@@ -81,6 +81,36 @@ class MediaSourceDialog2(QDialog):
         self._create_media_form()
         self._create_camera_url_form()
 
+        #  Token Section
+        self.token_label = QLabel("Token:")
+        self.token_label.setAlignment(Qt.AlignLeft | Qt.AlignVCenter)
+        self.token_input = QLineEdit()
+        self.token_input.setPlaceholderText("Enter your token here...")
+        self.token_input.setStyleSheet("""
+            QLineEdit {
+                background-color: #2A3240;
+                color: white;
+                font-size: 12px;
+                padding: 6px;
+                border-radius: 5px;
+                border: 1px solid #444;
+            }
+        """)
+        self.token_input.setFixedWidth(200)
+        
+        self.check_token_button = QPushButton("Check")
+        self.check_token_button.setFixedWidth(100)
+        # self.check_token_button.clicked.connect(self.on_check_token_clicked)
+
+        token_hbox = QHBoxLayout()
+        token_hbox.addWidget(self.token_label)
+        token_hbox.addStretch()
+        token_hbox.addWidget(self.token_input)
+        token_hbox.addWidget(self.check_token_button)
+        token_hbox.setSpacing(15)
+        self.main_layout.addLayout(token_hbox)
+
+
         # Parameter section
         self.param_label = QLabel("Camera Parameter:")
         self.param_label.setAlignment(Qt.AlignLeft | Qt.AlignVCenter)
@@ -187,7 +217,7 @@ class MediaSourceDialog2(QDialog):
         self.refresh_button.setIcon(get_icon("refresh"))
         self.refresh_button.setIconSize(QSize(16, 16)) 
         self.refresh_button.setToolTip("Refresh device list")
-        self.refresh_button.setMinimumSize(30, 30)
+        self.refresh_button.setMinimumSize(25, 25)
         self.refresh_button.clicked.connect(lambda: self.populate_camera_devices(refresh=True))
 
         device_id_layout = QHBoxLayout()
@@ -245,7 +275,6 @@ class MediaSourceDialog2(QDialog):
         # Media Path
         self.media_path_label = QLabel("File Path:")
         self.media_path_label.setAlignment(Qt.AlignLeft | Qt.AlignVCenter)
-        self.media_path_label.setFixedWidth(120)
 
         self.media_path_input = QLineEdit()
         self.media_path_input.setPlaceholderText("Select or enter file path...")
@@ -259,7 +288,7 @@ class MediaSourceDialog2(QDialog):
                 border: 1px solid #444;
             }
         """)
-        self.media_path_input.setFixedWidth(270)
+        self.media_path_input.setFixedWidth(200)
         self.media_path_input.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Fixed)
 
         self.open_file_button = QPushButton("Browse...")
@@ -268,9 +297,9 @@ class MediaSourceDialog2(QDialog):
 
         media_path_layout = QHBoxLayout()
         media_path_layout.addWidget(self.media_path_label)
+        media_path_layout.addStretch()
         media_path_layout.addWidget(self.media_path_input)
-        media_path_layout.addWidget(self.open_file_button)
-        media_path_layout.setSpacing(15)  # Reduced spacing for more compact layout
+        media_path_layout.addWidget(self.open_file_button) 
 
 
         self.form_layout.addLayout(media_path_layout, 0, 0)
@@ -294,7 +323,7 @@ class MediaSourceDialog2(QDialog):
                 border: 1px solid #444;
             }
         """)
-        self.cameraurl_path_input.setFixedWidth(270)
+        self.cameraurl_path_input.setFixedWidth(315)
         self.cameraurl_path_input.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Fixed)
 
         # self.open_file_button.setFixedWidth(100)
@@ -304,7 +333,7 @@ class MediaSourceDialog2(QDialog):
         media_path_layout.addWidget(self.media_path_label)
         media_path_layout.addStretch()
         media_path_layout.addWidget(self.cameraurl_path_input)
-        media_path_layout.addWidget(self.open_file_button)
+        # media_path_layout.addWidget(self.open_file_button)
         media_path_layout.setSpacing(15)
 
         self.form_layout.addLayout(media_path_layout, 0, 0)
