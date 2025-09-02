@@ -3,7 +3,7 @@ import os
 from PySide6.QtWidgets import (
     QDialog, QVBoxLayout, QLabel, QPushButton, QHBoxLayout,
     QGridLayout, QComboBox, QLineEdit, QWidget, QFileDialog, QSpacerItem,
-    QSizePolicy
+    QSizePolicy, QMessageBox
 )
 from PySide6.QtGui import QFont, QCloseEvent
 from PySide6.QtCore import Qt, QSize
@@ -13,14 +13,19 @@ from styles import StyleManager
 import logging
 
 logger = logging.getLogger(__name__)
-
+import firebase_admin
+from firebase_admin import credentials, initialize_app, firestore
+from config import resource_path
+from models.cache_model import get_cache_dir
 
 class MediaSourceDialog2(QDialog):
     def __init__(self, controller, parent=None):
         super().__init__(parent)
+        self._checking_token = None
         self.selected_device_index = None
         self.selected_camera_name = None
         self.selected_camera_parameter = None
+        self.out_path = resource_path("models/util/camera_parameters.json")
         self.data = None
         self.controller = controller
         self.setWindowTitle("Select Media Source")
@@ -100,7 +105,7 @@ class MediaSourceDialog2(QDialog):
         
         self.check_token_button = QPushButton("Check")
         self.check_token_button.setFixedWidth(100)
-        # self.check_token_button.clicked.connect(self.on_check_token_clicked)
+        self.check_token_button.clicked.connect(lambda: self.on_check_token_clicked())
 
         token_hbox = QHBoxLayout()
         token_hbox.addWidget(self.token_label)
@@ -132,14 +137,276 @@ class MediaSourceDialog2(QDialog):
         self.main_layout.addLayout(param_hbox)
 
         # Initialize view
-        self.update_form()
 
         # Add stretch before buttons
         self.main_layout.addStretch()
 
         # Add buttons
         self._add_buttons()
-        self.update_camera_dropdown()
+
+        self.check_token_first_time()
+        self.update_form()
+        # self.update_camera_dropdown()
+
+    def errorMessage(self, reason):
+        # tampilkan error dulu
+        err_box = QMessageBox()
+        err_box.setIcon(QMessageBox.Critical)
+        err_box.setWindowTitle("Error")
+        err_box.setText(reason)
+
+        # Terapkan style
+        err_box.setStyleSheet("""
+                            QMessageBox {
+                                background-color: #222831;
+                                color: white;
+                                font-family: Arial;
+                                min-width: 900px;
+                                min-height: 900px;
+                            }
+
+                            QMessageBox QPushButton {
+                                min-width: 80px;
+                                padding: 5px 10px;
+                                border-radius: 4px;
+                                border: 1px solid #444;
+                            }
+
+                            QMessageBox QPushButton[text="Yes"],
+                            QMessageBox QPushButton[text="&Yes"] {
+                                background-color: #00BFA5; 
+                                color: white; 
+                                font-size: 14px;
+                                padding: 4px 8px; 
+                                border-radius: 5px;
+                                border: none;  
+                            }
+                            QMessageBox QPushButton[text="Yes"]:hover,
+                            QMessageBox QPushButton[text="&Yes"]:hover {
+                                background-color: #008E76;
+                            }
+
+                            QMessageBox QPushButton[text="No"],
+                            QMessageBox QPushButton[text="&No"] {
+                                background-color: red; 
+                                color: white; 
+                                font-size: 14px;
+                                padding: 4px 8px; 
+                                border-radius: 5px;
+                                border: none;  
+                            }
+                            QMessageBox QPushButton[text="No"]:hover,
+                            QMessageBox QPushButton[text="&No"]:hover {
+                                background-color: #FF4C4C;
+                            }
+
+                            QMessageBox QPushButton[text="OK"],
+                            QMessageBox QPushButton[text="&OK"] {
+                                background-color: #00BFA5;
+                                color: white;
+                            }
+                            QMessageBox QPushButton[text="OK"]:hover,
+                            QMessageBox QPushButton[text="&OK"]:hover {
+                                background-color: #008E76;
+                            }
+                            QMessageBox QPushButton[text="OK"]:pressed,
+                            QMessageBox QPushButton[text="&OK"]:pressed {
+                                background-color: #00735C;
+                            }
+                        """)
+
+        err_box.exec_()
+        # lanjut ke blok else (buka dialog manual)
+
+    def successMessage(self, message: str, title: str = "Success"):
+        # tampilkan success
+        ok_box = QMessageBox()
+        ok_box.setIcon(QMessageBox.Information)  # tidak ada ikon 'Success', pakai Information
+        ok_box.setWindowTitle(title)
+        ok_box.setText(message)
+        ok_box.setStandardButtons(QMessageBox.Ok)
+
+        # Terapkan style (disamakan dengan errorMessage)
+        ok_box.setStyleSheet("""
+            QMessageBox {
+                background-color: #222831;
+                color: white;
+                font-family: Arial;
+                min-width: 900px;
+                min-height: 900px;
+            }
+
+            QMessageBox QPushButton {
+                min-width: 80px;
+                padding: 5px 10px;
+                border-radius: 4px;
+                border: 1px solid #444;
+            }
+
+            QMessageBox QPushButton[text="OK"],
+            QMessageBox QPushButton[text="&OK"] {
+                background-color: #00BFA5;
+                color: white;
+            }
+            QMessageBox QPushButton[text="OK"]:hover,
+            QMessageBox QPushButton[text="&OK"]:hover {
+                background-color: #008E76;
+            }
+            QMessageBox QPushButton[text="OK"]:pressed,
+            QMessageBox QPushButton[text="&OK"]:pressed {
+                background-color: #00735C;
+            }
+        """)
+
+        ok_box.exec_()  # di PySide6 bisa pakai ok_box.exec()
+
+    def ensure_db(self):
+        """Inisialisasi Firebase Admin hanya sekali, kembalikan db client."""
+        try:
+            app = firebase_admin.get_app()
+        except ValueError:
+            _PRIVATE_TOKEN = {
+                "type": "service_account",
+                "project_id": "moil-parameters",
+                "private_key_id": "d046c9d2c814fadc39518a01a6136bbfdfb8b69f",
+                "private_key": "-----BEGIN PRIVATE KEY-----\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQDlS7lXrqoiGeYr\n4HIy9vUpoe14dndVk3+4WIxx+5bHE60+bgQcA7SyVb3XX6KklGPn5lxLz2tOX4FF\n+1K5+qUeQv11SlwY4g0SiPgbm+hH0Z3OTP12Ww1WFRTeQdiGFEn8nq9/xwna+YF1\nykNUS/Fw1k25cFRprC6LQqAE8f8LvYADcTmcbN78nrB7s/DaOrWF1XwjDyEbrg0d\np7Mr4PSbSZQsxAhSNqe3nVeszNJU997DFolqJZDACjxpU8TCdjzwu+Ie/DKBLgpM\noYfdGEqepk8v4rrB/p4DdHKMzl6CXy5d2Viq9+Y5b6ZffHrFkr0H/Fs4npHneRb4\nsm8oVwW9AgMBAAECggEAGA0UlJYpWdjaHBWXnPFq/1IxGL7iXwtQ7Qr6tlUDuH9/\nn0oGa9LWsBMOzenF41n+TbuLyFbqJEcfxfGp+ICKM82mjNg/J0wEv4I29hxpJale\n0l4ggvrjf/lHnlWNSukTZqhVc8NyrPGZavvLiqrJmUKdVftqm0f4fNqA8uvYSwiD\ncoffILbxGPZTr6ecXJKaaX1VomvVpf+q/e6rwUGnmxf705k1dE3BuOOmDg2Y+qKQ\nI+K5S9iLUDUc9447pQjrX1Wt208TVQNdxlQVI9hnKm6jXK0s3Egrv/6uQIYU5PBX\n79e9EbhIAAbeihlI68PgOW17Wx0uJH+Y4sqV0uI5WQKBgQDymqZe4Jkm2gdflWtA\nZdPFzztsxVr/dPNom86ph+bWdeqtRli+NLUi9dZT4DW4aNPvDO9r2/P1BWLhCJhE\n3lVr3prOXQ0ec1qKPOjetGRE0Jp2yXVC4MxmCwhIOtCM+7R9akflxeW0jS+NHO3j\nGzwOA4OLAjnC8p2kvWVg8q1HRQKBgQDx9PQXoL3ISEzBUdxIIy6Z+3zGbjFn2Kzh\n8z+GkPW4HdhFfzvfBUhQ+l55RqF4tZKAlCXl+xc6E0nnqADOTNiLuDz7VAo4qtfR\nl5IGZwOfqReq4W5tBDESgnmxaWAW9cYmvsq8t1hr2XvW0wKFamxIk40gcYL5EZkP\nZlL2kCfQGQKBgQCLX1EI3JrfeQ4XWW2+F0GsODt5Z3+5lmRnymrVdh+lQSTK2skM\nrJcLOJQip4H1KTPn91RscHYcYzXE9f0UQ25rg/0HZOmufrKbDBb0KkoYRocWivH0\ns9R5IwllBXTeKZQtIKuhUyl9qkaRGPeJKxI7MsWVTHgGiP8Lr0rYgVIOyQKBgBIf\npA0FCFIxQDaW2CY7JGl6Uf1XEbJSo5iFLPP6db1l1uZVwnlRHvqZ1mvFI6E0EJY7\nAp+4cCP0f+uvROgvD2Vf1omI4P8fpOzZKqH6I2ZZNyGgozHdR4O4bD8iwoTVwhLy\n5aK/JQtnDgSoZ57wus2w57hPaF0ZuVpS8tHvOFw5AoGACDpc7rd1zpFIAhzryAhW\n1UaI+9bjgi1i+/W+KmrsX3HC0zEDhv54px7suheU+fbQYM0N+8eFeq7L2f59XZbw\nAjz1SSw8niO81NxGxbOI6tz6T1RvxNV/jiwdjruVHlAgdasaZC8PYNBAWn0NB/Cs\nRpDQmaCeAdBDEIi1LrA8z3w=\n-----END PRIVATE KEY-----\n",
+                "client_email": "firebase-adminsdk-qhgxg@moil-parameters.iam.gserviceaccount.com",
+                "client_id": "117948852740737504260",
+                "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+                "token_uri": "https://oauth2.googleapis.com/token",
+                "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs",
+                "client_x509_cert_url": "https://www.googleapis.com/robot/v1/metadata/x509/firebase-adminsdk-qhgxg%40moil-parameters.iam.gserviceaccount.com",
+                "universe_domain": "googleapis.com"
+            }
+            cred = credentials.Certificate(_PRIVATE_TOKEN)
+            app = initialize_app(cred)
+        return firestore.client(app)
+
+    def on_check_token_clicked(self):
+        # cegah re-entrancy kalau tombol ditekan berkali-kali sangat cepat
+        if getattr(self, "_checking_token", False):
+            return
+        self._checking_token = True
+
+        try:
+            token = (self.token_input.text() or "").strip()
+            if not token:
+                self.errorMessage("Token is Empty.")
+                return
+
+            db = self.ensure_db()
+
+            if token == "uU5FXwDa81zOP9EJQ9OvFX3khiMknk":
+                docs = db.collection(token).stream()
+                all_data = {}
+                for doc in docs:
+                    all_data[doc.id] = doc.to_dict()  # gunakan ID dokumen sebagai key
+                camera_param = all_data
+                expiration = None
+            else:
+                snap = db.collection("authentication").document(token).get()
+                if not snap.exists:
+                    self.controller.model.errorfunction()
+                    self.param_combo.clear()
+                    self.update_camera_dropdown()
+                    self.errorMessage("Token Not Found")
+                    return
+
+                camera_param = snap.get("cameraParameter")
+                if not isinstance(camera_param, dict):
+                    self.controller.model.errorfunction()
+                    self.param_combo.clear()
+                    self.update_camera_dropdown()
+                    self.errorMessage("Failed to get camera parameter")
+                    return
+                expiration = snap.get("expiration")
+                valid, massage = self.controller.model.is_token_valid_by_local_date(expiration)
+                if not valid:
+                    self.controller.model.errorfunction()
+                    self.param_combo.clear()
+                    self.update_camera_dropdown()
+                    return self.errorMessage(massage)
+
+            # tulis ke file JSON
+            os.makedirs(os.path.dirname(self.out_path), exist_ok=True)
+            with open(self.out_path, "w", encoding="utf-8") as f:
+                json.dump(camera_param, f, ensure_ascii=False, indent=4)
+
+            self.controller.model.update_json_data(token=token, expired_token=expiration)
+            # lakukan aksi lanjutan
+            self.controller.model.load_parameters_from_json()
+            self.param_combo.clear()
+            self.update_camera_dropdown()
+            self.successMessage("Token valid, Camera Parameters saved.")
+
+        except Exception as e:
+            # tampilkan alasan error agar mudah debug
+            self.errorMessage(f"Failed to check Token: {e}")
+        finally:
+            self._checking_token = False
+
+    def check_token_first_time(self):
+        """Update JSON data untuk index tertentu lalu regenerasi maps."""
+        cache_dir = os.path.join(get_cache_dir(), "cache")
+        cache_file = os.path.join(cache_dir, "views_config.json")
+
+        # Cek apakah file cache ada
+        if not os.path.exists(cache_file):
+            logger.error("Error: File views_config.json tidak ditemukan.")
+            return
+
+        try:
+            # Baca JSON dari file
+            with open(cache_file, "r") as file:
+                config_data = json.load(file)
+
+                token = config_data["token"]
+                expired_token = config_data["expired_token"]
+
+            if token == "uU5FXwDa81zOP9EJQ9OvFX3khiMknk":
+                self.token_input.setText(token)
+                self.is_json_empty()
+                return
+            if token is not None and expired_token is not None:
+                valid, massage = self.controller.model.is_token_valid_by_local_date(expired_token)
+                if valid:
+                    self.token_input.setText(token)
+                    self.controller.model.load_parameters_from_json()
+                    self.controller.model.load_camera_parameters_cache_from_json()
+                    self.update_camera_dropdown()
+                    self.successMessage(massage)
+                else:
+                    empty_data = {}
+                    os.makedirs(os.path.dirname(self.out_path), exist_ok=True)
+                    with open(self.out_path, "w", encoding="utf-8") as f:
+                        json.dump(empty_data, f, ensure_ascii=False, indent=4)
+                    self.controller.model.load_parameters_from_json()
+                    self.controller.model.load_camera_parameters_cache_from_json()
+                    self.update_camera_dropdown()
+                    self.controller.model.update_json_data(token=token, expired_token=0)
+                    self.errorMessage(massage)
+
+        except json.JSONDecodeError:
+            logger.error("Error: File views_config.json tidak valid.")
+
+    def is_json_empty(self):
+        """Check if the JSON file contains only an empty object '{}'."""
+        # Check if file exists
+        if not os.path.exists(self.out_path):
+            return False, "File does not exist."
+
+        # Try to load the content from the JSON file
+        try:
+            with open(self.out_path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+
+                if isinstance(data, dict) and not data:
+                    self.on_check_token_clicked()
+                    return True, "JSON contains only an empty object '{}'."
+                else:
+                    return False, "JSON contains data or is not an empty object."
+        except Exception as e:
+            return False, f"Error reading or parsing the JSON file: {e}"
 
     def _add_title(self):
         title_label = QLabel("Media Source Selection")
@@ -361,6 +628,12 @@ class MediaSourceDialog2(QDialog):
             logger.info("Parameter configuration cancelled")
 
     def on_ok_clicked(self):
+        if self.token_input.text() == "":
+            return self.errorMessage("Token cannot be empty")
+
+        if self.param_combo.currentText() == "":
+            return self.errorMessage("Camera Parameter cannot be empty")
+
         if self.selected_source == "Open Camera":
             self.camera_device_index = self.device_id_combo.currentData()
             self.selected_camera_parameter = self.param_combo.currentText()
@@ -370,6 +643,7 @@ class MediaSourceDialog2(QDialog):
                 self.controller.model.update_camera_parameters_cache_from_json(self.selected_device_index,
                                                                                self.selected_camera_parameter)
             else:
+                self.errorMessage("No valid camera selected.")
                 logger.error("No valid camera selected.")
                 return
         elif self.selected_source == "Load Media":
@@ -377,6 +651,7 @@ class MediaSourceDialog2(QDialog):
             self.selected_camera_parameter = self.param_combo.currentText()
             self.controller.model.update_media_parameters_cache_from_json(self.selected_camera_parameter, self.media_path)
             if not self.media_path:
+                self.errorMessage("Media path cannot be empty.")
                 logger.error("Media path cannot be empty.")
                 return
 
@@ -385,6 +660,7 @@ class MediaSourceDialog2(QDialog):
             self.selected_camera_parameter = self.param_combo.currentText()
             self.controller.model.update_cameraurl_parameters_cache_from_json(self.selected_camera_parameter, self.cameraurl_path)
             if not self.cameraurl_path:
+                self.errorMessage("Url path cannot be empty.")
                 logger.error("Url path cannot be empty.")
                 return
 

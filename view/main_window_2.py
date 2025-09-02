@@ -2091,8 +2091,9 @@ class Ui_MainWindow2(QMainWindow):
 
         latest_source = self.controller.model.latest_source
         msg_box = QMessageBox()
+        check_token = self.controller.model.check_token_current()
 
-        if latest_source is not None:
+        if latest_source is not None and check_token:
             msg_box.setWindowTitle("Use Last Resource?")
             msg_box.setText(f"Do you want to use the last used resource from {latest_source} ?")
             msg_box.setStandardButtons(QMessageBox.Yes | QMessageBox.No)
