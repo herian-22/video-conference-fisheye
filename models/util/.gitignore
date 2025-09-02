@@ -2,4 +2,5 @@
 # Byte-compiled / optimized / DLL files
 __pycache__/
 
-camera_parameters.json
+# Ignore the camera_parameters.json file in the root directory
+/camera_parameters.json
