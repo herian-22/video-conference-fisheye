@@ -698,15 +698,24 @@ class Ui_MainWindow2(QMainWindow):
         self.window_original_view_button.setToolTip("Show Original View Window")
         buttons_layout.addWidget(self.window_original_view_button)
 
-        self.zoom_ui_button = QPushButton(" Zoom UI")
+        current_scale = self.get_current_scale_factor()
+        if current_scale >= 2.0:
+            zoom_button_text = "Decrease Scale UI "
+            zoom_tooltip_text = "Return the UI to its default size (requires restart)."
+        else:
+            zoom_button_text = "Increase Scale UI "
+            zoom_tooltip_text = "Enlarge the UI for better visibility (requires restart)."
+
+        self.zoom_ui_button = QPushButton(zoom_button_text)
         self.zoom_ui_button.setStyleSheet(
             StyleManager.SIDEBAR_BUTTON_STYLE + StyleManager.TOOLTIP_STYLE
         )
+
         self.zoom_ui_button.setIcon(get_icon("original_window"))
         self.zoom_ui_button.setIconSize(QSize(16, 16))
         self.zoom_ui_button.setMinimumHeight(30)
         self.zoom_ui_button.clicked.connect(self.toggle_zoom_ui)
-        self.zoom_ui_button.setToolTip("Toggle Zoom UI")
+        self.zoom_ui_button.setToolTip(zoom_tooltip_text)
         buttons_layout.addWidget(self.zoom_ui_button)
 
         # layout for 3 buttons
