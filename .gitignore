@@ -162,3 +162,4 @@ cython_debug/
 # models/camera_parameters.json
 models/util/token_params.txt
 cache/
+models/util/camera_parameters.json
