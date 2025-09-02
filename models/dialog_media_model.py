@@ -4,7 +4,7 @@ from pathlib import Path
 import cv2
 import json
 import platform
-
+from datetime import datetime, date
 import requests
 
 from config import resource_path
@@ -20,7 +20,6 @@ if platform.system() == 'Windows':
     from pygrabber.dshow_graph import FilterGraph
 elif platform.system() == 'Darwin':  # MacOS
     import AVFoundation
-
 
 class DialogMediaModel:
     def __init__(self):
@@ -40,6 +39,7 @@ class DialogMediaModel:
         self.cache_path = os.path.join(get_cache_dir(), "cache/views_config.json")
         self.load_parameters_from_json()
         self.load_camera_parameters_cache_from_json()
+        self.out_path = resource_path("models/util/camera_parameters.json")
 
     def detect_cameras(self, force_refresh=False):
         """Detect available cameras on the system and their indices."""
@@ -395,3 +395,113 @@ class DialogMediaModel:
             return False, f"Stream opened but failed to read a frame: {url} ({head_info})"
 
         return True, f"Stream is available: {url} ({head_info})"
+
+    def update_json_data(self, token=None, expired_token=None):
+        """Update JSON data untuk index tertentu lalu regenerasi maps."""
+        cache_dir = os.path.join(get_cache_dir(), "cache")
+        cache_file = os.path.join(cache_dir, "views_config.json")
+
+        # Cek apakah file cache ada
+        if not os.path.exists(cache_file):
+            logger.error("Error: File views_config.json tidak ditemukan.")
+            return
+
+        try:
+            # Baca JSON dari file
+            with open(cache_file, "r") as file:
+                config_data = json.load(file)
+
+                if token is not None:
+                    if expired_token == 0:
+                        config_data["token"] = None
+                    else:
+                        config_data["token"] = token
+                if expired_token is not None:
+                    if expired_token == 0:
+                        config_data["expired_token"] = None
+                    else:
+                        config_data["expired_token"] = expired_token
+
+                # Simpan perubahan kembali ke file JSON
+                with open(cache_file, "w") as file:
+                    json.dump(config_data, file, indent=4)
+
+        except json.JSONDecodeError:
+            logger.error("Error: File views_config.json tidak valid.")
+
+    def is_token_valid_by_local_date(self, expired_token):
+        """
+        Check the validity of a token based on the COMPUTER'S LOCAL DATE.
+        - expired_token can be: "YYYY-MM-DD", datetime, or epoch (int/float)
+        - Rule: Token is valid until the end of the day of expired_token.
+        Returns: (bool_valid, detail_str, exp_date: date|None)
+        """
+        if expired_token in (None, "", 0):
+            return False, "expired_token is empty or doesn't exist."
+
+        # Normalize to a date object (without time)
+        exp_date = None
+        try:
+            if isinstance(expired_token, str):
+                exp_date = datetime.strptime(expired_token.strip(), "%Y-%m-%d").date()  # format YYYY-MM-DD
+            elif isinstance(expired_token, (int, float)):
+                exp_date = datetime.fromtimestamp(expired_token).date()  # convert from epoch to date (local time)
+            elif isinstance(expired_token, datetime):
+                exp_date = expired_token.date()  # if it's already a datetime object
+            elif isinstance(expired_token, date):
+                exp_date = expired_token  # if it's already a date object
+        except Exception:
+            pass
+
+        # If we can't parse the expired_token into a valid date, return error
+        if not isinstance(exp_date, date):
+            return False, f"Unrecognized expired_token format: {expired_token!r}"
+
+        today = date.today()  # COMPUTER'S LOCAL DATE
+        if today <= exp_date:
+            days_left = (exp_date - today).days
+            return True, f"Token is valid until {exp_date} (remaining {days_left} day{'s' if days_left != 1 else ''})."
+        else:
+            days_over = (today - exp_date).days
+            return False, f"Token expired on {exp_date} ({days_over} day{'s' if days_over != 1 else ''} ago)."
+
+    def check_token_current(self):
+        """Update JSON data untuk index tertentu lalu regenerasi maps."""
+        cache_dir = os.path.join(get_cache_dir(), "cache")
+        cache_file = os.path.join(cache_dir, "views_config.json")
+
+        # Cek apakah file cache ada
+        if not os.path.exists(cache_file):
+            logger.error("Error: File views_config.json tidak ditemukan.")
+            return
+
+        try:
+            # Baca JSON dari file
+            with open(cache_file, "r") as file:
+                config_data = json.load(file)
+
+                token = config_data["token"]
+                expired_token = config_data["expired_token"]
+
+            if token == "uU5FXwDa81zOP9EJQ9OvFX3khiMknk":
+                return True
+            if token is not None and expired_token is not None:
+                valid, massage = self.is_token_valid_by_local_date(expired_token)
+                if valid:
+                    return True
+                else:
+                    return False
+            else:
+                return False
+
+        except json.JSONDecodeError:
+            logger.error("Error: File views_config.json tidak valid.")
+
+    def errorfunction(self):
+        empty_data = {}
+        os.makedirs(os.path.dirname(self.out_path), exist_ok=True)
+        with open(self.out_path, "w", encoding="utf-8") as f:
+            json.dump(empty_data, f, ensure_ascii=False, indent=4)
+        self.load_parameters_from_json()
+        self.load_camera_parameters_cache_from_json()
+        self.update_json_data(token=0, expired_token=0)

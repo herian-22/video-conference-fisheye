@@ -157,5 +157,7 @@
   "media_path": "",
   "cameraurl_path": "",
   "latest_source": null,
-  "password_linux": null
+  "password_linux": null,
+  "token": null,
+  "expired_token": null
 }

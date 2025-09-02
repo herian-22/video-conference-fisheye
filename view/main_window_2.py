@@ -2091,8 +2091,9 @@ class Ui_MainWindow2(QMainWindow):
 
         latest_source = self.controller.model.latest_source
         msg_box = QMessageBox()
+        check_token = self.controller.model.check_token_current()
 
-        if latest_source is not None:
+        if latest_source is not None and check_token:
             msg_box.setWindowTitle("Use Last Resource?")
             msg_box.setText(f"Do you want to use the last used resource from {latest_source} ?")
             msg_box.setStandardButtons(QMessageBox.Yes | QMessageBox.No)
@@ -2139,6 +2140,67 @@ class Ui_MainWindow2(QMainWindow):
                 err_box.setIcon(QMessageBox.Critical)
                 err_box.setWindowTitle("Resource Unavailable")
                 err_box.setText(reason)
+
+                # Terapkan style
+                err_box.setStyleSheet("""
+                    QMessageBox {
+                        background-color: #222831;
+                        color: white;
+                        font-family: Arial;
+                        min-width: 900px;
+                        min-height: 900px;
+                    }
+                    
+                    QMessageBox QPushButton {
+                        min-width: 80px;
+                        padding: 5px 10px;
+                        border-radius: 4px;
+                        border: 1px solid #444;
+                    }
+                    
+                    QMessageBox QPushButton[text="Yes"],
+                    QMessageBox QPushButton[text="&Yes"] {
+                        background-color: #00BFA5; 
+                        color: white; 
+                        font-size: 14px;
+                        padding: 4px 8px; 
+                        border-radius: 5px;
+                        border: none;  
+                    }
+                    QMessageBox QPushButton[text="Yes"]:hover,
+                    QMessageBox QPushButton[text="&Yes"]:hover {
+                        background-color: #008E76;
+                    }
+                    
+                    QMessageBox QPushButton[text="No"],
+                    QMessageBox QPushButton[text="&No"] {
+                        background-color: red; 
+                        color: white; 
+                        font-size: 14px;
+                        padding: 4px 8px; 
+                        border-radius: 5px;
+                        border: none;  
+                    }
+                    QMessageBox QPushButton[text="No"]:hover,
+                    QMessageBox QPushButton[text="&No"]:hover {
+                        background-color: #FF4C4C;
+                    }
+                    
+                    QMessageBox QPushButton[text="OK"],
+                    QMessageBox QPushButton[text="&OK"] {
+                        background-color: #00BFA5;
+                        color: white;
+                    }
+                    QMessageBox QPushButton[text="OK"]:hover,
+                    QMessageBox QPushButton[text="&OK"]:hover {
+                        background-color: #008E76;
+                    }
+                    QMessageBox QPushButton[text="OK"]:pressed,
+                    QMessageBox QPushButton[text="&OK"]:pressed {
+                        background-color: #00735C;
+                    }
+                """)
+
                 err_box.exec_()
                 # lanjut ke blok else (buka dialog manual)
 
