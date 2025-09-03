@@ -2092,8 +2092,9 @@ class Ui_MainWindow2(QMainWindow):
         latest_source = self.controller.model.latest_source
         msg_box = QMessageBox()
         check_token = self.controller.model.check_token_current()
+        check_file_camera_parameters = self.controller.model.check_and_create_file_camera_parameters_json()
 
-        if latest_source is not None and check_token:
+        if latest_source is not None and check_token and check_file_camera_parameters:
             msg_box.setWindowTitle("Use Last Resource?")
             msg_box.setText(f"Do you want to use the last used resource from {latest_source} ?")
             msg_box.setStandardButtons(QMessageBox.Yes | QMessageBox.No)
