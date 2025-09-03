@@ -31,6 +31,7 @@ from view.dialog_panorama_config import PanoramaConfiguration
 from view.dialog_resolution_config import ResolutionConfigDialog
 from view.dialog_camera_information import CameraInformationDialog
 from view.dialog_root_password import RootPasswordDialog
+from view.dialog_video_list import VideoListDialog
 from models.cache_model import CacheModel
 from models.config_cache_model import ConfigCacheModel
 import datetime
@@ -708,6 +709,18 @@ class Ui_MainWindow2(QMainWindow):
         self.zoom_ui_button.clicked.connect(self.toggle_zoom_ui)
         self.zoom_ui_button.setToolTip("Toggle Zoom UI")
         buttons_layout.addWidget(self.zoom_ui_button)
+
+        self.video_list_button = QPushButton(" Video List")
+        self.video_list_button.setStyleSheet(
+            StyleManager.SIDEBAR_BUTTON_STYLE + StyleManager.TOOLTIP_STYLE
+        )
+        self.video_list_button.setIcon(get_icon("original_window"))
+        self.video_list_button.setIconSize(QSize(16, 16))
+        self.video_list_button.setMinimumHeight(30)
+        self.video_list_button.clicked.connect(self.show_video_list)
+        self.video_list_button.setToolTip("Show Video List")
+        buttons_layout.addWidget(self.video_list_button)
+
 
         # layout for 3 buttons
         newlayout = QHBoxLayout()
@@ -1436,6 +1449,37 @@ class Ui_MainWindow2(QMainWindow):
                 
         except Exception as e:
             QMessageBox.critical(self, "Error", f"Failed to toggle zoom: {str(e)}")
+
+    def show_video_list(self):
+        """
+        Show the video list dialog and handle video playback.
+        Ensures the worker is running and dialog is properly shown.
+        """
+        # Pastikan worker ada dan sedang berjalan
+        if not hasattr(self, 'worker') or self.worker is None or not self.worker.isRunning():
+            QMessageBox.information(self, "Info", "Please start the camera first to play videos.")
+            return
+
+        try:
+            # Buat dialog baru
+            dialog = VideoListDialog(self)
+            
+            # Gunakan exec_() (untuk PySide6, exec() adalah built-in, jadi gunakan exec_ atau ganti ke exec)
+            # Di PySide6, Anda bisa tetap gunakan .exec() sebagai ganti .exec_()
+            result = dialog.exec()  # Mengembalikan QDialog.Accepted atau QDialog.Rejected
+
+            if result == QDialog.Accepted:
+                # Opsional: lakukan sesuatu setelah dialog ditutup (misal: reload video, update UI)
+                logger.info("Video list dialog closed successfully.")
+            else:
+                logger.info("Video list dialog was canceled.")
+
+        except Exception as e:
+            # Tangani kemungkinan error saat membuat atau menampilkan dialog
+            logger.error(f"Failed to show video list dialog: {e}")
+            QMessageBox.critical(self, "Error", f"Could not open video list: {str(e)}")
+
+            
             
     def show_camera_setting_action(self, index):
         current_status = self.worker.virtual_status
