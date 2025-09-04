@@ -927,8 +927,8 @@ class Ui_MainWindow2(QMainWindow):
         self.limit_dropdown = QComboBox()
         self.limit_dropdown.addItems([str(i) for i in [2, 3, 4, 6, 8]])
         self.limit_dropdown.setFixedWidth(50)
-        limit_value = ConfigCacheModel().get_limit_view()
-        self.limit_dropdown.setCurrentText(str(limit_value))
+        # limit_value = ConfigCacheModel().get_limit_view()
+        # self.limit_dropdown.setCurrentText(str(limit_value))
         self.limit_dropdown.setToolTip("Set maximum number of visible people")
         self.limit_dropdown.setStyleSheet(StyleManager.TOOLTIP_STYLE)
         self.limit_dropdown.currentTextChanged.connect(self.set_limit_anypoint_view)
@@ -958,7 +958,7 @@ class Ui_MainWindow2(QMainWindow):
         main_layout.addWidget(self.bottom_bar)
         self.btn_pause_camera.hide()
         self.btn_start_record.hide()
-        self.default_value_slider()
+        # self.default_value_slider()
 
         self.start_stop_button_camera()
 
@@ -1009,10 +1009,9 @@ class Ui_MainWindow2(QMainWindow):
         self.video_label.setFixedSize(1280, 720)
         self.hide_show_qslider(self.worker.view_mode)
 
-
     def default_value_slider(self):
-        vertical = ConfigCacheModel().get_vertical_slider() * 100
-        horizontal = ConfigCacheModel().get_horizontal_slider() * 100
+        vertical = self.worker.slider_vertical * 100
+        horizontal = self.worker.slider_horizontal * 100
         self.vertical_slider.setValue(vertical)
         self.horizontal_slider.setValue(horizontal)
 
@@ -1042,6 +1041,9 @@ class Ui_MainWindow2(QMainWindow):
         if view_mode == "discussion_mode":
             if self.worker.set_panorama_show:
                 self.vertical_slider.show()
+                self.horizontal_slider.hide()
+            else:
+                self.vertical_slider.hide()
                 self.horizontal_slider.hide()
         elif view_mode == "patrol_mode":
             self.vertical_slider.hide()
@@ -2076,7 +2078,7 @@ class Ui_MainWindow2(QMainWindow):
                             record_btn.setStyleSheet(StyleManager.ON_BUTTON_STYLE)
                             # Stop recording
                             if hasattr(self, 'worker') and self.worker.isRunning():
-                                message = '<font color="red">■</font>  Recording Finished. \n The recording has been saved to ' + self.worker.outfile
+                                message = '<font color="red">■</font>  Recording Finished. \n The recording has been saved to ' + self.worker.outfile.get('preview')
                                 self.worker.stop_recording()
                                 self.show_toast(message, 7000)
                             break
@@ -2309,6 +2311,11 @@ class Ui_MainWindow2(QMainWindow):
         self.device_list_widget.update_device_list(self.worker.limit_anypoint_show)
         self.worker.frame_processed.connect(self.update_video_label)
         self.worker.fps_updated.connect(self.update_fps_label)
+        self.default_value_slider()
+        limit_value = self.worker.limit_anypoint_show
+        self.limit_dropdown.setCurrentText(str(limit_value))
+        if self.worker.isRunning():
+            self.set_view_mode("discussion_mode")
 
         if not hasattr(self, 'worker') or not self.worker.isRunning():
             self.worker.error_signal.connect(self.handle_error)
