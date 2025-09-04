@@ -2314,8 +2314,6 @@ class Ui_MainWindow2(QMainWindow):
         self.default_value_slider()
         limit_value = self.worker.limit_anypoint_show
         self.limit_dropdown.setCurrentText(str(limit_value))
-        if self.worker.isRunning():
-            self.set_view_mode("discussion_mode")
 
         if not hasattr(self, 'worker') or not self.worker.isRunning():
             self.worker.error_signal.connect(self.handle_error)
@@ -2335,6 +2333,9 @@ class Ui_MainWindow2(QMainWindow):
         self.video_label.setPixmap(pixmap)
         self.loading_dialog.hide()
         self.video_label.show()
+
+        if self.worker.isRunning():
+            self.set_view_mode("discussion_mode")
         if not hasattr(self, "_first_load") or not self._first_load:
             if self.worker is not None:
                 self.hide_show_qslider(self.worker.view_mode)
