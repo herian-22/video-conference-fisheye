@@ -55,8 +55,8 @@ def get_sub_folder_record_dir(session_ts: str = None) -> str:
 
 def config_save_record(width_original: int, height_original: int, width_preview: int, height_preview: int, fps: int = 30):
     session_dir = get_sub_folder_record_dir()
-    original_path = os.path.join(session_dir, f"record_original_fisheye.avi")
-    preview_path = os.path.join(session_dir, f"record_preview_video_conference.avi")
+    original_path = os.path.join(session_dir, f"2.record_original_fisheye.avi")
+    preview_path = os.path.join(session_dir, f"1.record_preview_video_conference.avi")
     fourcc = cv2.VideoWriter_fourcc(*"MJPG")  # aman di Win/macOS/Linux
 
     original_writer = cv2.VideoWriter(original_path, fourcc, fps, (width_original, height_original))

@@ -1464,7 +1464,7 @@ class Ui_MainWindow2(QMainWindow):
 
         try:
             # Buat dialog baru
-            dialog = VideoListDialog(self)
+            dialog = VideoListDialog(self, self.worker)
             
             # Gunakan exec_() (untuk PySide6, exec() adalah built-in, jadi gunakan exec_ atau ganti ke exec)
             # Di PySide6, Anda bisa tetap gunakan .exec() sebagai ganti .exec_()
