@@ -703,7 +703,7 @@ class Ui_MainWindow2(QMainWindow):
         self.zoom_ui_button.setStyleSheet(
             StyleManager.SIDEBAR_BUTTON_STYLE + StyleManager.TOOLTIP_STYLE
         )
-        self.zoom_ui_button.setIcon(get_icon("original_window"))
+        self.zoom_ui_button.setIcon(get_icon("expand"))
         self.zoom_ui_button.setIconSize(QSize(16, 16))
         self.zoom_ui_button.setMinimumHeight(30)
         self.zoom_ui_button.clicked.connect(self.toggle_zoom_ui)
