@@ -79,10 +79,29 @@ class VideoItemWidget(QWidget):
         info_layout.addWidget(self.time_label)
         info_layout.addStretch()
 
-        # === Tombol Play ===
+        # === Play ===
         self.play_button = QPushButton("▶ Play")
         self.play_button.setFixedSize(80, 36)
         self.play_button.setStyleSheet("""
+            QPushButton {
+                background-color: #00BFA5;
+                color: white;
+                border-radius: 6px;
+                font-weight: bold;
+                font-size: 13px;
+            }
+            QPushButton:hover {
+                background-color: #008E76;
+            }
+            QPushButton:pressed {
+                background-color: #00735C;
+            }
+        """)
+
+        # === Play Original Video ===
+        self.play_original_button = QPushButton("▶ Play Original Video")
+        self.play_original_button.setFixedSize(160, 36)
+        self.play_original_button.setStyleSheet("""
             QPushButton {
                 background-color: #00BFA5;
                 color: white;
@@ -102,6 +121,7 @@ class VideoItemWidget(QWidget):
         main_layout.addWidget(self.thumbnail_label)
         main_layout.addLayout(info_layout)
         main_layout.addStretch()
+        main_layout.addWidget(self.play_original_button, alignment=Qt.AlignVCenter)
         main_layout.addWidget(self.play_button, alignment=Qt.AlignVCenter)
 
 
@@ -110,7 +130,7 @@ class VideoListDialog(QDialog):
     def __init__(self, parent=None, worker=None):
         super().__init__(parent)
         self.setWindowTitle("Recorded Video List")
-        self.resize(700, 800)
+        self.resize(800, 850)
         self.setup_ui()
         self.worker = worker
 
