@@ -714,7 +714,7 @@ class Ui_MainWindow2(QMainWindow):
         self.video_list_button.setStyleSheet(
             StyleManager.SIDEBAR_BUTTON_STYLE + StyleManager.TOOLTIP_STYLE
         )
-        self.video_list_button.setIcon(get_icon("original_window"))
+        self.video_list_button.setIcon(get_icon("recorded"))
         self.video_list_button.setIconSize(QSize(16, 16))
         self.video_list_button.setMinimumHeight(30)
         self.video_list_button.clicked.connect(self.show_video_list)

@@ -31,6 +31,7 @@ ICONS = {
     "reset_all": os.path.join(ICON_DIR, "reset_all.svg"),
     "export": os.path.join(ICON_DIR, "export.svg"),
     "import": os.path.join(ICON_DIR, "import.svg"),
+    "recorded": os.path.join(ICON_DIR, "recorded.svg"),
 
     # bottom bar icon
     "discussion1": os.path.join(ICON_DIR, "discussion1.svg"),
