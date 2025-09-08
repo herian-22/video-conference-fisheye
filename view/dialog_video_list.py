@@ -49,6 +49,7 @@ class VideoItemWidget(QWidget):
                 font-size: 14px;
                 font-weight: bold;
                 color: white;
+                background-color: transparent;
             }
         """)
         self.title_label.setMaximumWidth(300)
@@ -59,6 +60,7 @@ class VideoItemWidget(QWidget):
             QLabel {
                 font-size: 12px;
                 color: #BBBBBB;
+                background-color: transparent;
             }
         """)
 
@@ -68,6 +70,7 @@ class VideoItemWidget(QWidget):
             QLabel {
                 font-size: 12px;
                 color: #999999;
+                background-color: transparent;
             }
         """)
 
@@ -138,7 +141,7 @@ class VideoListDialog(QDialog):
         self.list_widget = QListWidget()
         self.list_widget.setStyleSheet("""
             QListWidget {
-                background-color: #252526;
+                background-color: transparent;
                 border: none;
                 outline: none;
                 color: white;
