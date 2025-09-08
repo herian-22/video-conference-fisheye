@@ -1,4 +1,3 @@
-# view/dialog_video_list.py
 import os
 import sys
 
@@ -54,7 +53,7 @@ class VideoItemWidget(QWidget):
         """)
         self.title_label.setMaximumWidth(300)
 
-        # Ukuran file
+        # Size
         self.size_label = QLabel("Size: 15.4 MB")
         self.size_label.setStyleSheet("""
             QLabel {
@@ -64,7 +63,7 @@ class VideoItemWidget(QWidget):
             }
         """)
 
-        # Tanggal/Waktu rekam
+        # Date/time record
         self.time_label = QLabel("Recorded: Oct 1, 2024")
         self.time_label.setStyleSheet("""
             QLabel {
