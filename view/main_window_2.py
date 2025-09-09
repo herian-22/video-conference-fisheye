@@ -31,6 +31,7 @@ from view.dialog_panorama_config import PanoramaConfiguration
 from view.dialog_resolution_config import ResolutionConfigDialog
 from view.dialog_camera_information import CameraInformationDialog
 from view.dialog_root_password import RootPasswordDialog
+from view.dialog_video_list import VideoListDialog
 from models.cache_model import CacheModel
 from models.config_cache_model import ConfigCacheModel
 import datetime
@@ -710,13 +711,24 @@ class Ui_MainWindow2(QMainWindow):
         self.zoom_ui_button.setStyleSheet(
             StyleManager.SIDEBAR_BUTTON_STYLE + StyleManager.TOOLTIP_STYLE
         )
-
-        self.zoom_ui_button.setIcon(get_icon("original_window"))
+        self.zoom_ui_button.setIcon(get_icon("expand"))
         self.zoom_ui_button.setIconSize(QSize(16, 16))
         self.zoom_ui_button.setMinimumHeight(30)
         self.zoom_ui_button.clicked.connect(self.toggle_zoom_ui)
         self.zoom_ui_button.setToolTip(zoom_tooltip_text)
         buttons_layout.addWidget(self.zoom_ui_button)
+
+        self.video_list_button = QPushButton(" Recorded Videos")
+        self.video_list_button.setStyleSheet(
+            StyleManager.SIDEBAR_BUTTON_STYLE + StyleManager.TOOLTIP_STYLE
+        )
+        self.video_list_button.setIcon(get_icon("recorded"))
+        self.video_list_button.setIconSize(QSize(16, 16))
+        self.video_list_button.setMinimumHeight(30)
+        self.video_list_button.clicked.connect(self.show_video_list)
+        self.video_list_button.setToolTip("Show Recorded Videos")
+        buttons_layout.addWidget(self.video_list_button)
+
 
         # layout for 3 buttons
         newlayout = QHBoxLayout()
@@ -923,8 +935,8 @@ class Ui_MainWindow2(QMainWindow):
         self.limit_dropdown = QComboBox()
         self.limit_dropdown.addItems([str(i) for i in [2, 3, 4, 6, 8]])
         self.limit_dropdown.setFixedWidth(50)
-        limit_value = ConfigCacheModel().get_limit_view()
-        self.limit_dropdown.setCurrentText(str(limit_value))
+        # limit_value = ConfigCacheModel().get_limit_view()
+        # self.limit_dropdown.setCurrentText(str(limit_value))
         self.limit_dropdown.setToolTip("Set maximum number of visible people")
         self.limit_dropdown.setStyleSheet(StyleManager.TOOLTIP_STYLE)
         self.limit_dropdown.currentTextChanged.connect(self.set_limit_anypoint_view)
@@ -954,7 +966,7 @@ class Ui_MainWindow2(QMainWindow):
         main_layout.addWidget(self.bottom_bar)
         self.btn_pause_camera.hide()
         self.btn_start_record.hide()
-        self.default_value_slider()
+        # self.default_value_slider()
 
         self.start_stop_button_camera()
 
@@ -1005,10 +1017,9 @@ class Ui_MainWindow2(QMainWindow):
         self.video_label.setFixedSize(1280, 720)
         self.hide_show_qslider(self.worker.view_mode)
 
-
     def default_value_slider(self):
-        vertical = ConfigCacheModel().get_vertical_slider() * 100
-        horizontal = ConfigCacheModel().get_horizontal_slider() * 100
+        vertical = self.worker.slider_vertical * 100
+        horizontal = self.worker.slider_horizontal * 100
         self.vertical_slider.setValue(vertical)
         self.horizontal_slider.setValue(horizontal)
 
@@ -1038,6 +1049,9 @@ class Ui_MainWindow2(QMainWindow):
         if view_mode == "discussion_mode":
             if self.worker.set_panorama_show:
                 self.vertical_slider.show()
+                self.horizontal_slider.hide()
+            else:
+                self.vertical_slider.hide()
                 self.horizontal_slider.hide()
         elif view_mode == "patrol_mode":
             self.vertical_slider.hide()
@@ -1211,7 +1225,7 @@ class Ui_MainWindow2(QMainWindow):
         img = getattr(self.worker, "current_frame", None)
         if img is None:
             # handle gracefully
-            print("No Original Fisheye to save.")
+            logger.error("No Original Fisheye to save.")
             return
 
         now = datetime.datetime.now()
@@ -1241,13 +1255,13 @@ class Ui_MainWindow2(QMainWindow):
         # OpenCV expects BGR; saving directly is fine
         ok = cv2.imwrite(fn, img)
         if not ok:
-            print(f"Failed to save image to {fn}")
+            logger.error(f"Failed to save image to {fn}")
 
     def _download_adjust_panorama(self):
         img = getattr(self.worker, "panorama_image_adjust", None)
         if img is None:
             # handle gracefully
-            print("No panorama image to save.")
+            logger.error("No panorama image to save.")
             return
 
         now = datetime.datetime.now()
@@ -1277,13 +1291,13 @@ class Ui_MainWindow2(QMainWindow):
         # OpenCV expects BGR; saving directly is fine
         ok = cv2.imwrite(fn, img)
         if not ok:
-            print(f"Failed to save image to {fn}")
+            logger.error(f"Failed to save image to {fn}")
 
     def _download_panorama(self):
         img = getattr(self.worker, "panorama_image", None)
         if img is None:
             # handle gracefully
-            print("No panorama image to save.")
+            logger.error("No panorama image to save.")
             return
 
         now = datetime.datetime.now()
@@ -1313,7 +1327,7 @@ class Ui_MainWindow2(QMainWindow):
         # OpenCV expects BGR; saving directly is fine
         ok = cv2.imwrite(fn, img)
         if not ok:
-            print(f"Failed to save image to {fn}")
+            logger.error(f"Failed to save image to {fn}")
 
     def _download_anypoint_single(self, index_1_based: int):
         """
@@ -1445,6 +1459,37 @@ class Ui_MainWindow2(QMainWindow):
                 
         except Exception as e:
             QMessageBox.critical(self, "Error", f"Failed to toggle zoom: {str(e)}")
+
+    def show_video_list(self):
+        """
+        Show the video list dialog and handle video playback.
+        Ensures the worker is running and dialog is properly shown.
+        """
+        # Pastikan worker ada dan sedang berjalan
+        if not hasattr(self, 'worker') or self.worker is None or not self.worker.isRunning():
+            QMessageBox.information(self, "Info", "Please start the camera first to play videos.")
+            return
+
+        try:
+            # Buat dialog baru
+            dialog = VideoListDialog(self, self.worker)
+            
+            # Gunakan exec_() (untuk PySide6, exec() adalah built-in, jadi gunakan exec_ atau ganti ke exec)
+            # Di PySide6, Anda bisa tetap gunakan .exec() sebagai ganti .exec_()
+            result = dialog.exec()  # Mengembalikan QDialog.Accepted atau QDialog.Rejected
+
+            if result == QDialog.Accepted:
+                # Opsional: lakukan sesuatu setelah dialog ditutup (misal: reload video, update UI)
+                logger.info("Video list dialog closed successfully.")
+            else:
+                logger.info("Video list dialog was canceled.")
+
+        except Exception as e:
+            # Tangani kemungkinan error saat membuat atau menampilkan dialog
+            logger.error(f"Failed to show video list dialog: {e}")
+            QMessageBox.critical(self, "Error", f"Could not open video list: {str(e)}")
+
+            
             
     def show_camera_setting_action(self, index):
         current_status = self.worker.virtual_status
@@ -2041,16 +2086,16 @@ class Ui_MainWindow2(QMainWindow):
                             record_btn.setStyleSheet(StyleManager.ON_BUTTON_STYLE)
                             # Stop recording
                             if hasattr(self, 'worker') and self.worker.isRunning():
-                                message = '<font color="red">■</font>  Recording Finished. \n The recording has been saved to ' + self.worker.outfile
+                                message = '<font color="red">■</font>  Recording Finished. \n The recording has been saved to ' + self.worker.outfile.get('preview')
                                 self.worker.stop_recording()
                                 self.show_toast(message, 7000)
                             break
                     else:
                         break
         except AttributeError as e:
-            print(f"Error in record_video: {e}")
+            logger.error(f"Error in record_video: {e}")
             # Debugging: print available attributes
-            print("Available buttons:", [attr for attr in dir(self) if attr.startswith('btn_')])
+            logger.info("Available buttons:", [attr for attr in dir(self) if attr.startswith('btn_')])
     
     def check_root(self):
         """Memeriksa apakah aplikasi dijalankan dengan akses root"""
@@ -2074,8 +2119,8 @@ class Ui_MainWindow2(QMainWindow):
                 self.show_root_access_error()
                 return False
         else:
+            logger.info("Scripts running under root.")
             return True
-            print("Skrip sudah dijalankan dengan akses root.")
     
     def show_root_access_error(self):
         """Show a popup message that root access is required"""
@@ -2249,6 +2294,7 @@ class Ui_MainWindow2(QMainWindow):
             self.worker.reload_views_config()
             self.hide_show_qslider(None)
             self.video_label.hide()
+            self._first_load=True
             self.worker.frame_processed.disconnect()
             self.loading_dialog.progress_bar.setValue(0)
             self.generate_maps_thread = GenerateMapsThread(self.worker)
@@ -2274,6 +2320,9 @@ class Ui_MainWindow2(QMainWindow):
         self.device_list_widget.update_device_list(self.worker.limit_anypoint_show)
         self.worker.frame_processed.connect(self.update_video_label)
         self.worker.fps_updated.connect(self.update_fps_label)
+        self.default_value_slider()
+        limit_value = self.worker.limit_anypoint_show
+        self.limit_dropdown.setCurrentText(str(limit_value))
 
         if not hasattr(self, 'worker') or not self.worker.isRunning():
             self.worker.error_signal.connect(self.handle_error)
@@ -2293,6 +2342,7 @@ class Ui_MainWindow2(QMainWindow):
         self.video_label.setPixmap(pixmap)
         self.loading_dialog.hide()
         self.video_label.show()
+
         if not hasattr(self, "_first_load") or not self._first_load:
             if self.worker is not None:
                 self.hide_show_qslider(self.worker.view_mode)
@@ -2354,12 +2404,10 @@ class Ui_MainWindow2(QMainWindow):
         self.hide_show_qslider(view_mode)
         self.complete_mode_change(view_mode)
 
-
     def complete_mode_change(self, view_mode):
         """Complete the mode change process and hide the loader."""
         if hasattr(self, 'worker') and self.worker.isRunning():
             self.worker.set_view_mode(view_mode)
-
         if view_mode is None:
             self.config_button.show()
             self.remove_panorama_button.hide()
@@ -2632,19 +2680,21 @@ class Ui_MainWindow2(QMainWindow):
                 # Rename the selected file to views_config.json in the cache directory
                 shutil.copy(import_path, cache_path)
 
+                self.worker.reload_views_config()
+                self.hide_show_qslider(None)
+                self.video_label.hide()
+                self.worker.frame_processed.disconnect()
+                self.loading_dialog.progress_bar.setValue(0)
+                self.generate_maps_thread = GenerateMapsThread(self.worker)
+                self.generate_maps_thread.progress.connect(self.loading_dialog.update_progress)
+                self.generate_maps_thread.finished.connect(self.on_generate_finished)
+                self.loading_dialog.show()
+                self.generate_maps_thread.start()
+
                 # Inform the user of success
                 QMessageBox.information(self, "Success", "Configuration imported successfully!")
             except Exception as e:
                 # In case of an error
                 QMessageBox.warning(self, "Error", f"Failed to import configuration: {str(e)}")
 
-        self.worker.reload_views_config()
-        self.hide_show_qslider(None)
-        self.video_label.hide()
-        self.worker.frame_processed.disconnect()
-        self.loading_dialog.progress_bar.setValue(0)
-        self.generate_maps_thread = GenerateMapsThread(self.worker)
-        self.generate_maps_thread.progress.connect(self.loading_dialog.update_progress)
-        self.generate_maps_thread.finished.connect(self.on_generate_finished)
-        self.loading_dialog.show()
-        self.generate_maps_thread.start()
+

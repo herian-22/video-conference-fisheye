@@ -79,7 +79,7 @@ class ResolutionConfigDialog(QDialog):
     def load_cached_resolution(self):
         """Load resolution from cache and select the corresponding radio button."""
 
-        resolution_model = ResolutionModel()
+        resolution_model = ResolutionModel(self.worker.cache_file)
         # Mendapatkan width dan height dari objek ResolutionModel
         cached_width, cached_height = resolution_model.get_resolution_maps()  # Memanggil metode instansi
 
@@ -105,7 +105,7 @@ class ResolutionConfigDialog(QDialog):
                 resolution = self.resolutions[selected_id][1]  # Get the resolution string (e.g., '1280x720')
                 width, height = map(int, resolution.split('x'))  # Split and convert to integers
 
-                resolution_model = ResolutionModel()
+                resolution_model = ResolutionModel(self.worker.cache_file)
                 resolution_model.update_resolution_maps(width, height, self.worker)
                 return width, height
 
