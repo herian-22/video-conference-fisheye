@@ -864,14 +864,22 @@ class Ui_MainWindow2(QMainWindow):
         self.fullscreen_button.setIconSize(QSize(24, 24))
         self.fullscreen_button.setStyleSheet(StyleManager.PLAYBACK_BUTTON_STYLE)
         self.fullscreen_button.setToolTip("Toggle Fullscreen")
-        # self.fullscreen_button.clicked.connect(self.on_fullscreen_button_clicked)
+        self.fullscreen_button.clicked.connect(self._toggle_label_fullscreen)
         self.fullscreen_button.hide()
 
         self.slider = QSlider(Qt.Horizontal)
         self.slider.setEnabled(False)
         self.slider.hide()
+
+        self.slider.sliderPressed.connect(self.on_slider_pressed)
+        self.slider.sliderReleased.connect(self.on_slider_released)
+        self.slider.valueChanged.connect(self.on_slider_value_changed)
+
         self.time_label = QLabel("00:00 / 00:00")
         self.time_label.hide()
+
+
+
         self.playback_layout.addWidget(self.reverse_button)
         self.playback_layout.addWidget(self.reset_video_button)
         self.playback_layout.addWidget(self.forward_button)
@@ -2292,21 +2300,49 @@ class Ui_MainWindow2(QMainWindow):
             logger.info("Dialog cancelled")
 
     def update_slider(self, current_frame, total_frames):
+        """Update slider position based on current frame."""
+        if total_frames <= 0:
+            return  # Hindari division by zero
+        
         self.total_frames = total_frames
+        
         if not self.user_seeking:
+            self.slider.blockSignals(True)  # Block signals to prevent recursion
             self.slider.setMaximum(total_frames - 1)
             self.slider.setValue(current_frame)
+            self.slider.blockSignals(False)
 
         # Update time label
-        self.time_label.setText(
-            f"{self.format_time(current_frame / self.worker.fps)} / {self.format_time(total_frames / self.worker.fps)}"
-        )
+        if hasattr(self, 'worker') and self.worker and hasattr(self.worker, 'fps') and self.worker.fps > 0:
+            current_time = current_frame / self.worker.fps
+            total_time = total_frames / self.worker.fps
+            self.time_label.setText(
+                f"{self.format_time(current_time)} / {self.format_time(total_time)}"
+            )
+
+    def on_slider_value_changed(self):
+        """Dipanggil saat slider diubah oleh pengguna."""
+        if self.user_seeking:
+            # Menghitung frame berdasarkan posisi slider
+            frame = self.slider.value()
+            self.jump_to_frame(frame)
+
+    def jump_to_frame(self, frame):
+        """Melompat ke frame tertentu berdasarkan nilai slider."""
+        if hasattr(self, 'worker') and self.worker and hasattr(self.worker, 'seek_to_frame'):
+            self.worker.seek_to_frame(frame)
+        self.current_frame = frame
+        self.update_slider(frame, self.total_frames)
+
+    def on_slider_pressed(self):
+        """Dipanggil saat slider ditekan, menandakan pengguna mulai menyeret."""
+        self.user_seeking = True
 
     def on_slider_released(self):
-        frame = self.slider.value()
+        """Dipanggil saat pengguna melepas slider."""
         self.user_seeking = False
-        if self.worker:
-            self.worker.seek_to_frame(frame)
+        frame = self.slider.value()
+        self.jump_to_frame(frame)
 
     def on_reset_video_button_clicked(self):
         frame = 0
@@ -2327,9 +2363,11 @@ class Ui_MainWindow2(QMainWindow):
             self.worker.seek_to_frame(frame)
 
     def format_time(self, seconds):
+        """Format waktu dalam menit:detik."""
         minutes = int(seconds) // 60
         secs = int(seconds) % 60
-        return f"{minutes:02}:{secs:02}"
+        milliseconds = int((seconds - int(seconds)) * 100)
+        return f"{minutes:02}:{secs:02}.{milliseconds:02}"
 
     def reset_all_config(self):
         msg_box_rst_conf = QMessageBox()
