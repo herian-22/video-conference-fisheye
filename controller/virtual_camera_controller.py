@@ -262,12 +262,13 @@ class VirtualCameraWorker(QThread):
                             cap.set(cv2.CAP_PROP_POS_FRAMES, self.current_frame_position)
 
                     if not self.virtual_status and self.pause_original_frame is not None:
-                        frame = self.pause_original_frame
-                    if self.rotation_angle_original_frame != 0:
-                        self.current_frame = MoilUtils.rotate_image(frame.copy(), self.rotation_angle_original_frame)
+                        self.current_frame = self.pause_original_frame
                     else:
-                        self.current_frame = frame
-                    self.frame_original.emit(self.current_frame )
+                        if self.rotation_angle_original_frame != 0:
+                            self.current_frame = MoilUtils.rotate_image(frame.copy(), self.rotation_angle_original_frame)
+                        else:
+                            self.current_frame = frame.copy()
+                    self.frame_original.emit(self.current_frame)
                     processed_frame = self.process_frame(frame)
                     self.put_icon_by_view(processed_frame)
                     self.last_frame = processed_frame
