@@ -374,7 +374,7 @@ class MediaSourceDialog2(QDialog):
                     self.controller.model.load_parameters_from_json()
                     self.controller.model.load_camera_parameters_cache_from_json()
                     self.update_camera_dropdown()
-                    self.successMessage(massage)
+                    # self.successMessage(massage)
                 else:
                     empty_data = {}
                     os.makedirs(os.path.dirname(self.out_path), exist_ok=True)
@@ -384,7 +384,7 @@ class MediaSourceDialog2(QDialog):
                     self.controller.model.load_camera_parameters_cache_from_json()
                     self.update_camera_dropdown()
                     self.controller.model.update_json_data(token=token, expired_token=0)
-                    self.errorMessage(massage)
+                    # self.errorMessage(massage)
 
         except json.JSONDecodeError:
             logger.error("Error: File views_config.json tidak valid.")
@@ -496,16 +496,24 @@ class MediaSourceDialog2(QDialog):
 
         self.form_layout.addLayout(device_id_layout, 0, 0)
         self.camera_widgets.extend([self.device_id_label, self.device_id_combo, self.refresh_button])
-        self.populate_camera_devices(refresh=True)
+        self.populate_camera_devices(refresh=True, first_time=True)
 
-    def populate_camera_devices(self, refresh=False):
+    def populate_camera_devices(self, refresh=False, first_time=False):
         if refresh:
-            self.controller.model.detect_cameras(force_refresh=True)
+            check_file = self.controller.model.check_and_create_file_camera_parameters_json()
+            if not check_file:
+                self.device_id_combo.clear()
+                self.device_id_combo.addItem("Please check token first.", -1)
+                return
+            else:
+                self.controller.model.detect_cameras(force_refresh=True)
         cameras = self.controller.get_available_cameras()
         self.device_id_combo.clear()
         if cameras:
             for index, name in cameras:
                 self.device_id_combo.addItem(f"{name} (Index: {index})", index)
+            if not first_time:
+                self.successMessage("Successfully populated camera fisheye list.")
         else:
             self.device_id_combo.addItem("No cameras detected", -1)
 

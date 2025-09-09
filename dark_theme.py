@@ -1,7 +1,6 @@
 from PySide6.QtGui import QPalette, QColor
 
 def apply_dark_theme(app):
-    """Menerapkan tema dark mode ke seluruh aplikasi."""
     
     # Menggunakan QPalette untuk mengatur warna tema
     palette = QPalette()

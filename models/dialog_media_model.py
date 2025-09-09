@@ -465,6 +465,26 @@ class DialogMediaModel:
             days_over = (today - exp_date).days
             return False, f"Token expired on {exp_date} ({days_over} day{'s' if days_over != 1 else ''} ago)."
 
+    def check_and_create_file_camera_parameters_json(self):
+        file = Path(self.out_path)
+
+        if file.is_file():  # Jika file ada
+            # Cek apakah file kosong
+            with open(self.out_path, 'r') as f:
+                try:
+                    content = json.load(f)  # Membaca konten file JSON
+                    if content == {}:  # Jika konten kosong (JSON kosong)
+                        return False
+                    else:
+                        return True
+                except json.JSONDecodeError:
+                    # Jika terjadi error saat membaca JSON, misal file corrupt atau format tidak valid
+                    return False
+        else:  # Jika file tidak ada, buat file dan isi dengan {}
+            with open(self.out_path, 'w') as f:
+                json.dump({}, f)  # Menulis objek kosong ke file
+            return False
+
     def check_token_current(self):
         """Update JSON data untuk index tertentu lalu regenerasi maps."""
         cache_dir = os.path.join(get_cache_dir(), "cache")

@@ -61,7 +61,7 @@ class ConfigCacheModel:
             return self.rotation_angle_original_frame
         return None
 
-    def update_data_config(self, vertical_slider=None, horizontal_slider=None, show_panorama_discussion_mode=None , index_default_view_presentation_mode=None, limit_view=None):
+    def update_data_config(self, vertical_slider=None, horizontal_slider=None, show_panorama_discussion_mode=None, index_default_view_presentation_mode=None, limit_view=None):
         """Update the config and save it to the cache file."""
         try:
             with open(self.cache_path, 'r') as file:

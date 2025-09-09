@@ -1,6 +1,7 @@
 import gc
 import math
 import os
+import shutil
 import sys
 import time
 import json
@@ -38,10 +39,14 @@ class VirtualCameraWorker(QThread):
 
     def __init__(self, source, camera_parameter, device, view, parent=None):
         super().__init__(parent)
+        self.folder_recorded = None
         self.panorama_image_adjust = None
         self.anypoint_image = None
         self.panorama_image = None
-        self.rotation_angle_original_frame = ConfigCacheModel().get_rotation_angle_original_frame()
+        self.device = device
+        self.choose_path_frame = source
+        self.cache_file = os.path.join(self.get_cache_dir_for_frame(), "views_config.json")
+        self.rotation_angle_original_frame = ConfigCacheModel(self.cache_file).get_rotation_angle_original_frame()
         self.outfile = None
         self.fps = 30
         self.record_status = None
@@ -55,27 +60,26 @@ class VirtualCameraWorker(QThread):
         self.update_alpha_beta_zoom_rotation = None
         self.current_frame = None
         self.grid_info = None
-        self.device = device
         self.running = True
         self.view_mode = view
         # Initialize view parameters
         self.map_x, self.map_y = None, None
-        self.canvas_width, self.canvas_height = ResolutionModel().get_resolution()
+        self.canvas_width, self.canvas_height = ResolutionModel(self.cache_file).get_resolution()
         self.view_parameters_dirty = True
         self.moildev = Moildev.Moildev((resource_path('models/util/camera_parameters.json')), self.camera_parameter)
 
         self.maps = None
         self.maps_pano = None
         # Set the output frame dimensions
-        self.pano_width, self.pano_height = ResolutionModel().get_resolution_maps()
-        self.new_width, self.new_height = ResolutionModel().get_resolution_maps()
+        self.pano_width, self.pano_height = ResolutionModel(self.cache_file).get_resolution_maps()
+        self.new_width, self.new_height = ResolutionModel(self.cache_file).get_resolution_maps()
 
         self.frame_width = self.canvas_width  # Width for the panorama
         self.frame_height = self.canvas_height // 2  # Height for the panorama (top half)
 
-        self.set_panorama_show = ConfigCacheModel().get_show_panorama_discussion_mode()
+        self.set_panorama_show = ConfigCacheModel(self.cache_file).get_show_panorama_discussion_mode()
 
-        self.limit_anypoint_show = ConfigCacheModel().get_limit_view()
+        self.limit_anypoint_show = ConfigCacheModel(self.cache_file).get_limit_view()
         # View configurations
         self.views_config = None
         self.placement_camera = None
@@ -98,10 +102,9 @@ class VirtualCameraWorker(QThread):
         self.face_tracker = FaceTrackerDataProcessor(moildev=self.moildev, worker=self)
         self.status_face_tracker = False  # Default to AI Tracking OFF
 
-        self.slider_vertical = ConfigCacheModel().get_vertical_slider()
-        self.slider_horizontal = ConfigCacheModel().get_horizontal_slider()
-        self.default_view_presentation = ConfigCacheModel().get_index_default_view_presentation_mode()
-        self.choose_path_frame = source
+        self.slider_vertical = ConfigCacheModel(self.cache_file).get_vertical_slider()
+        self.slider_horizontal = ConfigCacheModel(self.cache_file).get_horizontal_slider()
+        self.default_view_presentation = ConfigCacheModel(self.cache_file).get_index_default_view_presentation_mode()
         self.virtual_status = True
 
         self.cap = None
@@ -269,8 +272,10 @@ class VirtualCameraWorker(QThread):
                     self.put_icon_by_view(processed_frame)
                     self.last_frame = processed_frame
 
-                    if self.record_status == "record" and self.writer:
-                        self.writer.write(processed_frame)
+                    if self.record_status == "record":
+                        self.writer["main"].write(frame)
+                    if self.record_status == "record":
+                        self.writer["preview"].write(processed_frame)
 
                     send_frame_virtual = cv2.resize(processed_frame, (1280, 720))
                     cam.send(send_frame_virtual)
@@ -318,7 +323,7 @@ class VirtualCameraWorker(QThread):
             return
 
         if self.writer is None:
-            self.writer, self.outfile = config_save_record(self.canvas_width, self.canvas_height, self.fps)
+            self.writer, self.outfile, self.folder_recorded = config_save_record(width_original=self.moildev.image_width, height_original=self.moildev.image_height, width_preview=self.canvas_width, height_preview=self.canvas_height, fps=self.fps)
             logger.info("▶ Rekaman dimulai")
         else:
             logger.info("▶ Rekaman dilanjutkan")
@@ -337,8 +342,15 @@ class VirtualCameraWorker(QThread):
 
     def stop_recording(self):
         if self.writer:
-            self.writer.release()
-            logger.info(f"■ Rekaman selesai \n rekaman disimpan pada {self.outfile}")
+            for key, w in self.writer.items():
+                try:
+                    w.release()
+                except Exception:
+                    pass
+            logger.info(f"■ Rekaman selesai \n rekaman disimpan pada {self.outfile.get('preview')}")
+            cache_dir = self.get_cache_dir_for_frame()
+            cache_file = os.path.join(cache_dir, "views_config.json")
+            shutil.copy2(cache_file, self.folder_recorded)
         self.record_status = "stop"
         self.writer = None
         self.outfile = None
@@ -413,12 +425,12 @@ class VirtualCameraWorker(QThread):
     def change_value_slider_vertical(self, value):
         value = value / 100.0
         self.slider_vertical = value
-        ConfigCacheModel().update_data_config(vertical_slider=value)
+        ConfigCacheModel(self.cache_file).update_data_config(vertical_slider=value)
 
     def change_value_horizontal_vertical(self, value):
         value = value / 100.0
         self.slider_horizontal = value
-        ConfigCacheModel().update_data_config(horizontal_slider=value)
+        ConfigCacheModel(self.cache_file).update_data_config(horizontal_slider=value)
 
     def switch_status_face_tracker(self, status):
         self.status_face_tracker = status
@@ -474,7 +486,7 @@ class VirtualCameraWorker(QThread):
     def change_panorama_show(self, value):
         """Update the view Panorama dynamically and mark parameters for refresh."""
         self.set_panorama_show = value
-        ConfigCacheModel().update_data_config(show_panorama_discussion_mode=value)
+        ConfigCacheModel(self.cache_file).update_data_config(show_panorama_discussion_mode=value)
         self.view_parameters_dirty = True  # Mark parameters for refresh
         logger.info(f"Panorama Show set to: {self.set_panorama_show}")
 
@@ -487,7 +499,7 @@ class VirtualCameraWorker(QThread):
     def change_limit_anypoint_show(self, value):
         """Update the view Panorama dynamically and mark parameters for refresh."""
         self.limit_anypoint_show = value
-        ConfigCacheModel().update_data_config(limit_view=value)
+        ConfigCacheModel(self.cache_file).update_data_config(limit_view=value)
         self.view_parameters_dirty = True  # Mark parameters for refresh
         logger.info(f"Anypoint Show set to limit: {self.limit_anypoint_show}")
 
@@ -1009,6 +1021,11 @@ class VirtualCameraWorker(QThread):
         self.pano_width, self.pano_height = config_data["resolution_maps"]["width"], config_data["resolution_maps"][
             "height"]
         self.rotation_angle_original_frame = config_data["rotation_angle_original_frame"]
+        self.slider_vertical = config_data["vertical_slider"]
+        self.slider_horizontal = config_data["horizontal_slider"]
+        self.set_panorama_show = config_data["show_panorama_discussion_mode"]
+        self.default_view_presentation = config_data["index_default_view_presentation_mode"]
+        self.limit_anypoint_show = config_data["limit_view"]
 
     def rotate_map(self, map_x, map_y, angle_degrees):
         """Rotate map_x and map_y by the specified angle in degrees."""
@@ -2082,7 +2099,7 @@ class VirtualCameraWorker(QThread):
 
     def change_default_view_presentation(self, index):
         self.default_view_presentation = index
-        ConfigCacheModel().update_data_config(index_default_view_presentation_mode=index)
+        ConfigCacheModel(self.cache_file).update_data_config(index_default_view_presentation_mode=index)
 
     def get_cache_dir_for_frame(self):
         """Mendapatkan direktori cache berdasarkan tipe path yang dipilih."""
