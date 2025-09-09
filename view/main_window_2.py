@@ -933,7 +933,7 @@ class Ui_MainWindow2(QMainWindow):
         bottom_bar_layout.addWidget(self.limit_label)
 
         self.limit_dropdown = QComboBox()
-        self.limit_dropdown.addItems([str(i) for i in [2, 3, 4, 6, 8]])
+        self.limit_dropdown.addItems([str(i) for i in [2, 3, 4, 6, 8, 9]])
         self.limit_dropdown.setFixedWidth(50)
         # limit_value = ConfigCacheModel().get_limit_view()
         # self.limit_dropdown.setCurrentText(str(limit_value))
