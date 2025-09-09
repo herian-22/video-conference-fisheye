@@ -790,9 +790,10 @@ class Ui_MainWindow2(QMainWindow):
         main_container_layout.setContentsMargins(0, 0, 0, 0)
         main_container_layout.setSpacing(0)
 
+
         # Create a wrapper widget for center content + vertical slider
         center_slider_wrapper = QWidget()
-        wrapper_layout = QHBoxLayout(center_slider_wrapper)
+        wrapper_layout = QHBoxLayout(center_slider_wrapper, alignment=Qt.AlignTop)
         wrapper_layout.setContentsMargins(0, 0, 0, 0)
         wrapper_layout.setSpacing(0)  # No space between center and slider
 
@@ -824,6 +825,7 @@ class Ui_MainWindow2(QMainWindow):
         self.vertical_slider = QSlider(Qt.Vertical)
         self.vertical_slider.setRange(1, 99)
         self.vertical_slider.setFixedHeight(720)
+        self.vertical_slider.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Minimum)
         self.vertical_slider.setStyleSheet(StyleManager.VERTICAL_SLIDER_STYLE)
         self.vertical_slider.hide()
         self.vertical_slider.sliderReleased.connect(self.on_slider_vertical_value_change)
@@ -886,7 +888,10 @@ class Ui_MainWindow2(QMainWindow):
 
         # Add to wrapper (center + vertical slider)
         wrapper_layout.addWidget(center_widget)
-        wrapper_layout.addWidget(self.vertical_slider)
+        slider_v_layout = QVBoxLayout()
+        slider_v_layout.addWidget(self.vertical_slider)
+        slider_v_layout.addStretch(1)
+        wrapper_layout.addLayout(slider_v_layout)
 
         # Add wrapper to main container (centered)
         main_container_layout.addStretch(1)  # Left stretch
@@ -904,6 +909,7 @@ class Ui_MainWindow2(QMainWindow):
         bottom_bar_layout.setContentsMargins(10, 0, 10, 0)
         # Set style for tooltips globally
         self.bottom_bar.setStyleSheet(StyleManager.TOOLTIP_STYLE)
+
 
         # Bottom bar buttons
         buttons = [
