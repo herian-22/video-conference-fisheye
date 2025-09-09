@@ -710,7 +710,7 @@ class Ui_MainWindow2(QMainWindow):
         self.zoom_ui_button.setToolTip("Toggle Zoom UI")
         buttons_layout.addWidget(self.zoom_ui_button)
 
-        self.video_list_button = QPushButton(" Video List")
+        self.video_list_button = QPushButton(" Recorded Videos")
         self.video_list_button.setStyleSheet(
             StyleManager.SIDEBAR_BUTTON_STYLE + StyleManager.TOOLTIP_STYLE
         )
@@ -718,7 +718,7 @@ class Ui_MainWindow2(QMainWindow):
         self.video_list_button.setIconSize(QSize(16, 16))
         self.video_list_button.setMinimumHeight(30)
         self.video_list_button.clicked.connect(self.show_video_list)
-        self.video_list_button.setToolTip("Show Video List")
+        self.video_list_button.setToolTip("Show Recorded Videos")
         buttons_layout.addWidget(self.video_list_button)
 
 

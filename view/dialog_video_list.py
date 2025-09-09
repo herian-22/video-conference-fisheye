@@ -98,29 +98,29 @@ class VideoItemWidget(QWidget):
         """)
 
         # === Play Original Video ===
-        self.play_original_button = QPushButton("▶ Play Original Video")
-        self.play_original_button.setFixedSize(160, 36)
-        self.play_original_button.setStyleSheet("""
-            QPushButton {
-                background-color: #00BFA5;
-                color: white;
-                border-radius: 6px;
-                font-weight: bold;
-                font-size: 13px;
-            }
-            QPushButton:hover {
-                background-color: #008E76;
-            }
-            QPushButton:pressed {
-                background-color: #00735C;
-            }
-        """)
+        # self.play_original_button = QPushButton("▶ Play Original Video")
+        # self.play_original_button.setFixedSize(160, 36)
+        # self.play_original_button.setStyleSheet("""
+        #     QPushButton {
+        #         background-color: #00BFA5;
+        #         color: white;
+        #         border-radius: 6px;
+        #         font-weight: bold;
+        #         font-size: 13px;
+        #     }
+        #     QPushButton:hover {
+        #         background-color: #008E76;
+        #     }
+        #     QPushButton:pressed {
+        #         background-color: #00735C;
+        #     }
+        # """)
 
         # Tambahkan ke layout utama
         main_layout.addWidget(self.thumbnail_label)
         main_layout.addLayout(info_layout)
         main_layout.addStretch()
-        main_layout.addWidget(self.play_original_button, alignment=Qt.AlignVCenter)
+        # main_layout.addWidget(self.play_original_button, alignment=Qt.AlignVCenter)
         main_layout.addWidget(self.play_button, alignment=Qt.AlignVCenter)
 
 
