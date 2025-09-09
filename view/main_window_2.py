@@ -1217,7 +1217,7 @@ class Ui_MainWindow2(QMainWindow):
         img = getattr(self.worker, "current_frame", None)
         if img is None:
             # handle gracefully
-            print("No Original Fisheye to save.")
+            logger.error("No Original Fisheye to save.")
             return
 
         now = datetime.datetime.now()
@@ -1247,13 +1247,13 @@ class Ui_MainWindow2(QMainWindow):
         # OpenCV expects BGR; saving directly is fine
         ok = cv2.imwrite(fn, img)
         if not ok:
-            print(f"Failed to save image to {fn}")
+            logger.error(f"Failed to save image to {fn}")
 
     def _download_adjust_panorama(self):
         img = getattr(self.worker, "panorama_image_adjust", None)
         if img is None:
             # handle gracefully
-            print("No panorama image to save.")
+            logger.error("No panorama image to save.")
             return
 
         now = datetime.datetime.now()
@@ -1283,13 +1283,13 @@ class Ui_MainWindow2(QMainWindow):
         # OpenCV expects BGR; saving directly is fine
         ok = cv2.imwrite(fn, img)
         if not ok:
-            print(f"Failed to save image to {fn}")
+            logger.error(f"Failed to save image to {fn}")
 
     def _download_panorama(self):
         img = getattr(self.worker, "panorama_image", None)
         if img is None:
             # handle gracefully
-            print("No panorama image to save.")
+            logger.error("No panorama image to save.")
             return
 
         now = datetime.datetime.now()
@@ -1319,7 +1319,7 @@ class Ui_MainWindow2(QMainWindow):
         # OpenCV expects BGR; saving directly is fine
         ok = cv2.imwrite(fn, img)
         if not ok:
-            print(f"Failed to save image to {fn}")
+            logger.error(f"Failed to save image to {fn}")
 
     def _download_anypoint_single(self, index_1_based: int):
         """
@@ -2085,9 +2085,9 @@ class Ui_MainWindow2(QMainWindow):
                     else:
                         break
         except AttributeError as e:
-            print(f"Error in record_video: {e}")
+            logger.error(f"Error in record_video: {e}")
             # Debugging: print available attributes
-            print("Available buttons:", [attr for attr in dir(self) if attr.startswith('btn_')])
+            logger.info("Available buttons:", [attr for attr in dir(self) if attr.startswith('btn_')])
     
     def check_root(self):
         """Memeriksa apakah aplikasi dijalankan dengan akses root"""
@@ -2111,8 +2111,8 @@ class Ui_MainWindow2(QMainWindow):
                 self.show_root_access_error()
                 return False
         else:
+            logger.info("Scripts running under root.")
             return True
-            print("Skrip sudah dijalankan dengan akses root.")
     
     def show_root_access_error(self):
         """Show a popup message that root access is required"""
@@ -2286,6 +2286,7 @@ class Ui_MainWindow2(QMainWindow):
             self.worker.reload_views_config()
             self.hide_show_qslider(None)
             self.video_label.hide()
+            self._first_load=True
             self.worker.frame_processed.disconnect()
             self.loading_dialog.progress_bar.setValue(0)
             self.generate_maps_thread = GenerateMapsThread(self.worker)
@@ -2334,8 +2335,6 @@ class Ui_MainWindow2(QMainWindow):
         self.loading_dialog.hide()
         self.video_label.show()
 
-        if self.worker.isRunning():
-            self.set_view_mode("discussion_mode")
         if not hasattr(self, "_first_load") or not self._first_load:
             if self.worker is not None:
                 self.hide_show_qslider(self.worker.view_mode)
@@ -2397,12 +2396,10 @@ class Ui_MainWindow2(QMainWindow):
         self.hide_show_qslider(view_mode)
         self.complete_mode_change(view_mode)
 
-
     def complete_mode_change(self, view_mode):
         """Complete the mode change process and hide the loader."""
         if hasattr(self, 'worker') and self.worker.isRunning():
             self.worker.set_view_mode(view_mode)
-
         if view_mode is None:
             self.config_button.show()
             self.remove_panorama_button.hide()
@@ -2675,19 +2672,21 @@ class Ui_MainWindow2(QMainWindow):
                 # Rename the selected file to views_config.json in the cache directory
                 shutil.copy(import_path, cache_path)
 
+                self.worker.reload_views_config()
+                self.hide_show_qslider(None)
+                self.video_label.hide()
+                self.worker.frame_processed.disconnect()
+                self.loading_dialog.progress_bar.setValue(0)
+                self.generate_maps_thread = GenerateMapsThread(self.worker)
+                self.generate_maps_thread.progress.connect(self.loading_dialog.update_progress)
+                self.generate_maps_thread.finished.connect(self.on_generate_finished)
+                self.loading_dialog.show()
+                self.generate_maps_thread.start()
+
                 # Inform the user of success
                 QMessageBox.information(self, "Success", "Configuration imported successfully!")
             except Exception as e:
                 # In case of an error
                 QMessageBox.warning(self, "Error", f"Failed to import configuration: {str(e)}")
 
-        self.worker.reload_views_config()
-        self.hide_show_qslider(None)
-        self.video_label.hide()
-        self.worker.frame_processed.disconnect()
-        self.loading_dialog.progress_bar.setValue(0)
-        self.generate_maps_thread = GenerateMapsThread(self.worker)
-        self.generate_maps_thread.progress.connect(self.loading_dialog.update_progress)
-        self.generate_maps_thread.finished.connect(self.on_generate_finished)
-        self.loading_dialog.show()
-        self.generate_maps_thread.start()
+
