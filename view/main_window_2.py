@@ -1024,7 +1024,21 @@ class Ui_MainWindow2(QMainWindow):
         self.sc_escape.setContext(Qt.WindowShortcut)
         self.sc_escape.activated.connect(self._exit_label_fullscreen)
 
+    def hide_playback_layout(self):
+        self.slider.hide()
+        self.time_label.hide()
+        self.reverse_button.hide()
+        self.reset_video_button.hide()
+        self.forward_button.hide()
+        self.fullscreen_button.hide()
 
+    def show_playback_layout(self):
+        self.slider.show()
+        self.time_label.show()
+        self.reverse_button.show()
+        self.reset_video_button.show()
+        self.forward_button.show()
+        self.fullscreen_button.show()
 
     def _toggle_label_fullscreen(self):
         if self._label_fs_container:
@@ -1977,6 +1991,7 @@ class Ui_MainWindow2(QMainWindow):
                 # Optionally, set worker to None to prevent accessing it again
                 self.worker = None
                 self.destroy_window_original_view()
+                self.hide_playback_layout()
                 self._first_load = False
 
     def pause_button_camera(self):
@@ -2197,6 +2212,7 @@ class Ui_MainWindow2(QMainWindow):
                 self.controller.set_selected_values(params, device)
                 try:
                     self.start_virtual_camera(source, params, device)
+
                     return  # sukses, stop disini
                 except Exception as e:
                     logger.error(f"Error starting virtual camera from cache: {e}")
@@ -2283,17 +2299,6 @@ class Ui_MainWindow2(QMainWindow):
             self.controller.model.update_latest_source_cache_from_json(source)
             try:
                 self.start_virtual_camera(source, params, device)
-                if source == "media":
-                    file_extension = os.path.splitext(device)[1].lower()
-                    if file_extension in ['.mp4', '.avi', '.mov', '.mkv']:
-                        self.slider.show()
-                        self.time_label.show()
-                        self.reverse_button.show()
-                        self.reset_video_button.show()
-                        self.forward_button.show()
-                        self.fullscreen_button.show()
-                        self.worker.position_updated.connect(self.update_slider)
-                        self.slider.setEnabled(True)
             except Exception as e:
                 logger.error(f"Error starting virtual camera from dialog: {e}")
         else:
@@ -2405,6 +2410,7 @@ class Ui_MainWindow2(QMainWindow):
         self.generate_maps_thread.finished.connect(self.on_generate_finished)
         self.loading_dialog.show()
         self.generate_maps_thread.start()
+        self.hide_playback_layout()
 
     def on_generate_finished(self):
         self.device_list_widget.set_worker(self.worker)
@@ -2462,6 +2468,12 @@ class Ui_MainWindow2(QMainWindow):
                 self.set_limit_anypoint_view()
                 self.cek_panorama_show()
                 self.reset_label_button.show()
+                if self.worker.choose_path_frame == "media":
+                    file_extension = os.path.splitext(self.worker.device)[1].lower()
+                    if file_extension in ['.mp4', '.avi', '.mov', '.mkv']:
+                        self.show_playback_layout()
+                        self.worker.position_updated.connect(self.update_slider)
+                        self.slider.setEnabled(True)
                 self._first_load = True
 
     def handle_error(self, error_message):
