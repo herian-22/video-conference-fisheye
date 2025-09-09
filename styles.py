@@ -631,6 +631,22 @@ class StyleManager:
             background-color: #00735C;
             }
         """
+    
+    PLAYBACK_BUTTON_STYLE = """
+            QPushButton {
+                background-color: #00BFA5;
+                color: white;
+                font-size: 10px;
+                padding: 6px;
+                border-radius: 10px;
+            }
+            QPushButton:hover {
+                background-color: #008E76;
+            }
+            QPushButton:pressed {
+                background-color: #00735C;
+            }
+        """
 
     @staticmethod
     def get_style(style_name):

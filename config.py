@@ -55,6 +55,12 @@ ICONS = {
 
     "pause_png": os.path.join(ICON_DIR, "pause.png"),
 
+    # playback icon
+    "reverse": os.path.join(ICON_DIR, "rewind.svg"),
+    "forward": os.path.join(ICON_DIR, "forward.svg"),
+    "reset_video": os.path.join(ICON_DIR, "reset_video.svg"),
+    "fullscreen": os.path.join(ICON_DIR, "maximize.svg"),
+
     # navigation icon
     "up": os.path.join(ICON_DIR, "arrow_up.svg"),
     "down": os.path.join(ICON_DIR, "arrow_down.svg"),

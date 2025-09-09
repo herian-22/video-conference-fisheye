@@ -517,6 +517,8 @@ class Ui_MainWindow2(QMainWindow):
         self.start_time = datetime.datetime.now()
         self._label_fs_container = False
         self._fs_overlay = None
+        self.user_seeking = False
+        self.total_frames = 0
 
     def setupUi(self, MainWindow):
         self.cache_model = CacheModel()
@@ -809,9 +811,10 @@ class Ui_MainWindow2(QMainWindow):
         main_container_layout.setContentsMargins(0, 0, 0, 0)
         main_container_layout.setSpacing(0)
 
+
         # Create a wrapper widget for center content + vertical slider
         center_slider_wrapper = QWidget()
-        wrapper_layout = QHBoxLayout(center_slider_wrapper)
+        wrapper_layout = QHBoxLayout(center_slider_wrapper, alignment=Qt.AlignTop)
         wrapper_layout.setContentsMargins(0, 0, 0, 0)
         wrapper_layout.setSpacing(0)  # No space between center and slider
 
@@ -843,19 +846,81 @@ class Ui_MainWindow2(QMainWindow):
         self.vertical_slider = QSlider(Qt.Vertical)
         self.vertical_slider.setRange(1, 99)
         self.vertical_slider.setFixedHeight(720)
+        self.vertical_slider.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Minimum)
         self.vertical_slider.setStyleSheet(StyleManager.VERTICAL_SLIDER_STYLE)
         self.vertical_slider.hide()
         self.vertical_slider.sliderReleased.connect(self.on_slider_vertical_value_change)
+
+        # playback layout
+        self.playback_layout = QHBoxLayout()
+        self.playback_layout.setContentsMargins(5, 5, 5, 5)
+        self.playback_layout.setSpacing(5)
+
+        self.reverse_button = QPushButton() 
+        self.reverse_button.setIcon(get_icon("reverse"))
+        self.reverse_button.setIconSize(QSize(24, 24))
+        self.reverse_button.setStyleSheet(StyleManager.PLAYBACK_BUTTON_STYLE)
+        self.reverse_button.setToolTip("Reverse Video")
+        self.reverse_button.clicked.connect(self.on_reverse_button_clicked)
+        self.reverse_button.hide()
+
+        self.reset_video_button = QPushButton()
+        self.reset_video_button.setIcon(get_icon("refresh"))
+        self.reset_video_button.setIconSize(QSize(24, 24))
+        self.reset_video_button.setStyleSheet(StyleManager.PLAYBACK_BUTTON_STYLE)
+        self.reset_video_button.setToolTip("Reset Video")
+        self.reset_video_button.clicked.connect(self.on_reset_video_button_clicked)
+        self.reset_video_button.hide()
+
+        self.forward_button = QPushButton()
+        self.forward_button.setIcon(get_icon("forward"))
+        self.forward_button.setIconSize(QSize(24, 24))
+        self.forward_button.setStyleSheet(StyleManager.PLAYBACK_BUTTON_STYLE)
+        self.forward_button.setToolTip("Forward Video")
+        self.forward_button.clicked.connect(self.on_forward_button_clicked)
+        self.forward_button.hide()
+
+        self.fullscreen_button = QPushButton()
+        self.fullscreen_button.setIcon(get_icon("fullscreen"))
+        self.fullscreen_button.setIconSize(QSize(24, 24))
+        self.fullscreen_button.setStyleSheet(StyleManager.PLAYBACK_BUTTON_STYLE)
+        self.fullscreen_button.setToolTip("Toggle Fullscreen")
+        self.fullscreen_button.clicked.connect(self._toggle_label_fullscreen)
+        self.fullscreen_button.hide()
+
+        self.slider = QSlider(Qt.Horizontal)
+        self.slider.setEnabled(False)
+        self.slider.hide()
+
+        self.slider.sliderPressed.connect(self.on_slider_pressed)
+        self.slider.sliderReleased.connect(self.on_slider_released)
+        self.slider.valueChanged.connect(self.on_slider_value_changed)
+
+        self.time_label = QLabel("00:00 / 00:00")
+        self.time_label.hide()
+
+
+
+        self.playback_layout.addWidget(self.reverse_button)
+        self.playback_layout.addWidget(self.reset_video_button)
+        self.playback_layout.addWidget(self.forward_button)
+        self.playback_layout.addWidget(self.fullscreen_button)
+        self.playback_layout.addWidget(self.slider)
+        self.playback_layout.addWidget(self.time_label)
 
         # Build center layout
         # center_layout.addWidget(self.toast_container)
         # center_layout.addStretch()
         center_layout.addWidget(self.video_label)
         center_layout.addWidget(self.horizontal_slider)
+        center_layout.addLayout(self.playback_layout)
 
         # Add to wrapper (center + vertical slider)
         wrapper_layout.addWidget(center_widget)
-        wrapper_layout.addWidget(self.vertical_slider)
+        slider_v_layout = QVBoxLayout()
+        slider_v_layout.addWidget(self.vertical_slider)
+        slider_v_layout.addStretch(1)
+        wrapper_layout.addLayout(slider_v_layout)
 
         # Add wrapper to main container (centered)
         main_container_layout.addStretch(1)  # Left stretch
@@ -873,6 +938,7 @@ class Ui_MainWindow2(QMainWindow):
         bottom_bar_layout.setContentsMargins(10, 0, 10, 0)
         # Set style for tooltips globally
         self.bottom_bar.setStyleSheet(StyleManager.TOOLTIP_STYLE)
+
 
         # Bottom bar buttons
         buttons = [
@@ -979,7 +1045,21 @@ class Ui_MainWindow2(QMainWindow):
         self.sc_escape.setContext(Qt.WindowShortcut)
         self.sc_escape.activated.connect(self._exit_label_fullscreen)
 
+    def hide_playback_layout(self):
+        self.slider.hide()
+        self.time_label.hide()
+        self.reverse_button.hide()
+        self.reset_video_button.hide()
+        self.forward_button.hide()
+        self.fullscreen_button.hide()
 
+    def show_playback_layout(self):
+        self.slider.show()
+        self.time_label.show()
+        self.reverse_button.show()
+        self.reset_video_button.show()
+        self.forward_button.show()
+        self.fullscreen_button.show()
 
     def _toggle_label_fullscreen(self):
         if self._label_fs_container:
@@ -1965,6 +2045,7 @@ class Ui_MainWindow2(QMainWindow):
                 # Optionally, set worker to None to prevent accessing it again
                 self.worker = None
                 self.destroy_window_original_view()
+                self.hide_playback_layout()
                 self._first_load = False
 
     def pause_button_camera(self):
@@ -2186,6 +2267,7 @@ class Ui_MainWindow2(QMainWindow):
                 self.controller.set_selected_values(params, device)
                 try:
                     self.start_virtual_camera(source, params, device)
+
                     return  # sukses, stop disini
                 except Exception as e:
                     logger.error(f"Error starting virtual camera from cache: {e}")
@@ -2277,6 +2359,76 @@ class Ui_MainWindow2(QMainWindow):
         else:
             logger.info("Dialog cancelled")
 
+    def update_slider(self, current_frame, total_frames):
+        """Update slider position based on current frame."""
+        if total_frames <= 0:
+            return  # Hindari division by zero
+        
+        self.total_frames = total_frames
+        
+        if not self.user_seeking:
+            self.slider.blockSignals(True)  # Block signals to prevent recursion
+            self.slider.setMaximum(total_frames - 1)
+            self.slider.setValue(current_frame)
+            self.slider.blockSignals(False)
+
+        # Update time label
+        if hasattr(self, 'worker') and self.worker and hasattr(self.worker, 'fps') and self.worker.fps > 0:
+            current_time = current_frame / self.worker.fps
+            total_time = total_frames / self.worker.fps
+            self.time_label.setText(
+                f"{self.format_time(current_time)} / {self.format_time(total_time)}"
+            )
+
+    def on_slider_value_changed(self):
+        """Dipanggil saat slider diubah oleh pengguna."""
+        if self.user_seeking:
+            # Menghitung frame berdasarkan posisi slider
+            frame = self.slider.value()
+            self.jump_to_frame(frame)
+
+    def jump_to_frame(self, frame):
+        """Melompat ke frame tertentu berdasarkan nilai slider."""
+        if hasattr(self, 'worker') and self.worker and hasattr(self.worker, 'seek_to_frame'):
+            self.worker.seek_to_frame(frame)
+        self.current_frame = frame
+        self.update_slider(frame, self.total_frames)
+
+    def on_slider_pressed(self):
+        """Dipanggil saat slider ditekan, menandakan pengguna mulai menyeret."""
+        self.user_seeking = True
+
+    def on_slider_released(self):
+        """Dipanggil saat pengguna melepas slider."""
+        self.user_seeking = False
+        frame = self.slider.value()
+        self.jump_to_frame(frame)
+
+    def on_reset_video_button_clicked(self):
+        frame = 0
+        self.user_seeking = False
+        if self.worker:
+            self.worker.seek_to_frame(frame)
+
+    def on_reverse_button_clicked(self):
+        frame = max(self.slider.value() - (5 * self.worker.fps), 0)
+        self.user_seeking = False
+        if self.worker:
+            self.worker.seek_to_frame(frame)
+
+    def on_forward_button_clicked(self):
+        frame = self.slider.value() + (5 * self.worker.fps)
+        self.user_seeking = False
+        if self.worker:
+            self.worker.seek_to_frame(frame)
+
+    def format_time(self, seconds):
+        """Format waktu dalam menit:detik."""
+        minutes = int(seconds) // 60
+        secs = int(seconds) % 60
+        milliseconds = int((seconds - int(seconds)) * 100)
+        return f"{minutes:02}:{secs:02}.{milliseconds:02}"
+
     def reset_all_config(self):
         msg_box_rst_conf = QMessageBox()
         msg_box_rst_conf.setWindowTitle("Confirm Reset")
@@ -2314,6 +2466,7 @@ class Ui_MainWindow2(QMainWindow):
         self.generate_maps_thread.finished.connect(self.on_generate_finished)
         self.loading_dialog.show()
         self.generate_maps_thread.start()
+        self.hide_playback_layout()
 
     def on_generate_finished(self):
         self.device_list_widget.set_worker(self.worker)
@@ -2375,6 +2528,12 @@ class Ui_MainWindow2(QMainWindow):
                 self.set_limit_anypoint_view()
                 self.cek_panorama_show()
                 self.reset_label_button.show()
+                if self.worker.choose_path_frame == "media":
+                    file_extension = os.path.splitext(self.worker.device)[1].lower()
+                    if file_extension in ['.mp4', '.avi', '.mov', '.mkv']:
+                        self.show_playback_layout()
+                        self.worker.position_updated.connect(self.update_slider)
+                        self.slider.setEnabled(True)
                 self._first_load = True
 
     def handle_error(self, error_message):
