@@ -5,7 +5,7 @@ import sys
 import time
 import json
 import numpy as np
-from PySide6.QtCore import QThread, Signal, QTimer, QSize
+from PySide6.QtCore import QThread, Signal, QTimer, QSize, QMutex
 import cv2
 import pyvirtualcam
 from PySide6.QtGui import QPixmap, QImage, QColor, QPainter
@@ -31,6 +31,7 @@ class VirtualCameraWorker(QThread):
     view_state_changed = Signal(int, bool)
     fps_updated = Signal(int)
     placement_changed = Signal(str)
+    position_updated = Signal(int, int)
 
     # moildev = Moildev.Moildev("models/util/camera_parameters.json", "twarm_usb210_c")
     # moildev = Moildev.Moildev((resource_path('models/util/camera_parameters.json')), "syue_7730v1_7")
@@ -102,6 +103,10 @@ class VirtualCameraWorker(QThread):
         self.default_view_presentation = ConfigCacheModel().get_index_default_view_presentation_mode()
         self.choose_path_frame = source
         self.virtual_status = True
+
+        self.cap = None
+        self.seek_request = None
+        self.mutex = QMutex()
 
         self.frame_count = 0
         self.start_time = time.time()
@@ -240,7 +245,15 @@ class VirtualCameraWorker(QThread):
                                 cap.set(cv2.CAP_PROP_POS_FRAMES, 0)  # Go back to the first frame
                                 continue
                             if self.choose_path_frame == "media":
-                                self.current_frame_position = cap.get(cv2.CAP_PROP_POS_FRAMES)
+                                self.mutex.lock()
+                                if self.seek_request is not None:
+                                    cap.set(cv2.CAP_PROP_POS_FRAMES, self.seek_request)
+                                    self.seek_request = None
+                                self.mutex.unlock()
+                                current_frame = int(cap.get(cv2.CAP_PROP_POS_FRAMES))
+                                total_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
+                                self.current_frame_position = current_frame
+                                self.position_updated.emit(current_frame, total_frames)
                     else:  # Pause
                         if self.file_extension not in ['.jpg', '.jpeg', '.png', '.bmp', '.gif']:
                             cap.set(cv2.CAP_PROP_POS_FRAMES, self.current_frame_position)
@@ -280,6 +293,7 @@ class VirtualCameraWorker(QThread):
                         self.fps_updated.emit(fps)  # Emit the FPS value to the main window
                         self.start_time = time.time()  # Reset the start time
                         self.frame_count = 0  # Reset the frame count
+                        self.start_time = time.time()
 
                     # Print FPS and processing time for the current frame
                     # frame_processing_time = time.time() - frame_start_time
@@ -310,6 +324,11 @@ class VirtualCameraWorker(QThread):
             logger.info("▶ Rekaman dilanjutkan")
 
         self.record_status = "record"
+
+    def seek_to_frame(self, frame_number):
+        self.mutex.lock()
+        self.seek_request = frame_number
+        self.mutex.unlock()
 
     def pause_recording(self):
         if self.record_status == "record":

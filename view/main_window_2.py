@@ -516,6 +516,8 @@ class Ui_MainWindow2(QMainWindow):
         self.start_time = datetime.datetime.now()
         self._label_fs_container = False
         self._fs_overlay = None
+        self.user_seeking = False
+        self.total_frames = 0
 
     def setupUi(self, MainWindow):
         self.cache_model = CacheModel()
@@ -836,24 +838,24 @@ class Ui_MainWindow2(QMainWindow):
         self.reverse_button.setIconSize(QSize(24, 24))
         self.reverse_button.setStyleSheet(StyleManager.PLAYBACK_BUTTON_STYLE)
         self.reverse_button.setToolTip("Reverse Video")
-        # self.reverse_button.clicked.connect(self.on_reverse_button_clicked)
-        # self.reverse_button.hide()
+        self.reverse_button.clicked.connect(self.on_reverse_button_clicked)
+        self.reverse_button.hide()
 
         self.reset_video_button = QPushButton()
         self.reset_video_button.setIcon(get_icon("refresh"))
         self.reset_video_button.setIconSize(QSize(24, 24))
         self.reset_video_button.setStyleSheet(StyleManager.PLAYBACK_BUTTON_STYLE)
         self.reset_video_button.setToolTip("Reset Video")
-        # self.reset_video_button.clicked.connect(self.on_reset_video_button_clicked)
-        # self.reset_video_button.hide()
+        self.reset_video_button.clicked.connect(self.on_reset_video_button_clicked)
+        self.reset_video_button.hide()
 
         self.forward_button = QPushButton()
         self.forward_button.setIcon(get_icon("forward"))
         self.forward_button.setIconSize(QSize(24, 24))
         self.forward_button.setStyleSheet(StyleManager.PLAYBACK_BUTTON_STYLE)
         self.forward_button.setToolTip("Forward Video")
-        # self.forward_button.clicked.connect(self.on_forward_button_clicked)
-        # self.forward_button.hide()
+        self.forward_button.clicked.connect(self.on_forward_button_clicked)
+        self.forward_button.hide()
 
         self.fullscreen_button = QPushButton()
         self.fullscreen_button.setIcon(get_icon("fullscreen"))
@@ -861,13 +863,13 @@ class Ui_MainWindow2(QMainWindow):
         self.fullscreen_button.setStyleSheet(StyleManager.PLAYBACK_BUTTON_STYLE)
         self.fullscreen_button.setToolTip("Toggle Fullscreen")
         # self.fullscreen_button.clicked.connect(self.on_fullscreen_button_clicked)
-        # self.fullscreen_button.hide()
+        self.fullscreen_button.hide()
 
         self.slider = QSlider(Qt.Horizontal)
         self.slider.setEnabled(False)
-        # self.slider.hide()
+        self.slider.hide()
         self.time_label = QLabel("00:00 / 00:00")
-        # self.time_label.hide()
+        self.time_label.hide()
         self.playback_layout.addWidget(self.reverse_button)
         self.playback_layout.addWidget(self.reset_video_button)
         self.playback_layout.addWidget(self.forward_button)
@@ -2267,10 +2269,61 @@ class Ui_MainWindow2(QMainWindow):
             self.controller.model.update_latest_source_cache_from_json(source)
             try:
                 self.start_virtual_camera(source, params, device)
+                if source == "media":
+                    file_extension = os.path.splitext(device)[1].lower()
+                    if file_extension in ['.mp4', '.avi', '.mov', '.mkv']:
+                        self.slider.show()
+                        self.time_label.show()
+                        self.reverse_button.show()
+                        self.reset_video_button.show()
+                        self.forward_button.show()
+                        self.fullscreen_button.show()
+                        self.worker.position_updated.connect(self.update_slider)
+                        self.slider.setEnabled(True)
             except Exception as e:
                 logger.error(f"Error starting virtual camera from dialog: {e}")
         else:
             logger.info("Dialog cancelled")
+
+    def update_slider(self, current_frame, total_frames):
+        self.total_frames = total_frames
+        if not self.user_seeking:
+            self.slider.setMaximum(total_frames - 1)
+            self.slider.setValue(current_frame)
+
+        # Update time label
+        self.time_label.setText(
+            f"{self.format_time(current_frame / self.worker.fps)} / {self.format_time(total_frames / self.worker.fps)}"
+        )
+
+    def on_slider_released(self):
+        frame = self.slider.value()
+        self.user_seeking = False
+        if self.worker:
+            self.worker.seek_to_frame(frame)
+
+    def on_reset_video_button_clicked(self):
+        frame = 0
+        self.user_seeking = False
+        if self.worker:
+            self.worker.seek_to_frame(frame)
+
+    def on_reverse_button_clicked(self):
+        frame = max(self.slider.value() - (5 * self.worker.fps), 0)
+        self.user_seeking = False
+        if self.worker:
+            self.worker.seek_to_frame(frame)
+
+    def on_forward_button_clicked(self):
+        frame = self.slider.value() + (5 * self.worker.fps)
+        self.user_seeking = False
+        if self.worker:
+            self.worker.seek_to_frame(frame)
+
+    def format_time(self, seconds):
+        minutes = int(seconds) // 60
+        secs = int(seconds) % 60
+        return f"{minutes:02}:{secs:02}"
 
     def reset_all_config(self):
         msg_box_rst_conf = QMessageBox()
