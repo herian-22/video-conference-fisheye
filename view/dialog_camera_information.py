@@ -193,10 +193,10 @@ class CameraInformationDialog(QDialog):
         # Add data to the form layout
         for label_text, value_text in info_data:
             label = QLabel(f"{label_text}:")
-            label.setStyleSheet("font-size: 13px; font-weight: bold; color: #DDDDDD;")
+            label.setStyleSheet("font-size: 15px; font-weight: bold; color: #DDDDDD;")
 
             value = QLabel(str(value_text))
-            value.setStyleSheet("font-size: 13px; color: white;")
+            value.setStyleSheet("font-size: 15px; color: white;")
             value.setWordWrap(True)  # Allows text to wrap if it's too long
 
             form_layout.addRow(label, value)
