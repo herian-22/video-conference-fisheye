@@ -2011,6 +2011,16 @@ class Ui_MainWindow2(QMainWindow):
             self.ai_tracking.hide()
 
         else:
+            confirm_dialog = QMessageBox()
+            confirm_dialog.setStyleSheet(StyleManager.ALERT_STYLE)
+            confirm_dialog.setWindowTitle("Confirmation")
+            confirm_dialog.setText("Are you sure you want to stop the camera?")
+            confirm_dialog.setStandardButtons(QMessageBox.Yes | QMessageBox.No)
+            confirm_dialog.setDefaultButton(QMessageBox.No)
+            
+            if confirm_dialog.exec() == QMessageBox.No:
+                return
+            
             if hasattr(self, 'worker') and self.worker.isRunning():
                 self.worker.stop_recording()
                 self.worker.stop()
