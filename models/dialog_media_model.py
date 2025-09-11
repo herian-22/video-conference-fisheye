@@ -72,22 +72,23 @@ class DialogMediaModel:
             cap = cv2.VideoCapture(source, cv2.CAP_V4L2)
             fourcc = cv2.VideoWriter_fourcc(*'MJPG')
             cap.set(cv2.CAP_PROP_FOURCC, fourcc)
-            for w, h in self.sizes:
-                cap.set(cv2.CAP_PROP_FRAME_WIDTH, w)
-                cap.set(cv2.CAP_PROP_FRAME_HEIGHT, h)
-                if cap.isOpened():
-                    ret, frame = cap.read()
-                    h, w = frame.shape[:2]
-                    match = (self.sizes is not None) and ((w, h) in self.sizes)
-                    if ret & match:
-                        # Append both index and device name (e.g., "/dev/video0")
-                        self.available_cameras.append((index, f"/dev/video{index}"))
-                        logger.info(f"Camera detected at index {index}.")
-                        cap.release()
-                        consecutive_failures = 0
-                        break
-                else:
-                    consecutive_failures+=1
+            if self.sizes is not None:
+                for w, h in self.sizes:
+                    cap.set(cv2.CAP_PROP_FRAME_WIDTH, w)
+                    cap.set(cv2.CAP_PROP_FRAME_HEIGHT, h)
+                    if cap.isOpened():
+                        ret, frame = cap.read()
+                        h, w = frame.shape[:2]
+                        match = (self.sizes is not None) and ((w, h) in self.sizes)
+                        if ret & match:
+                            # Append both index and device name (e.g., "/dev/video0")
+                            self.available_cameras.append((index, f"/dev/video{index}"))
+                            logger.info(f"Camera detected at index {index}.")
+                            cap.release()
+                            consecutive_failures = 0
+                            break
+                    else:
+                        consecutive_failures+=1
             index += 1
 
         if not self.available_cameras:
@@ -107,22 +108,23 @@ class DialogMediaModel:
             cap = cv2.VideoCapture(index, cv2.CAP_DSHOW)  # Use DirectShow backend
             fourcc = cv2.VideoWriter_fourcc(*'MJPG')
             cap.set(cv2.CAP_PROP_FOURCC, fourcc)
-            for w, h in self.sizes:
-                cap.set(cv2.CAP_PROP_FRAME_WIDTH, w)
-                cap.set(cv2.CAP_PROP_FRAME_HEIGHT, h)
-                if cap.isOpened():
-                    ret, frame = cap.read()
-                    h, w = frame.shape[:2]
-                    match = (self.sizes is not None) and ((w, h) in self.sizes)
-                    if ret & match:
-                        self.available_cameras.append((index, camera_name))
-                        logger.info(f"Camera {index}: {camera_name}")
-                        break
+            if self.sizes is not None:
+                for w, h in self.sizes:
+                    cap.set(cv2.CAP_PROP_FRAME_WIDTH, w)
+                    cap.set(cv2.CAP_PROP_FRAME_HEIGHT, h)
+                    if cap.isOpened():
+                        ret, frame = cap.read()
+                        h, w = frame.shape[:2]
+                        match = (self.sizes is not None) and ((w, h) in self.sizes)
+                        if ret & match:
+                            self.available_cameras.append((index, camera_name))
+                            logger.info(f"Camera {index}: {camera_name}")
+                            break
+                        else:
+                            logger.error(f"Invalid camera detected at index {index} ({camera_name})")
+                        cap.release()
                     else:
-                        logger.error(f"Invalid camera detected at index {index} ({camera_name})")
-                    cap.release()
-                else:
-                    logger.error(f"Failed to open camera at index {index} ({camera_name})")
+                        logger.error(f"Failed to open camera at index {index} ({camera_name})")
 
     def _detect_cameras_mac(self):
         """Detect cameras on MacOS using AVFoundation."""
