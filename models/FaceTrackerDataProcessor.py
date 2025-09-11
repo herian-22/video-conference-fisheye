@@ -146,14 +146,25 @@ class FaceTrackerDataProcessor(QThread):
 
     def calculate_zoom(self, box_width, box_height, min_zoom=6, max_zoom=15):
         """
-        Calculate zoom value based on bounding box size.
+        Calculate zoom value based on bounding box size as a percentage of the original frame size.
+        Zoom value decreases as the bounding box increases.
         """
+        # Hitung persentase area bounding box terhadap frame asli
         box_area = box_width * box_height
-        max_area = 10000  # Maximum area (large box)
-        min_area = 2000   # Minimum area (small box)
+        frame_area = 640 * 640  # Misalnya, ukuran frame adalah 200x200
 
-        # Calculate zoom scale (larger box, smaller zoom)
-        zoom = min_zoom + ((box_area - min_area) / (max_area - min_area)) * (max_zoom - min_zoom)
+        # Persentase area bounding box terhadap area frame
+        box_percentage = box_area / frame_area
+
+        # Tentukan batas area untuk perhitungan zoom (misalnya antara 0.05% dan 80% dari area frame)
+        min_percentage = 0.05  # Persentase minimum (contoh: 5% dari area frame)
+        max_percentage = 0.8  # Persentase maksimum (contoh: 80% dari area frame)
+
+        # Perhitungan zoom berdasarkan persentase area
+        zoom = max_zoom - ((box_percentage - min_percentage) / (max_percentage - min_percentage)) * (
+                    max_zoom - min_zoom)
+
+        # Pastikan zoom berada di antara min_zoom dan max_zoom
         return max(min_zoom, min(max_zoom, zoom))
 
     def run(self):
