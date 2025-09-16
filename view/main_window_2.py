@@ -731,6 +731,57 @@ class Ui_MainWindow2(QMainWindow):
         self.video_list_button.setToolTip("Show Recorded Videos")
         buttons_layout.addWidget(self.video_list_button)
 
+        # Orientation Feature buttons layout
+        orientation_buttons_layout = QHBoxLayout()
+        orientation_buttons_layout.setContentsMargins(0, 0, 0, 0)
+        orientation_buttons_layout.setSpacing(5)
+
+        # Orientation label
+        orientation_label = QLabel("Orientation ")
+        orientation_label.setStyleSheet("font-size: 18px; font-weight: bold;")
+        buttons_layout.addWidget(orientation_label)
+
+        # Upside button
+        self.upside_button = QPushButton("Upside")
+        self.upside_button.setStyleSheet(
+            StyleManager.SIDEBAR_SMALL_BUTTON_STYLE + StyleManager.TOOLTIP_STYLE + "font-size: 14px"
+        )
+        self.upside_button.setIcon(get_icon("up_arrow"))  # Ganti dengan icon yang sesuai
+        self.upside_button.setIconSize(QSize(16, 16))
+        self.upside_button.setMinimumHeight(30)
+        self.upside_button.clicked.connect(lambda: self.set_active_orientation_button("upside"))
+        self.upside_button.setToolTip("Upside orientation")
+        self.upside_button.setEnabled(False)  # Nonaktifkan secara default
+        orientation_buttons_layout.addWidget(self.upside_button)
+
+        # Front button
+        self.front_button = QPushButton("Front")
+        self.front_button.setStyleSheet(
+            StyleManager.SIDEBAR_SMALL_BUTTON_STYLE + StyleManager.TOOLTIP_STYLE + "font-size: 14px"
+        )
+        self.front_button.setIcon(get_icon("front_arrow"))  # Ganti dengan icon yang sesuai
+        self.front_button.setIconSize(QSize(16, 16))
+        self.front_button.setMinimumHeight(30)
+        self.front_button.clicked.connect(lambda: self.set_active_orientation_button("front"))
+        self.front_button.setToolTip("Front orientation")
+        self.front_button.setEnabled(True)  # Aktifkan secara default
+        orientation_buttons_layout.addWidget(self.front_button)
+
+        # Downside button
+        self.downside_button = QPushButton("Downside")
+        self.downside_button.setStyleSheet(
+            StyleManager.SIDEBAR_SMALL_BUTTON_STYLE + StyleManager.TOOLTIP_STYLE + "font-size: 14px"
+        )
+        self.downside_button.setIcon(get_icon("down_arrow"))  # Ganti dengan icon yang sesuai
+        self.downside_button.setIconSize(QSize(16, 16))
+        self.downside_button.setMinimumHeight(30)
+        self.downside_button.clicked.connect(lambda: self.set_active_orientation_button("downside"))
+        self.downside_button.setToolTip("Downside orientation")
+        self.downside_button.setEnabled(True)  # Aktifkan secara default
+        orientation_buttons_layout.addWidget(self.downside_button)
+
+        # Tambahkan layout orientation buttons ke buttons_layout
+        buttons_layout.addLayout(orientation_buttons_layout)
 
         # layout for 3 buttons
         newlayout = QHBoxLayout()
@@ -2865,5 +2916,41 @@ class Ui_MainWindow2(QMainWindow):
             except Exception as e:
                 # In case of an error
                 QMessageBox.warning(self, "Error", f"Failed to import configuration: {str(e)}")
+
+    
+    def set_active_orientation_button(self, active_button):
+        """Set active orientation button and disable others (UI only)"""
+        # Reset semua button ke state normal
+        normal_style = StyleManager.SIDEBAR_SMALL_BUTTON_STYLE + StyleManager.TOOLTIP_STYLE + "font-size: 14px"
+        active_style = StyleManager.ON_BUTTON_STYLE + StyleManager.TOOLTIP_STYLE + "font-size: 14px"
+        disable_style = StyleManager.DISABLED_BUTTON_STYLE + StyleManager.TOOLTIP_STYLE + "font-size: 14px"
+        
+        # Atur style dan status enabled untuk semua button
+        if active_button == "upside":
+            self.upside_button.setStyleSheet(normal_style)
+            self.front_button.setStyleSheet(disable_style)
+            self.downside_button.setStyleSheet(disable_style)
+            
+            self.upside_button.setEnabled(False)
+            self.front_button.setEnabled(True)
+            self.downside_button.setEnabled(True)
+            
+        elif active_button == "front":
+            self.upside_button.setStyleSheet(disable_style)
+            self.front_button.setStyleSheet(normal_style)
+            self.downside_button.setStyleSheet(disable_style)
+            
+            self.upside_button.setEnabled(True)
+            self.front_button.setEnabled(False)
+            self.downside_button.setEnabled(True)
+            
+        elif active_button == "downside":
+            self.upside_button.setStyleSheet(disable_style)
+            self.front_button.setStyleSheet(disable_style)
+            self.downside_button.setStyleSheet(normal_style)
+            
+            self.upside_button.setEnabled(True)
+            self.front_button.setEnabled(True)
+            self.downside_button.setEnabled(False)
 
 
