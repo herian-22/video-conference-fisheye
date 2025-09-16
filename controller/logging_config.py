@@ -21,6 +21,13 @@ def setup_logging():
     log_dir = os.path.join(get_cache_dir(), 'cache')
     os.makedirs(log_dir, exist_ok=True)
 
+    # Tentukan nama file log
+    log_file = os.path.join(log_dir, 'app.log')
+
+    # Hapus file log yang ada sebelumnya
+    if os.path.exists(log_file):
+        os.remove(log_file)
+
     logging.basicConfig(
         filename=os.path.join(log_dir, 'app.log'),
         filemode='a',
