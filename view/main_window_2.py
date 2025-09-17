@@ -622,10 +622,8 @@ class Ui_MainWindow2(QMainWindow):
         buttons_layout.addWidget(self.camera_information_button)
         # Feature buttons
 
-        self.identify_camera_button = QPushButton(" Identify Camera OFF")
-        self.identify_camera_button.setStyleSheet(
-            StyleManager.DANGER_BUTTON_STYLE + StyleManager.TOOLTIP_STYLE
-        )
+        self.identify_camera_button = QPushButton(" View Numbers Show")
+        self.identify_camera_button.setStyleSheet(StyleManager.SUCCES_BUTTON_STYLE)
         self.identify_camera_button.setIcon(get_icon("identify_view"))
         self.identify_camera_button.setIconSize(QSize(16, 16))
         self.identify_camera_button.setMinimumHeight(30)
@@ -645,15 +643,6 @@ class Ui_MainWindow2(QMainWindow):
         self.reset_label_button.hide()
         self.reset_label_button.setToolTip("Reset All Label Name")
         buttons_layout.addWidget(self.reset_label_button)
-
-        self.camera_orientation_button = QPushButton()
-        self.camera_orientation_button.setStyleSheet(StyleManager.SIDEBAR_BUTTON_STYLE)
-        self.camera_orientation_button.setIcon(get_icon("fisheyecam"))
-        self.camera_orientation_button.setIconSize(QSize(16, 16))
-        self.camera_orientation_button.setMinimumHeight(30)
-        self.camera_orientation_button.clicked.connect(lambda: self.generate_maps_switch_camera())
-        self.camera_orientation_button.hide()
-        buttons_layout.addWidget(self.camera_orientation_button)
 
         self.panorama_button = QPushButton(" Panorama Config")
         self.panorama_button.setStyleSheet(
@@ -731,6 +720,54 @@ class Ui_MainWindow2(QMainWindow):
         self.video_list_button.setToolTip("Show Recorded Videos")
         buttons_layout.addWidget(self.video_list_button)
 
+        # Orientation Feature buttons layout
+        orientation_buttons_layout = QHBoxLayout()
+        orientation_buttons_layout.setContentsMargins(0, 0, 0, 0)
+        orientation_buttons_layout.setSpacing(5)
+
+        # Orientation label
+        self.orientation_label = QLabel("Camera Orientation ")
+        self.orientation_label.setStyleSheet("font-size: 18px; font-weight: bold;")
+        buttons_layout.addWidget(self.orientation_label)
+
+        # Upside button
+        self.upside_button = QPushButton("Upside")
+        self.upside_button.setStyleSheet(StyleManager.SIDEBAR_SMALL_BUTTON_STYLE + StyleManager.TOOLTIP_STYLE + "font-size: 14px"
+        )
+        self.upside_button.setIcon(get_icon("up"))  # Ganti dengan icon yang sesuai
+        self.upside_button.setIconSize(QSize(16, 16))
+        self.upside_button.setMinimumHeight(30)
+        self.upside_button.clicked.connect(lambda: self.set_active_orientation_button("upside"))
+        self.upside_button.setToolTip("Upside orientation")
+        self.upside_button.setEnabled(False)  # Nonaktifkan secara default
+        orientation_buttons_layout.addWidget(self.upside_button)
+
+        # Front button
+        self.front_button = QPushButton("Front")
+        self.front_button.setStyleSheet(StyleManager.SIDEBAR_SMALL_BUTTON_STYLE + StyleManager.TOOLTIP_STYLE + "font-size: 14px"
+        )
+        self.front_button.setIcon(get_icon("center"))  # Ganti dengan icon yang sesuai
+        self.front_button.setIconSize(QSize(16, 16))
+        self.front_button.setMinimumHeight(30)
+        self.front_button.clicked.connect(lambda: self.set_active_orientation_button("front"))
+        self.front_button.setToolTip("Front orientation")
+        self.front_button.setEnabled(True)  # Aktifkan secara default
+        orientation_buttons_layout.addWidget(self.front_button)
+
+        # Downside button
+        self.downside_button = QPushButton("Downside")
+        self.downside_button.setStyleSheet(StyleManager.SIDEBAR_SMALL_BUTTON_STYLE + StyleManager.TOOLTIP_STYLE + "font-size: 14px"
+        )
+        self.downside_button.setIcon(get_icon("down"))  # Ganti dengan icon yang sesuai
+        self.downside_button.setIconSize(QSize(16, 16))
+        self.downside_button.setMinimumHeight(30)
+        self.downside_button.clicked.connect(lambda: self.set_active_orientation_button("downside"))
+        self.downside_button.setToolTip("Downside orientation")
+        self.downside_button.setEnabled(True)  # Aktifkan secara default
+        orientation_buttons_layout.addWidget(self.downside_button)
+
+        # Tambahkan layout orientation buttons ke buttons_layout
+        buttons_layout.addLayout(orientation_buttons_layout)
 
         # layout for 3 buttons
         newlayout = QHBoxLayout()
@@ -1060,6 +1097,20 @@ class Ui_MainWindow2(QMainWindow):
         self.reset_video_button.show()
         self.forward_button.show()
         self.fullscreen_button.show()
+
+    def hide_camera_direction(self):
+        self.orientation_label.hide()
+        self.upside_button.hide()
+        self.front_button.hide()
+        self.downside_button.hide()
+        self.default_toggle_buttons_placement()
+
+    def show_camera_direction(self):
+        self.orientation_label.show()
+        self.upside_button.show()
+        self.front_button.show()
+        self.downside_button.show()
+        self.default_toggle_buttons_placement()
 
     def _toggle_label_fullscreen(self):
         if self._label_fs_container:
@@ -1829,6 +1880,19 @@ class Ui_MainWindow2(QMainWindow):
         else:
             return None
 
+    def default_identify_camera(self):
+        if not hasattr(self, 'worker') or not self.worker.isRunning():
+            logger.info("Worker is not running. Start the worker before changing the mode.")
+            return
+
+        check = self.worker.get_identify_show_value()
+        if check:
+            self.identify_camera_button.setText("View Numbers Show")
+            self.identify_camera_button.setStyleSheet(StyleManager.SUCCES_BUTTON_STYLE)
+        else:
+            self.identify_camera_button.setText("View Numbers Hide")
+            self.identify_camera_button.setStyleSheet(StyleManager.DANGER_BUTTON_STYLE)
+
     def toggle_identify_camera(self):
         if not hasattr(self, 'worker') or not self.worker.isRunning():
             logger.info("Worker is not running. Start the worker before changing the mode.")
@@ -1844,7 +1908,7 @@ class Ui_MainWindow2(QMainWindow):
             self.identify_camera_button.setStyleSheet(StyleManager.SUCCES_BUTTON_STYLE)
             self.worker.change_identify_show(True)
 
-    def default_toggle_buttons_placement(self):
+    def default_toggle_buttons_placement(self, generate=False):
         cache_dir = self.worker.get_cache_dir_for_frame()
         cache_path = os.path.join(cache_dir, "views_config.json")
         try:
@@ -1859,53 +1923,27 @@ class Ui_MainWindow2(QMainWindow):
 
         # Ambil nilai placement_camera jika tersedia
         placement_camera = data.get("placement_camera")
-
         if placement_camera is None:
             logger.warning("Tidak ada nilai 'placement_camera' dalam file cache!")
             return None
 
         # Panggil fungsi toggle_buttons_placement dengan nilai yang ditemukanmen
-        self.toggle_buttons_placement(placement_camera)
+        self.set_active_orientation_button(placement_camera, generate=generate)
 
-    def toggle_buttons_placement(self, selected):
-        self.camera_orientation_button.setStyleSheet(
-            StyleManager.TOOLTIP_STYLE + StyleManager.SIDEBAR_BUTTON_STYLE
-        )
-        if selected == "UP":
-            self.camera_orientation_button.setText("Flip Camera Downside")
-            self.camera_orientation_button.setToolTip("Switch Flip Camera Upside")
-            self.camera_orientation_button.setIcon(get_icon("fisheyecam"))
-        else:
-            self.camera_orientation_button.setText("Flip Camera Upside")
-            self.camera_orientation_button.setToolTip("Switch Flip Camera Downside")
-            original_icon = get_icon("fisheyecam")
-            pixmap = original_icon.pixmap(QSize(24, 24))
-            transform = QTransform().rotate(180)
-            flipped_pixmap = pixmap.transformed(transform, Qt.SmoothTransformation)
-            flipped_icon = QIcon(flipped_pixmap)
-            self.camera_orientation_button.setIcon(flipped_icon)
+    def generate_maps_switch_camera_driection(self, direction):
+        """ direction can be UP, DOWN, FRONT"""
+        if self.worker.choose_path_frame == "media":
+            file_extension = os.path.splitext(self.worker.device)[1].lower()
+            if file_extension in ['.mp4', '.avi', '.mov', '.mkv']:
+                self.hide_playback_layout()
 
-        # Ensure the worker is running before changing the mode
-        if hasattr(self, 'worker') and self.worker.isRunning():
-            # Pass the selected value to the worker
-            self.worker.switch_status_placement_camera(selected)
-        else:
-            logger.info("Worker is not running. Start the worker before changing the mode.")
-
-    def generate_maps_switch_camera(self):
-        current_orientation = self.worker.placement_camera
-        if current_orientation == "UP":
-            new_orientation = "DOWN"
-        else:
-            new_orientation = "UP"
-
-        self.toggle_buttons_placement(new_orientation)
-        
-        self.worker.switch_status_placement_camera(new_orientation)
+        self.worker.switch_status_placement_camera(direction)
         self.hide_show_qslider(None)
         self.video_label.hide()
         self.loading_dialog.progress_bar.setValue(0)
         self.worker.frame_processed.disconnect()
+
+        self._first_load = False
         self.generate_maps_thread = GenerateMapsThread(self.worker)
         self.generate_maps_thread.progress.connect(self.loading_dialog.update_progress)
         self.generate_maps_thread.finished.connect(self.on_generate_finished)
@@ -1995,6 +2033,7 @@ class Ui_MainWindow2(QMainWindow):
             self.device_list_pages.hide()
         else:
             self.device_list_pages.show()
+            self.default_toggle_buttons_placement()
 
     def start_stop_button_camera(self):
         current_text = self.btn_start_camera.text()
@@ -2002,7 +2041,7 @@ class Ui_MainWindow2(QMainWindow):
             self.show_add_device_dialog()
             self.remove_panorama_button.hide()
             self.identify_camera_button.hide()
-            self.camera_orientation_button.hide()
+            self.hide_camera_direction()
             self.panorama_button.hide()
             self.view_list_label.hide()
             self.device_list_widget.hide()
@@ -2080,7 +2119,7 @@ class Ui_MainWindow2(QMainWindow):
                     self.config_button.show()
                     self.remove_panorama_button.hide() 
                     self.identify_camera_button.hide()
-                    self.camera_orientation_button.hide()
+                    self.hide_camera_direction()
                     self.panorama_button.hide()
                     self.view_list_label.hide()
                     self.device_list_widget.hide()
@@ -2093,7 +2132,7 @@ class Ui_MainWindow2(QMainWindow):
                     self.config_button.show()
                     self.remove_panorama_button.hide()  
                     self.identify_camera_button.hide()
-                    self.camera_orientation_button.show()
+                    self.show_camera_direction()
                     self.panorama_button.hide()
                     self.view_list_label.show()
                     self.device_list_widget.show()
@@ -2107,7 +2146,7 @@ class Ui_MainWindow2(QMainWindow):
                     self.config_button.show()
                     self.identify_camera_button.show()
                     self.remove_panorama_button.show()
-                    self.camera_orientation_button.show()
+                    self.show_camera_direction()
                     self.panorama_button.show()
                     self.view_list_label.show()
                     self.device_list_widget.show()
@@ -2121,7 +2160,7 @@ class Ui_MainWindow2(QMainWindow):
                     self.config_button.show()
                     self.remove_panorama_button.hide()
                     self.identify_camera_button.hide()
-                    self.camera_orientation_button.show()
+                    self.show_camera_direction()
                     self.panorama_button.show()
                     self.view_list_label.show()
                     self.device_list_widget.show()
@@ -2135,7 +2174,7 @@ class Ui_MainWindow2(QMainWindow):
                     self.config_button.show()
                     self.remove_panorama_button.hide()  
                     self.identify_camera_button.hide()
-                    self.camera_orientation_button.show()
+                    self.show_camera_direction()
                     self.panorama_button.show()
                     self.view_list_label.hide()
                     self.device_list_widget.hide()
@@ -2450,6 +2489,10 @@ class Ui_MainWindow2(QMainWindow):
 
         reply_conf = msg_box_rst_conf.exec()
         if reply_conf == QMessageBox.Yes:
+            if self.worker.choose_path_frame == "media":
+                file_extension = os.path.splitext(self.worker.device)[1].lower()
+                if file_extension in ['.mp4', '.avi', '.mov', '.mkv']:
+                    self.hide_playback_layout()
             cache_dir = self.worker.get_cache_dir_for_frame()
             cache_file = os.path.join(cache_dir, "views_config.json")
             CacheModel.reset_cache(cache_file)
@@ -2505,18 +2548,17 @@ class Ui_MainWindow2(QMainWindow):
         self.video_label.setPixmap(pixmap)
         self.loading_dialog.hide()
         self.video_label.show()
-
         if not hasattr(self, "_first_load") or not self._first_load:
             if self.worker is not None:
                 self.hide_show_qslider(self.worker.view_mode)
                 self.default_toggle_buttons_placement()
+                self.default_identify_camera()
                 self.btn_start_camera.setText("STOP CAMERA")
                 self.btn_start_camera.setStyleSheet(StyleManager.OFF_BUTTON_STYLE)
                 self.btn_start_camera.setIcon(get_icon('stop'))
                 self.config_button.show()
                 self.btn_pause_camera.show()
                 self.btn_pause_camera.setStyleSheet(StyleManager.SECONDARY_BUTTON_STYLE)
-                self.default_toggle_buttons_placement()
                 self.btn_start_record.show()
                 self.btn_presentation.show()
                 self.btn_presentation.show()
@@ -2528,7 +2570,7 @@ class Ui_MainWindow2(QMainWindow):
                 # discussion view mode
                 self.identify_camera_button.show()
                 self.remove_panorama_button.show()
-                self.camera_orientation_button.show()
+                self.show_camera_direction()
                 self.panorama_button.show()
                 self.view_list_label.show()
                 self.device_list_widget.show()
@@ -2581,7 +2623,7 @@ class Ui_MainWindow2(QMainWindow):
             self.config_button.show()
             self.remove_panorama_button.hide()
             self.identify_camera_button.hide()
-            self.camera_orientation_button.hide()
+            self.hide_camera_direction()
             self.panorama_button.hide()
             self.view_list_label.hide()
             self.device_list_widget.hide()
@@ -2593,7 +2635,7 @@ class Ui_MainWindow2(QMainWindow):
             self.config_button.show()
             self.remove_panorama_button.hide()
             self.identify_camera_button.hide()
-            self.camera_orientation_button.show()
+            self.show_camera_direction()
             self.panorama_button.hide()
             self.view_list_label.show()
             self.device_list_widget.show()
@@ -2606,7 +2648,7 @@ class Ui_MainWindow2(QMainWindow):
             self.config_button.show()
             self.identify_camera_button.show()
             self.remove_panorama_button.show()
-            self.camera_orientation_button.show()
+            self.show_camera_direction()
             self.panorama_button.show()
             self.view_list_label.show()
             self.device_list_widget.show()
@@ -2620,7 +2662,7 @@ class Ui_MainWindow2(QMainWindow):
             self.config_button.show()
             self.remove_panorama_button.hide()
             self.identify_camera_button.hide()
-            self.camera_orientation_button.show()
+            self.show_camera_direction()
             self.panorama_button.show()
             self.view_list_label.show()
             self.device_list_widget.show()
@@ -2633,7 +2675,7 @@ class Ui_MainWindow2(QMainWindow):
             self.config_button.show()
             self.remove_panorama_button.hide() 
             self.identify_camera_button.hide()
-            self.camera_orientation_button.show()
+            self.show_camera_direction()
             self.panorama_button.show()
             self.view_list_label.hide()
             self.device_list_widget.hide()
@@ -2838,9 +2880,11 @@ class Ui_MainWindow2(QMainWindow):
             "",
             "JSON Files (*.json);;All Files (*)"
         )
-
         # If a file was selected
         if import_path:
+
+            if not CacheModel().check_cache_validity(cache_path=import_path, file_import=True):
+                return QMessageBox.warning(self, "Error", f"Failed to import configuration: invalid or outdated version.")
             try:
                 # Check if the old config exists and delete it
                 if os.path.exists(cache_path):
@@ -2854,6 +2898,10 @@ class Ui_MainWindow2(QMainWindow):
                 self.video_label.hide()
                 self.worker.frame_processed.disconnect()
                 self.loading_dialog.progress_bar.setValue(0)
+                if self.worker.choose_path_frame == "media":
+                    file_extension = os.path.splitext(self.worker.device)[1].lower()
+                    if file_extension in ['.mp4', '.avi', '.mov', '.mkv']:
+                        self.hide_playback_layout()
                 self.generate_maps_thread = GenerateMapsThread(self.worker)
                 self.generate_maps_thread.progress.connect(self.loading_dialog.update_progress)
                 self.generate_maps_thread.finished.connect(self.on_generate_finished)
@@ -2865,5 +2913,49 @@ class Ui_MainWindow2(QMainWindow):
             except Exception as e:
                 # In case of an error
                 QMessageBox.warning(self, "Error", f"Failed to import configuration: {str(e)}")
+
+    
+    def set_active_orientation_button(self, active_button, generate=True):
+        """Set active orientation button and disable others (UI only)"""
+        # Reset semua button ke state normal
+        normal_style = StyleManager.SIDEBAR_SMALL_BUTTON_STYLE + StyleManager.TOOLTIP_STYLE + "font-size: 14px"
+        active_style = StyleManager.ON_BUTTON_STYLE + StyleManager.TOOLTIP_STYLE + "font-size: 14px"
+        disable_style = StyleManager.DISABLED_BUTTON_STYLE + StyleManager.TOOLTIP_STYLE + "font-size: 14px"
+        if active_button is None:
+            active_button = disable_style
+        # Atur style dan status enabled untuk semua button
+        if active_button == "upside" or active_button == "UP":
+            self.upside_button.setStyleSheet(normal_style)
+            self.front_button.setStyleSheet(disable_style)
+            self.downside_button.setStyleSheet(disable_style)
+            
+            self.upside_button.setEnabled(False)
+            self.front_button.setEnabled(True)
+            self.downside_button.setEnabled(True)
+            if generate:
+                self.generate_maps_switch_camera_driection("UP")
+
+        elif active_button == "front" or active_button == "FRONT":
+            self.upside_button.setStyleSheet(disable_style)
+            self.front_button.setStyleSheet(normal_style)
+            self.downside_button.setStyleSheet(disable_style)
+            
+            self.upside_button.setEnabled(True)
+            self.front_button.setEnabled(False)
+            self.downside_button.setEnabled(True)
+            if generate:
+                self.generate_maps_switch_camera_driection("FRONT")
+
+        elif active_button == "downside" or active_button == "DOWN":
+            self.upside_button.setStyleSheet(disable_style)
+            self.front_button.setStyleSheet(disable_style)
+            self.downside_button.setStyleSheet(normal_style)
+            
+            self.upside_button.setEnabled(True)
+            self.front_button.setEnabled(True)
+            self.downside_button.setEnabled(False)
+            if generate:
+                self.generate_maps_switch_camera_driection("DOWN")
+
 
 

@@ -282,17 +282,17 @@ class PanoramaConfiguration(QDialog):
             # Baca JSON dari file
             with open(cache_file, "r") as file:
                 config_data = json.load(file)
-
+                placement_camera = config_data["placement_camera"]
                 self.views_config = self.worker.views_config
                 # Ambil nilai alpha dan beta dari JSON
-                alpha_max = config_data["views_config"][0]["args"][0]
-                alpha = config_data["views_config"][0]["args"][1]
-                beta = config_data["views_config"][0]["args"][2]
+                alpha_max = config_data[placement_camera]["views_config"][0]["args"][0]
+                alpha = config_data[placement_camera]["views_config"][0]["args"][1]
+                beta = config_data[placement_camera]["views_config"][0]["args"][2]
 
-                top = config_data["views_config"][0]["crop_value"][0]
-                btm = config_data["views_config"][0]["crop_value"][1]
-                right = config_data["views_config"][0]["crop_value"][2]
-                left = config_data["views_config"][0]["crop_value"][3]
+                top = config_data[placement_camera]["views_config"][0]["crop_value"][0]
+                btm = config_data[placement_camera]["views_config"][0]["crop_value"][1]
+                right = config_data[placement_camera]["views_config"][0]["crop_value"][2]
+                left = config_data[placement_camera]["views_config"][0]["crop_value"][3]
 
                 # Perbarui input fields
                 self.alphamax_spin.setValue(alpha_max)
@@ -433,17 +433,17 @@ class PanoramaConfiguration(QDialog):
         # Baca JSON dari file
         with open(cache_file, "r") as file:
             config_data = json.load(file)
-
+            placement_camera = config_data["placement_camera"]
             self.views_config = self.worker.views_config
             # Ambil nilai alpha dan beta dari JSON
-            alpha_max = config_data["views_config"][0]["args"][0]
-            alpha = config_data["views_config"][0]["args"][1]
-            beta = config_data["views_config"][0]["args"][2]
+            alpha_max = config_data[placement_camera]["views_config"][0]["args"][0]
+            alpha = config_data[placement_camera]["views_config"][0]["args"][1]
+            beta = config_data[placement_camera]["views_config"][0]["args"][2]
 
-            top = config_data["views_config"][0]["crop_value"][0]
-            btm = config_data["views_config"][0]["crop_value"][1]
-            right = config_data["views_config"][0]["crop_value"][2]
-            left = config_data["views_config"][0]["crop_value"][3]
+            top = config_data[placement_camera]["views_config"][0]["crop_value"][0]
+            btm = config_data[placement_camera]["views_config"][0]["crop_value"][1]
+            right = config_data[placement_camera]["views_config"][0]["crop_value"][2]
+            left = config_data[placement_camera]["views_config"][0]["crop_value"][3]
 
         self.alphamax_spin.setValue(alpha_max)
         self.alpha_spin.setValue(alpha)

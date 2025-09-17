@@ -361,8 +361,9 @@ class DialogTransformation(QDialog):
             with open(self.cache_path, 'r') as file:
                 data = json.load(file)
 
+            placement_camera = data["placement_camera"]
             # Update resolution_maps
-            data["views_config"][self.index + 1]["selected_point_transformation"] = None
+            data[placement_camera]["views_config"][self.index + 1]["selected_point_transformation"] = None
 
             # Save the updated resolution_maps back to the cache file
             with open(self.cache_path, 'w') as file:
@@ -382,8 +383,9 @@ class DialogTransformation(QDialog):
             with open(self.cache_path, 'r') as file:
                 data = json.load(file)
 
+            placement_camera = data["placement_camera"]
             # Update resolution_maps
-            data["views_config"][self.index + 1]["selected_point_transformation"] = self.temp_points
+            data[placement_camera]["views_config"][self.index + 1]["selected_point_transformation"] = self.temp_points
 
             # Save the updated resolution_maps back to the cache file
             with open(self.cache_path, 'w') as file:

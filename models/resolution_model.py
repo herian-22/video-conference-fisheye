@@ -20,6 +20,8 @@ class ResolutionModel:
         try:
             with open(self.cache_path, 'r') as file:
                 data = json.load(file)
+                camera = data["placement_camera"]
+                data = data[camera]
                 if "resolution_canvas" in data:
                     self.height = data["resolution_canvas"].get("height")
                     self.width = data["resolution_canvas"].get("width")
@@ -81,9 +83,10 @@ class ResolutionModel:
             with open(self.cache_path, 'r') as file:
                 data = json.load(file)
 
+            placement_camera = data["placement_camera"]
             # Update resolution_maps
-            data["resolution_maps"]["width"] = self.width_maps
-            data["resolution_maps"]["height"] = self.height_maps
+            data[placement_camera]["resolution_maps"]["width"] = self.width_maps
+            data[placement_camera]["resolution_maps"]["height"] = self.height_maps
 
             # Save the updated resolution_maps back to the cache file
             with open(self.cache_path, 'w') as file:

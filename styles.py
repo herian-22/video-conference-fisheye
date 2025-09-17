@@ -531,6 +531,22 @@ class StyleManager:
         }
     """
 
+    DISABLED_BUTTON_STYLE = """
+        QPushButton {
+            background-color: #B0B0B0;  /* Light gray color when disabled */
+            color: #707070;  /* Darker text color when disabled */
+            font-size: 16px;
+            border-radius: 8px;
+            font-weight: 600;
+            padding: 5px;
+            min-width: 30px;
+        }
+        QPushButton:disabled {
+            background-color: #B0B0B0;
+            color: #707070;
+        }
+    """
+
     SIDEBAR_CARD_SCROLLBAR_STYLE = """
             QScrollArea {
                 border: none;
