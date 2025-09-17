@@ -28,7 +28,7 @@ def get_latest_tag_from_github(owner="perseverance-tech-tw", repo="video-confere
         latest_tag = tags[0]["name"]
         return latest_tag
     except requests.RequestException as e:
-        print(f"Error fetching tags: {e}")
+        logger.error(f"Error fetching tags: {e}")
         return None
 
 def get_tag():

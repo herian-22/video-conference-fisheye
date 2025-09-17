@@ -7,6 +7,7 @@ logger = logging.getLogger(__name__)
 
 class ConfigCacheModel:
     def __init__(self, cache_path=os.path.join(get_cache_dir(), "cache/views_config.json")):
+        self.placement_camera = None
         self.rotation_angle_original_frame = None
         self.limit_view = None
         self.cache_path = cache_path
@@ -21,16 +22,21 @@ class ConfigCacheModel:
         try:
             with open(self.cache_path, 'r') as file:
                 data = json.load(file)
-                self.vertical_slider = data["vertical_slider"]
-                self.horizontal_slider = data["horizontal_slider"]
-                self.show_panorama_discussion_mode = data["show_panorama_discussion_mode"]
-                self.index_default_view_presentation_mode = data["index_default_view_presentation_mode"]
-                self.limit_view = data["limit_view"]
-                self.rotation_angle_original_frame = data["rotation_angle_original_frame"]
+                self.placement_camera = data["placement_camera"]
+                self.vertical_slider = data[self.placement_camera]["vertical_slider"]
+                self.horizontal_slider = data[self.placement_camera]["horizontal_slider"]
+                self.show_panorama_discussion_mode = data[self.placement_camera]["show_panorama_discussion_mode"]
+                self.index_default_view_presentation_mode = data[self.placement_camera]["index_default_view_presentation_mode"]
+                self.limit_view = data[self.placement_camera]["limit_view"]
+                self.rotation_angle_original_frame = data[self.placement_camera]["rotation_angle_original_frame"]
 
         except (FileNotFoundError, json.JSONDecodeError, ValueError) as e:
             logger.error(f"Error loading config data: {e}")
 
+    def get_placement_camera(self):
+        if self.placement_camera is not None:
+            return self.placement_camera
+        return None
     def get_vertical_slider(self):
         if self.vertical_slider is not None:
             return self.vertical_slider
@@ -69,22 +75,23 @@ class ConfigCacheModel:
         except (FileNotFoundError, json.JSONDecodeError):
             # If the cache file doesn't exist or is empty, initialize an empty dictionary
             data = {}
-
+        self.placement_camera = data["placement_camera"]
+        placement_data = data[self.placement_camera]
         if vertical_slider is not None:
             self.vertical_slider = vertical_slider
-            data["vertical_slider"] = self.vertical_slider
+            placement_data["vertical_slider"] = self.vertical_slider
         if horizontal_slider is not None:
             self.horizontal_slider = horizontal_slider
-            data["horizontal_slider"] = self.horizontal_slider
+            placement_data["horizontal_slider"] = self.horizontal_slider
         if show_panorama_discussion_mode is not None:
             self.show_panorama_discussion_mode = show_panorama_discussion_mode
-            data["show_panorama_discussion_mode"] = self.show_panorama_discussion_mode
+            placement_data["show_panorama_discussion_mode"] = self.show_panorama_discussion_mode
         if index_default_view_presentation_mode is not None:
             self.index_default_view_presentation_mode = index_default_view_presentation_mode
-            data["index_default_view_presentation_mode"] = self.index_default_view_presentation_mode
+            placement_data["index_default_view_presentation_mode"] = self.index_default_view_presentation_mode
         if limit_view is not None:
             self.limit_view = limit_view
-            data["limit_view"] = self.limit_view
+            placement_data["limit_view"] = self.limit_view
 
         # Save the updated resolution to the cache file
         try:

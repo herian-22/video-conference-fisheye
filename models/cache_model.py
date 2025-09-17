@@ -142,10 +142,11 @@ class CacheModel:
         # 3) Regenerasi cache dari model
         return self.load_views_config()  # membuat ulang file cache jika belum ada
 
-    def check_cache_validity(self, cache_path):
+    def check_cache_validity(self, cache_path, file_import=False):
         def invalid_and_delete(msg):
             logger.warning(msg)
-            self.delete_cache(cache_path)
+            if not file_import:
+                self.delete_cache(cache_path)
             return False
 
         if not os.path.exists(cache_path):
@@ -157,74 +158,78 @@ class CacheModel:
         except Exception as e:
             return invalid_and_delete(f"❌ Gagal membaca file cache: {e}")
 
-        # Cek views_config
-        views = data.get("views_config")
-        if not isinstance(views, list) or len(views) != 10:
-            return invalid_and_delete("⚠️ views_config tidak ditemukan atau kosong.")
-        for view in views:
-            if not all(k in view for k in ("type", "method", "args", "crop_value", "rotation_angle",
-                                           "rotation_angle_result_anypoint", "selected_point_transformation",
-                                           "vertical_flip", "horizontal_flip", "pause_view", "lock_ai_tracking",
-                                           "show_original_fisheye", "label")):
-                return invalid_and_delete("⚠️ Ada view di views_config yang tidak lengkap.")
+        # List of directions to loop through (UP, DOWN, FRONT)
+        directions = ["UP", "DOWN", "FRONT"]
+        for direction in directions:
+
+            if direction not in data:
+                return invalid_and_delete(f"⚠️ Data untuk {direction} tidak ditemukan.")
+
+            data_temp = data[direction]
+            # Cek views_config
+            views = data_temp["views_config"]
+            if not isinstance(views, list) or len(views) != 10:
+                return invalid_and_delete("⚠️ views_config tidak ditemukan atau kosong.")
+            for view in views:
+                if not all(k in view for k in ("type", "method", "args", "crop_value", "rotation_angle",
+                                               "rotation_angle_result_anypoint", "selected_point_transformation",
+                                               "vertical_flip", "horizontal_flip", "pause_view", "lock_ai_tracking",
+                                               "show_original_fisheye", "label")):
+                    return invalid_and_delete("⚠️ Ada view di views_config yang tidak lengkap.")
+
+            # Cek resolution_canvas
+            res_canvas = data_temp.get("resolution_canvas")
+            if (
+                    not isinstance(res_canvas, dict) or
+                    "height" not in res_canvas or
+                    "width" not in res_canvas or
+                    not isinstance(res_canvas["height"], (int, float)) or
+                    not isinstance(res_canvas["width"], (int, float))
+            ):
+                return invalid_and_delete("⚠️ resolution_canvas tidak lengkap atau tidak ditemukan.")
+
+            # Cek resolution_maps
+            res_maps = data_temp.get("resolution_maps")
+            if (
+                    not isinstance(res_maps, dict) or
+                    "height" not in res_maps or
+                    "width" not in res_maps or
+                    not isinstance(res_maps["height"], (int, float)) or
+                    not isinstance(res_maps["width"], (int, float))
+            ):
+                return invalid_and_delete("⚠️ resolution_maps tidak lengkap atau tidak ditemukan.")
+
+            # Cek other variables
+            for var in ["vertical_slider", "horizontal_slider", "show_panorama_discussion_mode",
+                        "index_default_view_presentation_mode", "limit_view", "rotation_angle_original_frame"]:
+                if var not in data_temp:
+                    return invalid_and_delete(f"⚠️ Variabel {var} di {direction} tidak ditemukan.")
+
+        #End Looping
 
         # Cek placement_camera
         if "placement_camera" not in data:
             return invalid_and_delete("⚠️ Variabel placement_camera tidak ditemukan.")
 
-        # Cek resolution_canvas
-        res_canvas = data.get("resolution_canvas")
-        if (
-                not isinstance(res_canvas, dict) or
-                "height" not in res_canvas or
-                "width" not in res_canvas or
-                not isinstance(res_canvas["height"], (int, float)) or
-                not isinstance(res_canvas["width"], (int, float))
-        ):
-            return invalid_and_delete("⚠️ resolution_canvas tidak lengkap atau tidak ditemukan.")
-
-        # Cek resolution_maps
-        res_maps = data.get("resolution_maps")
-        if (
-                not isinstance(res_maps, dict) or
-                "height" not in res_maps or
-                "width" not in res_maps or
-                not isinstance(res_maps["height"], (int, float)) or
-                not isinstance(res_maps["width"], (int, float))
-        ):
-            return invalid_and_delete("⚠️ resolution_maps tidak lengkap atau tidak ditemukan.")
         # cek camera parameters value
-        if "camera_parameters" not in data or not isinstance(data["camera_parameters"], list) or len(data["camera_parameters"]) != 2:
+        if ("camera_parameters" not in data or not isinstance(data["camera_parameters"], list) or
+                len(data["camera_parameters"]) != 2):
             return invalid_and_delete("⚠️ Variabel camera_parameters tidak ditemukan.")
+
         # cek media parameters value
         if "media_parameters" not in data:
             return invalid_and_delete("⚠️ Variabel camera_parameters tidak ditemukan.")
+
         if "cameraurl_parameters" not in data:
             return invalid_and_delete("⚠️ Variabel cameraurl_parameters tidak ditemukan.")
-        # cek camera parameters value
-        if "cameraurl_path" not in data:
-            return invalid_and_delete("⚠️ Variabel media_path tidak ditemukan.")
+
         # cek camera parameters value
         if "media_path" not in data:
             return invalid_and_delete("⚠️ Variabel media_path tidak ditemukan.")
 
-        if "vertical_slider" not in data:
-            return invalid_and_delete("⚠️ Variabel vertical_slider tidak ditemukan.")
-
-        if "horizontal_slider" not in data:
-            return invalid_and_delete("⚠️ Variabel horizontal_slider tidak ditemukan.")
-
-        if "show_panorama_discussion_mode" not in data:
-            return invalid_and_delete("⚠️ Variabel show_panorama_discussion_mode tidak ditemukan.")
-
-        if "index_default_view_presentation_mode" not in data:
-            return invalid_and_delete("⚠️ Variabel index_default_view_presentation_mode tidak ditemukan.")
-
-        if "limit_view" not in data:
-            return invalid_and_delete("⚠️ Variabel limit_view tidak ditemukan.")
-
-        if "rotation_angle_original_frame" not in data:
-            return invalid_and_delete("⚠️ Variabel rotation_angle_original_frame tidak ditemukan.")
+        # cek camera parameters value
+        if "cameraurl_path" not in data:
+                return invalid_and_delete("⚠️ Variabel media_path tidak ditemukan.")
 
         if "latest_source" not in data:
             return invalid_and_delete("⚠️ Variabel latest_source tidak ditemukan.")

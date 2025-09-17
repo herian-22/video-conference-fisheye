@@ -46,6 +46,7 @@ class VirtualCameraWorker(QThread):
         self.device = device
         self.choose_path_frame = source
         self.cache_file = os.path.join(self.get_cache_dir_for_frame(), "views_config.json")
+        self.placement_camera = ConfigCacheModel(self.cache_file).get_placement_camera()
         self.rotation_angle_original_frame = ConfigCacheModel(self.cache_file).get_rotation_angle_original_frame()
         self.outfile = None
         self.fps = 30
@@ -82,7 +83,6 @@ class VirtualCameraWorker(QThread):
         self.limit_anypoint_show = ConfigCacheModel(self.cache_file).get_limit_view()
         # View configurations
         self.views_config = None
-        self.placement_camera = None
 
         self.current_offset = 0
         self.direction = 1  # 1 untuk ke kanan, -1 untuk ke kiri
@@ -614,18 +614,18 @@ class VirtualCameraWorker(QThread):
 
             # Toggle vertical_flip (True becomes False, False becomes True)
             if vertical_flip is not None:
-                current_vertical_flip = config_data["views_config"][index].get("vertical_flip", False)
-                config_data["views_config"][index]["vertical_flip"] = not current_vertical_flip  # Toggle the value
+                current_vertical_flip = config_data[self.placement_camera]["views_config"][index].get("vertical_flip", False)
+                config_data[self.placement_camera]["views_config"][index]["vertical_flip"] = not current_vertical_flip  # Toggle the value
 
             # Toggle horizontal_flip (True becomes False, False becomes True)
             if horizontal_flip is not None:
-                current_horizontal_flip = config_data["views_config"][index].get("horizontal_flip", False)
-                config_data["views_config"][index][
+                current_horizontal_flip = config_data[self.placement_camera]["views_config"][index].get("horizontal_flip", False)
+                config_data[self.placement_camera]["views_config"][index][
                     "horizontal_flip"] = not current_horizontal_flip  # Toggle the value
 
             if reset_flip is not None:
-                config_data["views_config"][index]["vertical_flip"] = False
-                config_data["views_config"][index]["horizontal_flip"] = False
+                config_data[self.placement_camera]["views_config"][index]["vertical_flip"] = False
+                config_data[self.placement_camera]["views_config"][index]["horizontal_flip"] = False
 
             # Simpan perubahan kembali ke file JSON
             with open(cache_file, "w") as file:
@@ -652,7 +652,7 @@ class VirtualCameraWorker(QThread):
                 config_data = json.load(file)
 
             if value is not None:
-                config_data["rotation_angle_original_frame"] = value
+                config_data[self.placement_camera]["rotation_angle_original_frame"] = value
 
             # Simpan perubahan kembali ke file JSON
             with open(cache_file, "w") as file:
@@ -715,7 +715,7 @@ class VirtualCameraWorker(QThread):
 
             # Toggle vertical_flip (True becomes False, False becomes True)
             if status is not None:
-                config_data["views_config"][index]["pause_view"] = status  # Toggle the value
+                config_data[self.placement_camera]["views_config"][index]["pause_view"] = status  # Toggle the value
 
             # Simpan perubahan kembali ke file JSON
             with open(cache_file, "w") as file:
@@ -747,7 +747,7 @@ class VirtualCameraWorker(QThread):
 
             # Toggle vertical_flip (True becomes False, False becomes True)
             if status is not None:
-                config_data["views_config"][index]["lock_ai_tracking"] = status  # Toggle the value
+                config_data[self.placement_camera]["views_config"][index]["lock_ai_tracking"] = status  # Toggle the value
 
             # Simpan perubahan kembali ke file JSON
             with open(cache_file, "w") as file:
@@ -862,26 +862,25 @@ class VirtualCameraWorker(QThread):
             # Baca JSON dari file
             with open(cache_file, "r") as file:
                 config_data = json.load(file)
-
             # Pastikan indeks yang diberikan valid
-            if 0 <= index < len(config_data["views_config"]):
+            if 0 <= index < len(config_data[self.placement_camera]["views_config"]):
                 # Ubah nilai `alpha` (args[0]) dan `beta` (args[1]) di indeks tertentu
-                config_data["views_config"][index]["args"][0] = alpha
-                config_data["views_config"][index]["args"][1] = beta
-                config_data["views_config"][index]["args"][2] = zoom
+                config_data[self.placement_camera]["views_config"][index]["args"][0] = alpha
+                config_data[self.placement_camera]["views_config"][index]["args"][1] = beta
+                config_data[self.placement_camera]["views_config"][index]["args"][2] = zoom
 
                 if top is not None:
-                    config_data["views_config"][index]["crop_value"][0] = top
+                    config_data[self.placement_camera]["views_config"][index]["crop_value"][0] = top
                 if btm is not None:
-                    config_data["views_config"][index]["crop_value"][1] = btm
+                    config_data[self.placement_camera]["views_config"][index]["crop_value"][1] = btm
                 if right is not None:
-                    config_data["views_config"][index]["crop_value"][2] = right
+                    config_data[self.placement_camera]["views_config"][index]["crop_value"][2] = right
                 if left is not None:
-                    config_data["views_config"][index]["crop_value"][3] = left
+                    config_data[self.placement_camera]["views_config"][index]["crop_value"][3] = left
                 if rotation_anypoint is not None:
-                    config_data["views_config"][index]["rotation_angle_result_anypoint"] = rotation_anypoint
+                    config_data[self.placement_camera]["views_config"][index]["rotation_angle_result_anypoint"] = rotation_anypoint
 
-                config_data["views_config"][index]["rotation_angle"] = rotation_angle
+                config_data[self.placement_camera]["views_config"][index]["rotation_angle"] = rotation_angle
                 # Simpan perubahan kembali ke file JSON
                 with open(cache_file, "w") as file:
                     json.dump(config_data, file, indent=4)
@@ -914,7 +913,7 @@ class VirtualCameraWorker(QThread):
                 config_data = json.load(file)
 
             if value is not None:
-                config_data["views_config"][index][parameter] = value  # Toggle the value
+                config_data[self.placement_camera]["views_config"][index][parameter] = value  # Toggle the value
 
             # Simpan perubahan kembali ke file JSON
             with open(cache_file, "w") as file:
@@ -939,18 +938,17 @@ class VirtualCameraWorker(QThread):
             # Baca JSON dari file
             with open(cache_file, "r") as file:
                 config_data = json.load(file)
-
             # Pastikan indeks yang diberikan valid
-            if 0 <= index < len(config_data["views_config"]):
+            if 0 <= index < len(config_data[self.placement_camera]["views_config"]):
                 # Ubah nilai `alpha` (args[0]) dan `beta` (args[1]) di indeks tertentu
-                config_data["views_config"][0]["args"][0] = alpha_max
-                config_data["views_config"][0]["args"][1] = alpha
-                config_data["views_config"][0]["args"][2] = beta
+                config_data[self.placement_camera]["views_config"][0]["args"][0] = alpha_max
+                config_data[self.placement_camera]["views_config"][0]["args"][1] = alpha
+                config_data[self.placement_camera]["views_config"][0]["args"][2] = beta
 
-                config_data["views_config"][0]["crop_value"][0] = top
-                config_data["views_config"][0]["crop_value"][1] = btm
-                config_data["views_config"][0]["crop_value"][2] = right
-                config_data["views_config"][0]["crop_value"][3] = left
+                config_data[self.placement_camera]["views_config"][0]["crop_value"][0] = top
+                config_data[self.placement_camera]["views_config"][0]["crop_value"][1] = btm
+                config_data[self.placement_camera]["views_config"][0]["crop_value"][2] = right
+                config_data[self.placement_camera]["views_config"][0]["crop_value"][3] = left
 
                 # Simpan perubahan kembali ke file JSON
                 with open(cache_file, "w") as file:
@@ -995,9 +993,10 @@ class VirtualCameraWorker(QThread):
         # Mapping method names to actual functions
         method_mapping = {
             "maps_panorama_car": self.moildev.maps_panorama_car,
-            "maps_anypoint_mode1": self.moildev.maps_anypoint_mode1
+            "maps_anypoint_mode1": self.moildev.maps_anypoint_mode1,
+            "maps_anypoint_mode2": self.moildev.maps_anypoint_mode2
         }
-
+        config_data_by_placement_camera = config_data[self.placement_camera]
         self.views_config = [
             {
                 "type": view["type"],
@@ -1014,19 +1013,18 @@ class VirtualCameraWorker(QThread):
                 "show_original_fisheye": view["show_original_fisheye"],
                 "label": view["label"]
             }
-            for view in config_data["views_config"]
+            for view in config_data_by_placement_camera["views_config"]
         ]
-        self.placement_camera = config_data["placement_camera"]
-        self.new_width, self.new_height = config_data["resolution_maps"]["width"], config_data["resolution_maps"][
+        self.new_width, self.new_height = config_data_by_placement_camera["resolution_maps"]["width"], config_data_by_placement_camera["resolution_maps"][
             "height"]
-        self.pano_width, self.pano_height = config_data["resolution_maps"]["width"], config_data["resolution_maps"][
+        self.pano_width, self.pano_height = config_data_by_placement_camera["resolution_maps"]["width"], config_data_by_placement_camera["resolution_maps"][
             "height"]
-        self.rotation_angle_original_frame = config_data["rotation_angle_original_frame"]
-        self.slider_vertical = config_data["vertical_slider"]
-        self.slider_horizontal = config_data["horizontal_slider"]
-        self.set_panorama_show = config_data["show_panorama_discussion_mode"]
-        self.default_view_presentation = config_data["index_default_view_presentation_mode"]
-        self.limit_anypoint_show = config_data["limit_view"]
+        self.rotation_angle_original_frame = config_data_by_placement_camera["rotation_angle_original_frame"]
+        self.slider_vertical = config_data_by_placement_camera["vertical_slider"]
+        self.slider_horizontal = config_data_by_placement_camera["horizontal_slider"]
+        self.set_panorama_show = config_data_by_placement_camera["show_panorama_discussion_mode"]
+        self.default_view_presentation = config_data_by_placement_camera["index_default_view_presentation_mode"]
+        self.limit_anypoint_show = config_data_by_placement_camera["limit_view"]
 
     def rotate_map(self, map_x, map_y, angle_degrees):
         """Rotate map_x and map_y by the specified angle in degrees."""
@@ -1527,7 +1525,7 @@ class VirtualCameraWorker(QThread):
 
     def create_pixmap_from_current_frame(self):
         if self.current_frame is None:
-            print("No frame to save")
+            logger.error("No frame to save")
             return
 
             # Convert OpenCV image (BGR) to QImage (RGB)
@@ -2013,10 +2011,10 @@ class VirtualCameraWorker(QThread):
                 config_data = json.load(file)
 
             # Pastikan indeks yang diberikan valid
-            if 0 <= index < len(config_data["views_config"]):
-                config_data["views_config"][index]["label"][0] = label
-                config_data["views_config"][index]["label"][1] = font_size
-                config_data["views_config"][index]["label"][2] = position
+            if 0 <= index < len(config_data[self.placement_camera]["views_config"]):
+                config_data[self.placement_camera]["views_config"][index]["label"][0] = label
+                config_data[self.placement_camera]["views_config"][index]["label"][1] = font_size
+                config_data[self.placement_camera]["views_config"][index]["label"][2] = position
                 with open(cache_file, "w") as file:
                     json.dump(config_data, file, indent=4)
 
