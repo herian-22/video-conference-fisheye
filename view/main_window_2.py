@@ -622,10 +622,8 @@ class Ui_MainWindow2(QMainWindow):
         buttons_layout.addWidget(self.camera_information_button)
         # Feature buttons
 
-        self.identify_camera_button = QPushButton(" Identify Camera OFF")
-        self.identify_camera_button.setStyleSheet(
-            StyleManager.DANGER_BUTTON_STYLE + StyleManager.TOOLTIP_STYLE
-        )
+        self.identify_camera_button = QPushButton(" View Numbers Show")
+        self.identify_camera_button.setStyleSheet(StyleManager.SUCCES_BUTTON_STYLE)
         self.identify_camera_button.setIcon(get_icon("identify_view"))
         self.identify_camera_button.setIconSize(QSize(16, 16))
         self.identify_camera_button.setMinimumHeight(30)
@@ -1882,6 +1880,19 @@ class Ui_MainWindow2(QMainWindow):
         else:
             return None
 
+    def default_identify_camera(self):
+        if not hasattr(self, 'worker') or not self.worker.isRunning():
+            logger.info("Worker is not running. Start the worker before changing the mode.")
+            return
+
+        check = self.worker.get_identify_show_value()
+        if check:
+            self.identify_camera_button.setText("View Numbers Show")
+            self.identify_camera_button.setStyleSheet(StyleManager.SUCCES_BUTTON_STYLE)
+        else:
+            self.identify_camera_button.setText("View Numbers Hide")
+            self.identify_camera_button.setStyleSheet(StyleManager.DANGER_BUTTON_STYLE)
+
     def toggle_identify_camera(self):
         if not hasattr(self, 'worker') or not self.worker.isRunning():
             logger.info("Worker is not running. Start the worker before changing the mode.")
@@ -1897,7 +1908,7 @@ class Ui_MainWindow2(QMainWindow):
             self.identify_camera_button.setStyleSheet(StyleManager.SUCCES_BUTTON_STYLE)
             self.worker.change_identify_show(True)
 
-    def default_toggle_buttons_placement(self):
+    def default_toggle_buttons_placement(self, generate=False):
         cache_dir = self.worker.get_cache_dir_for_frame()
         cache_path = os.path.join(cache_dir, "views_config.json")
         try:
@@ -1912,13 +1923,12 @@ class Ui_MainWindow2(QMainWindow):
 
         # Ambil nilai placement_camera jika tersedia
         placement_camera = data.get("placement_camera")
-
         if placement_camera is None:
             logger.warning("Tidak ada nilai 'placement_camera' dalam file cache!")
             return None
 
         # Panggil fungsi toggle_buttons_placement dengan nilai yang ditemukanmen
-        self.set_active_orientation_button(placement_camera)
+        self.set_active_orientation_button(placement_camera, generate=generate)
 
     def generate_maps_switch_camera_driection(self, direction):
         """ direction can be UP, DOWN, FRONT"""
@@ -2023,6 +2033,7 @@ class Ui_MainWindow2(QMainWindow):
             self.device_list_pages.hide()
         else:
             self.device_list_pages.show()
+            self.default_toggle_buttons_placement()
 
     def start_stop_button_camera(self):
         current_text = self.btn_start_camera.text()
@@ -2541,6 +2552,7 @@ class Ui_MainWindow2(QMainWindow):
             if self.worker is not None:
                 self.hide_show_qslider(self.worker.view_mode)
                 self.default_toggle_buttons_placement()
+                self.default_identify_camera()
                 self.btn_start_camera.setText("STOP CAMERA")
                 self.btn_start_camera.setStyleSheet(StyleManager.OFF_BUTTON_STYLE)
                 self.btn_start_camera.setIcon(get_icon('stop'))
@@ -2903,7 +2915,7 @@ class Ui_MainWindow2(QMainWindow):
                 QMessageBox.warning(self, "Error", f"Failed to import configuration: {str(e)}")
 
     
-    def set_active_orientation_button(self, active_button, first_load=False):
+    def set_active_orientation_button(self, active_button, generate=True):
         """Set active orientation button and disable others (UI only)"""
         # Reset semua button ke state normal
         normal_style = StyleManager.SIDEBAR_SMALL_BUTTON_STYLE + StyleManager.TOOLTIP_STYLE + "font-size: 14px"
@@ -2912,7 +2924,7 @@ class Ui_MainWindow2(QMainWindow):
         if active_button is None:
             active_button = disable_style
         # Atur style dan status enabled untuk semua button
-        if active_button == "upside":
+        if active_button == "upside" or active_button == "UP":
             self.upside_button.setStyleSheet(normal_style)
             self.front_button.setStyleSheet(disable_style)
             self.downside_button.setStyleSheet(disable_style)
@@ -2920,10 +2932,10 @@ class Ui_MainWindow2(QMainWindow):
             self.upside_button.setEnabled(False)
             self.front_button.setEnabled(True)
             self.downside_button.setEnabled(True)
-            if not first_load:
+            if generate:
                 self.generate_maps_switch_camera_driection("UP")
 
-        elif active_button == "front":
+        elif active_button == "front" or active_button == "FRONT":
             self.upside_button.setStyleSheet(disable_style)
             self.front_button.setStyleSheet(normal_style)
             self.downside_button.setStyleSheet(disable_style)
@@ -2931,10 +2943,10 @@ class Ui_MainWindow2(QMainWindow):
             self.upside_button.setEnabled(True)
             self.front_button.setEnabled(False)
             self.downside_button.setEnabled(True)
-            if not first_load:
+            if generate:
                 self.generate_maps_switch_camera_driection("FRONT")
 
-        elif active_button == "downside":
+        elif active_button == "downside" or active_button == "DOWN":
             self.upside_button.setStyleSheet(disable_style)
             self.front_button.setStyleSheet(disable_style)
             self.downside_button.setStyleSheet(normal_style)
@@ -2942,7 +2954,7 @@ class Ui_MainWindow2(QMainWindow):
             self.upside_button.setEnabled(True)
             self.front_button.setEnabled(True)
             self.downside_button.setEnabled(False)
-            if not first_load:
+            if generate:
                 self.generate_maps_switch_camera_driection("DOWN")
 
 
