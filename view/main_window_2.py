@@ -1229,6 +1229,9 @@ class Ui_MainWindow2(QMainWindow):
                 else:
                     show_original_image_action = context_menu.addAction(get_icon("image"), "Show Original Image")
                     show_original_image_action.triggered.connect(lambda: self.show_hide_original_view(index_view + 1, True))
+        
+        show_window_original_view_action = context_menu.addAction(get_icon("image"), "Show Original View Window")
+        show_window_original_view_action.triggered.connect(lambda: self.show_window_original_view())
 
         if view_mode is not None:  # Memastikan view_mode tidak None
             if pause_view:
