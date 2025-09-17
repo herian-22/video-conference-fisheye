@@ -737,14 +737,13 @@ class Ui_MainWindow2(QMainWindow):
         orientation_buttons_layout.setSpacing(5)
 
         # Orientation label
-        orientation_label = QLabel("Orientation ")
+        orientation_label = QLabel("Camera Orientation ")
         orientation_label.setStyleSheet("font-size: 18px; font-weight: bold;")
         buttons_layout.addWidget(orientation_label)
 
         # Upside button
         self.upside_button = QPushButton("Upside")
-        self.upside_button.setStyleSheet(
-            StyleManager.SIDEBAR_SMALL_BUTTON_STYLE + StyleManager.TOOLTIP_STYLE + "font-size: 14px"
+        self.upside_button.setStyleSheet(StyleManager.SIDEBAR_SMALL_BUTTON_STYLE + StyleManager.TOOLTIP_STYLE + "font-size: 14px"
         )
         self.upside_button.setIcon(get_icon("up_arrow"))  # Ganti dengan icon yang sesuai
         self.upside_button.setIconSize(QSize(16, 16))
@@ -756,8 +755,7 @@ class Ui_MainWindow2(QMainWindow):
 
         # Front button
         self.front_button = QPushButton("Front")
-        self.front_button.setStyleSheet(
-            StyleManager.SIDEBAR_SMALL_BUTTON_STYLE + StyleManager.TOOLTIP_STYLE + "font-size: 14px"
+        self.front_button.setStyleSheet(StyleManager.SIDEBAR_SMALL_BUTTON_STYLE + StyleManager.TOOLTIP_STYLE + "font-size: 14px"
         )
         self.front_button.setIcon(get_icon("front_arrow"))  # Ganti dengan icon yang sesuai
         self.front_button.setIconSize(QSize(16, 16))
@@ -769,8 +767,7 @@ class Ui_MainWindow2(QMainWindow):
 
         # Downside button
         self.downside_button = QPushButton("Downside")
-        self.downside_button.setStyleSheet(
-            StyleManager.SIDEBAR_SMALL_BUTTON_STYLE + StyleManager.TOOLTIP_STYLE + "font-size: 14px"
+        self.downside_button.setStyleSheet(StyleManager.SIDEBAR_SMALL_BUTTON_STYLE + StyleManager.TOOLTIP_STYLE + "font-size: 14px"
         )
         self.downside_button.setIcon(get_icon("down_arrow"))  # Ganti dengan icon yang sesuai
         self.downside_button.setIconSize(QSize(16, 16))
