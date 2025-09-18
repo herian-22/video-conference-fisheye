@@ -24,9 +24,14 @@ def setup_logging():
     # Tentukan nama file log
     log_file = os.path.join(log_dir, 'app.log')
 
-    # Hapus file log yang ada sebelumnya
+    # Check file exists
     if os.path.exists(log_file):
-        os.remove(log_file)
+        try:
+            # Coba buka file untuk menulis (jika file sedang digunakan, ini akan gagal)
+            with open(log_file, 'a'):
+                os.remove(log_file)
+        except IOError:
+            pass
 
     logging.basicConfig(
         filename=os.path.join(log_dir, 'app.log'),
