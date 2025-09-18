@@ -1828,7 +1828,7 @@ class Ui_MainWindow2(QMainWindow):
             dx = x_press - x_release
             dy = y_press - y_release
             sensitivity = 0.1
-            if self.worker.placement_camera == "DOWN":
+            if self.worker.placement_camera == "DOWN" or self.worker.placement_camera == "FRONT":
                 alpha = alpha_old - (dy * sensitivity)
                 beta = beta_old + (dx * sensitivity)
             else:

@@ -993,6 +993,7 @@ class VirtualCameraWorker(QThread):
         # Mapping method names to actual functions
         method_mapping = {
             "maps_panorama_car": self.moildev.maps_panorama_car,
+            "maps_panorama_tube": self.moildev.maps_panorama_tube,
             "maps_anypoint_mode1": self.moildev.maps_anypoint_mode1,
             "maps_anypoint_mode2": self.moildev.maps_anypoint_mode2
         }

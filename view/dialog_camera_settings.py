@@ -624,7 +624,7 @@ class CameraSettingsForm(QDialog):
             dx = x_press - x_release
             dy = y_press - y_release
             sensitivity = 0.1
-            if self.worker.placement_camera == "DOWN":
+            if self.worker.placement_camera == "DOWN" or self.worker.placement_camera == "FRONT":
                 alpha = alpha_old - (dy * sensitivity)
                 beta = beta_old + (dx * sensitivity)
             else:
@@ -766,7 +766,6 @@ class CameraSettingsForm(QDialog):
 
         # logger(f"Klik pada QLabel: X={x}, Y={y} -> Koordinat asli: X={real_x}, Y={real_y}")
 
-        alpha, beta = self.moildev.get_alpha_beta(real_x, real_y)
         if self.views_config is None or not (0 <= self.index < len(self.views_config)):
             logger.error(f"Error: Konfigurasi view dengan index {self.index} tidak ditemukan.")
             return
@@ -776,7 +775,9 @@ class CameraSettingsForm(QDialog):
 
         # Ambil rotation_angle dari konfigurasi
         rotation_angle = view_config["rotation_angle"]
-
+        method = view_config["method"] = "maps_anypoint_mode2"
+        result = 2 if method == "maps_anypoint_mode2" else 1
+        alpha, beta = self.moildev.get_alpha_beta(real_x, real_y,result)
         # logger.info(f"Klik pada QLabel: Alpha={alpha}, Beta={beta}")
 
         self.is_handling_click = True
