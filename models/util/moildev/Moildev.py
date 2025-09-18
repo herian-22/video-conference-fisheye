@@ -1,5 +1,7 @@
 import math
 import json
+import platform
+
 import cv2
 import numpy as np
 import os
@@ -570,8 +572,24 @@ class Moildev(object):
 
             please reference: https://github.com/perseverance-tech-tw/moildev
         """
-        arch = os.uname().machine
-        if arch == "aarch64":
+        # Check the operating system
+        os_type = platform.system()
+
+        # Initialize the architecture variable
+        arch = None
+
+        if os_type == "Linux":
+            # If the OS is Linux, check the architecture
+            try:
+                arch = os.uname().machine
+            except AttributeError:
+                # If os.uname() fails, use platform.machine() as fallback
+                arch = platform.machine()
+        elif os_type == "Windows":
+            # On Windows, use platform.machine() to detect architecture
+            arch = platform.machine()
+
+        if arch and arch == "aarch64":
             self.__moildev.PanoramaCar(self.__map_x, self.__map_y, alpha_max, ic_alpha_degree, ic_beta_degree, flip)
         else:
             self.__moildev.PanoramaCar(self.__map_x, self.__map_y, alpha_max, ic_alpha_degree, ic_beta_degree, flip,
