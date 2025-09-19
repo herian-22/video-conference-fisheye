@@ -51,7 +51,8 @@ class VirtualCameraWorker(QThread):
         self.outfile = None
         self.fps = 30
         self.record_status = None
-        self.writer = None
+        self.writer_original = None
+        self.writer_preview = None
         self.current_frame_position = None
         self.pause_original_frame = None
         self.file_extension = None
@@ -274,9 +275,23 @@ class VirtualCameraWorker(QThread):
                     self.last_frame = processed_frame
 
                     if self.record_status == "record":
-                        self.writer["main"].write(frame)
-                    if self.record_status == "record":
-                        self.writer["preview"].write(processed_frame)
+                        # Pastikan writer sudah diinisialisasi sebelum menulis
+                        if self.writer_original is not None:
+                            self.writer_original.write(frame)
+                        if self.writer_preview is not None:
+                            self.writer_preview.write(processed_frame)
+
+                    elif self.record_status == "stop":
+                        # Hanya panggil .release() jika writer ada
+                        if self.writer_original is not None:
+                            self.writer_original.release()
+                            self.writer_original = None
+                        if self.writer_preview is not None:
+                            self.writer_preview.release()
+                            self.writer_preview = None
+
+                        # Ubah status rekaman menjadi None
+                        self.record_status = None
 
                     send_frame_virtual = cv2.resize(processed_frame, (1280, 720))
                     cam.send(send_frame_virtual)
@@ -323,8 +338,9 @@ class VirtualCameraWorker(QThread):
         if self.record_status == "record":
             return
 
-        if self.writer is None:
-            self.writer, self.outfile, self.folder_recorded = config_save_record(width_original=self.moildev.image_width, height_original=self.moildev.image_height, width_preview=self.canvas_width, height_preview=self.canvas_height, fps=self.fps)
+        if self.writer_original is None and self.writer_preview is None:
+            self.writer_original, self.writer_preview, self.outfile, self.folder_recorded = config_save_record(width_original=self.moildev.image_width, height_original=self.moildev.image_height, width_preview=self.canvas_width, height_preview=self.canvas_height, fps=self.fps)
+            self.record_status = "record"
             logger.info("▶ Rekaman dimulai")
         else:
             logger.info("▶ Rekaman dilanjutkan")
@@ -342,18 +358,12 @@ class VirtualCameraWorker(QThread):
             logger.info("⏸ Rekaman dijeda.")
 
     def stop_recording(self):
-        if self.writer:
-            for key, w in self.writer.items():
-                try:
-                    w.release()
-                except Exception:
-                    pass
-            logger.info(f"■ Rekaman selesai \n rekaman disimpan pada {self.outfile.get('preview')}")
-            cache_dir = self.get_cache_dir_for_frame()
-            cache_file = os.path.join(cache_dir, "views_config.json")
-            shutil.copy2(cache_file, self.folder_recorded)
         self.record_status = "stop"
-        self.writer = None
+        logger.info(f"■ Rekaman selesai \n rekaman disimpan pada {self.outfile.get('preview')}")
+        cache_dir = self.get_cache_dir_for_frame()
+        cache_file = os.path.join(cache_dir, "views_config.json")
+        shutil.copy2(cache_file, self.folder_recorded)
+
         self.outfile = None
 
     def svg_to_qpixmap(self, svg_path, size):
@@ -1853,7 +1863,7 @@ class VirtualCameraWorker(QThread):
                 processed_frame = canvas
                 return processed_frame
         else:
-            fitting = self.place_with_aspect_ratio(self.current_frame, temp_canvas_width, temp_canvas_height)
+            fitting = self.place_with_aspect_ratio(self.current_frame.copy(), temp_canvas_width, temp_canvas_height)
             processed_frame = cv2.resize(fitting, (temp_canvas_width, temp_canvas_height),
                                          interpolation=cv2.INTER_LINEAR)
             return processed_frame
