@@ -2064,7 +2064,8 @@ class Ui_MainWindow2(QMainWindow):
                 return
             
             if hasattr(self, 'worker') and self.worker.isRunning():
-                self.worker.stop_recording()
+                if self.worker.record_status is not None:
+                    self.worker.stop_recording()
                 self.worker.stop()
                 self.config_button.hide()
                 self.device_list_pages.hide()

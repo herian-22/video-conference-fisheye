@@ -358,11 +358,13 @@ class VirtualCameraWorker(QThread):
             logger.info("⏸ Rekaman dijeda.")
 
     def stop_recording(self):
+        temp_record_status = self.record_status
         self.record_status = "stop"
-        logger.info(f"■ Rekaman selesai \n rekaman disimpan pada {self.outfile.get('preview')}")
-        cache_dir = self.get_cache_dir_for_frame()
-        cache_file = os.path.join(cache_dir, "views_config.json")
-        shutil.copy2(cache_file, self.folder_recorded)
+        if temp_record_status == "record" or temp_record_status == "pause":
+            logger.info(f"■ Rekaman selesai \n rekaman disimpan pada {self.outfile.get('preview')}")
+            cache_dir = self.get_cache_dir_for_frame()
+            cache_file = os.path.join(cache_dir, "views_config.json")
+            shutil.copy2(cache_file, self.folder_recorded)
 
         self.outfile = None
 
