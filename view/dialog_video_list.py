@@ -170,12 +170,7 @@ class VideoListDialog(QDialog):
         # Initialize attributes before calling setup_ui
         self.worker = worker
         self.pinned_items = set()   # Set to track pinned items
-        
-        # Get record directory - prioritaskan dari worker jika available
-        if worker and hasattr(worker, 'get_record_dir'):
-            record_dir = worker.get_record_dir()
-        else:
-            record_dir = cache_model.get_record_dir()
+        record_dir =  cache_model.get_record_dir()
         
         # Fallback jika record_dir masih None
         if not record_dir:
@@ -192,6 +187,7 @@ class VideoListDialog(QDialog):
         
         # Load saved configuration
         self.load_config()
+        self.load_sessions()
 
     def setup_ui(self):
         layout = QVBoxLayout(self)
@@ -321,8 +317,8 @@ class VideoListDialog(QDialog):
         """Load configuration from JSON file"""
         try:
             # Update config file path in case it changed
-            record_dir = self.get_record_dir()
-            self.config_file = os.path.join(record_dir, "video_list_config.json")
+            record_dir = cache_model.get_cache_dir()
+            self.config_file = os.path.join(record_dir, "cache/video_list_config.json")
             
             if os.path.exists(self.config_file):
                 with open(self.config_file, 'r') as f:
@@ -359,8 +355,8 @@ class VideoListDialog(QDialog):
             }
             
             # Ensure directory exists
-            record_dir = self.get_record_dir()
-            self.config_file = os.path.join(record_dir, "video_list_config.json")
+            record_dir = cache_model.get_cache_dir()
+            self.config_file = os.path.join(record_dir, "cache/video_list_config.json")
             os.makedirs(record_dir, exist_ok=True)
             
             with open(self.config_file, 'w') as f:
