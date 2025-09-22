@@ -1912,6 +1912,8 @@ class Ui_MainWindow2(QMainWindow):
             self.worker.change_identify_show(True)
 
     def default_toggle_buttons_placement(self, generate=False):
+        if not hasattr(self, 'worker') or not self.worker.isRunning():
+            return
         cache_dir = self.worker.get_cache_dir_for_frame()
         cache_path = os.path.join(cache_dir, "views_config.json")
         try:
@@ -2044,7 +2046,7 @@ class Ui_MainWindow2(QMainWindow):
             self.show_add_device_dialog()
             self.remove_panorama_button.hide()
             self.identify_camera_button.hide()
-            self.hide_camera_direction()
+            # self.hide_camera_direction()
             self.panorama_button.hide()
             self.view_list_label.hide()
             self.device_list_widget.hide()
