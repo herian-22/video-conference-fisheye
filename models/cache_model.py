@@ -70,7 +70,7 @@ def config_save_record(width_original: int, height_original: int, width_preview:
     writer = {"main": original_writer, "preview": preview_writer}
     outfile = {"main": original_path, "preview": preview_path}
 
-    return writer, outfile, session_dir
+    return original_writer, preview_writer, outfile, session_dir
 
 
 class CacheModel:

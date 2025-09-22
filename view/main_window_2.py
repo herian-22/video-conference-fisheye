@@ -2064,7 +2064,8 @@ class Ui_MainWindow2(QMainWindow):
                 return
             
             if hasattr(self, 'worker') and self.worker.isRunning():
-                self.worker.stop_recording()
+                if self.worker.record_status is not None:
+                    self.worker.stop_recording()
                 self.worker.stop()
                 self.config_button.hide()
                 self.device_list_pages.hide()
@@ -2213,7 +2214,7 @@ class Ui_MainWindow2(QMainWindow):
             else:
                 while True:
                     if hasattr(self, 'worker') and self.worker.isRunning():
-                        if self.worker.outfile is not None and self.worker.writer is not None:
+                        if self.worker.outfile is not None and self.worker.writer_original is not None and self.worker.writer_preview is not None:
                             # Switch back to ready state
                             record_btn.setText(" START RECORD")
                             record_btn.setStyleSheet(StyleManager.ON_BUTTON_STYLE)
