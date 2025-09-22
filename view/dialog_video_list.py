@@ -1,6 +1,7 @@
 import os
 import sys
 import shutil
+import json
 from config import get_icon
 
 import cv2
@@ -168,9 +169,29 @@ class VideoListDialog(QDialog):
         self.resize(800, 850)
         # Initialize attributes before calling setup_ui
         self.worker = worker
-        self.sort_order = "newest"  # Default sort order
         self.pinned_items = set()   # Set to track pinned items
+        
+        # Get record directory - prioritaskan dari worker jika available
+        if worker and hasattr(worker, 'get_record_dir'):
+            record_dir = worker.get_record_dir()
+        else:
+            record_dir = cache_model.get_record_dir()
+        
+        # Fallback jika record_dir masih None
+        if not record_dir:
+            # Gunakan direktori default di folder home user
+            home_dir = os.path.expanduser("~")
+            record_dir = os.path.join(home_dir, "MoilApp_Records")
+        
+        self.config_file = os.path.join(record_dir, "video_list_config.json")
+        
+        # Initialize sort_order with default value
+        self.sort_order = "newest"  # Default sort order
+        
         self.setup_ui()
+        
+        # Load saved configuration
+        self.load_config()
 
     def setup_ui(self):
         layout = QVBoxLayout(self)
@@ -280,16 +301,87 @@ class VideoListDialog(QDialog):
         # Load data
         self.load_sessions()
 
+    def get_record_dir(self):
+        """Get record directory with fallback"""
+        if self.worker and hasattr(self.worker, 'get_record_dir'):
+            record_dir = self.worker.get_record_dir()
+        else:
+            record_dir = cache_model.get_record_dir()
+        
+        if not record_dir:
+            # Fallback to default directory
+            home_dir = os.path.expanduser("~")
+            record_dir = os.path.join(home_dir, "MoilApp_Records")
+        
+        # Ensure directory exists
+        os.makedirs(record_dir, exist_ok=True)
+        return record_dir
+
+    def load_config(self):
+        """Load configuration from JSON file"""
+        try:
+            # Update config file path in case it changed
+            record_dir = self.get_record_dir()
+            self.config_file = os.path.join(record_dir, "video_list_config.json")
+            
+            if os.path.exists(self.config_file):
+                with open(self.config_file, 'r') as f:
+                    config = json.load(f)
+                    
+                # Load sort order
+                if "sort_order" in config:
+                    self.sort_order = config.get("sort_order", "newest")
+                
+                # Load pinned items
+                if "pinned_items" in config:
+                    self.pinned_items = set(config.get("pinned_items", []))
+                
+                # Update sort button text
+                sort_texts = {
+                    "newest": "Newest First",
+                    "oldest": "Oldest First", 
+                    "largest": "Largest First",
+                    "smallest": "Smallest First"
+                }
+                self.sort_button.setText(f"Sort: {sort_texts.get(self.sort_order, 'Newest First')}")
+        except Exception as e:
+            print(f"Error loading config: {e}")
+            # Fallback to default values
+            self.sort_order = "newest"
+            self.pinned_items = set()
+
+    def save_config(self):
+        """Save configuration to JSON file"""
+        try:
+            config = {
+                "sort_order": self.sort_order,
+                "pinned_items": list(self.pinned_items)
+            }
+            
+            # Ensure directory exists
+            record_dir = self.get_record_dir()
+            self.config_file = os.path.join(record_dir, "video_list_config.json")
+            os.makedirs(record_dir, exist_ok=True)
+            
+            with open(self.config_file, 'w') as f:
+                json.dump(config, f, indent=4)
+        except Exception as e:
+            print(f"Error saving config: {e}")
+
     def closeEvent(self, event: QCloseEvent):
         """Handle event ketika dialog ditutup dengan tombol close window."""
+        # Save configuration before closing
+        self.save_config()
         self.reject()
         event.accept()
         
     def load_sessions(self):
-        session_dir = cache_model.get_record_dir()
+        session_dir = self.get_record_dir()
         self.list_widget.clear()
 
         if not session_dir or not os.path.isdir(session_dir):
+            # Create directory if it doesn't exist
+            os.makedirs(session_dir, exist_ok=True)
             return
 
         # ambil folder top-level
@@ -413,12 +505,16 @@ class VideoListDialog(QDialog):
         }
         self.sort_button.setText(f"Sort: {sort_texts[order]}")
         self.load_sessions()
+        # Save configuration
+        self.save_config()
     
     def _toggle_pin(self, name, pinned):
         if pinned:
             self.pinned_items.add(name)
         else:
             self.pinned_items.discard(name)
+        # Save configuration
+        self.save_config()
         # Tidak perlu reload seluruh sessions, cukup update tampilan
         self.load_sessions()
     
@@ -436,6 +532,8 @@ class VideoListDialog(QDialog):
                 # Remove from pinned items if it was pinned
                 if name in self.pinned_items:
                     self.pinned_items.remove(name)
+                    # Save configuration after removing pinned item
+                    self.save_config()
                 
                 # Delete the folder and all its contents
                 shutil.rmtree(path)
