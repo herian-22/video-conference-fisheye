@@ -92,6 +92,10 @@ ICONS = {
     "download": os.path.join(ICON_DIR, "download.svg"),
     "transform": os.path.join(ICON_DIR, "transform.svg"),
     "label": os.path.join(ICON_DIR, "label.svg"),
+
+    # dialog icon
+    "delete": os.path.join(ICON_DIR, "delete.svg"),
+    "pin": os.path.join(ICON_DIR, "pin.svg"),
 }
 
 def get_icon(name, select="icon"):
