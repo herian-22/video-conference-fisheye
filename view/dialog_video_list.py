@@ -1,13 +1,15 @@
 import os
 import sys
+import shutil
+from config import get_icon
 
 import cv2
 from PySide6.QtWidgets import (
     QDialog, QVBoxLayout, QListWidget, QListWidgetItem, QHBoxLayout,
-    QLabel, QWidget, QPushButton, QFrame, QScrollArea
+    QLabel, QWidget, QPushButton, QFrame, QScrollArea, QMessageBox, QMenu
 )
 from PySide6.QtCore import Qt, QSize
-from PySide6.QtGui import QPixmap, QIcon, QImage, QCloseEvent
+from PySide6.QtGui import QPixmap, QIcon, QImage, QCloseEvent, QAction
 import models.cache_model as cache_model
 import datetime as dt
 
@@ -78,7 +80,57 @@ class VideoItemWidget(QWidget):
         info_layout.addWidget(self.time_label)
         info_layout.addStretch()
 
-        # === Play ===
+        # === Button Container ===
+        button_layout = QHBoxLayout()
+        button_layout.setSpacing(6)
+        
+        # Pin button - menggunakan teks sebagai fallback jika icon tidak tersedia
+        self.pin_button = QPushButton()
+        self.pin_button.setIcon(get_icon("pin"))
+        self.pin_button.setFixedSize(36, 36)
+        self.pin_button.setStyleSheet("""
+            QPushButton {
+                background-color: #444;
+                color: white;
+                border-radius: 6px;
+                font-size: 14px;
+            }
+            QPushButton:hover {
+                background-color: #555;
+            }
+            QPushButton:pressed {
+                background-color: #333;
+            }
+            QPushButton:checked {
+                background-color: #FFA000;
+                color: black;
+            }
+            QPushButton:checked:hover {
+                background-color: #FF8F00;
+            }
+        """)
+        self.pin_button.setCheckable(True)
+        
+        # Delete button - menggunakan teks sebagai fallback
+        self.delete_button = QPushButton()
+        self.delete_button.setIcon(get_icon("delete"))
+        self.delete_button.setFixedSize(36, 36)
+        self.delete_button.setStyleSheet("""
+            QPushButton {
+                background-color: #D32F2F;
+                color: white;
+                border-radius: 6px;
+                font-size: 14px;
+            }
+            QPushButton:hover {
+                background-color: #B71C1C;
+            }
+            QPushButton:pressed {
+                background-color: #9A0007;
+            }
+        """)
+        
+        # Play button
         self.play_button = QPushButton("▶ Play")
         self.play_button.setFixedSize(80, 36)
         self.play_button.setStyleSheet("""
@@ -97,31 +149,15 @@ class VideoItemWidget(QWidget):
             }
         """)
 
-        # === Play Original Video ===
-        # self.play_original_button = QPushButton("▶ Play Original Video")
-        # self.play_original_button.setFixedSize(160, 36)
-        # self.play_original_button.setStyleSheet("""
-        #     QPushButton {
-        #         background-color: #00BFA5;
-        #         color: white;
-        #         border-radius: 6px;
-        #         font-weight: bold;
-        #         font-size: 13px;
-        #     }
-        #     QPushButton:hover {
-        #         background-color: #008E76;
-        #     }
-        #     QPushButton:pressed {
-        #         background-color: #00735C;
-        #     }
-        # """)
+        button_layout.addWidget(self.pin_button)
+        button_layout.addWidget(self.delete_button)
+        button_layout.addWidget(self.play_button)
 
         # Tambahkan ke layout utama
         main_layout.addWidget(self.thumbnail_label)
         main_layout.addLayout(info_layout)
         main_layout.addStretch()
-        # main_layout.addWidget(self.play_original_button, alignment=Qt.AlignVCenter)
-        main_layout.addWidget(self.play_button, alignment=Qt.AlignVCenter)
+        main_layout.addLayout(button_layout)
 
 
 class VideoListDialog(QDialog):
@@ -130,8 +166,11 @@ class VideoListDialog(QDialog):
         super().__init__(parent)
         self.setWindowTitle("Recorded Video List")
         self.resize(800, 850)
-        self.setup_ui()
+        # Initialize attributes before calling setup_ui
         self.worker = worker
+        self.sort_order = "newest"  # Default sort order
+        self.pinned_items = set()   # Set to track pinned items
+        self.setup_ui()
 
     def setup_ui(self):
         layout = QVBoxLayout(self)
@@ -187,6 +226,22 @@ class VideoListDialog(QDialog):
         button_layout = QHBoxLayout()
         button_layout.addStretch()
 
+        # Sort button with dropdown menu
+        self.sort_button = QPushButton("Sort: Newest First")
+        self.sort_button.setFixedSize(150, 35)
+        self.sort_button.setStyleSheet("""
+            QPushButton {
+                background-color: #444;
+                color: white;
+                border-radius: 6px;
+                font-size: 13px;
+            }
+            QPushButton:hover {
+                background-color: #555;
+            }
+        """)
+        self.sort_button.clicked.connect(self.show_sort_menu)
+        
         self.refresh_button = QPushButton("Refresh")
         self.refresh_button.setFixedSize(100, 35)
         self.refresh_button.setStyleSheet("""
@@ -200,7 +255,7 @@ class VideoListDialog(QDialog):
                 background-color: #555;
             }
         """)
-        self.refresh_button.clicked.connect(lambda: self.load_sessions())
+        self.refresh_button.clicked.connect(self.load_sessions)
 
         self.close_button = QPushButton("Close")
         self.close_button.setFixedSize(100, 35)
@@ -215,19 +270,21 @@ class VideoListDialog(QDialog):
                 background-color: #008E76;
             }
         """)
-        self.close_button.clicked.connect(lambda: self.reject())
+        self.close_button.clicked.connect(self.reject)
+        
+        button_layout.addWidget(self.sort_button)
         button_layout.addWidget(self.refresh_button)
         button_layout.addWidget(self.close_button)
         layout.addLayout(button_layout)
 
-        # Dummy data (untuk preview UI)
+        # Load data
         self.load_sessions()
 
     def closeEvent(self, event: QCloseEvent):
         """Handle event ketika dialog ditutup dengan tombol close window."""
-        # Panggil reject() agar dialog berakhir dengan status ditolak (cancel)
         self.reject()
         event.accept()
+        
     def load_sessions(self):
         session_dir = cache_model.get_record_dir()
         self.list_widget.clear()
@@ -235,7 +292,7 @@ class VideoListDialog(QDialog):
         if not session_dir or not os.path.isdir(session_dir):
             return
 
-            # ambil folder top-level
+        # ambil folder top-level
         dirs = []
         try:
             with os.scandir(session_dir) as it:
@@ -245,12 +302,34 @@ class VideoListDialog(QDialog):
         except OSError:
             return
 
-        # urutkan terbaru dulu
-        dirs.sort(key=self._folder_created_ts, reverse=True)
+        # urutkan berdasarkan pilihan sort
+        if self.sort_order == "newest":
+            dirs.sort(key=self._folder_created_ts, reverse=True)
+        elif self.sort_order == "oldest":
+            dirs.sort(key=self._folder_created_ts)
+        elif self.sort_order == "largest":
+            dirs.sort(key=self._dir_size, reverse=True)
+        elif self.sort_order == "smallest":
+            dirs.sort(key=self._dir_size)
+            
+        # Pinned items should appear first regardless of sort order
+        pinned_dirs = []
+        regular_dirs = []
+        
+        for folder_path in dirs:
+            name = os.path.basename(folder_path)
+            if name in self.pinned_items:
+                pinned_dirs.append(folder_path)
+            else:
+                regular_dirs.append(folder_path)
+                
+        dirs = pinned_dirs + regular_dirs
+
         videos = []
         for folder_path in dirs:
             name = os.path.basename(folder_path)
-            size_str = self._human_size(self._dir_size(folder_path))
+            size_bytes = self._dir_size(folder_path)
+            size_str = self._human_size(size_bytes)
             ts = self._folder_created_ts(folder_path)
             time_str = dt.datetime.fromtimestamp(ts).strftime("%b %d, %Y")
 
@@ -258,9 +337,12 @@ class VideoListDialog(QDialog):
             videos.append({
                 "name": name,
                 "size": size_str,
+                "size_bytes": size_bytes,
                 "time": time_str,
+                "timestamp": ts,
                 "thumb": thumb,  # QPixmap
-                "path": folder_path  # simpan path buat tombol Play
+                "path": folder_path,  # simpan path buat tombol Play
+                "pinned": name in self.pinned_items
             })
 
         for video in videos:
@@ -269,40 +351,134 @@ class VideoListDialog(QDialog):
                 widget.title_label.setText(video["name"])
                 widget.size_label.setText(f"Size: {video['size']}")
                 widget.time_label.setText(f"Recorded: {video['time']}")
-
-                # Simulasi thumbnail (bisa diganti dengan QPixmap asli nanti)
-                pixmap = QPixmap(160, 90)
-                pixmap.fill(Qt.darkGray)
-                widget.thumbnail_label.setPixmap(video["thumb"])
-                # tombol Play: buka media pertama di folder (atau foldernya)
+                
+                # Set pin button state
+                widget.pin_button.setChecked(video["pinned"])
+                
+                # Set thumbnail
+                if not video["thumb"].isNull():
+                    widget.thumbnail_label.setPixmap(video["thumb"])
+                else:
+                    widget.thumbnail_label.setText("No Preview")
+                
+                # Connect buttons
                 widget.play_button.clicked.connect(
-                    lambda _=False, p=video["path"]: self._play_first_media_or_open_dir(p)
+                    lambda checked=False, p=video["path"]: self._play_first_media_or_open_dir(p)
                 )
+                
+                widget.delete_button.clicked.connect(
+                    lambda checked=False, p=video["path"], n=video["name"]: self._delete_video(p, n)
+                )
+                
+                widget.pin_button.toggled.connect(
+                    lambda checked, n=video["name"]: self._toggle_pin(n, checked)
+                )
+                
                 # Tambahkan ke list
                 item = QListWidgetItem(self.list_widget)
-                item.setSizeHint(widget.sizeHint() + QSize(0, 16))
+                item.setSizeHint(widget.sizeHint())
                 self.list_widget.addItem(item)
                 self.list_widget.setItemWidget(item, widget)
 
+    def show_sort_menu(self):
+        menu = QMenu(self)
+        
+        newest_action = QAction("Newest First", self)
+        newest_action.triggered.connect(lambda: self.set_sort_order("newest"))
+        
+        oldest_action = QAction("Oldest First", self)
+        oldest_action.triggered.connect(lambda: self.set_sort_order("oldest"))
+        
+        largest_action = QAction("Largest First", self)
+        largest_action.triggered.connect(lambda: self.set_sort_order("largest"))
+        
+        smallest_action = QAction("Smallest First", self)
+        smallest_action.triggered.connect(lambda: self.set_sort_order("smallest"))
+        
+        menu.addAction(newest_action)
+        menu.addAction(oldest_action)
+        menu.addAction(largest_action)
+        menu.addAction(smallest_action)
+        
+        menu.exec(self.sort_button.mapToGlobal(self.sort_button.rect().bottomLeft()))
+    
+    def set_sort_order(self, order):
+        self.sort_order = order
+        # Update button text based on sort order
+        sort_texts = {
+            "newest": "Newest First",
+            "oldest": "Oldest First", 
+            "largest": "Largest First",
+            "smallest": "Smallest First"
+        }
+        self.sort_button.setText(f"Sort: {sort_texts[order]}")
+        self.load_sessions()
+    
+    def _toggle_pin(self, name, pinned):
+        if pinned:
+            self.pinned_items.add(name)
+        else:
+            self.pinned_items.discard(name)
+        # Tidak perlu reload seluruh sessions, cukup update tampilan
+        self.load_sessions()
+    
+    def _delete_video(self, path, name):
+        reply = QMessageBox.question(
+            self, 
+            "Confirm Delete", 
+            f"Are you sure you want to delete '{name}'? This action cannot be undone.",
+            QMessageBox.Yes | QMessageBox.No,
+            QMessageBox.No
+        )
+        
+        if reply == QMessageBox.Yes:
+            try:
+                # Remove from pinned items if it was pinned
+                if name in self.pinned_items:
+                    self.pinned_items.remove(name)
+                
+                # Delete the folder and all its contents
+                shutil.rmtree(path)
+                self.load_sessions()  # Refresh the list
+                
+                QMessageBox.information(
+                    self, 
+                    "Success", 
+                    f"'{name}' has been successfully deleted."
+                )
+            except Exception as e:
+                QMessageBox.critical(
+                    self, 
+                    "Error", 
+                    f"Failed to delete '{name}': {str(e)}"
+                )
+
     @staticmethod
     def _human_size(num_bytes: int) -> str:
+        if num_bytes == 0:
+            return "0 B"
+            
         units = ["B", "KB", "MB", "GB", "TB", "PB"]
         size = float(num_bytes)
         for u in units:
             if size < 1024 or u == units[-1]:
                 return f"{size:.1f} {u}" if u != "B" else f"{int(size)} {u}"
             size /= 1024
+        return f"{num_bytes} B"
 
     @staticmethod
     def _dir_size(dir_path: str) -> int:
         total = 0
-        for root, _, files in os.walk(dir_path):
-            for f in files:
-                fp = os.path.join(root, f)
-                try:
-                    total += os.path.getsize(fp)
-                except OSError:
-                    pass
+        try:
+            for root, _, files in os.walk(dir_path):
+                for f in files:
+                    fp = os.path.join(root, f)
+                    try:
+                        total += os.path.getsize(fp)
+                    except OSError:
+                        pass
+        except OSError:
+            pass
         return total
 
     @staticmethod
@@ -320,31 +496,41 @@ class VideoListDialog(QDialog):
             return st.st_ctime
 
         earliest = st.st_mtime
-        for root, dirs, files in os.walk(dir_path):
-            for name in dirs + files:
-                fp = os.path.join(root, name)
-                try:
-                    t = os.stat(fp).st_mtime
-                    if t < earliest:
-                        earliest = t
-                except OSError:
-                    pass
+        try:
+            for root, dirs, files in os.walk(dir_path):
+                for name in dirs + files:
+                    fp = os.path.join(root, name)
+                    try:
+                        t = os.stat(fp).st_mtime
+                        if t < earliest:
+                            earliest = t
+                    except OSError:
+                        pass
+        except OSError:
+            pass
         return earliest
 
     @staticmethod
     def _pixmap_from_video_frame(video_path: str, w: int, h: int):
         if cv2 is None:
-            return None
-        cap = cv2.VideoCapture(video_path)
-        ok, frame = cap.read()
-        cap.release()
-        if not ok or frame is None:
-            return None
-        frame = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
-        hh, ww, _ = frame.shape
-        qimg = QImage(frame.data, ww, hh, 3 * ww, QImage.Format_RGB888).copy()
-        pm = QPixmap.fromImage(qimg)
-        return pm.scaled(w, h, Qt.KeepAspectRatioByExpanding, Qt.SmoothTransformation)
+            return QPixmap()
+        try:
+            cap = cv2.VideoCapture(video_path)
+            if not cap.isOpened():
+                return QPixmap()
+                
+            ok, frame = cap.read()
+            cap.release()
+            if not ok or frame is None:
+                return QPixmap()
+                
+            frame = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+            hh, ww, _ = frame.shape
+            qimg = QImage(frame.data, ww, hh, 3 * ww, QImage.Format_RGB888)
+            pm = QPixmap.fromImage(qimg)
+            return pm.scaled(w, h, Qt.KeepAspectRatioByExpanding, Qt.SmoothTransformation)
+        except Exception:
+            return QPixmap()
 
     def _thumbnail_for_dir(self, dir_path: str, w: int = 160, h: int = 90) -> QPixmap:
         # 1) gambar top-level
@@ -366,7 +552,7 @@ class VideoListDialog(QDialog):
                 ext = os.path.splitext(name)[1].lower()
                 if ext in vid_exts:
                     pm = self._pixmap_from_video_frame(os.path.join(dir_path, name), w, h)
-                    if pm:
+                    if not pm.isNull():
                         return pm
         except OSError:
             pass
@@ -381,7 +567,7 @@ class VideoListDialog(QDialog):
     def _open_path(path: str):
         try:
             if sys.platform.startswith("win"):
-                os.startfile(path)  # type: ignore[attr-defined]
+                os.startfile(path)
             elif sys.platform == "darwin":
                 os.system(f'open "{path}"')
             else:
