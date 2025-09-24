@@ -44,8 +44,8 @@ class RootPasswordDialog(QDialog):
         if self.validate_password(password):
             self.result_label.setText("Password accepted! Running command with sudo...")
             self.accept()  # Close the dialog
-            self.setup_v4l2loopback(password)
             DialogMediaModel().update_password_linux_cache_from_json(password)
+            self.setup_v4l2loopback(password)
         else:
             self.result_label.setText("Incorrect password. Please try again.")
 
@@ -71,26 +71,39 @@ class RootPasswordDialog(QDialog):
             print(f"Password validation error: {e}")
             return False
 
+    import subprocess
+
     def setup_v4l2loopback(self, password):
         """Set up v4l2loopback with root access"""
         try:
-            # Remove the module if it is already loaded
-            subprocess.run(["sudo", "modprobe", "-r", "v4l2loopback"], check=True,
-                input=f'{password}\n',
+            result = subprocess.run(
+                ["sudo", "modprobe", "-r", "v4l2loopback"],
+                check=True,
+                input=f"{password}\n",
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
-                text=True)
-        except subprocess.CalledProcessError:
-            # If it fails, the module may not be loaded yet, continue anyway
-            pass
+                text=True
+            )
+            print("[INFO] Unload v4l2loopback:")
+            print("stdout:", result.stdout.strip())
+            print("stderr:", result.stderr.strip())
+        except subprocess.CalledProcessError as e:
+            print("[WARN] Failed to unload v4l2loopback (maybe not loaded).")
+            print("stderr:", e.stderr.strip())
 
         # Reload the module with parameters
-        subprocess.run([
-            "sudo", "modprobe", "v4l2loopback",
-            "devices=1", "video_nr=0",
-            'card_label="Moil Virtual Camera"', "exclusive_caps=1"
-        ], check=True,
-                input=f'{password}\n',
-                stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE,
-                text=True)
+        result = subprocess.run(
+            [
+                "sudo", "modprobe", "v4l2loopback",
+                "devices=1", "video_nr=0",
+                'card_label="Moil Virtual Camera"', "exclusive_caps=1"
+            ],
+            check=True,
+            input=f"{password}\n",
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True
+        )
+        print("[INFO] Load v4l2loopback:")
+        print("stdout:", result.stdout.strip())
+        print("stderr:", result.stderr.strip())
