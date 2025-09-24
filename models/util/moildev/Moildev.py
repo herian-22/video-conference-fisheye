@@ -577,7 +577,6 @@ class Moildev(object):
 
         # Initialize the architecture variable
         arch = None
-
         if os_type == "Linux":
             # If the OS is Linux, check the architecture
             try:
@@ -589,7 +588,7 @@ class Moildev(object):
             # On Windows, use platform.machine() to detect architecture
             arch = platform.machine()
 
-        if arch and arch == "aarch64":
+        if arch and arch == "aarch64" or os_type == "Linux":
             self.__moildev.PanoramaCar(self.__map_x, self.__map_y, alpha_max, ic_alpha_degree, ic_beta_degree, flip)
         else:
             self.__moildev.PanoramaCar(self.__map_x, self.__map_y, alpha_max, ic_alpha_degree, ic_beta_degree, flip,
