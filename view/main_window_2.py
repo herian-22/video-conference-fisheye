@@ -39,6 +39,19 @@ import logging
 import platform
 from functools import partial
 from view.window_original_view import show_window_original_view
+import json
+import sys
+import os
+
+from PySide6.QtCore import QProcess, QTimer
+from PySide6.QtGui import QGuiApplication
+from PySide6.QtWidgets import QApplication, QMainWindow, QMessageBox
+from models.cache_model import CacheModel
+from controller.logging_config import setup_logging
+from models.config_cache_model import ConfigCacheModel
+from styles import apply_theme
+from screeninfo import get_monitors
+from models.cache_model import get_cache_dir
 
 logger = logging.getLogger(__name__)
 
@@ -499,6 +512,7 @@ class FullscreenHintOverlay(QWidget):
         self.show()
         QTimer.singleShot(ms, self.hide)
 
+
 class Ui_MainWindow2(QMainWindow):
     def __init__(self):
         super().__init__()
@@ -519,6 +533,106 @@ class Ui_MainWindow2(QMainWindow):
         self._fs_overlay = None
         self.user_seeking = False
         self.total_frames = 0
+
+        window_geometry = self.geometry()  # Get the geometry (position + size) of the window
+        window_x = window_geometry.x()
+        window_y = window_geometry.y()
+
+        # Get all connected monitors
+        monitors = get_monitors()
+
+        # Determine which monitor the window is on
+        for i, monitor in enumerate(monitors):
+            # Check if the window's position is within the monitor's geometry
+            if (monitor.x <= window_x < monitor.x + monitor.width and
+                    monitor.y <= window_y < monitor.y + monitor.height):
+                print(f"Window is on Monitor {i + 1}: {monitor.name}, Resolution: {monitor.width} x {monitor.height}")
+                break
+
+        if monitor.width >= 3840:
+            new_scale = 3.0
+        elif monitor.width >= 2560:
+            new_scale = 2.0
+        elif monitor.width >= 1920:
+            new_scale = 1.0
+        elif monitor.width >= 1280:
+            new_scale = 0.75
+        else:
+            new_scale = 1.0
+
+        self.change_scale_factor(new_scale)
+
+    def change_scale_factor(self, new_scale):
+        """Toggle zoom UI dengan mengubah scale factor"""
+        try:
+            current_scale = self.get_current_scale_factor()
+
+            # Toggle antara 1x dan 2x scale
+            if current_scale != new_scale:
+                print(f"Changing scale from {current_scale} to {new_scale}")
+                # Set environment variable untuk restart
+                os.environ["QT_SCALE_FACTOR"] = str(new_scale)
+
+                # Tampilkan konfirmasi
+                reply = QMessageBox.question(
+                    self,
+                    "Restart Required",
+                    f"UI scale will be changed to {new_scale}x. Restart now?",
+                    QMessageBox.Yes | QMessageBox.No,
+                    QMessageBox.Yes
+                )
+
+                if reply == QMessageBox.Yes:
+                    cache_dir = get_cache_dir()
+                    cache_path = os.path.join(cache_dir, "cache/views_config.json")
+
+                    # Baca file JSON
+
+                    with open(cache_path, "r") as file:
+                        data = json.load(file)  # Load data JSON
+
+                    # Ubah nilai placement_camera
+                    data["scale_environment"] = new_scale
+
+                    # Simpan kembali file JSON yang sudah diperbarui
+                    with open(cache_path, "w") as file:
+                        json.dump(data, file, indent=4)
+
+                    self.restart_application()
+                else:
+                    # Kembalikan ke nilai semula jika user memilih No
+                    os.environ["QT_SCALE_FACTOR"] = str(current_scale)
+
+            else:
+                print("Scale factor is already at the desired value.")
+                self.setupUi(self)
+                self.cache_model.load_views_config()
+
+        except Exception as e:
+            QMessageBox.critical(self, "Error", f"Failed to toggle zoom: {str(e)}")
+
+    def restart_application(self):
+        """Restart aplikasi menggunakan QProcess"""
+        try:
+            # Dapatkan path executable dan arguments
+            python = sys.executable
+            args = sys.argv
+
+            # Buat QProcess untuk restart
+            process = QProcess()
+            process.setProgram(python)
+            process.setArguments(args)
+
+            # Start process baru
+            process.startDetached()
+
+            # Tutup aplikasi saat ini
+            QApplication.quit()
+
+            # QTimer.singleShot(100, QApplication.quit)
+
+        except Exception as e:
+            QMessageBox.critical(self, "Error", f"Failed to restart: {str(e)}")
 
     def setupUi(self, MainWindow):
         self.cache_model = CacheModel()
@@ -690,24 +804,24 @@ class Ui_MainWindow2(QMainWindow):
         self.window_original_view_button.setToolTip("Show Original View Window")
         buttons_layout.addWidget(self.window_original_view_button)
 
-        current_scale = self.get_current_scale_factor()
-        if current_scale >= 2.0:
-            zoom_button_text = "Decrease Scale UI "
-            zoom_tooltip_text = "Return the UI to its default size (requires restart)."
-        else:
-            zoom_button_text = "Increase Scale UI "
-            zoom_tooltip_text = "Enlarge the UI for better visibility (requires restart)."
-
-        self.zoom_ui_button = QPushButton(zoom_button_text)
-        self.zoom_ui_button.setStyleSheet(
-            StyleManager.SIDEBAR_BUTTON_STYLE + StyleManager.TOOLTIP_STYLE
-        )
-        self.zoom_ui_button.setIcon(get_icon("expand"))
-        self.zoom_ui_button.setIconSize(QSize(16, 16))
-        self.zoom_ui_button.setMinimumHeight(30)
-        self.zoom_ui_button.clicked.connect(self.toggle_zoom_ui)
-        self.zoom_ui_button.setToolTip(zoom_tooltip_text)
-        buttons_layout.addWidget(self.zoom_ui_button)
+        # current_scale = self.get_current_scale_factor()
+        # if current_scale >= 2.0:
+        #     zoom_button_text = "Decrease Scale UI "
+        #     zoom_tooltip_text = "Return the UI to its default size (requires restart)."
+        # else:
+        #     zoom_button_text = "Increase Scale UI "
+        #     zoom_tooltip_text = "Enlarge the UI for better visibility (requires restart)."
+        #
+        # self.zoom_ui_button = QPushButton(zoom_button_text)
+        # self.zoom_ui_button.setStyleSheet(
+        #     StyleManager.SIDEBAR_BUTTON_STYLE + StyleManager.TOOLTIP_STYLE
+        # )
+        # self.zoom_ui_button.setIcon(get_icon("expand"))
+        # self.zoom_ui_button.setIconSize(QSize(16, 16))
+        # self.zoom_ui_button.setMinimumHeight(30)
+        # self.zoom_ui_button.clicked.connect(self.toggle_zoom_ui)
+        # self.zoom_ui_button.setToolTip(zoom_tooltip_text)
+        # buttons_layout.addWidget(self.zoom_ui_button)
 
         self.video_list_button = QPushButton(" Recorded Videos")
         self.video_list_button.setStyleSheet(
@@ -1071,7 +1185,7 @@ class Ui_MainWindow2(QMainWindow):
         self.btn_start_record.hide()
         # self.default_value_slider()
 
-        self.start_stop_button_camera()
+        # self.start_stop_button_camera()
 
         # Simpan referensinya biar tidak di-GC
         self.sc_fullscreen = QShortcut(QKeySequence(Qt.Key_F11), MainWindow)
@@ -1547,56 +1661,35 @@ class Ui_MainWindow2(QMainWindow):
     def get_current_scale_factor(self):
         """Mendapatkan scale factor saat ini dari environment"""
         return float(os.environ.get("QT_SCALE_FACTOR", "1"))
-    
-    def restart_application(self):
-        """Restart aplikasi menggunakan QProcess"""
-        try:
-            # Dapatkan path executable dan arguments
-            python = sys.executable
-            args = sys.argv
-            
-            # Buat QProcess untuk restart
-            process = QProcess()
-            process.setProgram(python)
-            process.setArguments(args)
-            
-            # Start process baru
-            process.startDetached()
-            
-            # Tutup aplikasi saat ini
-            QApplication.quit()
-            
-        except Exception as e:
-            QMessageBox.critical(self, "Error", f"Failed to restart: {str(e)}")
-    
-    def toggle_zoom_ui(self):
-        """Toggle zoom UI dengan mengubah scale factor"""
-        try:
-            current_scale = self.get_current_scale_factor()
-            
-            # Toggle antara 1x dan 2x scale
-            new_scale = 2.0 if current_scale == 1.0 else 1.0
-            
-            # Set environment variable untuk restart
-            os.environ["QT_SCALE_FACTOR"] = str(new_scale)
-            
-            # Tampilkan konfirmasi
-            reply = QMessageBox.question(
-                self,
-                "Restart Required",
-                f"UI scale will be changed to {new_scale}x. Restart now?",
-                QMessageBox.Yes | QMessageBox.No,
-                QMessageBox.Yes
-            )
-            
-            if reply == QMessageBox.Yes:
-                self.restart_application()
-            else:
-                # Kembalikan ke nilai semula jika user memilih No
-                os.environ["QT_SCALE_FACTOR"] = str(current_scale)
-                
-        except Exception as e:
-            QMessageBox.critical(self, "Error", f"Failed to toggle zoom: {str(e)}")
+
+    # def toggle_zoom_ui(self):
+    #     """Toggle zoom UI dengan mengubah scale factor"""
+    #     try:
+    #         current_scale = self.get_current_scale_factor()
+    #
+    #         # Toggle antara 1x dan 2x scale
+    #         new_scale = 2.0 if current_scale == 1.0 else 1.0
+    #
+    #         # Set environment variable untuk restart
+    #         os.environ["QT_SCALE_FACTOR"] = str(new_scale)
+    #
+    #         # Tampilkan konfirmasi
+    #         reply = QMessageBox.question(
+    #             self,
+    #             "Restart Required",
+    #             f"UI scale will be changed to {new_scale}x. Restart now?",
+    #             QMessageBox.Yes | QMessageBox.No,
+    #             QMessageBox.Yes
+    #         )
+    #
+    #         if reply == QMessageBox.Yes:
+    #             self.restart_application()
+    #         else:
+    #             # Kembalikan ke nilai semula jika user memilih No
+    #             os.environ["QT_SCALE_FACTOR"] = str(current_scale)
+    #
+    #     except Exception as e:
+    #         QMessageBox.critical(self, "Error", f"Failed to toggle zoom: {str(e)}")
 
     def show_video_list(self):
         """
@@ -2992,6 +3085,3 @@ class Ui_MainWindow2(QMainWindow):
             self.downside_button.setEnabled(False)
             if generate:
                 self.generate_maps_switch_camera_driection("DOWN")
-
-
-

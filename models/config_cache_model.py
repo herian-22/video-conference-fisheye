@@ -7,6 +7,7 @@ logger = logging.getLogger(__name__)
 
 class ConfigCacheModel:
     def __init__(self, cache_path=os.path.join(get_cache_dir(), "cache/views_config.json")):
+        self.scale_environment = None
         self.placement_camera = None
         self.rotation_angle_original_frame = None
         self.limit_view = None
@@ -22,6 +23,7 @@ class ConfigCacheModel:
         try:
             with open(self.cache_path, 'r') as file:
                 data = json.load(file)
+                self.scale_environment = data["scale_environment"]
                 self.placement_camera = data["placement_camera"]
                 self.vertical_slider = data[self.placement_camera]["vertical_slider"]
                 self.horizontal_slider = data[self.placement_camera]["horizontal_slider"]
@@ -33,10 +35,16 @@ class ConfigCacheModel:
         except (FileNotFoundError, json.JSONDecodeError, ValueError) as e:
             logger.error(f"Error loading config data: {e}")
 
+    def get_scale_environment(self):
+        if self.scale_environment is not None:
+            return self.scale_environment
+        return None
+
     def get_placement_camera(self):
         if self.placement_camera is not None:
             return self.placement_camera
         return None
+
     def get_vertical_slider(self):
         if self.vertical_slider is not None:
             return self.vertical_slider
