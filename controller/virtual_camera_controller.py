@@ -33,12 +33,15 @@ class VirtualCameraWorker(QThread):
     fps_updated = Signal(int)
     placement_changed = Signal(str)
     position_updated = Signal(int, int)
+    index_moving = Signal(str)
+    index_stopped = Signal(str)
 
     # moildev = Moildev.Moildev("models/util/camera_parameters.json", "twarm_usb210_c")
     # moildev = Moildev.Moildev((resource_path('models/util/camera_parameters.json')), "syue_7730v1_7")
 
     def __init__(self, source, camera_parameter, device, view, parent=None):
         super().__init__(parent)
+        self.last_index_movement = None
         self.folder_recorded = None
         self.panorama_image_adjust = None
         self.anypoint_image = None
@@ -90,8 +93,7 @@ class VirtualCameraWorker(QThread):
 
         # Initialize MediaPipe Face Mesh
         self.mp_face_mesh = mp.solutions.face_mesh
-        self.face_mesh = self.mp_face_mesh.FaceMesh(min_detection_confidence=0.8, min_tracking_confidence=0.8)
-
+        self.face_mesh = self.mp_face_mesh.FaceMesh(min_detection_confidence=0.85, min_tracking_confidence=0.85)
         # Define lip landmarks (upper and lower lip center)
         self.UPPER_LIP = 13
         self.LOWER_LIP = 14
@@ -101,6 +103,8 @@ class VirtualCameraWorker(QThread):
         self.set_identify_show = False  # Flag to control text visibility
 
         self.face_tracker = FaceTrackerDataProcessor(moildev=self.moildev, worker=self)
+        self.face_tracker.index_moving.connect(lambda idx: self.update_movement_index(idx))
+        self.face_tracker.index_stopped.connect(lambda idx: self.stop_movement_index(idx))
         self.status_face_tracker = False  # Default to AI Tracking OFF
 
         self.slider_vertical = ConfigCacheModel(self.cache_file).get_vertical_slider()
@@ -138,6 +142,7 @@ class VirtualCameraWorker(QThread):
 
             # Clean up face tracker resources
             if hasattr(self, 'face_tracker') and self.face_tracker is not None:
+                self.face_tracker.stop_processing()
                 del self.face_tracker  # Release face tracker model
                 logger.info("Face tracker resources released.")
 
@@ -327,6 +332,17 @@ class VirtualCameraWorker(QThread):
             self.emit_moil_icon()
         finally:
             self.cleanup()  # Ensure cleanup happens after worker is stopped or finished
+
+    def update_movement_index(self, index):
+        self.default_view_presentation = index-1
+        self.last_index_movement = index
+        self.index_moving.emit("presentation_mode")
+        # print(f"Moving index: {index}")
+
+    def stop_movement_index(self, index):
+        if index == self.last_index_movement:
+            self.index_stopped.emit("discussion_mode")
+        # print(f"Stop index: {index}")
 
     def change_canvas_resolution(self, width, height):
         self.canvas_width, self.canvas_height = width, height

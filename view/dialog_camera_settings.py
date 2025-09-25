@@ -192,7 +192,7 @@ class CameraSettingsForm(QDialog):
         self.zoom_input.setFixedWidth(90)
         self.zoom_input.setFixedHeight(30)
         self.zoom_input.setDecimals(2)
-        self.zoom_input.setRange(1, 20.0)
+        self.zoom_input.setRange(1, 100.0)
         self.zoom_input.setSingleStep(0.5)
         self.zoom_input.setStyleSheet(StyleManager.generate_spinbox_style())
 

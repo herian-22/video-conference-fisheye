@@ -37,7 +37,7 @@ from models.config_cache_model import ConfigCacheModel
 import datetime
 import logging
 import platform
-
+from functools import partial
 from view.window_original_view import show_window_original_view
 
 logger = logging.getLogger(__name__)
@@ -1082,6 +1082,10 @@ class Ui_MainWindow2(QMainWindow):
         self.sc_escape.setContext(Qt.WindowShortcut)
         self.sc_escape.activated.connect(self._exit_label_fullscreen)
 
+        self.timer = QTimer(self)
+        self.timer.setSingleShot(True)  # Hanya dipanggil sekali setelah 5 detik
+        self.timer.timeout.connect(self.auto_set_view_mode)  # Jika timeout, panggil auto_set_view_mode
+
     def hide_playback_layout(self):
         self.slider.hide()
         self.time_label.hide()
@@ -2022,14 +2026,40 @@ class Ui_MainWindow2(QMainWindow):
         check = self.worker.get_status_face_tracker()
         if check:
             self.ai_tracking.setText("AI Tracking (OFF)")
-
+            self.worker.index_stopped.disconnect()
+            self.worker.index_moving.disconnect()
             self.ai_tracking.setStyleSheet(StyleManager.OFF_BUTTON_STYLE)
             self.worker.switch_status_face_tracker(False)
         else:
             self.ai_tracking.setText("AI Tracking (ON)")
             self.ai_tracking.setStyleSheet(StyleManager.ON_BUTTON_STYLE)
             self.worker.switch_status_face_tracker(True)
+            self.worker.index_moving.connect(self.on_index_moving)
+            self.worker.index_stopped.connect(self.on_index_stopped)
 
+    def auto_set_view_mode(self):
+        """Dipanggil secara otomatis setelah 5 detik jika tidak ada index_stopped."""
+        # print("No index_stopped received, auto setting view mode to presentation_mode.")
+        self.set_view_mode("discussion_mode")
+    def on_index_moving(self, index):
+        """Dipanggil saat index_moving dipancarkan."""
+        # print(f"Moving index: {index}")
+
+        # Memulai timer saat ada index_moving
+        self.timer.start(5000)  # 5000 ms = 5 detik
+
+        # Set mode tampilan sesuai pergerakan
+        self.set_view_mode("presentation_mode")
+
+    def on_index_stopped(self, index):
+        """Dipanggil saat index_stopped dipancarkan."""
+        # print(f"Stop index: {index}")
+
+        # Menghentikan timer jika ada index_stopped
+        self.timer.stop()
+
+        # Set mode tampilan sesuai perhentian
+        self.set_view_mode("discussion_mode")
     def switch_page(self, index):
         self.device_list_pages.setCurrentIndex(index)
 
@@ -2647,7 +2677,7 @@ class Ui_MainWindow2(QMainWindow):
             self.device_list_widget.show()
             self.limit_label.hide()
             self.limit_dropdown.hide()
-            self.ai_tracking.hide()
+            self.ai_tracking.show()
             self.device_list_widget.update_device_list(1)
             self.reset_label_button.hide()
         elif view_mode == "discussion_mode":
