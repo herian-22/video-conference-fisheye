@@ -641,7 +641,36 @@ class MediaSourceDialog2(QDialog):
         else:
             logger.info("Parameter configuration cancelled")
 
+    def check_token_ok_button(self):
+        """Update JSON data untuk index tertentu lalu regenerasi maps."""
+        cache_dir = os.path.join(get_cache_dir(), "cache")
+        cache_file = os.path.join(cache_dir, "views_config.json")
+
+        # Cek apakah file cache ada
+        if not os.path.exists(cache_file):
+            logger.error("Error: File views_config.json tidak ditemukan.")
+            return
+
+        try:
+            # Baca JSON dari file
+            with open(cache_file, "r") as file:
+                config_data = json.load(file)
+
+                token = config_data["token"]
+
+            if token is None:
+                return False, "Please check token first"
+            else:
+                return True, "Token in cache"
+
+        except json.JSONDecodeError:
+            logger.error("Error: File views_config.json tidak valid.")
+
     def on_ok_clicked(self):
+        cek_token, massage = self.check_token_ok_button()
+        if not cek_token:
+            return self.errorMessage(massage)
+
         if self.token_input.text() == "":
             return self.errorMessage("Token cannot be empty")
 
