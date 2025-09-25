@@ -512,12 +512,28 @@ class DialogMediaModel:
                 if valid:
                     return True
                 else:
+                    self.delete_file_camera_parameters()
+                    self.load_parameters_from_json()
                     return False
             else:
+                self.delete_file_camera_parameters()
+                self.load_parameters_from_json()
                 return False
 
         except json.JSONDecodeError:
             logger.error("Error: File views_config.json tidak valid.")
+
+    def delete_file_camera_parameters(self):
+        file = Path(self.out_path)
+
+        if file.is_file():  # If file exists
+            try:
+                os.remove(self.out_path)  # Delete the file
+                logger.info(f"File {self.out_path} deleted successfully.")
+            except Exception as e:
+                logger.error(f"Error while deleting file {self.out_path}: {e}")
+        else:
+            logger.error(f"File {self.out_path} does not exist.")
 
     def errorfunction(self):
         empty_data = {}
