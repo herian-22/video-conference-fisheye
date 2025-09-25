@@ -142,6 +142,7 @@ class VirtualCameraWorker(QThread):
 
             # Clean up face tracker resources
             if hasattr(self, 'face_tracker') and self.face_tracker is not None:
+                self.face_tracker.stop_processing()
                 del self.face_tracker  # Release face tracker model
                 logger.info("Face tracker resources released.")
 

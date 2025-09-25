@@ -2677,7 +2677,7 @@ class Ui_MainWindow2(QMainWindow):
             self.device_list_widget.show()
             self.limit_label.hide()
             self.limit_dropdown.hide()
-            self.ai_tracking.hide()
+            self.ai_tracking.show()
             self.device_list_widget.update_device_list(1)
             self.reset_label_button.hide()
         elif view_mode == "discussion_mode":
