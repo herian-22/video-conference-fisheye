@@ -308,6 +308,7 @@ class MediaSourceDialog2(QDialog):
                 if not snap.exists:
                     self.controller.model.errorfunction()
                     self.param_combo.clear()
+                    self.populate_camera_devices(refresh=True)
                     self.update_camera_dropdown()
                     self.errorMessage("Token Not Found")
                     return
@@ -316,6 +317,7 @@ class MediaSourceDialog2(QDialog):
                 if not isinstance(camera_param, dict):
                     self.controller.model.errorfunction()
                     self.param_combo.clear()
+                    self.populate_camera_devices(refresh=True)
                     self.update_camera_dropdown()
                     self.errorMessage("Failed to get camera parameter")
                     return
@@ -324,6 +326,7 @@ class MediaSourceDialog2(QDialog):
                 if not valid:
                     self.controller.model.errorfunction()
                     self.param_combo.clear()
+                    self.populate_camera_devices(refresh=True)
                     self.update_camera_dropdown()
                     return self.errorMessage(massage)
 
@@ -336,6 +339,7 @@ class MediaSourceDialog2(QDialog):
             # lakukan aksi lanjutan
             self.controller.model.load_parameters_from_json()
             self.param_combo.clear()
+            self.populate_camera_devices()
             self.update_camera_dropdown()
             self.successMessage("Token valid, Camera Parameters saved.")
 
@@ -373,6 +377,7 @@ class MediaSourceDialog2(QDialog):
                     self.token_input.setText(token)
                     self.controller.model.load_parameters_from_json()
                     self.controller.model.load_camera_parameters_cache_from_json()
+                    self.param_combo.clear()
                     self.update_camera_dropdown()
                     # self.successMessage(massage)
                 else:
@@ -382,6 +387,7 @@ class MediaSourceDialog2(QDialog):
                         json.dump(empty_data, f, ensure_ascii=False, indent=4)
                     self.controller.model.load_parameters_from_json()
                     self.controller.model.load_camera_parameters_cache_from_json()
+                    self.param_combo.clear()
                     self.update_camera_dropdown()
                     self.controller.model.update_json_data(token=token, expired_token=0)
                     # self.errorMessage(massage)
@@ -503,7 +509,7 @@ class MediaSourceDialog2(QDialog):
             check_file = self.controller.model.check_and_create_file_camera_parameters_json()
             if not check_file:
                 self.device_id_combo.clear()
-                self.device_id_combo.addItem("Please check token first.", -1)
+                self.device_id_combo.addItem("Please check token first and refresh camera", -1)
                 return
             else:
                 self.controller.model.detect_cameras(force_refresh=True)
