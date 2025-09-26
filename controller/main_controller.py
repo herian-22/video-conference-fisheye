@@ -932,17 +932,8 @@ class MainController(QMainWindow):
                 self.hide_playback_layout()
 
         self.worker.switch_status_placement_camera(direction)
-        self.hide_show_qslider(None)
-        self.ui.video_label.hide()
-        self.loading_dialog.progress_bar.setValue(0)
-        self.worker.frame_processed.disconnect()
-
         self._first_load = False
-        self.generate_maps_thread = GenerateMapsThread(self.worker)
-        self.generate_maps_thread.progress.connect(self.loading_dialog.update_progress)
-        self.generate_maps_thread.finished.connect(self.on_generate_finished)
-        self.loading_dialog.show()
-        self.generate_maps_thread.start()
+        self.process_generate_maps_thread()
 
     def show_panorama_config(self):
         """Show the panorama configuration dialog"""
@@ -971,10 +962,14 @@ class MainController(QMainWindow):
 
     def show_resolution_config(self):
         dialog = ResolutionConfigDialog(self, self.worker)
-        selected_res = dialog.get_selected_resolution()
-
-        if selected_res:
-            logger.info(f"Selected resolution: {selected_res}")
+        if dialog.exec() == QDialog.Accepted:
+            selected_res = dialog.get_selected_resolution()
+            self._first_load = True
+            self.process_generate_maps_thread()
+            if selected_res:
+                logger.info(f"Selected resolution: {selected_res}")
+        else:
+            logger.info("Resolution selection canceled.")
 
     def show_window_original_view(self):
         """Show a new window with original view and ensure it stays on top"""
@@ -1365,29 +1360,14 @@ class MainController(QMainWindow):
             cache_file = os.path.join(cache_dir, "views_config.json")
             CacheModel.reset_cache(cache_file)
             self.worker.reload_views_config()
-            self.hide_show_qslider(None)
-            self.ui.video_label.hide()
             self._first_load = True
-            self.worker.frame_processed.disconnect()
-            self.loading_dialog.progress_bar.setValue(0)
-            self.generate_maps_thread = GenerateMapsThread(self.worker)
-            self.generate_maps_thread.progress.connect(self.loading_dialog.update_progress)
-            self.generate_maps_thread.finished.connect(self.on_generate_finished)
-            self.loading_dialog.show()
-            self.generate_maps_thread.start()
+            self.process_generate_maps_thread()
 
     def start_virtual_camera(self, source, parameters, device):
         """Start the virtual camera worker."""
         self.worker = None
         self.worker = VirtualCameraWorker(source, parameters, device, view="discussion_mode")
-        self.ui.video_label.hide()
-        self.loading_dialog.progress_bar.setValue(0)
-        self.generate_maps_thread = GenerateMapsThread(self.worker)
-        self.generate_maps_thread.progress.connect(self.loading_dialog.update_progress)
-        self.generate_maps_thread.finished.connect(self.on_generate_finished)
-        self.loading_dialog.show()
-        self.generate_maps_thread.start()
-        self.hide_playback_layout()
+        self.process_generate_maps_thread()
 
     def on_generate_finished(self):
         self.device_list_widget.set_worker(self.worker)
@@ -1689,25 +1669,29 @@ class MainController(QMainWindow):
                 shutil.copy(import_path, cache_path)
 
                 self.worker.reload_views_config()
-                self.hide_show_qslider(None)
-                self.ui.video_label.hide()
-                self.worker.frame_processed.disconnect()
-                self.loading_dialog.progress_bar.setValue(0)
-                if self.worker.choose_path_frame == "media":
-                    file_extension = os.path.splitext(self.worker.device)[1].lower()
-                    if file_extension in ['.mp4', '.avi', '.mov', '.mkv']:
-                        self.hide_playback_layout()
-                self.generate_maps_thread = GenerateMapsThread(self.worker)
-                self.generate_maps_thread.progress.connect(self.loading_dialog.update_progress)
-                self.generate_maps_thread.finished.connect(self.on_generate_finished)
-                self.loading_dialog.show()
-                self.generate_maps_thread.start()
+
+                self.process_generate_maps_thread()
 
                 # Inform the user of success
                 QMessageBox.information(self, "Success", "Configuration imported successfully!")
             except Exception as e:
                 # In case of an error
                 QMessageBox.warning(self, "Error", f"Failed to import configuration: {str(e)}")
+
+    def process_generate_maps_thread(self):
+        self.hide_show_qslider(None)
+        self.ui.video_label.hide()
+        self.worker.frame_processed.disconnect()
+        self.loading_dialog.progress_bar.setValue(0)
+        if self.worker.choose_path_frame == "media":
+            file_extension = os.path.splitext(self.worker.device)[1].lower()
+            if file_extension in ['.mp4', '.avi', '.mov', '.mkv']:
+                self.hide_playback_layout()
+        self.generate_maps_thread = GenerateMapsThread(self.worker)
+        self.generate_maps_thread.progress.connect(self.loading_dialog.update_progress)
+        self.generate_maps_thread.finished.connect(self.on_generate_finished)
+        self.loading_dialog.show()
+        self.generate_maps_thread.start()
 
     def set_active_orientation_button(self, active_button, generate=True):
         """Set active orientation button and disable others (UI only)"""

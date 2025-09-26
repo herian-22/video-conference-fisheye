@@ -93,9 +93,7 @@ class ResolutionModel:
                 json.dump(data, file, indent=4)
 
             logger.info(f"Resolution updated to {self.width_maps}x{self.height_maps} and saved to cache.")
-            # Call generate_maps() in VirtualCameraWorker after updating the resolution
-            if worker.isRunning():
-                worker.generate_maps()
+            self.load_resolution()
         except IOError as e:
             logger.error(f"Error saving updated resolution to cache: {e}")
 

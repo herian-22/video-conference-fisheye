@@ -99,15 +99,14 @@ class ResolutionConfigDialog(QDialog):
 
     def get_selected_resolution(self):
         """Return the width and height of the selected resolution when the dialog is accepted."""
-        if self.exec_() == QDialog.Accepted:
-            selected_id = self.button_group.checkedId()
-            if selected_id != -1:
-                resolution = self.resolutions[selected_id][1]  # Get the resolution string (e.g., '1280x720')
-                width, height = map(int, resolution.split('x'))  # Split and convert to integers
+        selected_id = self.button_group.checkedId()
+        if selected_id != -1:
+            resolution = self.resolutions[selected_id][1]  # Get the resolution string (e.g., '1280x720')
+            width, height = map(int, resolution.split('x'))  # Split and convert to integers
 
-                resolution_model = ResolutionModel(self.worker.cache_file)
-                resolution_model.update_resolution_maps(width, height, self.worker)
-                return width, height
+            resolution_model = ResolutionModel(self.worker.cache_file)
+            resolution_model.update_resolution_maps(width, height, self.worker)
+            return width, height
 
         return None
 
