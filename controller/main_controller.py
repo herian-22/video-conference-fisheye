@@ -155,11 +155,11 @@ class MainController(QMainWindow):
                 break
 
         if monitor.width >= 3840:
-            new_scale = 3.0
+            new_scale = 2.3
         elif monitor.width >= 2560:
-            new_scale = 2.0
+            new_scale = 1.5
         elif monitor.width >= 1920:
-            new_scale = 1.0
+            new_scale = 1.1
         elif monitor.width >= 1280:
             new_scale = 0.75
         else:
