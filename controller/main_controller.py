@@ -961,7 +961,9 @@ class MainController(QMainWindow):
 
     def show_camera_information(self):
         dialog = CameraInformationDialog(self.device_name, self.start_time, self.worker, self)
-        dialog.exec_()
+        dialog.setWindowFlags(dialog.windowFlags() | Qt.WindowStaysOnTopHint)  # Selalu di depan
+        dialog.setWindowModality(Qt.NonModal)  # Non-modal agar fungsi lain tetap jalan
+        dialog.show()
 
     def show_camera_information_each_view(self, index_view):
         dialog = CameraInformationDialogEachView(self.worker, index_view + 1, self)
