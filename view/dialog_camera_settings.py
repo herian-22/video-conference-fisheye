@@ -856,8 +856,11 @@ class CameraSettingsForm(QDialog):
 
         # Ambil rotation_angle dari konfigurasi
         rotation_angle = view_config["rotation_angle"]
-        method = view_config["method"]
-        result = 2 if method == "maps_anypoint_mode2" else 1
+        method = str(view_config["method"])
+        method = method.split()
+        method = method[2]
+
+        result = 2 if method == "Moildev.maps_anypoint_mode2" else 1
         alpha, beta = self.moildev.get_alpha_beta(real_x, real_y,result)
         # logger.info(f"Klik pada QLabel: Alpha={alpha}, Beta={beta}")
 
