@@ -1,5 +1,6 @@
 import json
 import os
+import sys
 from datetime import datetime
 
 from scipy.signal import zoom_fft
@@ -192,7 +193,7 @@ class CameraSettingsForm(QDialog):
         self.zoom_input.setFixedWidth(90)
         self.zoom_input.setFixedHeight(30)
         self.zoom_input.setDecimals(2)
-        self.zoom_input.setRange(1, 100.0)
+        self.zoom_input.setRange(1, sys.float_info.max)
         self.zoom_input.setSingleStep(0.5)
         self.zoom_input.setStyleSheet(StyleManager.generate_spinbox_style())
 
