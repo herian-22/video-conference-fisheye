@@ -3,10 +3,10 @@ import os
 from PySide6.QtWidgets import (
     QDialog, QVBoxLayout, QLabel, QPushButton, QHBoxLayout,
     QGridLayout, QComboBox, QLineEdit, QWidget, QFileDialog, QSpacerItem,
-    QSizePolicy, QMessageBox
+    QSizePolicy, QMessageBox, QToolButton
 )
 from PySide6.QtGui import QFont, QCloseEvent
-from PySide6.QtCore import Qt, QSize
+from PySide6.QtCore import Qt, QSize, QTimer
 from config import get_icon
 from view.dialog_parameter_configuration import ParameterConfigurationDialog
 from styles import StyleManager
@@ -87,8 +87,10 @@ class MediaSourceDialog2(QDialog):
         self._create_camera_url_form()
 
         #  Token Section
+        # Label & input
         self.token_label = QLabel("Token:")
         self.token_label.setAlignment(Qt.AlignLeft | Qt.AlignVCenter)
+
         self.token_input = QLineEdit()
         self.token_input.setPlaceholderText("Enter your token here...")
         self.token_input.setStyleSheet("""
@@ -102,16 +104,91 @@ class MediaSourceDialog2(QDialog):
             }
         """)
         self.token_input.setFixedWidth(200)
-        
+
+        self.token_input.setEchoMode(QLineEdit.EchoMode.Password)
+        _E_PASSWORD = QLineEdit.EchoMode.Password
+        _E_NORMAL = QLineEdit.EchoMode.Normal
+        _TRAIL = QLineEdit.ActionPosition.TrailingPosition
+
+        # Kasih ruang di kanan agar teks tidak nabrak ikon
+        self.token_input.setTextMargins(0, 0, 5, 0)
+
+        # Tambahkan action di sisi kanan (ikon "show" saat masih tersensor)
+        self._eye_btn = QToolButton(self.token_input)
+        self._eye_btn.setCursor(Qt.PointingHandCursor)
+        self._eye_btn.setStyleSheet("QToolButton { border: none; padding: 0px; }")
+        self._eye_btn.setIcon(get_icon("invisible"))  # ikon saat token disembunyikan
+        self._eye_btn.setToolTip("Show token")
+        self._eye_btn.setAutoRaise(True)  # cegah gaya toolbar ber-background
+        self._eye_btn.setFocusPolicy(Qt.NoFocus)  # hilangkan ring fokus
+
+        # Semua state transparan (normal/hover/pressed/checked/disabled)
+        self._eye_btn.setStyleSheet("""
+            QToolButton {
+                background: transparent;
+                border: none;
+                padding: 0px;
+            }
+            QToolButton:hover   { background: transparent; }
+            QToolButton:pressed { background: transparent; }
+            QToolButton:checked { background: transparent; }
+            QToolButton:!enabled{ background: transparent; }
+        """)
+
+        def _place_eye_btn():
+            h = self.token_input.height()
+            # Atur ukuran ikon (pilih salah satu):
+            # a) Fixed size:
+            s = 16  # px — ubah ke 18/20 kalau mau lebih besar
+            # b) Atau responsif mengikuti tinggi input:
+            # s = max(16, int(h * 0.60))
+
+            self._eye_btn.setIconSize(QSize(s, s))
+            self._eye_btn.resize(s, s)
+
+            pad = 6  # jarak dari tepi kanan
+            self._eye_btn.move(self.token_input.rect().right() - pad - s,
+                               (h - s) // 2)
+            # beri margin kanan agar teks tidak menabrak ikon
+            self.token_input.setTextMargins(0, 0, s + pad + 2, 0)
+
+        # tempatkan setelah layout siap
+        QTimer.singleShot(0, _place_eye_btn)
+
+        # reposisi saat ukuran berubah (kalau width/height dinamis)
+        _old_resize = self.token_input.resizeEvent
+
+        def _resize(evt):
+            if _old_resize:
+                _old_resize(evt)
+            _place_eye_btn()
+
+        self.token_input.resizeEvent = _resize
+
+        def _toggle_token_visibility():
+            if self.token_input.echoMode() == _E_PASSWORD:
+                self.token_input.setEchoMode(_E_NORMAL)
+                self._eye_btn.setIcon(get_icon("visible"))
+                self._eye_btn.setToolTip("Hide token")
+            else:
+                self.token_input.setEchoMode(_E_PASSWORD)
+                self._eye_btn.setIcon(get_icon("invisible"))
+                self._eye_btn.setToolTip("Show token")
+
+        self._eye_btn.clicked.connect(_toggle_token_visibility)
+
+        # Tombol Check tetap seperti semula
         self.check_token_button = QPushButton("Check")
         self.check_token_button.setFixedWidth(100)
         self.check_token_button.clicked.connect(lambda: self.on_check_token_clicked())
 
+        # Layout
         token_hbox = QHBoxLayout()
         token_hbox.addWidget(self.token_label)
         token_hbox.addStretch()
         token_hbox.addWidget(self.token_input)
         token_hbox.addWidget(self.check_token_button)
+
         token_hbox.setSpacing(15)
         self.main_layout.addLayout(token_hbox)
 
@@ -661,6 +738,9 @@ class MediaSourceDialog2(QDialog):
             if token is None:
                 return False, "Please check token first"
             else:
+                if token != self.token_input.text():
+                    return False, "Please check token first"
+
                 return True, "Token in cache"
 
         except json.JSONDecodeError:

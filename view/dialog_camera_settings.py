@@ -1,5 +1,6 @@
 import json
 import os
+import sys
 from datetime import datetime
 
 from scipy.signal import zoom_fft
@@ -18,7 +19,7 @@ from config import get_icon
 
 from models.cache_model import CacheModel
 
-from PySide6.QtWidgets import QLabel
+from PySide6.QtWidgets import QLabel, QMessageBox
 from PySide6.QtGui import QPixmap, QImage, QCloseEvent, QIntValidator
 from PySide6.QtCore import Qt, Signal, QSize
 import logging
@@ -45,6 +46,18 @@ class CameraSettingsForm(QDialog):
         self.cache_model = CacheModel()
         self.view_config = self.worker.views_config[index]
         self.pause_view = self.view_config["pause_view"]
+        self.resolutions = [
+            ("640 x 480 (Very Low)", "640x480"),
+            ("960 x 720 (Low)", "960x720"),
+            ("1280 x 960 (Medium)", "1280x960"),
+            ("1600 x 1200 (High)", "1600x1200"),
+            ("1920 x 1440 (Very High)", "1920x1440"),
+            ("2240 x 1680 (Ultra High)", "2240x1680"),
+            ("2560 x 1920 (Extreme)", "2560x1920"),
+            ("2880 x 2160 (Super Extreme)", "2880x2160"),
+            ("3200 x 2400 (Max)", "3200x2400"),
+            ("3520 x 2640 (Ultra Max)", "3520x2640")
+        ]
 
         # Layout utama
         main_layout = QVBoxLayout(self)
@@ -192,7 +205,7 @@ class CameraSettingsForm(QDialog):
         self.zoom_input.setFixedWidth(90)
         self.zoom_input.setFixedHeight(30)
         self.zoom_input.setDecimals(2)
-        self.zoom_input.setRange(1, 100.0)
+        self.zoom_input.setRange(1, sys.float_info.max)
         self.zoom_input.setSingleStep(0.5)
         self.zoom_input.setStyleSheet(StyleManager.generate_spinbox_style())
 
@@ -646,20 +659,29 @@ class CameraSettingsForm(QDialog):
     def show_context_menu(self, pos):
         # Create context menu
         context_menu = QMenu(self)
+        context_menu.setStyleSheet(StyleManager.CONTEXT_MENU_STYLE)
 
         # Add "Save Image As" action to the menu
-        save_action = context_menu.addAction("Save Image As")
-        save_action.triggered.connect(self.save_image_as)
+        save_action = context_menu.addMenu(get_icon("download"), "Save Image")
+        for label, resolution in self.resolutions:
+            resolution_action = save_action.addAction(f"{label}")
+            resolution_action.triggered.connect(
+                lambda checked=False, 
+                idx=int(self.index), 
+                res=resolution: self.save_image_as(idx, res) 
+                )
+        save_adj_action = context_menu.addAction(get_icon("download"), "Save Adjust Image As")
+        save_adj_action.triggered.connect(self.save_image_adj_as)
 
         # Show the context menu
         context_menu.exec_(self.anypoint_video.mapToGlobal(pos))
 
-    def save_image_as(self):
+    def save_image_as(self, index_view, res):
         # Get the current pixmap (image)
         # pixmap = self.anypoint_video.pixmap()
-        anypoint_index = int(self.index)
+        anypoint_index = index_view
         view = self.views_config[anypoint_index]
-        pixmap = self.worker.create_pixmap_from_map(view)
+        pixmap = self.worker.create_pixmap_from_map(view, res)
 
         if pixmap:
             # Generate filename with current date and time in the format YYYY-MM-DD hh-mm
@@ -673,6 +695,37 @@ class CameraSettingsForm(QDialog):
             if file_path:
                 # Save the pixmap to the selected file path
                 pixmap.save(file_path)
+
+    def save_image_adj_as(self):
+        index = getattr(self, "index", 0)
+        label = self.anypoint_video
+
+        pixmap = label.pixmap() if hasattr(label, "pixmap") else None
+
+        if pixmap is None or (hasattr(pixmap, "isNull") and pixmap.isNull()):
+            pixmap = label.grab()
+
+        if pixmap is not None and (not hasattr(pixmap, "isNull") or not pixmap.isNull()):
+            now = datetime.now()
+            default_name = now.strftime(f"adjust_anypoint_{index}_%d_%m_%Y_%H_%M_%S.png")
+
+            file_path, _ = QFileDialog.getSaveFileName(
+                self,
+                "Save Image As",
+                default_name,
+                "PNG (*.png);;JPEG (*.jpg *.jpeg);;BMP (*.bmp)"
+            )
+
+            if file_path:
+                ok = pixmap.save(file_path)  # format otomatis dari ekstensi
+                if ok:
+                    QMessageBox.information(self, "Image Saved", f"Image saved as {file_path}")
+                else:
+                    QMessageBox.warning(self, "Save Failed", "Failed save an image.")
+            else:
+                QMessageBox.information(self, "Save Cancelled", "Image saving was cancelled.")
+        else:
+            QMessageBox.warning(self, "No Image", "No image available to save.")
 
     def load_initial_values(self):
         try:
