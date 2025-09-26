@@ -1,11 +1,30 @@
 import os
 
 from PySide6.QtWidgets import QApplication
-from view.main_window_2 import Ui_MainWindow2
+from view.main_window_2 import UiMainWindow
+from controller.main_controller import MainController
 from controller.logging_config import setup_logging
 from models.config_cache_model import ConfigCacheModel
 from styles import apply_theme
 
+
+class MainWindow:
+    """
+      Represents the main window of the application.
+
+      Initializes the application by creating an instance of the Model class,
+      an instance of the Ui_MainWindow class, and an instance of the Controller
+      class with the Ui_MainWindow and Model instances. The window is then shown.
+      """
+    def __init__(self):
+        """
+        Initializes the application by creating an instance of the Model class,
+        an instance of the Ui_MainWindow class, and an instance of the Controller
+        class with the Ui_MainWindow and Model instances. The window is then shown.
+        """
+        ui_main_window = UiMainWindow()
+        self.win = MainController(ui_main_window)
+        self.win.show()
 
 if __name__ == "__main__":
     scale_factor = ConfigCacheModel().get_scale_environment()
@@ -26,13 +45,10 @@ if __name__ == "__main__":
     apply_theme(app)
 
     # Create the main window
-    window = Ui_MainWindow2()
+    window = MainWindow()
 
     # Event handler for close event
     window.closeEvent = lambda event: app.quit()
-
-    # Show the window
-    window.show()
 
     # Start the application event loop
     app.exec()
