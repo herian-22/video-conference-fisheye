@@ -47,6 +47,7 @@ class CameraSettingsForm(QDialog):
         self.view_config = self.worker.views_config[index]
         self.pause_view = self.view_config["pause_view"]
         self.resolutions = [
+            ("Current Resolution", None),
             ("640 x 480 (Very Low)", "640x480"),
             ("960 x 720 (Low)", "960x720"),
             ("1280 x 960 (Medium)", "1280x960"),
@@ -670,8 +671,13 @@ class CameraSettingsForm(QDialog):
                 idx=int(self.index), 
                 res=resolution: self.save_image_as(idx, res) 
                 )
-        save_adj_action = context_menu.addAction(get_icon("download"), "Save Adjust Image As")
-        save_adj_action.triggered.connect(self.save_image_adj_as)
+        save_adj_action = context_menu.addMenu(get_icon("download"), "Save Adjusted Image As")
+        for label, resolution in self.resolutions:
+            resolution_adj_action = save_adj_action.addAction(f"{label}")
+            resolution_adj_action.triggered.connect(
+                lambda checked=False,
+                res=resolution: self.save_image_adj_as(res)
+            )
 
         # Show the context menu
         context_menu.exec_(self.anypoint_video.mapToGlobal(pos))
@@ -696,36 +702,58 @@ class CameraSettingsForm(QDialog):
                 # Save the pixmap to the selected file path
                 pixmap.save(file_path)
 
-    def save_image_adj_as(self):
+    def save_image_adj_as(self, resolution=None):
         index = getattr(self, "index", 0)
         label = self.anypoint_video
 
-        pixmap = label.pixmap() if hasattr(label, "pixmap") else None
+        # Try to get the pixmap from the label; fall back to grabbing the widget
+        pixmap = None
+        if hasattr(label, "pixmap"):
+            pm = label.pixmap()
+            if pm is not None and not pm.isNull():
+                pixmap = pm
 
-        if pixmap is None or (hasattr(pixmap, "isNull") and pixmap.isNull()):
+        if pixmap is None and hasattr(label, "grab"):
             pixmap = label.grab()
 
-        if pixmap is not None and (not hasattr(pixmap, "isNull") or not pixmap.isNull()):
-            now = datetime.now()
-            default_name = now.strftime(f"adjust_anypoint_{index}_%d_%m_%Y_%H_%M_%S.png")
-
-            file_path, _ = QFileDialog.getSaveFileName(
-                self,
-                "Save Image As",
-                default_name,
-                "PNG (*.png);;JPEG (*.jpg *.jpeg);;BMP (*.bmp)"
-            )
-
-            if file_path:
-                ok = pixmap.save(file_path)  # format otomatis dari ekstensi
-                if ok:
-                    QMessageBox.information(self, "Image Saved", f"Image saved as {file_path}")
-                else:
-                    QMessageBox.warning(self, "Save Failed", "Failed save an image.")
-            else:
-                QMessageBox.information(self, "Save Cancelled", "Image saving was cancelled.")
-        else:
+        if pixmap is None or pixmap.isNull():
             QMessageBox.warning(self, "No Image", "No image available to save.")
+            return
+
+        if resolution is not None:
+            try:
+                width, height = map(int, resolution.split('x'))
+
+                pixmap = pixmap.scaled(
+                    width,
+                    height,
+                    Qt.IgnoreAspectRatio,
+                    Qt.SmoothTransformation
+                )
+            except Exception:
+                QMessageBox.warning(self, "Invalid Resolution",
+                                    f"Resolution '{resolution}' is not valid. Use the form WIDTHxHEIGHT, e.g. 1920x1080.")
+                return
+
+        # Save dialog
+        now = datetime.now()
+        default_name = now.strftime(f"adjust_anypoint_{index}_%d_%m_%Y_%H_%M_%S.png")
+
+        file_path, _ = QFileDialog.getSaveFileName(
+            self,
+            "Save Image As",
+            default_name,
+            "PNG (*.png);;JPEG (*.jpg *.jpeg);;BMP (*.bmp)"
+        )
+
+        if not file_path:
+            QMessageBox.information(self, "Save Cancelled", "Image saving was cancelled.")
+            return
+
+        if pixmap.save(file_path):
+            QMessageBox.information(self, "Image Saved", f"Image saved as {file_path}")
+        else:
+            QMessageBox.warning(self, "Save Failed", "Failed to save the image.")
 
     def load_initial_values(self):
         try:
