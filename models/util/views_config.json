@@ -57,6 +57,7 @@
       "rotation_angle_original_frame": 0
     },
 
+  "scale_environment" : "1.0",
   "placement_camera" : "UP",
   "camera_parameters": [0,"syue_7730v1_7"],
   "media_parameters": "entaniya_vr220_13",
