@@ -29,7 +29,7 @@ class MainWindow:
 
 if __name__ == "__main__":
     cache_model = CacheModel()
-    cache_dir = get_cache_dir()
+    cache_dir = os.path.join(get_cache_dir(), "cache/views_config.json")
     cache_model.check_cache_validity(cache_path=cache_dir)
     scale_factor = ConfigCacheModel().get_scale_environment()
 
