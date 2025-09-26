@@ -5,6 +5,7 @@ from view.main_window_2 import UiMainWindow
 from controller.main_controller import MainController
 from controller.logging_config import setup_logging
 from models.config_cache_model import ConfigCacheModel
+from models.cache_model import CacheModel, get_cache_dir
 from styles import apply_theme
 
 
@@ -27,6 +28,9 @@ class MainWindow:
         self.win.show()
 
 if __name__ == "__main__":
+    cache_model = CacheModel()
+    cache_dir = get_cache_dir()
+    cache_model.check_cache_validity(cache_path=cache_dir)
     scale_factor = ConfigCacheModel().get_scale_environment()
 
     # Set environment variables for scaling and DPI settings

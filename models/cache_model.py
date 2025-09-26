@@ -207,6 +207,9 @@ class CacheModel:
 
         #End Looping
 
+        if "scale_environment" not in data:
+            return invalid_and_delete("⚠️ Variabel scale_environment tidak ditemukan.")
+
         # Cek placement_camera
         if "placement_camera" not in data:
             return invalid_and_delete("⚠️ Variabel placement_camera tidak ditemukan.")
