@@ -273,7 +273,7 @@ class MainController(QMainWindow):
         self._label_fs_container = True
         overlay = self._ensure_fs_overlay()
         overlay.show_for()
-        self.window_primary.showFullScreen()
+        self.ui.window_primary.showFullScreen()
         self.ui.device_list_pages.hide()
         self.ui.bottom_bar.hide()
         self.hide_show_qslider(False)
@@ -285,7 +285,7 @@ class MainController(QMainWindow):
         self._label_fs_container = False
         if self._fs_overlay:
             self._fs_overlay.hide()
-        self.window_primary.showMaximized()
+        self.ui.window_primary.showMaximized()
         self.ui.bottom_bar.show()
         self.worker.change_canvas_resolution(1280, 720)
         self.ui.video_label.setFixedSize(1280, 720)
