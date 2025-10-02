@@ -70,6 +70,7 @@ class OriginalViewWindow(QMainWindow):
                     }
                 """)
         self.rotation_input.returnPressed.connect(self.apply_rotation)
+        self.rotation_input.textChanged.connect(self.enforce_rotation_limit)
 
         # Rotation Right Button
         self.rotation_right_button = QPushButton("Rotate Right", self)
@@ -169,16 +170,20 @@ class OriginalViewWindow(QMainWindow):
     def rotate_left(self):
         """Rotate the image to the left by 1 degree."""
         current_rotation = int(self.rotation_input.text())  # Get current value from input field
-        current_rotation += 1
-        self.rotation_input.setText(str(current_rotation))  # Update the input field
-        self.apply_rotation()
+        if current_rotation < 360:
+            current_rotation += 1
+            self.rotation_input.setText(str(current_rotation))  # Update the input field
+            self.apply_rotation()
+
 
     def rotate_right(self):
         """Rotate the image to the right by 1 degree."""
         current_rotation = int(self.rotation_input.text())  # Get current value from input field
-        current_rotation -= 1
-        self.rotation_input.setText(str(current_rotation))  # Update the input field
-        self.apply_rotation()
+        if current_rotation > -360:
+            current_rotation -= 1
+            self.rotation_input.setText(str(current_rotation))  # Update the input field
+            self.apply_rotation()
+
 
     def apply_rotation(self):
         """Apply the rotation from the input field."""
@@ -186,15 +191,36 @@ class OriginalViewWindow(QMainWindow):
             # Get the rotation value from the input field
             rotation = int(self.rotation_input.text())
 
-            # Ensure the rotation value is within the range of -360 to 360 degrees
-            rotation = max(-360, min(360, rotation))
+            # Clamp the value strictly within -360 to 360
+            if rotation > 360:
+                rotation = 360
+            elif rotation < -360:
+                rotation = -360
 
-            # Apply the rotation to the image
-            self.current_rotation = rotation  # Update the rotation
+            # Set the corrected value back to the input field (in case user typed manually)
+            self.rotation_input.setText(str(rotation))
+
+            # Apply the rotation
+            self.current_rotation = rotation
             self.worker.update_json_rotation_angle_original_frame(self.current_rotation)
 
         except ValueError:
             logger.error("Invalid input for rotation. Please enter a valid number.")
+
+    def enforce_rotation_limit(self, text):
+        """Prevent user from entering values beyond -360 to 360."""
+        try:
+            if text == '-' or text == '':  # Allow typing minus sign or empty field temporarily
+                return
+            value = int(text)
+            if value > 360:
+                self.rotation_input.setText("360")
+            elif value < -360:
+                self.rotation_input.setText("-360")
+        except ValueError:
+            pass  # Ignore non-integer input, already handled by validator
+
+
 
     def update_worker(self, new_worker):
         """Update worker and reconnect signal"""
