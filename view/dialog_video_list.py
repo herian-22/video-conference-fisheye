@@ -1,5 +1,6 @@
 import os
 import sys
+import subprocess
 import shutil
 import json
 from config import get_icon
@@ -166,7 +167,7 @@ class VideoListDialog(QDialog):
     def __init__(self, parent=None, worker=None):
         super().__init__(parent)
         self.setWindowTitle("Recorded Video List")
-        self.resize(800, 850)
+        self.setFixedSize(800, 850)
         # Initialize attributes before calling setup_ui
         self.worker = worker
         self.pinned_items = set()   # Set to track pinned items
@@ -370,6 +371,22 @@ class VideoListDialog(QDialog):
         self.save_config()
         self.reject()
         event.accept()
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        self._force_redraw_list_items()
+
+    def showEvent(self, event):
+        super().showEvent(event)
+        self._force_redraw_list_items()
+
+    def _force_redraw_list_items(self):
+        for i in range(self.list_widget.count()):
+            item = self.list_widget.item(i)
+            widget = self.list_widget.itemWidget(item)
+            if widget:
+                widget.update()
+                widget.repaint()
         
     def load_sessions(self):
         session_dir = self.get_record_dir()
@@ -665,9 +682,15 @@ class VideoListDialog(QDialog):
             elif sys.platform == "darwin":
                 os.system(f'open "{path}"')
             else:
-                os.system(f'xdg-open "{path}"')
-        except Exception:
-            pass
+                # Linux: coba pakai mpv langsung di background, kalau mpv gak ada fallback ke xdg-open
+                try:
+                    subprocess.Popen(["mpv", path],
+                                    stdout=subprocess.PIPE,
+                                    stderr=subprocess.PIPE)
+                except FileNotFoundError:
+                    os.system(f'xdg-open "{path}"')
+        except Exception as e:
+            print(f"Error opening path: {e}")
 
     def _play_first_media_or_open_dir(self, folder_path: str):
         media_exts = {".mp4", ".mov", ".avi", ".mkv", ".mp3", ".wav", ".m4a"}
@@ -678,7 +701,8 @@ class VideoListDialog(QDialog):
                 if ext in media_exts:
                     chosen = os.path.join(folder_path, name)
                     break
-        except OSError:
-            pass
+        except OSError as e:
+            print(f"Error accessing folder: {e}")
 
+        print(f"Chosen media file or folder to open: {chosen if chosen else folder_path}")
         self._open_path(chosen if chosen else folder_path)
