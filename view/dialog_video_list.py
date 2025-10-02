@@ -10,7 +10,7 @@ from PySide6.QtWidgets import (
     QLabel, QWidget, QPushButton, QFrame, QScrollArea, QMessageBox, QMenu
 )
 from PySide6.QtCore import Qt, QSize
-from PySide6.QtGui import QPixmap, QIcon, QImage, QCloseEvent, QAction
+from PySide6.QtGui import QPixmap, QIcon, QImage, QCloseEvent, QAction, QResizeEvent
 import models.cache_model as cache_model
 import datetime as dt
 
@@ -166,7 +166,7 @@ class VideoListDialog(QDialog):
     def __init__(self, parent=None, worker=None):
         super().__init__(parent)
         self.setWindowTitle("Recorded Video List")
-        self.resize(800, 850)
+        self.setFixedSize(800, 850)
         # Initialize attributes before calling setup_ui
         self.worker = worker
         self.pinned_items = set()   # Set to track pinned items
@@ -295,6 +295,11 @@ class VideoListDialog(QDialog):
         layout.addLayout(button_layout)
 
         # Load data
+        self.load_sessions()
+
+    def resizeEvent(self, event: QResizeEvent):
+        """Dipanggil ketika jendela diubah ukurannya."""
+        
         self.load_sessions()
 
     def get_record_dir(self):
