@@ -121,22 +121,28 @@ class VideoContextMenuBuilder:
             else:
                 act = menu.addAction(get_icon("pause"), "Pause View")
                 act.triggered.connect(lambda _, idx=index_view: self.parent.pause_resume_specific_view(idx, True))
-
-            cfg = menu.addAction(get_icon("configuration"), "Configuration View Setting")
-            cfg.triggered.connect(lambda _, idx=index_view: self.parent.show_camera_setting_action(idx))
+            if not show_original:
+                cfg = menu.addAction(get_icon("configuration"), "Configuration View Setting")
+                cfg.triggered.connect(lambda _, idx=index_view: self.parent.show_camera_setting_action(idx))
 
     def _add_transform_options(self, menu, index_view):
+        view_cfg = self.worker.views_config[index_view + 1]
+        if view_cfg["show_original_fisheye"]:
+            return
+
         if index_view >= 0:
             act = menu.addAction(get_icon("transform"), "Adjust Perspective Transformation")
             act.triggered.connect(lambda _, idx=index_view: self.parent.show_transformation_dialog(idx))
 
-        view_cfg = self.worker.views_config[index_view + 1]
-        if view_cfg["selected_point_transformation"]:
-            act = menu.addAction(get_icon("refresh"), "Reset Perspective Transformation")
-            act.triggered.connect(lambda _: self.parent.delete_cache_when_reset(index_view))
+            if view_cfg["selected_point_transformation"]:
+                act = menu.addAction(get_icon("refresh"), "Reset Perspective Transformation")
+                act.triggered.connect(lambda _: self.parent.delete_cache_when_reset(index_view))
 
     def _add_flip_options(self, menu, view_mode, index_view):
         if not view_mode:
+            return
+        view_cfg = self.worker.views_config[index_view + 1]
+        if view_cfg["show_original_fisheye"]:
             return
         menu.addAction(get_icon("flip_h"), "Flip Horizontally").triggered.connect(
             lambda _, idx=index_view: self.parent.flip_horizontal(idx)
