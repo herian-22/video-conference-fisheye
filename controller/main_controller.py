@@ -1368,7 +1368,7 @@ class MainController(QMainWindow):
         """Start the virtual camera worker."""
         self.worker = None
         self.worker = VirtualCameraWorker(source, parameters, device, view="discussion_mode")
-        self.process_generate_maps_thread()
+        self.process_generate_maps_thread(False)
 
     def on_generate_finished(self):
         self.device_list_widget.set_worker(self.worker)
@@ -1679,10 +1679,11 @@ class MainController(QMainWindow):
                 # In case of an error
                 QMessageBox.warning(self, "Error", f"Failed to import configuration: {str(e)}")
 
-    def process_generate_maps_thread(self):
+    def process_generate_maps_thread(self, worker_run=True):
         self.hide_show_qslider(None)
         self.ui.video_label.hide()
-        self.worker.frame_processed.disconnect()
+        if worker_run:
+            self.worker.frame_processed.disconnect()
         self.loading_dialog.progress_bar.setValue(0)
         if self.worker.choose_path_frame == "media":
             file_extension = os.path.splitext(self.worker.device)[1].lower()

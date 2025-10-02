@@ -787,6 +787,7 @@ class CameraSettingsForm(QDialog):
 
                 self.rotate_input.setValue(rotation_angle)
                 self.rotate_anypoint_input.setValue(rotate_anypoint)
+                self.rotation_frame_exc = True
             else:
                 logger.error(f"Error: Index {self.index} out of range.")
 
@@ -878,6 +879,7 @@ class CameraSettingsForm(QDialog):
         # Panggil update_frame untuk menggambar ulang
         self.update_maps_anypoint()
         self.is_handling_click = False
+        self.rotation_frame_exc = True
 
     def update_maps_anypoint(self):
         """Menyimpan data mapping (map_x, map_y) dari worker ke dalam self.maps secara real-time."""
@@ -1026,7 +1028,6 @@ class CameraSettingsForm(QDialog):
                 self.frame_rotation = MoilUtils.rotate_image(frame.copy(), rotation_angle)
             else:
                 self.frame_rotation = frame.copy()
-            self.rotation_frame_exc = False
 
     def onclick_anypoint_navigator(self):
         sender_button = self.sender()  # Ambil tombol yang memicu event
@@ -1043,6 +1044,7 @@ class CameraSettingsForm(QDialog):
             self.update_view_config()
             self.update_input_fields_from_controller()
             self.is_handling_click = False
+            self.rotation_frame_exc = True
 
     def update_view_config(self):
         self.views_config = self.worker.views_config
