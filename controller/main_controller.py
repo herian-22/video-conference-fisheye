@@ -650,7 +650,8 @@ class MainController(QMainWindow):
                 with open(cache_path, 'r') as file:
                     data = json.load(file)
                 # Update resolution_maps
-                data["views_config"][index + 1]["selected_point_transformation"] = None
+                placement_camera = data["placement_camera"]
+                data[placement_camera]["views_config"][index + 1]["selected_point_transformation"] = None
                 # Save the updated resolution_maps back to the cache file
                 with open(cache_path, 'w') as file:
                     json.dump(data, file, indent=4)
