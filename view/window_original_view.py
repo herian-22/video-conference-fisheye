@@ -66,7 +66,6 @@ class OriginalViewWindow(QMainWindow):
                     }
                     QLineEdit:focus {
                         border: 1px solid #0078D4;
-                        background-color: #F0F8FF;
                     }
                 """)
         self.rotation_input.returnPressed.connect(self.apply_rotation)

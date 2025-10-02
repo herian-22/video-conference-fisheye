@@ -45,7 +45,7 @@ class CameraButtonController:
         self._hide_non_essential_ui()
 
     def _stop_camera(self):
-        confirm_dialog = QMessageBox()
+        confirm_dialog = QMessageBox(self.parent)
         confirm_dialog.setStyleSheet(StyleManager.ALERT_STYLE)
         confirm_dialog.setWindowTitle("Confirmation")
         confirm_dialog.setText("Are you sure you want to stop the camera?")
