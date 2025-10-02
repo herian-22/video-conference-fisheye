@@ -89,6 +89,8 @@ class MainController(QMainWindow):
         self.timer.timeout.connect(self.auto_set_view_mode)  # Jika timeout, panggil auto_set_view_mode
 
         self.connect_event()
+        self.overlay = None
+        self.finish_show = None
 
     def connect_event(self):
         self.ui.identify_camera_button.clicked.connect(self.toggle_identify_camera)
@@ -271,8 +273,8 @@ class MainController(QMainWindow):
 
     def _enter_label_fullscreen(self):
         self._label_fs_container = True
-        overlay = self._ensure_fs_overlay()
-        overlay.show_for()
+        self.overlay = self._ensure_fs_overlay()
+        self.finish_show = self.overlay.show_for()
         self.ui.window_primary.showFullScreen()
         self.ui.device_list_pages.hide()
         self.ui.bottom_bar.hide()
@@ -282,14 +284,17 @@ class MainController(QMainWindow):
         self.ui.video_label.setFixedSize(width, height)
 
     def _exit_label_fullscreen(self):
+        if self.overlay.isVisible():
+            return
         self._label_fs_container = False
         if self._fs_overlay:
             self._fs_overlay.hide()
         self.ui.window_primary.showMaximized()
-        self.ui.bottom_bar.show()
-        self.worker.change_canvas_resolution(1280, 720)
-        self.ui.video_label.setFixedSize(1280, 720)
+        width, height = int(1280), int(720)
+        self.ui.video_label.setFixedSize(width, height)
+        self.worker.change_canvas_resolution(width, height)
         self.hide_show_qslider(self.worker.view_mode)
+        self.ui.bottom_bar.show()
 
     def default_value_slider(self):
         vertical = self.worker.slider_vertical * 100
