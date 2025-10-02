@@ -637,16 +637,28 @@ class CameraSettingsForm(QDialog):
         index_drag = self.worker.get_view_index_by_point(x_press, y_press)
         index_drop = self.worker.get_view_index_by_point(x_release, y_release)
 
-        def calculation_alpha_beta(alpha_old, beta_old):
+        def calculation_alpha_beta(alpha_old, beta_old, horizontal_flip, vertical_flip):
             dx = x_press - x_release
             dy = y_press - y_release
             sensitivity = 0.1
-            if self.worker.placement_camera == "DOWN" or self.worker.placement_camera == "FRONT":
-                alpha = alpha_old - (dy * sensitivity)
-                beta = beta_old + (dx * sensitivity)
+
+            flip_adjustments = {
+                (True, False): (-dy * sensitivity, -dx * sensitivity),  # horizontal flip only
+                (False, True): (dy * sensitivity, dx * sensitivity),  # vertical flip only
+                (True, True): (dy * sensitivity, -dx * sensitivity),  # both flips
+                (False, False): (-dy * sensitivity, dx * sensitivity),  # no flip
+            }
+
+            # Check the placement camera condition
+            if self.worker.placement_camera in ["DOWN", "FRONT"]:
+                # NORMAL (applies to DOWN or FRONT placement)
+                alpha = alpha_old + flip_adjustments[(horizontal_flip, vertical_flip)][0]
+                beta = beta_old + flip_adjustments[(horizontal_flip, vertical_flip)][1]
             else:
-                alpha = alpha_old + (dy * sensitivity)
-                beta = beta_old - (dx * sensitivity)
+                # Reverse for other placement camera
+                alpha = alpha_old - flip_adjustments[(horizontal_flip, vertical_flip)][0]
+                beta = beta_old - flip_adjustments[(horizontal_flip, vertical_flip)][1]
+
             # Batasi nilai pitch dan yaw sesuai range
             new_alpha = max(0, min(alpha, 90))
             new_beta = beta
@@ -655,7 +667,9 @@ class CameraSettingsForm(QDialog):
         view = self.worker.views_config[self.index]
         alpha_old, beta_old, zoom_old = view["args"]
         rotation_angle = view["rotation_angle"]
-        new_alpha, new_beta = calculation_alpha_beta(alpha_old, beta_old)
+        horizontal_flip = view["horizontal_flip"]
+        vertical_flip = view["vertical_flip"]
+        new_alpha, new_beta = calculation_alpha_beta(alpha_old, beta_old, horizontal_flip, vertical_flip)
         self.worker.update_json_and_generate_map(self.index, new_alpha, new_beta, zoom_old, rotation_angle)
         self.update_maps_anypoint()
         self.load_initial_values()
