@@ -77,7 +77,7 @@ class MainController(QMainWindow):
         self.total_frames = 0
 
         # Initialize loader
-        self.loading_dialog = LoadingDialog()
+        self.loading_dialog = LoadingDialog(self)
         self.loading_dialog.hide()
         # self.default_value_slider()
 

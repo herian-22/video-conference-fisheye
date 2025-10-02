@@ -10,7 +10,6 @@ import logging
 
 from PySide6.QtWidgets import QMainWindow
 from models.cache_model import CacheModel
-from view.dialog_loading import LoadingDialog
 
 logger = logging.getLogger(__name__)
 
@@ -18,10 +17,6 @@ logger = logging.getLogger(__name__)
 class UiMainWindow(QMainWindow):
     def setupUi(self, MainWindow):
         self.cache_model = CacheModel()
-
-        # Initialize loader
-        self.loading_dialog = LoadingDialog()
-        self.loading_dialog.hide()
 
         # Main window setup
         # Simpan referensi ke window utama YANG BENAR
