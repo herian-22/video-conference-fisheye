@@ -6,8 +6,8 @@ from PySide6.QtWidgets import QVBoxLayout, QLabel, QHBoxLayout
 
 
 class LoadingDialog(QDialog):
-    def __init__(self):
-        super().__init__()
+    def __init__(self, parent=None):
+        super().__init__(parent)
         self.setWindowTitle("Loading, please wait...")
         self.setWindowFlags(self.windowFlags() | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint)
         self.setFixedSize(350, 130)
