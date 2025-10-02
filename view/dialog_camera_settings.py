@@ -1138,10 +1138,8 @@ class CameraSettingsForm(QDialog):
 
         if dialog.exec():
             logger.info("Dialog Transformation ditutup dengan OK.")
-            self.worker.virtual_status = True
         else:
             logger.info("Dialog Transformation dibatalkan.")
-            self.worker.virtual_status = True
         self.views_config = self.worker.views_config
 
     def show_camera_label_dialog(self):

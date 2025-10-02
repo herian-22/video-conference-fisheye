@@ -81,3 +81,4 @@ class FullscreenHintOverlay(QWidget):
         self.raise_()
         self.show()
         QTimer.singleShot(ms, self.hide)
+        return True

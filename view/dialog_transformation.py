@@ -288,7 +288,7 @@ class DialogTransformation(QDialog):
 
     def reset_points(self):
         # Buat message box terpisah agar bisa di-style
-        msg_box = QMessageBox()
+        msg_box = QMessageBox(self)
         msg_box.setWindowTitle("Confirm Reset")
         msg_box.setText("Are you sure you want to reset the transformation points?")
         msg_box.setStyleSheet(StyleManager.ALERT_STYLE)
@@ -398,7 +398,7 @@ class DialogTransformation(QDialog):
             logger.error(f"Error saving updated selected_point_transformation to cache: {e}")
 
     def save_points(self):
-        msg_box = QMessageBox()
+        msg_box = QMessageBox(self)
         msg_box.setWindowTitle("Confirm Save")
         msg_box.setText("Are you sure you want to save the transformation point?")
         msg_box.setStandardButtons(QMessageBox.Yes | QMessageBox.No)
