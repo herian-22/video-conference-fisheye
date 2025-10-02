@@ -15,6 +15,7 @@ from PySide6.QtCore import QSize
 
 from controller.virtual_camera_controller import VirtualCameraWorker
 from models.util.moilutils import MoilUtils
+from models.process_frame_model import ProcessFrameModel
 from config import get_icon
 
 from models.cache_model import CacheModel
@@ -34,6 +35,8 @@ logger = logging.getLogger(__name__)
 class CameraSettingsForm(QDialog):
     def __init__(self, parent=None, index=None, worker=None, ):
         super().__init__(parent)
+        self.frame_rotation = None
+        self.rotation_frame_exc = True
         self.views_config = None
         self.worker = worker  # Simpan worker
         self.index = index  # Simpan index dari DeviceCard
@@ -667,16 +670,16 @@ class CameraSettingsForm(QDialog):
         for label, resolution in self.resolutions:
             resolution_action = save_action.addAction(f"{label}")
             resolution_action.triggered.connect(
-                lambda checked=False, 
-                idx=int(self.index), 
-                res=resolution: self.save_image_as(idx, res) 
-                )
+                lambda checked=False,
+                       idx=int(self.index),
+                       res=resolution: self.save_image_as(idx, res)
+            )
         save_adj_action = context_menu.addMenu(get_icon("download"), "Save Adjusted Image As")
         for label, resolution in self.resolutions:
             resolution_adj_action = save_adj_action.addAction(f"{label}")
             resolution_adj_action.triggered.connect(
                 lambda checked=False,
-                res=resolution: self.save_image_adj_as(res)
+                       res=resolution: self.save_image_adj_as(res)
             )
 
         # Show the context menu
@@ -812,9 +815,11 @@ class CameraSettingsForm(QDialog):
 
         logger.info(f"On input change {alpha, beta, zoom, rotation_angle}")
         # Memanggil fungsi untuk memperbarui JSON dan generate map
-        self.worker.update_json_and_generate_map(self.index, alpha, beta, zoom, rotation_angle, top, btm, right, left, rotation_anypoint)
+        self.worker.update_json_and_generate_map(self.index, alpha, beta, zoom, rotation_angle, top, btm, right, left,
+                                                 rotation_anypoint)
         self.update_maps_anypoint()
         self.load_initial_values()
+        self.rotation_frame_exc = True
         # logger.info(f"Updated JSON with alpha={alpha}, beta={beta}, and zoom={zoom}")
 
     def handle_click_on_video(self, x, y):
@@ -861,7 +866,7 @@ class CameraSettingsForm(QDialog):
         method = method[2]
 
         result = 2 if method == "Moildev.maps_anypoint_mode2" else 1
-        alpha, beta = self.moildev.get_alpha_beta(real_x, real_y,result)
+        alpha, beta = self.moildev.get_alpha_beta(real_x, real_y, result)
         # logger.info(f"Klik pada QLabel: Alpha={alpha}, Beta={beta}")
 
         self.is_handling_click = True
@@ -928,25 +933,27 @@ class CameraSettingsForm(QDialog):
             logger.warning("Current frame belum tersedia")
             return
 
-        map_x_data, map_y_data = self.maps
-        processed_frame = cv2.remap(self.current_frame, map_x_data, map_y_data, interpolation=cv2.INTER_LINEAR)
-
-        view_config = self.views_config[self.index]
-        if view_config.get("horizontal_flip", False):
-            processed_frame = cv2.flip(processed_frame, 1)  # Flip horizontally
-        if view_config.get("vertical_flip", False):
-            processed_frame = cv2.flip(processed_frame, 0)  # Flip vertically
-
         pause_view = self.views_config[self.index]["pause_view"]
-
-        original_height, original_width = processed_frame.shape[:2]
+        selected_point_transformation = self.views_config[self.index]["selected_point_transformation"]
         target_width, target_height = 640, 480
 
-        new_width, new_height = self.calculate_new_size(original_width, original_height, target_width, target_height)
-        resized_frame = cv2.resize(processed_frame, (new_width, new_height), interpolation=cv2.INTER_LINEAR)
-        pause_view = self.views_config[self.index]["pause_view"]
         if pause_view:
-            self.worker.put_icon_pause(resized_frame)
+            saved_original_pause_view = self.worker.get_saved_original_pause_view(self.index)
+        else:
+            saved_original_pause_view = None
+
+        processed_frame, anypoint_frame_original = ProcessFrameModel.process_frame_anypoint(self.current_frame,
+                                                                                            self.views_config[self.index],
+                                                                                            self.maps, saved_original_pause_view)
+        original_height, original_width = processed_frame.shape[:2]
+
+        new_width, new_height = self.calculate_new_size(original_width, original_height, target_width, target_height)
+
+        resized_frame = ProcessFrameModel.place_with_aspect_ratio(processed_frame, new_width, new_height)
+        resized_frame = ProcessFrameModel.add_mini_map(resized_frame, anypoint_frame_original,
+                                                       selected_point_transformation, new_width, new_height)
+        if pause_view:
+            resized_frame = ProcessFrameModel.put_icon_pause(resized_frame)
 
         rgb_frame = cv2.cvtColor(resized_frame, cv2.COLOR_BGR2RGB)
         bytes_per_line = 3 * new_width
@@ -979,18 +986,15 @@ class CameraSettingsForm(QDialog):
         if pause_view:
             frame = self.worker.get_saved_original_pause_view(self.index)
 
-        if rotation_angle != 0:
-            self.current_frame = MoilUtils.rotate_image(frame.copy(), rotation_angle)
-        else:
-            self.current_frame = frame
+        self.current_frame = frame
 
         map_x_data, map_y_data = self.maps
         if map_x_data is None or map_y_data is None:
             logger.warning("Maps belum tersedia atau index di luar batas")
             return
         self.update_frame_anypoint()
-
-        frame_with_polygon = MoilUtils.draw_polygon(self.current_frame.copy(), map_x_data, map_y_data, is_fov=False)
+        self.update_rotation_frame(frame, rotation_angle)
+        frame_with_polygon = MoilUtils.draw_polygon(self.frame_rotation, map_x_data, map_y_data, is_fov=False)
 
         self.original_frame_width = frame_with_polygon.shape[1]
         self.original_frame_height = frame_with_polygon.shape[0]
@@ -1015,6 +1019,14 @@ class CameraSettingsForm(QDialog):
         self.original_video.setFixedSize(target_width, target_height)
         scaled_pixmap = pixmap.scaled(target_width, target_height, Qt.KeepAspectRatio, Qt.SmoothTransformation)
         self.original_video.setPixmap(scaled_pixmap)
+
+    def update_rotation_frame(self, frame, rotation_angle):
+        if self.rotation_frame_exc:
+            if rotation_angle != 0:
+                self.frame_rotation = MoilUtils.rotate_image(frame.copy(), rotation_angle)
+            else:
+                self.frame_rotation = frame.copy()
+            self.rotation_frame_exc = False
 
     def onclick_anypoint_navigator(self):
         sender_button = self.sender()  # Ambil tombol yang memicu event
@@ -1114,7 +1126,7 @@ class CameraSettingsForm(QDialog):
         else:
             logger.info("Dialog Transformation dibatalkan.")
             self.worker.virtual_status = True
-
+        self.views_config = self.worker.views_config
 
     def show_camera_label_dialog(self):
         initial_values = {
@@ -1122,7 +1134,7 @@ class CameraSettingsForm(QDialog):
             "font_size": self.views_config[self.index]["label"][1],
             "position": self.views_config[self.index]["label"][2]
         }
-        
+
         dialog = DialogCameraLabel(self, initial_values)
         if dialog.exec():
             new_values = dialog.get_values()

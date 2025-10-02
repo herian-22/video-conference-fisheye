@@ -1960,18 +1960,10 @@ class VirtualCameraWorker(QThread):
                 anypoint_views.append(anypoint_frame)
                 remapped_view = self.perspective_transform(view_config["selected_point_transformation"], anypoint_frame)
             else:
-
-                # Terapkan rotasi pada frame menggunakan konfigurasi rotation_angle
-                if rotation_angle != 0:
-                    rotate_frame = MoilUtils.rotate_image(frame.copy(), rotation_angle)
-                    remapped_view = cv2.remap(rotate_frame, map_x, map_y,
+                # Lakukan remapping pada current_frame yang telah diputar
+                remapped_view = cv2.remap(frame, map_x, map_y,
                                               interpolation=cv2.INTER_LINEAR)
-                    anypoint_views.append(remapped_view)
-                else:
-                    # Lakukan remapping pada current_frame yang telah diputar
-                    remapped_view = cv2.remap(frame, map_x, map_y,
-                                              interpolation=cv2.INTER_LINEAR)
-                    anypoint_views.append(remapped_view)
+                anypoint_views.append(remapped_view)
 
             # Optional: Flip the remapped view
             if view_config.get("horizontal_flip", False):
