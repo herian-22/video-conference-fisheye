@@ -1114,7 +1114,7 @@ class MainController(QMainWindow):
         if os.geteuid() != 0:
             # Membuka dialog untuk memasukkan password root
             password_linux = self.controller.model.password_linux
-            dialog = RootPasswordDialog()
+            dialog = RootPasswordDialog(self)
             if password_linux is not None:
                 cek_password = dialog.validate_password(password_linux)
                 if cek_password:
@@ -1136,13 +1136,22 @@ class MainController(QMainWindow):
 
     def show_root_access_error(self):
         """Show a popup message that root access is required"""
-        msg = QMessageBox()
-        # msg.setIcon(QMessageBox.Critical)
-        msg.setText("Root access is required to continue.")
-        msg.setInformativeText("Please enter the correct root password.")
+        msg = QMessageBox(self)
+        msg.setIcon(QMessageBox.Icon.NoIcon)  # Hilangkan ikon bawaan biar tidak di kiri
+
+        # Gunakan HTML + emoji atau gambar kecil (opsional)
+        msg.setText(
+            """<div align='center'>
+            <p><b>Root access is required to continue.</b></p>
+            <p style='font-size:32px;'>❌</p>
+            <p><span style='color:#00ffff;'>Please enter the correct root password.</span></p>
+            </div>"""
+        )
+
         msg.setWindowTitle("Root Access Required")
         msg.setStyleSheet(StyleManager.ALERT_STYLE)
-        msg.exec_()
+        msg.exec()
+
 
     def show_add_device_dialog(self):
         if not self.media_dialog_controller:
