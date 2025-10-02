@@ -23,7 +23,7 @@ class DeviceListWidget(QWidget):
         self.cards = []
 
         self.main_layout = QVBoxLayout(self)
-        self.main_layout.setContentsMargins(10, 10, 30, 10)
+        self.main_layout.setContentsMargins(10, 10, 10, 10)
         self.main_layout.setSpacing(15)
 
         self.update_device_list(limit)
@@ -47,17 +47,17 @@ class DeviceListWidget(QWidget):
         def setup_ui(self, name):
             """Setup the card UI components and layout"""
             self.setObjectName(name)
-            self.setFixedSize(260, 45)
+            self.setFixedSize(280, 50)
 
             # Main styling
             self.setStyleSheet("""
                 DeviceCard {
-                    background-color: #00BFA5;
-                    border-radius: 4px;
-                    padding: 5px;
+                    background-color: #00473E;
+                    border-radius: 6px;
+                    padding: 6px;
                 }
                 QLabel {
-                    font-size: 14px;
+                    font-size: 16px;
                     font-weight: bold;
                 }
             """)

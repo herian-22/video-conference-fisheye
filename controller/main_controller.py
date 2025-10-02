@@ -159,7 +159,7 @@ class MainController(QMainWindow):
         elif monitor.width >= 2560:
             new_scale = 1.5
         elif monitor.width >= 1920:
-            new_scale = 1.1
+            new_scale = 1.0
         elif monitor.width >= 1280:
             new_scale = 0.75
         else:
@@ -1209,7 +1209,7 @@ class MainController(QMainWindow):
 
                     QMessageBox QPushButton[text="Yes"],
                     QMessageBox QPushButton[text="&Yes"] {
-                        background-color: #00BFA5; 
+                        background-color: #00473E; 
                         color: white; 
                         font-size: 14px;
                         padding: 4px 8px; 
@@ -1223,7 +1223,7 @@ class MainController(QMainWindow):
 
                     QMessageBox QPushButton[text="No"],
                     QMessageBox QPushButton[text="&No"] {
-                        background-color: red; 
+                        background-color: #8A0000; 
                         color: white; 
                         font-size: 14px;
                         padding: 4px 8px; 
@@ -1237,7 +1237,7 @@ class MainController(QMainWindow):
 
                     QMessageBox QPushButton[text="OK"],
                     QMessageBox QPushButton[text="&OK"] {
-                        background-color: #00BFA5;
+                        background-color: #00473E;
                         color: white;
                     }
                     QMessageBox QPushButton[text="OK"]:hover,
@@ -1550,7 +1550,7 @@ class MainController(QMainWindow):
         if check:
             self.ui.remove_panorama_button.setText("Panorama Hide")
             self.ui.remove_panorama_button.setIcon(get_icon("invisible"))
-            self.ui.remove_panorama_button.setIconSize(QSize(24, 24))
+            self.ui.remove_panorama_button.setIconSize(QSize(20, 20))
             self.ui.remove_panorama_button.setToolTip("Switch Show Panorama")
 
             self.ui.remove_panorama_button.setStyleSheet(
@@ -1562,7 +1562,7 @@ class MainController(QMainWindow):
             self.ui.remove_panorama_button.setText("Panorama Show")
             self.ui.remove_panorama_button.setIcon(get_icon("visible"))
             self.ui.remove_panorama_button.setToolTip("Switch Hide Panorama")
-            self.ui.remove_panorama_button.setIconSize(QSize(24, 24))
+            self.ui.remove_panorama_button.setIconSize(QSize(20, 20))
             self.ui.remove_panorama_button.setStyleSheet(
                 StyleManager.ON_BUTTON_STYLE + StyleManager.TOOLTIP_STYLE
             )

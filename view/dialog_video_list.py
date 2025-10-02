@@ -136,7 +136,7 @@ class VideoItemWidget(QWidget):
         self.play_button.setFixedSize(80, 36)
         self.play_button.setStyleSheet("""
             QPushButton {
-                background-color: #00BFA5;
+                background-color: #00473E;
                 color: white;
                 border-radius: 6px;
                 font-weight: bold;
@@ -231,7 +231,7 @@ class VideoListDialog(QDialog):
             }
             QListWidget::item:selected {
                 background-color: #0A6E68;
-                border-left: 3px solid #00BFA5;
+                border-left: 3px solid #00473E;
             }
         """)
         self.list_widget.setVerticalScrollBarPolicy(Qt.ScrollBarAsNeeded)
@@ -263,13 +263,13 @@ class VideoListDialog(QDialog):
         self.refresh_button.setFixedSize(100, 35)
         self.refresh_button.setStyleSheet("""
             QPushButton {
-                background-color: #444;
+                background-color:  #00473E; 
                 color: white;
                 border-radius: 6px;
                 font-size: 13px;
             }
             QPushButton:hover {
-                background-color: #555;
+                background-color: #008E76;
             }
         """)
         self.refresh_button.clicked.connect(self.load_sessions)
@@ -278,13 +278,13 @@ class VideoListDialog(QDialog):
         self.close_button.setFixedSize(100, 35)
         self.close_button.setStyleSheet("""
             QPushButton {
-                background-color: #00BFA5;
+                background-color: #8A0000;
                 color: white;
                 border-radius: 6px;
                 font-weight: bold;
             }
             QPushButton:hover {
-                background-color: #008E76;
+                background-color: #FF4C4C;
             }
         """)
         self.close_button.clicked.connect(self.reject)

@@ -44,6 +44,8 @@ class OriginalViewWindow(QMainWindow):
 
         # Rotation Left Button
         self.rotation_left_button = QPushButton("Rotate Left", self)
+        self.rotation_left_button.setToolTip("Rotate Left by 1 Degree")
+        self.rotation_left_button.setStyleSheet(StyleManager.SIDEBAR_SMALL_BUTTON_STYLE)
         self.rotation_left_button.clicked.connect(self.rotate_left)
 
         # Current Rotation Input Field
@@ -54,10 +56,25 @@ class OriginalViewWindow(QMainWindow):
 
         # Apply QIntValidator to allow only integer input
         self.rotation_input.setValidator(QIntValidator(-360, 360))  # Limit input between -360 and 360
+        self.rotation_input.setStyleSheet("""
+                    QLineEdit {
+                        border: 1px solid #CCCCCC;
+                        border-radius: 4px;
+                        padding: 4px 8px;
+                        font-size: 12px;
+                        height: 20px;
+                    }
+                    QLineEdit:focus {
+                        border: 1px solid #0078D4;
+                        background-color: #F0F8FF;
+                    }
+                """)
         self.rotation_input.returnPressed.connect(self.apply_rotation)
 
         # Rotation Right Button
         self.rotation_right_button = QPushButton("Rotate Right", self)
+        self.rotation_right_button.setToolTip("Rotate Right by 1 Degree")
+        self.rotation_right_button.setStyleSheet(StyleManager.SIDEBAR_SMALL_BUTTON_STYLE)
         self.rotation_right_button.clicked.connect(self.rotate_right)
 
         # Add buttons and input field to the rotation layout

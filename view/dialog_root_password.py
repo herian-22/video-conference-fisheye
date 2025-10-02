@@ -4,6 +4,7 @@ import json
 import platform
 import sys
 import subprocess
+from styles import StyleManager
 from PySide6.QtWidgets import QApplication, QWidget, QVBoxLayout, QLineEdit, QPushButton, QLabel, QDialog, QFormLayout, QMessageBox
 
 from models.dialog_media_model import DialogMediaModel
@@ -28,6 +29,7 @@ class RootPasswordDialog(QDialog):
 
         # Button to submit the password
         self.submit_button = QPushButton("Submit")
+        self.submit_button.setStyleSheet(StyleManager.OK_BUTTON_STYLE)
         self.submit_button.clicked.connect(self.submit_password)
         self.layout.addWidget(self.submit_button)
 

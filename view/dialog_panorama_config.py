@@ -116,10 +116,10 @@ class PanoramaConfiguration(QDialog):
 
         button_style_primary = """
                     QPushButton {
-                        background-color: #00BFA5;
+                        background-color: #00473E;
                         color: white;
-                        font-size: 12px;
-                        padding: 10px;
+                        font-size: 14px;
+                        padding: 11px;
                         border-radius: 10px;
                     }
                     QPushButton:hover {
@@ -132,10 +132,10 @@ class PanoramaConfiguration(QDialog):
 
         button_style_danger = """
                             QPushButton {
-                                background-color: red;
+                                background-color: #8A0000;
                                 color: white;
-                                font-size: 12px;
-                                padding: 10px;
+                                font-size: 14px;
+                                padding: 11px;
                                 border-radius: 10px;
                             }
                              QPushButton:hover {

@@ -45,9 +45,9 @@ class UiMainWindow(QMainWindow):
         self.toast_label.setStyleSheet("""
             background-color: #222831;  
             color: white;
-            border-radius: 10px; 
-            padding: 10px;
-            font-size: 16px;  
+            border-radius: 11px; 
+            padding: 11px;
+            font-size: 18px;  
             font-weight: bold;
         """)
         self.toast_label.setAlignment(Qt.AlignCenter)
@@ -75,7 +75,7 @@ class UiMainWindow(QMainWindow):
 
         # Sidebar (Device List)
         self.device_list_pages = QStackedWidget()
-        self.device_list_pages.setFixedWidth(300)
+        self.device_list_pages.setMinimumWidth(300)
 
         # Device List Page
         self.page_device_list = QWidget()
@@ -85,10 +85,10 @@ class UiMainWindow(QMainWindow):
 
         # Feature section
         feature_label = QLabel("Feature")
-        feature_label.setStyleSheet("font-size: 18px; font-weight: bold;")
+        feature_label.setStyleSheet("font-size: 20px; font-weight: bold;")
 
         self.fps_label = QLabel("FPS: 0")
-        self.fps_label.setStyleSheet("font-size: 18px; font-weight: bold; color: yellow;")  # Agar rata kanan
+        self.fps_label.setStyleSheet("font-size: 20px; font-weight: bold; color: yellow;")  # Agar rata kanan
         self.fps_label.setAlignment(Qt.AlignRight)
 
         # Membuat layout horizontal untuk menempatkan kedua label ini
@@ -111,7 +111,7 @@ class UiMainWindow(QMainWindow):
         )
         self.camera_information_button.setIcon(get_icon("info"))
         self.camera_information_button.setIconSize(QSize(16, 16))
-        self.camera_information_button.setMinimumHeight(30)
+        self.camera_information_button.setMinimumHeight(33)
         self.camera_information_button.setToolTip("Information about camera")
         buttons_layout.addWidget(self.camera_information_button)
         # Feature buttons
@@ -120,7 +120,7 @@ class UiMainWindow(QMainWindow):
         self.identify_camera_button.setStyleSheet(StyleManager.SUCCES_BUTTON_STYLE)
         self.identify_camera_button.setIcon(get_icon("identify_view"))
         self.identify_camera_button.setIconSize(QSize(16, 16))
-        self.identify_camera_button.setMinimumHeight(30)
+        self.identify_camera_button.setMinimumHeight(33)
         self.identify_camera_button.hide()
         self.identify_camera_button.setToolTip("Switch Identify")
         buttons_layout.addWidget(self.identify_camera_button)
@@ -131,7 +131,7 @@ class UiMainWindow(QMainWindow):
         )
         self.reset_label_button.setIcon(get_icon("refresh"))
         self.reset_label_button.setIconSize(QSize(16, 16))
-        self.reset_label_button.setMinimumHeight(30)
+        self.reset_label_button.setMinimumHeight(33)
         self.reset_label_button.hide()
         self.reset_label_button.setToolTip("Reset All Label Name")
         buttons_layout.addWidget(self.reset_label_button)
@@ -142,7 +142,7 @@ class UiMainWindow(QMainWindow):
         )
         self.panorama_button.setIcon(get_icon("settings_panorama"))
         self.panorama_button.setIconSize(QSize(16, 16))
-        self.panorama_button.setMinimumHeight(30)
+        self.panorama_button.setMinimumHeight(33)
         self.panorama_button.hide()
         self.panorama_button.setToolTip("Open Settings Panorama")
         buttons_layout.addWidget(self.panorama_button)
@@ -154,7 +154,7 @@ class UiMainWindow(QMainWindow):
         )
         self.resolution_button.setIcon(get_icon("resolution"))
         self.resolution_button.setIconSize(QSize(16, 16))
-        self.resolution_button.setMinimumHeight(30)
+        self.resolution_button.setMinimumHeight(33)
 
         self.resolution_button.setToolTip("Change Resolution")
         buttons_layout.addWidget(self.resolution_button)
@@ -165,7 +165,7 @@ class UiMainWindow(QMainWindow):
         )
         self.window_original_view_button.setIcon(get_icon("original_window"))
         self.window_original_view_button.setIconSize(QSize(16, 16))
-        self.window_original_view_button.setMinimumHeight(30)
+        self.window_original_view_button.setMinimumHeight(33)
 
         self.window_original_view_button.setToolTip("Show Original View Window")
         buttons_layout.addWidget(self.window_original_view_button)
@@ -176,7 +176,7 @@ class UiMainWindow(QMainWindow):
         )
         self.video_list_button.setIcon(get_icon("recorded"))
         self.video_list_button.setIconSize(QSize(16, 16))
-        self.video_list_button.setMinimumHeight(30)
+        self.video_list_button.setMinimumHeight(33)
 
         self.video_list_button.setToolTip("Show Recorded Videos")
         buttons_layout.addWidget(self.video_list_button)
@@ -188,27 +188,27 @@ class UiMainWindow(QMainWindow):
 
         # Orientation label
         self.orientation_label = QLabel("Camera Orientation ")
-        self.orientation_label.setStyleSheet("font-size: 18px; font-weight: bold;")
+        self.orientation_label.setStyleSheet("font-size: 20px; font-weight: bold;")
         buttons_layout.addWidget(self.orientation_label)
 
         # Upside button
         self.upside_button = QPushButton("Upside")
-        self.upside_button.setStyleSheet(StyleManager.SIDEBAR_SMALL_BUTTON_STYLE + StyleManager.TOOLTIP_STYLE + "font-size: 14px"
+        self.upside_button.setStyleSheet(StyleManager.SIDEBAR_SMALL_BUTTON_STYLE + StyleManager.TOOLTIP_STYLE + "font-size: 16px"
         )
         self.upside_button.setIcon(get_icon("up"))  # Ganti dengan icon yang sesuai
         self.upside_button.setIconSize(QSize(16, 16))
-        self.upside_button.setMinimumHeight(30)
+        self.upside_button.setMinimumHeight(33)
         self.upside_button.setToolTip("Upside orientation")
         self.upside_button.setEnabled(False)  # Nonaktifkan secara default
         orientation_buttons_layout.addWidget(self.upside_button)
 
         # Front button
         self.front_button = QPushButton("Front")
-        self.front_button.setStyleSheet(StyleManager.SIDEBAR_SMALL_BUTTON_STYLE + StyleManager.TOOLTIP_STYLE + "font-size: 14px"
+        self.front_button.setStyleSheet(StyleManager.SIDEBAR_SMALL_BUTTON_STYLE + StyleManager.TOOLTIP_STYLE + "font-size: 16px"
         )
         self.front_button.setIcon(get_icon("center"))  # Ganti dengan icon yang sesuai
         self.front_button.setIconSize(QSize(16, 16))
-        self.front_button.setMinimumHeight(30)
+        self.front_button.setMinimumHeight(33)
 
         self.front_button.setToolTip("Front orientation")
         self.front_button.setEnabled(True)  # Aktifkan secara default
@@ -216,11 +216,11 @@ class UiMainWindow(QMainWindow):
 
         # Downside button
         self.downside_button = QPushButton("Downside")
-        self.downside_button.setStyleSheet(StyleManager.SIDEBAR_SMALL_BUTTON_STYLE + StyleManager.TOOLTIP_STYLE + "font-size: 14px"
+        self.downside_button.setStyleSheet(StyleManager.SIDEBAR_SMALL_BUTTON_STYLE + StyleManager.TOOLTIP_STYLE + "font-size: 16px"
         )
         self.downside_button.setIcon(get_icon("down"))  # Ganti dengan icon yang sesuai
         self.downside_button.setIconSize(QSize(16, 16))
-        self.downside_button.setMinimumHeight(30)
+        self.downside_button.setMinimumHeight(33)
 
         self.downside_button.setToolTip("Downside orientation")
         self.downside_button.setEnabled(True)  # Aktifkan secara default
@@ -234,27 +234,27 @@ class UiMainWindow(QMainWindow):
         newlayout.setContentsMargins(0, 0, 0, 0)
 
         feature_cache_label = QLabel("Cache Feature ")
-        feature_cache_label.setStyleSheet("font-size: 18px; font-weight: bold;")
+        feature_cache_label.setStyleSheet("font-size: 20px; font-weight: bold;")
         buttons_layout.addWidget(feature_cache_label)
 
         self.reset_all_config_button = QPushButton(" Reset")
         self.reset_all_config_button.setStyleSheet(
-            StyleManager.SIDEBAR_SMALL_BUTTON_STYLE + StyleManager.TOOLTIP_STYLE + "font-size: 14px"
+            StyleManager.SIDEBAR_SMALL_BUTTON_STYLE + StyleManager.TOOLTIP_STYLE + "font-size: 16px"
         )
         self.reset_all_config_button.setIcon(get_icon("reset_all"))
         self.reset_all_config_button.setIconSize(QSize(16, 16))
-        self.reset_all_config_button.setMinimumHeight(30)
+        self.reset_all_config_button.setMinimumHeight(33)
 
         self.reset_all_config_button.setToolTip("Reset All Configuration")
         newlayout.addWidget(self.reset_all_config_button)
 
         self.export_button = QPushButton(" Export")
         self.export_button.setStyleSheet(
-            StyleManager.SIDEBAR_SMALL_BUTTON_STYLE + StyleManager.TOOLTIP_STYLE + "font-size: 14px"
+            StyleManager.SIDEBAR_SMALL_BUTTON_STYLE + StyleManager.TOOLTIP_STYLE + "font-size: 16px"
         )
         self.export_button.setIcon(get_icon("export"))
         self.export_button.setIconSize(QSize(16, 16))
-        self.export_button.setMinimumHeight(30)
+        self.export_button.setMinimumHeight(33)
 
         self.export_button.setToolTip("Export Configuration")
         newlayout.addWidget(self.export_button)
@@ -264,18 +264,18 @@ class UiMainWindow(QMainWindow):
 
         self.import_button = QPushButton(" Import")
         self.import_button.setStyleSheet(
-            StyleManager.SIDEBAR_SMALL_BUTTON_STYLE + StyleManager.TOOLTIP_STYLE + "font-size: 14px"
+            StyleManager.SIDEBAR_SMALL_BUTTON_STYLE + StyleManager.TOOLTIP_STYLE + "font-size: 16px"
         )
         self.import_button.setIcon(get_icon("import"))
         self.import_button.setIconSize(QSize(16, 16))
-        self.import_button.setMinimumHeight(30)
+        self.import_button.setMinimumHeight(33)
 
         self.import_button.setToolTip("Import Configuration")
         newlayout.addWidget(self.import_button)
 
         # View List section
         self.view_list_label = QLabel("View List")
-        self.view_list_label.setStyleSheet("font-size: 18px; font-weight: bold;")
+        self.view_list_label.setStyleSheet("font-size: 20px; font-weight: bold;")
         self.view_list_label.hide()
         device_list_layout.addWidget(self.view_list_label)
 
@@ -411,9 +411,9 @@ class UiMainWindow(QMainWindow):
 
         # Bottom bar
         self.bottom_bar = QWidget()
-        self.bottom_bar.setFixedHeight(50)
+        # self.bottom_bar.setFixedHeight(50)
         bottom_bar_layout = QHBoxLayout(self.bottom_bar)
-        bottom_bar_layout.setContentsMargins(10, 0, 10, 0)
+        bottom_bar_layout.setContentsMargins(10, 10, 10, 10)
 
         # Set style for tooltips globally
         self.bottom_bar.setStyleSheet(StyleManager.TOOLTIP_STYLE)
@@ -421,7 +421,7 @@ class UiMainWindow(QMainWindow):
         # Start Camera button
         self.btn_start_camera = QPushButton("START CAMERA")
         self.btn_start_camera.setIcon(get_icon("start"))
-        self.btn_start_camera.setIconSize(QSize(24, 24))
+        self.btn_start_camera.setIconSize(QSize(20, 20))
         self.btn_start_camera.setToolTip("Start/Stop camera streaming")
         self.btn_start_camera.setStyleSheet(StyleManager.BOTTOM_MENU_BUTTON_STYLE)
         bottom_bar_layout.addWidget(self.btn_start_camera)
@@ -429,56 +429,56 @@ class UiMainWindow(QMainWindow):
         # Pause Camera button
         self.btn_pause_camera = QPushButton("PAUSE CAMERA")
         self.btn_pause_camera.setIcon(get_icon("pause"))
-        self.btn_pause_camera.setIconSize(QSize(24, 24))
+        self.btn_pause_camera.setIconSize(QSize(20, 20))
         self.btn_pause_camera.setToolTip("Pause camera streaming temporarily")
-        self.btn_pause_camera.setStyleSheet(StyleManager.BOTTOM_MENU_BUTTON_STYLE)
+        self.btn_pause_camera.setStyleSheet(StyleManager.PLAY_PAUSE_BUTTON_STYLE)
         bottom_bar_layout.addWidget(self.btn_pause_camera)
 
         # Record button
         self.btn_start_record = QPushButton("START RECORD")
         self.btn_start_record.setIcon(get_icon("record"))
-        self.btn_start_record.setIconSize(QSize(24, 24))
+        self.btn_start_record.setIconSize(QSize(20, 20))
         self.btn_start_record.setToolTip("Start/Stop video recording")
         self.btn_start_record.setStyleSheet(StyleManager.ON_BUTTON_STYLE)  # Default ON/OFF style
         bottom_bar_layout.addWidget(self.btn_start_record)
 
         # Original Mode button
-        self.btn_original_mode = QPushButton("ORIGINAL MODE")
+        self.btn_original_mode = QPushButton(" ORIGINAL MODE")
         self.btn_original_mode.setIcon(get_icon("original"))
-        self.btn_original_mode.setIconSize(QSize(24, 24))
+        self.btn_original_mode.setIconSize(QSize(20, 20))
         self.btn_original_mode.setToolTip("Switch to original camera view")
         self.btn_original_mode.setStyleSheet(StyleManager.BOTTOM_MENU_BUTTON_STYLE)
         bottom_bar_layout.addWidget(self.btn_original_mode)
 
         # Discussion Mode button
-        self.btn_discussion_mode = QPushButton("DISCUSSION MODE")
+        self.btn_discussion_mode = QPushButton(" DISCUSSION MODE")
         self.btn_discussion_mode.setIcon(get_icon("discussion2"))
-        self.btn_discussion_mode.setIconSize(QSize(24, 24))
+        self.btn_discussion_mode.setIconSize(QSize(20, 20))
         self.btn_discussion_mode.setToolTip("Discussion view mode with multiple participants")
         self.btn_discussion_mode.setStyleSheet(StyleManager.BOTTOM_MENU_BUTTON_STYLE)
         bottom_bar_layout.addWidget(self.btn_discussion_mode)
 
         # Global Mode button
-        self.btn_global_mode = QPushButton("GLOBAL MODE")
+        self.btn_global_mode = QPushButton(" GLOBAL MODE")
         self.btn_global_mode.setIcon(get_icon("global"))
-        self.btn_global_mode.setIconSize(QSize(24, 24))
+        self.btn_global_mode.setIconSize(QSize(20, 20))
         self.btn_global_mode.setToolTip("Global view mode showing wide angle")
         self.btn_global_mode.setStyleSheet(StyleManager.BOTTOM_MENU_BUTTON_STYLE)
         bottom_bar_layout.addWidget(self.btn_global_mode)
 
         # Patrol Mode button
-        self.btn_patrol_mode = QPushButton("PATROL MODE")
+        self.btn_patrol_mode = QPushButton(" PATROL MODE")
         self.btn_patrol_mode.setIcon(get_icon("patrol"))
-        self.btn_patrol_mode.setIconSize(QSize(24, 24))
+        self.btn_patrol_mode.setIconSize(QSize(20, 20))
         self.btn_patrol_mode.setToolTip("Automatic patrol view mode")
         self.btn_patrol_mode.setStyleSheet(StyleManager.BOTTOM_MENU_BUTTON_STYLE)
 
         bottom_bar_layout.addWidget(self.btn_patrol_mode)
 
         # Presentation Mode button
-        self.btn_presentation = QPushButton("PRESENTATION")
+        self.btn_presentation = QPushButton(" PRESENTATION")
         self.btn_presentation.setIcon(get_icon("presentation"))
-        self.btn_presentation.setIconSize(QSize(24, 24))
+        self.btn_presentation.setIconSize(QSize(20, 20))
         self.btn_presentation.setToolTip("Presentation view mode focusing on speaker")
         self.btn_presentation.setStyleSheet(StyleManager.BOTTOM_MENU_BUTTON_STYLE)
 
@@ -493,7 +493,7 @@ class UiMainWindow(QMainWindow):
         # Panorama visibility toggle
         self.remove_panorama_button = QPushButton("Panorama Show")
         self.remove_panorama_button.setIcon(get_icon("visible"))
-        self.remove_panorama_button.setIconSize(QSize(24, 24))
+        self.remove_panorama_button.setIconSize(QSize(20, 20))
         self.remove_panorama_button.setStyleSheet(StyleManager.ON_BUTTON_STYLE)
         self.remove_panorama_button.setToolTip("Toggle panorama visibility")
         bottom_bar_layout.addWidget(self.remove_panorama_button)
@@ -521,9 +521,9 @@ class UiMainWindow(QMainWindow):
         bottom_bar_layout.addWidget(self.limit_dropdown)
 
         # Config button
-        self.config_button = QPushButton("Config")
+        self.config_button = QPushButton(" Config")
         self.config_button.setIcon(get_icon("configuration"))
-        self.config_button.setIconSize(QSize(24, 24))
+        self.config_button.setIconSize(QSize(20, 20))
         self.config_button.setStyleSheet(StyleManager.BOTTOM_MENU_BUTTON_STYLE)
         self.config_button.setToolTip("Open configuration settings")
         bottom_bar_layout.addWidget(self.config_button)
@@ -532,7 +532,7 @@ class UiMainWindow(QMainWindow):
         # AI Tracking button
         self.ai_tracking = QPushButton("AI Tracking (OFF)")
         self.ai_tracking.setIcon(get_icon("ai"))
-        self.ai_tracking.setIconSize(QSize(24,24))
+        self.ai_tracking.setIconSize(QSize(20,20))
         self.ai_tracking.setStyleSheet(StyleManager.OFF_BUTTON_STYLE)
         self.ai_tracking.setToolTip("Toggle AI tracking feature")
         self.ai_tracking.hide()

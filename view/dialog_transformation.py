@@ -216,12 +216,12 @@ class DialogTransformation(QDialog):
         button_layout = QHBoxLayout()
 
         self.reset_button = QPushButton("Reset")
-        self.reset_button.setStyleSheet("background-color: #00BFA5; color: white; font-size: 12px; font-weight: bold; padding: 10px; border-radius: 10px;")
+        self.reset_button.setStyleSheet("background-color: #00473E; color: white; font-size: 14px; font-weight: bold; padding: 12px; border-radius: 10px;")
         self.reset_button.clicked.connect(self.reset_points)
         button_layout.addWidget(self.reset_button)
 
         self.save_button = QPushButton("Save")
-        self.save_button.setStyleSheet("background-color: #00BFA5; color: white; font-size: 12px; font-weight: bold; padding: 10px; border-radius: 10px;")
+        self.save_button.setStyleSheet("background-color: #00473E; color: white; font-size: 14px; font-weight: bold; padding: 12px; border-radius: 10px;")
         self.save_button.clicked.connect(self.save_points)
         button_layout.addWidget(self.save_button)
         
@@ -304,10 +304,10 @@ class DialogTransformation(QDialog):
         # Style untuk tombol Yes
         yes_button.setStyleSheet("""
             QPushButton {
-                background-color: #00BFA5;
+                background-color: #00473E;
                 color: white;
                 border-radius: 4px;
-                padding: 6px 12px;
+                padding: 7px 14px;
                 min-width: 80px;
                 font-weight: bold;
             }
@@ -322,10 +322,10 @@ class DialogTransformation(QDialog):
         # Style untuk tombol No
         no_button.setStyleSheet("""
             QPushButton {
-                background-color: red;
+                background-color: #8A0000;
                 color: white;
                 border-radius: 4px;
-                padding: 6px 12px;
+                padding: 7px 14px;
                 min-width: 80px;
                 font-weight: bold;
             }

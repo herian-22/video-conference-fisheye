@@ -28,8 +28,8 @@ class DialogCameraLabel(QDialog):
                 QLineEdit {
                     background: #2A3240;
                     color: white;
-                    font-size: 12px;
-                    padding: 6px;
+                    font-size: 14px;
+                    padding: 7px;
                     border-radius: 5px;
                     border-color: white;
                     }
@@ -49,8 +49,8 @@ class DialogCameraLabel(QDialog):
                 QSpinBox {
                     background: #2A3240;
                     color: white;
-                    font-size: 12px;
-                    padding: 6px;
+                    font-size: 14px;
+                    padding: 7px;
                     border-radius: 5px;
                     border-color: white;
                     }

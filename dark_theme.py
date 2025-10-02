@@ -27,7 +27,7 @@ def apply_dark_theme(app):
             background-color: #222831
         }
         QPushButton {
-            background-color: #00BFA5;
+            background-color: #00473E;
             color: white;
             font-size: 14px;
             padding: 5px;

@@ -105,7 +105,7 @@ class CameraInformationDialog(QDialog):
         main_layout.setSpacing(15)
 
         title_label = QLabel("Connected Camera Information")
-        title_label.setStyleSheet("font-size: 18px; font-weight: bold;")
+        title_label.setStyleSheet("font-size: 20px; font-weight: bold;")
         title_label.setAlignment(Qt.AlignCenter)
         main_layout.addWidget(title_label)
 
@@ -133,18 +133,18 @@ class CameraInformationDialog(QDialog):
         self.check_update_button = QPushButton("Download new version")
         self.check_update_button.setStyleSheet("""
                             QPushButton {
-                                background-color: #00ADB5;
+                                background-color: #00473E;
                                 color: white;
                                 font-size: 14px;
-                                padding: 8px 16px;
+                                padding: 9px 18px;
                                 border-radius: 5px;
                                 border: none;
                             }
                             QPushButton:hover {
-                                background-color: #00B2B8;
+                                background-color: #008E76;
                             }
                             QPushButton:pressed {
-                                background-color: #008C8F;
+                                background-color: #00735C;
                             }
                         """)
         self.check_update_button.clicked.connect(self.check_for_updates)
@@ -193,10 +193,10 @@ class CameraInformationDialog(QDialog):
         # Add data to the form layout
         for label_text, value_text in info_data:
             label = QLabel(f"{label_text}:")
-            label.setStyleSheet("font-size: 15px; font-weight: bold; color: #DDDDDD;")
+            label.setStyleSheet("font-size: 16px; font-weight: bold; color: #DDDDDD;")
 
             value = QLabel(str(value_text))
-            value.setStyleSheet("font-size: 15px; color: white;")
+            value.setStyleSheet("font-size: 16px; color: white;")
             value.setWordWrap(True)  # Allows text to wrap if it's too long
 
             form_layout.addRow(label, value)
@@ -208,11 +208,11 @@ class CameraInformationDialog(QDialog):
         close_button = QPushButton("Close")
         close_button.setStyleSheet("""
                     QPushButton {
-                        background-color: red;
+                        background-color: #8A0000;
                         color: white;
-                        font-size: 14px;
+                        font-size: 16px;
                         font-weight: normal;
-                        padding: 8px 16px;  
+                        padding: 9px 18px;  
                         border-radius: 5px;
                         border: none;
                     }
@@ -270,7 +270,7 @@ class CameraInformationDialog(QDialog):
         if cancel_button:
             cancel_button.setStyleSheet("""
                 QPushButton {
-                    background-color: red;
+                    background-color: #8A0000;
                     color: white;
                     font-size: 14px;
                     font-weight: normal;
@@ -315,7 +315,7 @@ class CameraInformationDialog(QDialog):
             ok_button = msg.addButton(QMessageBox.Ok)
             ok_button.setStyleSheet("""
                 QPushButton {
-                    background-color: red;
+                    background-color: #8A0000;
                     color: white;
                     font-size: 14px;
                     font-weight: normal;
@@ -347,7 +347,7 @@ class CameraInformationDialog(QDialog):
             ok_button = msg.addButton(QMessageBox.Ok)
             ok_button.setStyleSheet("""
                 QPushButton {
-                    background-color: red;
+                    background-color: #8A0000;
                     color: white;
                     font-size: 14px;
                     font-weight: normal;

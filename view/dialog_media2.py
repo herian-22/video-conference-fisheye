@@ -251,7 +251,7 @@ class MediaSourceDialog2(QDialog):
 
                             QMessageBox QPushButton[text="Yes"],
                             QMessageBox QPushButton[text="&Yes"] {
-                                background-color: #00BFA5; 
+                                background-color: #00473E; 
                                 color: white; 
                                 font-size: 14px;
                                 padding: 4px 8px; 
@@ -265,7 +265,7 @@ class MediaSourceDialog2(QDialog):
 
                             QMessageBox QPushButton[text="No"],
                             QMessageBox QPushButton[text="&No"] {
-                                background-color: red; 
+                                background-color: #8A0000; 
                                 color: white; 
                                 font-size: 14px;
                                 padding: 4px 8px; 
@@ -279,7 +279,7 @@ class MediaSourceDialog2(QDialog):
 
                             QMessageBox QPushButton[text="OK"],
                             QMessageBox QPushButton[text="&OK"] {
-                                background-color: #00BFA5;
+                                background-color: #00473E;
                                 color: white;
                             }
                             QMessageBox QPushButton[text="OK"]:hover,
@@ -315,14 +315,14 @@ class MediaSourceDialog2(QDialog):
 
             QMessageBox QPushButton {
                 min-width: 80px;
-                padding: 5px 10px;
+                padding: 6px 12px;
                 border-radius: 4px;
                 border: 1px solid #444;
             }
 
             QMessageBox QPushButton[text="OK"],
             QMessageBox QPushButton[text="&OK"] {
-                background-color: #00BFA5;
+                background-color: #00473E;
                 color: white;
             }
             QMessageBox QPushButton[text="OK"]:hover,
@@ -504,12 +504,22 @@ class MediaSourceDialog2(QDialog):
 
         self.ok_button = QPushButton("OK")
         self.ok_button.setFixedWidth(100)
-        # self.ok_button.setStyleSheet(OK_BUTTON_STYLE)
+        # self.ok_button.setStyleSheet(StyleManager.OK_BUTTON_STYLE)
         self.ok_button.clicked.connect(self.on_ok_clicked)
 
         self.cancel_button = QPushButton("Cancel")
         self.cancel_button.setFixedWidth(100)
-        self.cancel_button.setStyleSheet(StyleManager.CANCEL_BUTTON_STYLE)
+        self.cancel_button.setStyleSheet("""
+            QPushButton {
+                background-color: #8A0000; 
+                color: white; 
+                font-size: 14px;
+                padding: 4px 8px; 
+                border-radius: 5px;
+                border: none;
+            }QPushButton:hover {
+                background-color: #FF4C4C;
+            } """)
         self.cancel_button.clicked.connect(self.reject)
 
         button_layout.addWidget(self.ok_button)
@@ -641,7 +651,7 @@ class MediaSourceDialog2(QDialog):
                 background-color: #2A3240;
                 color: white;
                 font-size: 12px;
-                padding: 6px;
+                padding: 5px;
                 border-radius: 5px;
                 border: 1px solid #444;
             }
@@ -676,7 +686,7 @@ class MediaSourceDialog2(QDialog):
                 background-color: #2A3240;
                 color: white;
                 font-size: 12px;
-                padding: 6px;
+                padding: 5px;
                 border-radius: 5px;
                 border: 1px solid #444;
             }

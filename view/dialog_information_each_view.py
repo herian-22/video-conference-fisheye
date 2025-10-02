@@ -129,11 +129,11 @@ class CameraInformationDialogEachView(QDialog):
             row_layout = QHBoxLayout()  # Horizontal layout for each row
 
             label = QLabel(f"{label_text}:")
-            label.setStyleSheet("font-size: 13px; font-weight: bold; color: #DDDDDD;")
+            label.setStyleSheet("font-size: 14px; font-weight: bold; color: #DDDDDD;")
             row_layout.addWidget(label)
 
             value = QLabel(str(value_text))
-            value.setStyleSheet("font-size: 13px; color: white;")
+            value.setStyleSheet("font-size: 14px; color: white;")
             value.setWordWrap(True)  # Allows text to wrap if it's too long
             row_layout.addWidget(value)
 
@@ -144,11 +144,11 @@ class CameraInformationDialogEachView(QDialog):
             row_layout = QHBoxLayout()  # Horizontal layout for each row
 
             label = QLabel(f"{label_text}:")
-            label.setStyleSheet("font-size: 13px; font-weight: bold; color: #DDDDDD;")
+            label.setStyleSheet("font-size: 14px; font-weight: bold; color: #DDDDDD;")
             row_layout.addWidget(label)
 
             value = QLabel(str(value_text))
-            value.setStyleSheet("font-size: 13px; color: white;")
+            value.setStyleSheet("font-size: 14px; color: white;")
             value.setWordWrap(True)  # Allows text to wrap if it's too long
             row_layout.addWidget(value)
 
@@ -169,11 +169,11 @@ class CameraInformationDialogEachView(QDialog):
         close_button = QPushButton("Close")
         close_button.setStyleSheet("""
             QPushButton {
-                background-color: red;
+                background-color: #8A0000;
                 color: white;
-                font-size: 14px;
+                font-size: 16px;
                 font-weight: normal;
-                padding: 8px 16px;  
+                padding: 9px 18px;  
                 border-radius: 5px;
                 border: none;
             }
