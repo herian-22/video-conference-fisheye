@@ -44,5 +44,12 @@ class LoadingDialog(QDialog):
         main_layout.addLayout(top_layout)
         main_layout.addWidget(self.progress_bar)
 
+        self.setGeometry(
+            self.screen().availableGeometry().center().x() - self.width() // 2,
+            self.screen().availableGeometry().center().y() - self.height() // 2,
+            self.width(),
+            self.height()
+        )
+
     def update_progress(self, val):
         self.progress_bar.setValue(val)
