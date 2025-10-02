@@ -1137,7 +1137,7 @@ class MainController(QMainWindow):
                 return None
 
         latest_source = self.controller.model.latest_source
-        msg_box = QMessageBox()
+        msg_box = QMessageBox(self)
         check_token = self.controller.model.check_token_current()
         check_file_camera_parameters = self.controller.model.check_and_create_file_camera_parameters_json()
 
