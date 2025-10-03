@@ -45,28 +45,6 @@ jobs:
         shell: bash
         run: echo "${{ env.TAG_NAME }}" > version.txt
 
-      - name: Replace version placeholder in ISS file
-        shell: bash
-        run: sed -i "s/__VERSION__/${{ env.TAG_NAME }}/g" dist/setup_script.iss
-
-      - name: Install dependencies
-        shell: bash
-        run: |
-          python -m pip install --upgrade pip
-          pip install --no-cache-dir -r requirements.txt
-
-      - name: Build with PyInstaller
-        shell: bash
-        run: pyinstaller --clean video-conference-using-fisheye.spec
-
-      - name: Install Inno Setup
-        shell: powershell
-        run: choco install innosetup -y
-
-      - name: Build Installer
-        shell: cmd
-        run: iscc dist\setup_script.iss
-
       - name: Get previous tag (robust)
         id: previoustag
         shell: bash
@@ -74,7 +52,7 @@ jobs:
           set -euo pipefail
           # Ambil semua tag urut dari terbaru ke lama berdasarkan version (bukan commit parent)
           all_tags=$(git tag --sort=-version:refname)
-          prev=$(echo "$all_tags" | sed -n 2p || true)
+          prev=$(echo "$all_tags" | sed -n 1p || true)
           echo "tag=$prev" >> "$GITHUB_OUTPUT"
 
       - name: Generate changelog (robust)
@@ -97,6 +75,28 @@ jobs:
             echo "$CHANGELOG_BODY"
             echo 'EOF'
           } >> "$GITHUB_OUTPUT"
+
+      - name: Replace version placeholder in ISS file
+        shell: bash
+        run: sed -i "s/__VERSION__/${{ env.TAG_NAME }}/g" dist/setup_script.iss
+
+      - name: Install dependencies
+        shell: bash
+        run: |
+          python -m pip install --upgrade pip
+          pip install --no-cache-dir -r requirements.txt
+
+      - name: Build with PyInstaller
+        shell: bash
+        run: pyinstaller --clean video-conference-using-fisheye.spec
+
+      - name: Install Inno Setup
+        shell: powershell
+        run: choco install innosetup -y
+
+      - name: Build Installer
+        shell: cmd
+        run: iscc dist\setup_script.iss
 
       - name: Upload Windows Artifact to GitHub Release
         uses: softprops/action-gh-release@v2
