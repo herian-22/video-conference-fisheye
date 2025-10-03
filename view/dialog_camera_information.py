@@ -1,10 +1,10 @@
 import os
 import sys
 import platform
-from PySide6.QtGui import QCloseEvent
+from PySide6.QtGui import QCloseEvent, QDesktopServices
 from PySide6.QtWidgets import QDialog, QVBoxLayout, QLabel, QPushButton, QHBoxLayout, QFormLayout, QFrame, QMessageBox, \
     QProgressDialog, QFileDialog
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, QUrl
 from config import get_icon
 from controller.download_worker import QtDownloader
 import subprocess
@@ -86,6 +86,11 @@ def get_app_version():
         return "error"
 
 
+def open_older_archive():
+    url = QUrl("https://github.com/perseverance-tech-tw/video-conference-using-fisheye/releases")
+    QDesktopServices.openUrl(url)
+
+
 class CameraInformationDialog(QDialog):
     def __init__(self, camera_name, start_time, worker, parent=None):
         super().__init__(parent)
@@ -149,6 +154,27 @@ class CameraInformationDialog(QDialog):
                         """)
         self.check_update_button.clicked.connect(self.check_for_updates)
         button_layout.addWidget(self.check_update_button)
+
+        # Older Archive Button
+        self.older_archive_button = QPushButton("Older Archive")
+        self.older_archive_button.setStyleSheet("""
+                            QPushButton {
+                                background-color: #00473E;
+                                color: white;
+                                font-size: 14px;
+                                padding: 9px 18px;
+                                border-radius: 5px;
+                                border: none;
+                            }
+                            QPushButton:hover {
+                                background-color: #008E76;
+                            }
+                            QPushButton:pressed {
+                                background-color: #00735C;
+                            }
+                        """)
+        self.older_archive_button.clicked.connect(open_older_archive)
+        button_layout.addWidget(self.older_archive_button)
 
         # Get camera information
         open_time_str = self.start_time.strftime("%Y-%m-%d %H:%M:%S")
@@ -377,7 +403,3 @@ class CameraInformationDialog(QDialog):
 
         # Start (asynchronous, tidak nge-freeze)
         self._downloader.start(download_url, save_path)
-
-
-
-
