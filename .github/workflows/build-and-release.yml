@@ -74,6 +74,9 @@ jobs:
           set -euo pipefail
           if git describe --tags --abbrev=0 HEAD^ >/dev/null 2>&1; then
             prev=$(git describe --tags --abbrev=0 HEAD^)
+            patch=$(echo "$prev" | awk -F. '{print $NF}')
+            new_patch=$((patch - 1))
+            prev=$(echo "$prev" | sed "s/[0-9]*$/$new_patch/")
           else
             prev=""
           fi
