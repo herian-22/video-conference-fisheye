@@ -60,16 +60,16 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-      
           PREV_TAG="${{ steps.previoustag.outputs.tag }}"
-          CURR_TAG="${{ env.TAG_NAME }}"
+          CURR_COMMIT="HEAD"
+          git fetch --tags
       
-          if [ -n "$PREV_TAG" ]; then
-            CHANGELOG_BODY=$(git log "$PREV_TAG..$CURR_TAG" --pretty=format:"- %s (%h)")
+          # Generate changelog
+          if git rev-parse "$PREV_TAG" >/dev/null 2>&1; then
+            CHANGELOG_BODY=$(git log "$PREV_TAG..$CURR_COMMIT" --pretty=format:"- %s (%h)")
           else
-            CHANGELOG_BODY=$(git log "$CURR_TAG" --pretty=format:"- %s (%h)")
+            CHANGELOG_BODY=$(git log "$CURR_COMMIT" --pretty=format:"- %s (%h)")
           fi
-      
           {
             echo 'log<<EOF'
             echo "$CHANGELOG_BODY"
