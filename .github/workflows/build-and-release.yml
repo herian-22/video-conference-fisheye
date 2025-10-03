@@ -178,45 +178,10 @@ jobs:
           appdir=$(find . -maxdepth 1 -type d -not -path '.' | head -n1)
           7z a -t7z -m0=lzma -mx=9 -ms=on ../FisheyeVideoConferenceSystem-${{ env.TAG_NAME }}-linux.7z "$appdir"
 
-      - name: Get previous tag (robust)
-        id: previoustag
-        shell: bash
-        run: |
-          set -euo pipefail
-          if git describe --tags --abbrev=0 HEAD^ >/dev/null 2>&1; then
-            prev=$(git describe --tags --abbrev=0 HEAD^)
-          else
-            prev=""
-          fi
-          echo "tag=$prev" >> "$GITHUB_OUTPUT"
-
-      - name: Generate changelog (robust)
-        id: changelog
-        shell: bash
-        run: |
-          set -euo pipefail
-          # First, capture the full git log output into a variable.
-          if [ -n "${{ steps.previoustag.outputs.tag }}" ]; then
-            CHANGELOG_BODY=$(git log ${{ steps.previoustag.outputs.tag }}..HEAD --pretty=format:"- %s (%h)")
-          else
-            CHANGELOG_BODY=$(git log --pretty=format:"- %s (%h)")
-          fi
-
-          # Now, write the variable to the output using the recommended heredoc syntax.
-          # This is more robust than redirecting the git log command directly.
-          {
-            echo 'log<<EOF'
-            echo "$CHANGELOG_BODY"
-            echo 'EOF'
-          } >> "$GITHUB_OUTPUT"
-
       - name: Upload Linux Artifact to GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           files: dist/FisheyeVideoConferenceSystem-${{ env.TAG_NAME }}-linux.7z
           tag_name: ${{ env.TAG_NAME }}
-          body: |
-            Fisheye Video Conference System ${{ env.TAG_NAME }}
-            ${{ steps.changelog.outputs.log }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
