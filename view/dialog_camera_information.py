@@ -87,7 +87,7 @@ def get_app_version():
 
 
 def open_older_archive():
-    url = QUrl("https://github.com/perseverance-tech-tw/video-conference-using-fisheye/releases")
+    url = QUrl("https://github.com/perseverance-tech-tw/video-conference-app-release/releases")
     QDesktopServices.openUrl(url)
 
 
