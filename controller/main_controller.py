@@ -638,7 +638,7 @@ class MainController(QMainWindow):
 
     def delete_cache_when_reset(self, index):
         """Delete the selected_point_transformation and save it to the cache file."""
-        msg_box_rst_pers = QMessageBox()
+        msg_box_rst_pers = QMessageBox(self)
         msg_box_rst_pers.setWindowTitle("Confirm Reset")
         msg_box_rst_pers.setText("Are you sure you want to reset perspective configuration?")
         msg_box_rst_pers.setStyleSheet(StyleManager.ALERT_STYLE)
@@ -1218,7 +1218,7 @@ class MainController(QMainWindow):
                     logger.error(f"Error starting virtual camera from cache: {e}")
             else:
                 # tampilkan error dulu
-                err_box = QMessageBox()
+                err_box = QMessageBox(self)
                 err_box.setIcon(QMessageBox.Critical)
                 err_box.setWindowTitle("Resource Unavailable")
                 err_box.setText(reason)
@@ -1375,7 +1375,7 @@ class MainController(QMainWindow):
         return f"{minutes:02}:{secs:02}.{milliseconds:02}"
 
     def reset_all_config(self):
-        msg_box_rst_conf = QMessageBox()
+        msg_box_rst_conf = QMessageBox(self)
         msg_box_rst_conf.setWindowTitle("Confirm Reset")
         msg_box_rst_conf.setText("Are you sure you want to reset all configuration?")
         msg_box_rst_conf.setStyleSheet(StyleManager.ALERT_STYLE)
@@ -1632,7 +1632,7 @@ class MainController(QMainWindow):
         self.loader.hide()
 
     def reset_label(self):
-        msg_box_rst_lbl = QMessageBox()
+        msg_box_rst_lbl = QMessageBox(self)
         msg_box_rst_lbl.setWindowTitle("Confirm Reset")
         msg_box_rst_lbl.setText("Are you sure you want to reset all label?")
         msg_box_rst_lbl.setStyleSheet(StyleManager.ALERT_STYLE)

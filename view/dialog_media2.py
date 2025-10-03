@@ -227,7 +227,7 @@ class MediaSourceDialog2(QDialog):
 
     def errorMessage(self, reason):
         # tampilkan error dulu
-        err_box = QMessageBox()
+        err_box = QMessageBox(self)
         err_box.setIcon(QMessageBox.Critical)
         err_box.setWindowTitle("Error")
         err_box.setText(reason)
@@ -297,7 +297,7 @@ class MediaSourceDialog2(QDialog):
 
     def successMessage(self, message: str, title: str = "Success"):
         # tampilkan success
-        ok_box = QMessageBox()
+        ok_box = QMessageBox(self)
         ok_box.setIcon(QMessageBox.Information)  # tidak ada ikon 'Success', pakai Information
         ok_box.setWindowTitle(title)
         ok_box.setText(message)
