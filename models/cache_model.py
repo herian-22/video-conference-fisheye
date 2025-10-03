@@ -174,7 +174,7 @@ class CacheModel:
                 if not all(k in view for k in ("type", "method", "args", "crop_value", "rotation_angle",
                                                "rotation_angle_result_anypoint", "selected_point_transformation",
                                                "vertical_flip", "horizontal_flip", "pause_view", "lock_ai_tracking",
-                                               "show_original_fisheye", "label")):
+                                               "show_original_fisheye", "label", "pointer")):
                     return invalid_and_delete("⚠️ Ada view di views_config yang tidak lengkap.")
 
             # Cek resolution_canvas

@@ -1,71 +1,1030 @@
 {
-  "UP": {
-      "views_config": [
-        { "type": "panorama", "method": "maps_panorama_car", "args": [110, 0, 160], "crop_value": [10, 5, 0, 0], "rotation_angle": 0, "rotation_angle_result_anypoint": 0, "selected_point_transformation": [], "vertical_flip": false, "horizontal_flip": false, "pause_view": false, "lock_ai_tracking": false, "show_original_fisheye": false, "label": [null, 12, "Center"] }, { "type": "anypoint", "method": "maps_anypoint_mode1", "args": [75, 45, 8], "crop_value": [0, 0, 0, 0], "rotation_angle": 0, "rotation_angle_result_anypoint": 0, "selected_point_transformation": [], "vertical_flip": false, "horizontal_flip": false, "pause_view": false, "lock_ai_tracking": false, "show_original_fisheye": false, "label": [null, 16, "Center"] }, { "type": "anypoint", "method": "maps_anypoint_mode1", "args": [75.0, 0.0, 8.0], "crop_value": [0, 0, 0, 0], "rotation_angle": 0, "rotation_angle_result_anypoint": 0, "selected_point_transformation": [], "vertical_flip": false, "horizontal_flip": false, "pause_view": false, "lock_ai_tracking": false, "show_original_fisheye": false, "label": [null, 16, "Center"] }, { "type": "anypoint", "method": "maps_anypoint_mode1", "args": [75.0, -45.0, 8.0], "crop_value": [0, 0, 0, 0], "rotation_angle": 0, "rotation_angle_result_anypoint": 0, "selected_point_transformation": [], "vertical_flip": false, "horizontal_flip": false, "pause_view": false, "lock_ai_tracking": false, "show_original_fisheye": false, "label": [null, 16, "Center"] }, { "type": "anypoint", "method": "maps_anypoint_mode1", "args": [75.0, 90.0, 8.0], "crop_value": [0, 0, 0, 0], "rotation_angle": 0, "rotation_angle_result_anypoint": 0, "selected_point_transformation": [], "vertical_flip": false, "horizontal_flip": false, "pause_view": false, "lock_ai_tracking": false, "show_original_fisheye": false, "label": [null, 16, "Center"] }, { "type": "anypoint", "method": "maps_anypoint_mode1", "args": [0.0, 0.0, 8.0], "crop_value": [0, 0, 0, 0], "rotation_angle": 0, "rotation_angle_result_anypoint": 0, "selected_point_transformation": [], "vertical_flip": false, "horizontal_flip": false, "pause_view": false, "lock_ai_tracking": false, "show_original_fisheye": false, "label": [null, 16, "Center"] }, { "type": "anypoint", "method": "maps_anypoint_mode1", "args": [75.0, -90.0, 8.0], "crop_value": [0, 0, 0, 0], "rotation_angle": 0, "rotation_angle_result_anypoint": 0, "selected_point_transformation": [], "vertical_flip": false, "horizontal_flip": false, "pause_view": false, "lock_ai_tracking": false, "show_original_fisheye": false, "label": [null, 16, "Center"] }, { "type": "anypoint", "method": "maps_anypoint_mode1", "args": [75.0, -135.0, 8.0], "crop_value": [0, 0, 0, 0], "rotation_angle": 0, "rotation_angle_result_anypoint": 0, "selected_point_transformation": [], "vertical_flip": false, "horizontal_flip": false, "pause_view": false, "lock_ai_tracking": false, "show_original_fisheye": false, "label": [null, 16, "Center"] }, { "type": "anypoint", "method": "maps_anypoint_mode1", "args": [75.0, 180.0, 8.0], "crop_value": [0, 0, 0, 0], "rotation_angle": 0, "rotation_angle_result_anypoint": 0, "selected_point_transformation": [], "vertical_flip": false, "horizontal_flip": false, "pause_view": false, "lock_ai_tracking": false, "show_original_fisheye": false, "label": [null, 16, "Center"] }, { "type": "anypoint", "method": "maps_anypoint_mode1", "args": [75.0, 135.0, 8.0], "crop_value": [0, 0, 0, 0], "rotation_angle": 0, "rotation_angle_result_anypoint": 0, "selected_point_transformation": [], "vertical_flip": false, "horizontal_flip": false, "pause_view": false, "lock_ai_tracking": false, "show_original_fisheye": false, "label": [null, 16, "Center"] }
-      ],
-      "resolution_canvas": {
-        "height": 720,
-        "width": 1280
-      },
-      "resolution_maps": {
-        "height": 960,
-        "width": 1280
-      },
-      "vertical_slider": 0.65,
-      "horizontal_slider": 0.25,
-      "show_panorama_discussion_mode": true,
-      "index_default_view_presentation_mode": 0,
-      "limit_view": 2,
-      "rotation_angle_original_frame": 0
+    "UP": {
+        "views_config": [
+            {
+                "type": "panorama",
+                "method": "maps_panorama_car",
+                "args": [
+                    110,
+                    0,
+                    160
+                ],
+                "crop_value": [
+                    10,
+                    5,
+                    0,
+                    0
+                ],
+                "rotation_angle": 0,
+                "rotation_angle_result_anypoint": 0,
+                "selected_point_transformation": [],
+                "vertical_flip": false,
+                "horizontal_flip": false,
+                "pause_view": false,
+                "lock_ai_tracking": false,
+                "show_original_fisheye": false,
+                "label": [
+                    null,
+                    12,
+                    "Center"
+                ],
+                "pointer": [
+                    0,
+                    0
+                ]
+            },
+            {
+                "type": "anypoint",
+                "method": "maps_anypoint_mode1",
+                "args": [
+                    72.6,
+                    173.96231747857712,
+                    8.0
+                ],
+                "crop_value": [
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "rotation_angle": 0.0,
+                "rotation_angle_result_anypoint": 0.0,
+                "selected_point_transformation": [],
+                "vertical_flip": false,
+                "horizontal_flip": false,
+                "pause_view": false,
+                "lock_ai_tracking": false,
+                "show_original_fisheye": false,
+                "label": [
+                    null,
+                    16,
+                    "Center"
+                ],
+                "pointer": [
+                    1302,
+                    1574
+                ]
+            },
+            {
+                "type": "anypoint",
+                "method": "maps_anypoint_mode1",
+                "args": [
+                    82.0,
+                    269.83606402529165,
+                    8.0
+                ],
+                "crop_value": [
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "rotation_angle": 0.0,
+                "rotation_angle_result_anypoint": 0.0,
+                "selected_point_transformation": [],
+                "vertical_flip": false,
+                "horizontal_flip": false,
+                "pause_view": false,
+                "lock_ai_tracking": false,
+                "show_original_fisheye": false,
+                "label": [
+                    null,
+                    16,
+                    "Center"
+                ],
+                "pointer": [
+                    537,
+                    952
+                ]
+            },
+            {
+                "type": "anypoint",
+                "method": "maps_anypoint_mode1",
+                "args": [
+                    83.8,
+                    37.06308302058029,
+                    8.0
+                ],
+                "crop_value": [
+                    0,
+                    0,
+                    0,
+                    0
+                ],
+                "rotation_angle": 0,
+                "rotation_angle_result_anypoint": 0,
+                "selected_point_transformation": [],
+                "vertical_flip": false,
+                "horizontal_flip": false,
+                "pause_view": false,
+                "lock_ai_tracking": false,
+                "show_original_fisheye": false,
+                "label": [
+                    null,
+                    16,
+                    "Center"
+                ],
+                "pointer": [
+                    1665,
+                    382
+                ]
+            },
+            {
+                "type": "anypoint",
+                "method": "maps_anypoint_mode1",
+                "args": [
+                    82.3,
+                    210.40342447450584,
+                    8.0
+                ],
+                "crop_value": [
+                    0,
+                    0,
+                    0,
+                    0
+                ],
+                "rotation_angle": 0,
+                "rotation_angle_result_anypoint": 0,
+                "selected_point_transformation": [],
+                "vertical_flip": false,
+                "horizontal_flip": false,
+                "pause_view": false,
+                "lock_ai_tracking": false,
+                "show_original_fisheye": false,
+                "label": [
+                    null,
+                    16,
+                    "Center"
+                ],
+                "pointer": [
+                    881,
+                    1555
+                ]
+            },
+            {
+                "type": "anypoint",
+                "method": "maps_anypoint_mode1",
+                "args": [
+                    80.0,
+                    34.75872130786595,
+                    8.0
+                ],
+                "crop_value": [
+                    0,
+                    0,
+                    0,
+                    0
+                ],
+                "rotation_angle": 0,
+                "rotation_angle_result_anypoint": 0,
+                "selected_point_transformation": [],
+                "vertical_flip": false,
+                "horizontal_flip": false,
+                "pause_view": false,
+                "lock_ai_tracking": false,
+                "show_original_fisheye": false,
+                "label": [
+                    null,
+                    16,
+                    "Center"
+                ],
+                "pointer": [
+                    1626,
+                    388
+                ]
+            },
+            {
+                "type": "anypoint",
+                "method": "maps_anypoint_mode1",
+                "args": [
+                    73.6,
+                    136.72410155556878,
+                    8.0
+                ],
+                "crop_value": [
+                    0,
+                    0,
+                    0,
+                    0
+                ],
+                "rotation_angle": 0,
+                "rotation_angle_result_anypoint": 0,
+                "selected_point_transformation": [],
+                "vertical_flip": false,
+                "horizontal_flip": false,
+                "pause_view": false,
+                "lock_ai_tracking": false,
+                "show_original_fisheye": false,
+                "label": [
+                    null,
+                    16,
+                    "Center"
+                ],
+                "pointer": [
+                    1671,
+                    1412
+                ]
+            },
+            {
+                "type": "anypoint",
+                "method": "maps_anypoint_mode1",
+                "args": [
+                    80.7,
+                    -69.80387259999264,
+                    8.0
+                ],
+                "crop_value": [
+                    0,
+                    0,
+                    0,
+                    0
+                ],
+                "rotation_angle": 0,
+                "rotation_angle_result_anypoint": 0,
+                "selected_point_transformation": [],
+                "vertical_flip": false,
+                "horizontal_flip": false,
+                "pause_view": false,
+                "lock_ai_tracking": false,
+                "show_original_fisheye": false,
+                "label": [
+                    null,
+                    16,
+                    "Center"
+                ],
+                "pointer": [
+                    589,
+                    712
+                ]
+            },
+            {
+                "type": "anypoint",
+                "method": "maps_anypoint_mode1",
+                "args": [
+                    79.5,
+                    67.8076592199987,
+                    8.0
+                ],
+                "crop_value": [
+                    0,
+                    0,
+                    0,
+                    0
+                ],
+                "rotation_angle": 0,
+                "rotation_angle_result_anypoint": 0,
+                "selected_point_transformation": [],
+                "vertical_flip": false,
+                "horizontal_flip": false,
+                "pause_view": false,
+                "lock_ai_tracking": false,
+                "show_original_fisheye": false,
+                "label": [
+                    null,
+                    16,
+                    "Center"
+                ],
+                "pointer": [
+                    1866,
+                    693
+                ]
+            },
+            {
+                "type": "anypoint",
+                "method": "maps_anypoint_mode1",
+                "args": [
+                    75.0,
+                    135.0,
+                    8.0
+                ],
+                "crop_value": [
+                    0,
+                    0,
+                    0,
+                    0
+                ],
+                "rotation_angle": 0,
+                "rotation_angle_result_anypoint": 0,
+                "selected_point_transformation": [],
+                "vertical_flip": false,
+                "horizontal_flip": false,
+                "pause_view": false,
+                "lock_ai_tracking": false,
+                "show_original_fisheye": false,
+                "label": [
+                    null,
+                    16,
+                    "Center"
+                ],
+                "pointer": [
+                    0,
+                    0
+                ]
+            }
+        ],
+        "resolution_canvas": {
+            "height": 720,
+            "width": 1280
+        },
+        "resolution_maps": {
+            "height": 960,
+            "width": 1280
+        },
+        "vertical_slider": 0.65,
+        "horizontal_slider": 0.25,
+        "show_panorama_discussion_mode": true,
+        "index_default_view_presentation_mode": 0,
+        "limit_view": 8,
+        "rotation_angle_original_frame": 0
     },
-
-  "DOWN":
-    {
-     "views_config": [ { "type": "panorama", "method": "maps_panorama_car", "args": [110, 0, 160], "crop_value": [10, 5, 0, 0], "rotation_angle": 0, "rotation_angle_result_anypoint": 0, "selected_point_transformation": [], "vertical_flip": false, "horizontal_flip": false, "pause_view": false, "lock_ai_tracking": false, "show_original_fisheye": false, "label": [null, 12, "Center"] }, { "type": "anypoint", "method": "maps_anypoint_mode1", "args": [75, 45, 8], "crop_value": [0, 0, 0, 0], "rotation_angle": 0, "rotation_angle_result_anypoint": 0, "selected_point_transformation": [], "vertical_flip": false, "horizontal_flip": false, "pause_view": false, "lock_ai_tracking": false, "show_original_fisheye": false, "label": [null, 16, "Center"] }, { "type": "anypoint", "method": "maps_anypoint_mode1", "args": [75.0, 0.0, 8.0], "crop_value": [0, 0, 0, 0], "rotation_angle": 0, "rotation_angle_result_anypoint": 0, "selected_point_transformation": [], "vertical_flip": false, "horizontal_flip": false, "pause_view": false, "lock_ai_tracking": false, "show_original_fisheye": false, "label": [null, 16, "Center"] }, { "type": "anypoint", "method": "maps_anypoint_mode1", "args": [75.0, -45.0, 8.0], "crop_value": [0, 0, 0, 0], "rotation_angle": 0, "rotation_angle_result_anypoint": 0, "selected_point_transformation": [], "vertical_flip": false, "horizontal_flip": false, "pause_view": false, "lock_ai_tracking": false, "show_original_fisheye": false, "label": [null, 16, "Center"] }, { "type": "anypoint", "method": "maps_anypoint_mode1", "args": [75.0, 90.0, 8.0], "crop_value": [0, 0, 0, 0], "rotation_angle": 0, "rotation_angle_result_anypoint": 0, "selected_point_transformation": [], "vertical_flip": false, "horizontal_flip": false, "pause_view": false, "lock_ai_tracking": false, "show_original_fisheye": false, "label": [null, 16, "Center"] }, { "type": "anypoint", "method": "maps_anypoint_mode1", "args": [0.0, 0.0, 8.0], "crop_value": [0, 0, 0, 0], "rotation_angle": 0, "rotation_angle_result_anypoint": 0, "selected_point_transformation": [], "vertical_flip": false, "horizontal_flip": false, "pause_view": false, "lock_ai_tracking": false, "show_original_fisheye": false, "label": [null, 16, "Center"] }, { "type": "anypoint", "method": "maps_anypoint_mode1", "args": [75.0, -90.0, 8.0], "crop_value": [0, 0, 0, 0], "rotation_angle": 0, "rotation_angle_result_anypoint": 0, "selected_point_transformation": [], "vertical_flip": false, "horizontal_flip": false, "pause_view": false, "lock_ai_tracking": false, "show_original_fisheye": false, "label": [null, 16, "Center"] }, { "type": "anypoint", "method": "maps_anypoint_mode1", "args": [75.0, -135.0, 8.0], "crop_value": [0, 0, 0, 0], "rotation_angle": 0, "rotation_angle_result_anypoint": 0, "selected_point_transformation": [], "vertical_flip": false, "horizontal_flip": false, "pause_view": false, "lock_ai_tracking": false, "show_original_fisheye": false, "label": [null, 16, "Center"] }, { "type": "anypoint", "method": "maps_anypoint_mode1", "args": [75.0, 180.0, 8.0], "crop_value": [0, 0, 0, 0], "rotation_angle": 0, "rotation_angle_result_anypoint": 0, "selected_point_transformation": [], "vertical_flip": false, "horizontal_flip": false, "pause_view": false, "lock_ai_tracking": false, "show_original_fisheye": false, "label": [null, 16, "Center"] }, { "type": "anypoint", "method": "maps_anypoint_mode1", "args": [75.0, 135.0, 8.0], "crop_value": [0, 0, 0, 0], "rotation_angle": 0, "rotation_angle_result_anypoint": 0, "selected_point_transformation": [], "vertical_flip": false, "horizontal_flip": false, "pause_view": false, "lock_ai_tracking": false, "show_original_fisheye": false, "label": [null, 16, "Center"] } ],
-      "resolution_canvas": {
-        "height": 720,
-        "width": 1280
-      },
-      "resolution_maps": {
-        "height": 960,
-        "width": 1280
-      },
-      "vertical_slider": 0.65,
-      "horizontal_slider": 0.25,
-      "show_panorama_discussion_mode": true,
-      "index_default_view_presentation_mode": 0,
-      "limit_view": 2,
-      "rotation_angle_original_frame": 0
+    "DOWN": {
+        "views_config": [
+            {
+                "type": "panorama",
+                "method": "maps_panorama_car",
+                "args": [
+                    110,
+                    0,
+                    160
+                ],
+                "crop_value": [
+                    10,
+                    5,
+                    0,
+                    0
+                ],
+                "rotation_angle": 0,
+                "rotation_angle_result_anypoint": 0,
+                "selected_point_transformation": [],
+                "vertical_flip": false,
+                "horizontal_flip": false,
+                "pause_view": false,
+                "lock_ai_tracking": false,
+                "show_original_fisheye": false,
+                "label": [
+                    null,
+                    12,
+                    "Center"
+                ],
+                "pointer": [
+                    0,
+                    0
+                ]
+            },
+            {
+                "type": "anypoint",
+                "method": "maps_anypoint_mode1",
+                "args": [
+                    75,
+                    45,
+                    8
+                ],
+                "crop_value": [
+                    0,
+                    0,
+                    0,
+                    0
+                ],
+                "rotation_angle": 0,
+                "rotation_angle_result_anypoint": 0,
+                "selected_point_transformation": [],
+                "vertical_flip": false,
+                "horizontal_flip": false,
+                "pause_view": false,
+                "lock_ai_tracking": false,
+                "show_original_fisheye": false,
+                "label": [
+                    null,
+                    16,
+                    "Center"
+                ],
+                "pointer": [
+                    0,
+                    0
+                ]
+            },
+            {
+                "type": "anypoint",
+                "method": "maps_anypoint_mode1",
+                "args": [
+                    75.0,
+                    0.0,
+                    8.0
+                ],
+                "crop_value": [
+                    0,
+                    0,
+                    0,
+                    0
+                ],
+                "rotation_angle": 0,
+                "rotation_angle_result_anypoint": 0,
+                "selected_point_transformation": [],
+                "vertical_flip": false,
+                "horizontal_flip": false,
+                "pause_view": false,
+                "lock_ai_tracking": false,
+                "show_original_fisheye": false,
+                "label": [
+                    null,
+                    16,
+                    "Center"
+                ],
+                "pointer": [
+                    0,
+                    0
+                ]
+            },
+            {
+                "type": "anypoint",
+                "method": "maps_anypoint_mode1",
+                "args": [
+                    75.0,
+                    -45.0,
+                    8.0
+                ],
+                "crop_value": [
+                    0,
+                    0,
+                    0,
+                    0
+                ],
+                "rotation_angle": 0,
+                "rotation_angle_result_anypoint": 0,
+                "selected_point_transformation": [],
+                "vertical_flip": false,
+                "horizontal_flip": false,
+                "pause_view": false,
+                "lock_ai_tracking": false,
+                "show_original_fisheye": false,
+                "label": [
+                    null,
+                    16,
+                    "Center"
+                ],
+                "pointer": [
+                    0,
+                    0
+                ]
+            },
+            {
+                "type": "anypoint",
+                "method": "maps_anypoint_mode1",
+                "args": [
+                    75.0,
+                    90.0,
+                    8.0
+                ],
+                "crop_value": [
+                    0,
+                    0,
+                    0,
+                    0
+                ],
+                "rotation_angle": 0,
+                "rotation_angle_result_anypoint": 0,
+                "selected_point_transformation": [],
+                "vertical_flip": false,
+                "horizontal_flip": false,
+                "pause_view": false,
+                "lock_ai_tracking": false,
+                "show_original_fisheye": false,
+                "label": [
+                    null,
+                    16,
+                    "Center"
+                ],
+                "pointer": [
+                    0,
+                    0
+                ]
+            },
+            {
+                "type": "anypoint",
+                "method": "maps_anypoint_mode1",
+                "args": [
+                    0.0,
+                    0.0,
+                    8.0
+                ],
+                "crop_value": [
+                    0,
+                    0,
+                    0,
+                    0
+                ],
+                "rotation_angle": 0,
+                "rotation_angle_result_anypoint": 0,
+                "selected_point_transformation": [],
+                "vertical_flip": false,
+                "horizontal_flip": false,
+                "pause_view": false,
+                "lock_ai_tracking": false,
+                "show_original_fisheye": false,
+                "label": [
+                    null,
+                    16,
+                    "Center"
+                ],
+                "pointer": [
+                    0,
+                    0
+                ]
+            },
+            {
+                "type": "anypoint",
+                "method": "maps_anypoint_mode1",
+                "args": [
+                    75.0,
+                    -90.0,
+                    8.0
+                ],
+                "crop_value": [
+                    0,
+                    0,
+                    0,
+                    0
+                ],
+                "rotation_angle": 0,
+                "rotation_angle_result_anypoint": 0,
+                "selected_point_transformation": [],
+                "vertical_flip": false,
+                "horizontal_flip": false,
+                "pause_view": false,
+                "lock_ai_tracking": false,
+                "show_original_fisheye": false,
+                "label": [
+                    null,
+                    16,
+                    "Center"
+                ],
+                "pointer": [
+                    0,
+                    0
+                ]
+            },
+            {
+                "type": "anypoint",
+                "method": "maps_anypoint_mode1",
+                "args": [
+                    75.0,
+                    -135.0,
+                    8.0
+                ],
+                "crop_value": [
+                    0,
+                    0,
+                    0,
+                    0
+                ],
+                "rotation_angle": 0,
+                "rotation_angle_result_anypoint": 0,
+                "selected_point_transformation": [],
+                "vertical_flip": false,
+                "horizontal_flip": false,
+                "pause_view": false,
+                "lock_ai_tracking": false,
+                "show_original_fisheye": false,
+                "label": [
+                    null,
+                    16,
+                    "Center"
+                ],
+                "pointer": [
+                    0,
+                    0
+                ]
+            },
+            {
+                "type": "anypoint",
+                "method": "maps_anypoint_mode1",
+                "args": [
+                    75.0,
+                    180.0,
+                    8.0
+                ],
+                "crop_value": [
+                    0,
+                    0,
+                    0,
+                    0
+                ],
+                "rotation_angle": 0,
+                "rotation_angle_result_anypoint": 0,
+                "selected_point_transformation": [],
+                "vertical_flip": false,
+                "horizontal_flip": false,
+                "pause_view": false,
+                "lock_ai_tracking": false,
+                "show_original_fisheye": false,
+                "label": [
+                    null,
+                    16,
+                    "Center"
+                ],
+                "pointer": [
+                    0,
+                    0
+                ]
+            },
+            {
+                "type": "anypoint",
+                "method": "maps_anypoint_mode1",
+                "args": [
+                    75.0,
+                    135.0,
+                    8.0
+                ],
+                "crop_value": [
+                    0,
+                    0,
+                    0,
+                    0
+                ],
+                "rotation_angle": 0,
+                "rotation_angle_result_anypoint": 0,
+                "selected_point_transformation": [],
+                "vertical_flip": false,
+                "horizontal_flip": false,
+                "pause_view": false,
+                "lock_ai_tracking": false,
+                "show_original_fisheye": false,
+                "label": [
+                    null,
+                    16,
+                    "Center"
+                ],
+                "pointer": [
+                    0,
+                    0
+                ]
+            }
+        ],
+        "resolution_canvas": {
+            "height": 720,
+            "width": 1280
+        },
+        "resolution_maps": {
+            "height": 960,
+            "width": 1280
+        },
+        "vertical_slider": 0.65,
+        "horizontal_slider": 0.25,
+        "show_panorama_discussion_mode": true,
+        "index_default_view_presentation_mode": 0,
+        "limit_view": 2,
+        "rotation_angle_original_frame": 0
     },
-
-  "FRONT":
-    {
-     "views_config": [ { "type": "panorama", "method": "maps_panorama_car", "args": [140, 80, 185], "crop_value": [10, 30, 22, 22], "rotation_angle": 0, "rotation_angle_result_anypoint": 0, "selected_point_transformation": [], "vertical_flip": false, "horizontal_flip": false, "pause_view": false, "lock_ai_tracking": false, "show_original_fisheye": false, "label": [null, 12, "Center"] }, { "type": "anypoint", "method": "maps_anypoint_mode2", "args": [0, -45, 8], "crop_value": [0, 0, 0, 0], "rotation_angle": 0, "rotation_angle_result_anypoint": 0, "selected_point_transformation": [], "vertical_flip": false, "horizontal_flip": false, "pause_view": false, "lock_ai_tracking": false, "show_original_fisheye": false, "label": [null, 16, "Center"] }, { "type": "anypoint", "method": "maps_anypoint_mode2", "args": [0, -20.0, 8.0], "crop_value": [0, 0, 0, 0], "rotation_angle": 0, "rotation_angle_result_anypoint": 0, "selected_point_transformation": [], "vertical_flip": false, "horizontal_flip": false, "pause_view": false, "lock_ai_tracking": false, "show_original_fisheye": false, "label": [null, 16, "Center"] }, { "type": "anypoint", "method": "maps_anypoint_mode2", "args": [0, 0.0, 8.0], "crop_value": [0, 0, 0, 0], "rotation_angle": 0, "rotation_angle_result_anypoint": 0, "selected_point_transformation": [], "vertical_flip": false, "horizontal_flip": false, "pause_view": false, "lock_ai_tracking": false, "show_original_fisheye": false, "label": [null, 16, "Center"] }, { "type": "anypoint", "method": "maps_anypoint_mode2", "args": [0, 30.0, 8.0], "crop_value": [0, 0, 0, 0], "rotation_angle": 0, "rotation_angle_result_anypoint": 0, "selected_point_transformation": [], "vertical_flip": false, "horizontal_flip": false, "pause_view": false, "lock_ai_tracking": false, "show_original_fisheye": false, "label": [null, 16, "Center"] }, { "type": "anypoint", "method": "maps_anypoint_mode2", "args": [0.0, 0.0, 8.0], "crop_value": [0, 0, 0, 0], "rotation_angle": 0, "rotation_angle_result_anypoint": 0, "selected_point_transformation": [], "vertical_flip": false, "horizontal_flip": false, "pause_view": false, "lock_ai_tracking": false, "show_original_fisheye": false, "label": [null, 16, "Center"] }, { "type": "anypoint", "method": "maps_anypoint_mode2", "args": [0.0, -60.0, 8.0], "crop_value": [0, 0, 0, 0], "rotation_angle": 0, "rotation_angle_result_anypoint": 0, "selected_point_transformation": [], "vertical_flip": false, "horizontal_flip": false, "pause_view": false, "lock_ai_tracking": false, "show_original_fisheye": false, "label": [null, 16, "Center"] }, { "type": "anypoint", "method": "maps_anypoint_mode2", "args": [0.0, -45.0, 8.0], "crop_value": [0, 0, 0, 0], "rotation_angle": 0, "rotation_angle_result_anypoint": 0, "selected_point_transformation": [], "vertical_flip": false, "horizontal_flip": false, "pause_view": false, "lock_ai_tracking": false, "show_original_fisheye": false, "label": [null, 16, "Center"] }, { "type": "anypoint", "method": "maps_anypoint_mode2", "args": [0.0, 60.0, 8.0], "crop_value": [0, 0, 0, 0], "rotation_angle": 0, "rotation_angle_result_anypoint": 0, "selected_point_transformation": [], "vertical_flip": false, "horizontal_flip": false, "pause_view": false, "lock_ai_tracking": false, "show_original_fisheye": false, "label": [null, 16, "Center"] }, { "type": "anypoint", "method": "maps_anypoint_mode2", "args": [0.0, 45.0, 8.0], "crop_value": [0, 0, 0, 0], "rotation_angle": 0, "rotation_angle_result_anypoint": 0, "selected_point_transformation": [], "vertical_flip": false, "horizontal_flip": false, "pause_view": false, "lock_ai_tracking": false, "show_original_fisheye": false, "label": [null, 16, "Center"] } ],
-      "resolution_canvas": {
-        "height": 720,
-        "width": 1280
-      },
-      "resolution_maps": {
-        "height": 960,
-        "width": 1280
-      },
-      "vertical_slider": 0.65,
-      "horizontal_slider": 0.25,
-      "show_panorama_discussion_mode": true,
-      "index_default_view_presentation_mode": 0,
-      "limit_view": 2,
-      "rotation_angle_original_frame": 0
+    "FRONT": {
+        "views_config": [
+            {
+                "type": "panorama",
+                "method": "maps_panorama_car",
+                "args": [
+                    140,
+                    80,
+                    185
+                ],
+                "crop_value": [
+                    10,
+                    30,
+                    22,
+                    22
+                ],
+                "rotation_angle": 0,
+                "rotation_angle_result_anypoint": 0,
+                "selected_point_transformation": [],
+                "vertical_flip": false,
+                "horizontal_flip": false,
+                "pause_view": false,
+                "lock_ai_tracking": false,
+                "show_original_fisheye": false,
+                "label": [
+                    null,
+                    12,
+                    "Center"
+                ],
+                "pointer": [
+                    0,
+                    0
+                ]
+            },
+            {
+                "type": "anypoint",
+                "method": "maps_anypoint_mode2",
+                "args": [
+                    0,
+                    -45,
+                    8
+                ],
+                "crop_value": [
+                    0,
+                    0,
+                    0,
+                    0
+                ],
+                "rotation_angle": 0,
+                "rotation_angle_result_anypoint": 0,
+                "selected_point_transformation": [],
+                "vertical_flip": false,
+                "horizontal_flip": false,
+                "pause_view": false,
+                "lock_ai_tracking": false,
+                "show_original_fisheye": false,
+                "label": [
+                    null,
+                    16,
+                    "Center"
+                ],
+                "pointer": [
+                    0,
+                    0
+                ]
+            },
+            {
+                "type": "anypoint",
+                "method": "maps_anypoint_mode2",
+                "args": [
+                    0,
+                    -20.0,
+                    8.0
+                ],
+                "crop_value": [
+                    0,
+                    0,
+                    0,
+                    0
+                ],
+                "rotation_angle": 0,
+                "rotation_angle_result_anypoint": 0,
+                "selected_point_transformation": [],
+                "vertical_flip": false,
+                "horizontal_flip": false,
+                "pause_view": false,
+                "lock_ai_tracking": false,
+                "show_original_fisheye": false,
+                "label": [
+                    null,
+                    16,
+                    "Center"
+                ],
+                "pointer": [
+                    0,
+                    0
+                ]
+            },
+            {
+                "type": "anypoint",
+                "method": "maps_anypoint_mode2",
+                "args": [
+                    0,
+                    0.0,
+                    8.0
+                ],
+                "crop_value": [
+                    0,
+                    0,
+                    0,
+                    0
+                ],
+                "rotation_angle": 0,
+                "rotation_angle_result_anypoint": 0,
+                "selected_point_transformation": [],
+                "vertical_flip": false,
+                "horizontal_flip": false,
+                "pause_view": false,
+                "lock_ai_tracking": false,
+                "show_original_fisheye": false,
+                "label": [
+                    null,
+                    16,
+                    "Center"
+                ],
+                "pointer": [
+                    0,
+                    0
+                ]
+            },
+            {
+                "type": "anypoint",
+                "method": "maps_anypoint_mode2",
+                "args": [
+                    0,
+                    30.0,
+                    8.0
+                ],
+                "crop_value": [
+                    0,
+                    0,
+                    0,
+                    0
+                ],
+                "rotation_angle": 0,
+                "rotation_angle_result_anypoint": 0,
+                "selected_point_transformation": [],
+                "vertical_flip": false,
+                "horizontal_flip": false,
+                "pause_view": false,
+                "lock_ai_tracking": false,
+                "show_original_fisheye": false,
+                "label": [
+                    null,
+                    16,
+                    "Center"
+                ],
+                "pointer": [
+                    0,
+                    0
+                ]
+            },
+            {
+                "type": "anypoint",
+                "method": "maps_anypoint_mode2",
+                "args": [
+                    0.0,
+                    0.0,
+                    8.0
+                ],
+                "crop_value": [
+                    0,
+                    0,
+                    0,
+                    0
+                ],
+                "rotation_angle": 0,
+                "rotation_angle_result_anypoint": 0,
+                "selected_point_transformation": [],
+                "vertical_flip": false,
+                "horizontal_flip": false,
+                "pause_view": false,
+                "lock_ai_tracking": false,
+                "show_original_fisheye": false,
+                "label": [
+                    null,
+                    16,
+                    "Center"
+                ],
+                "pointer": [
+                    0,
+                    0
+                ]
+            },
+            {
+                "type": "anypoint",
+                "method": "maps_anypoint_mode2",
+                "args": [
+                    0.0,
+                    -60.0,
+                    8.0
+                ],
+                "crop_value": [
+                    0,
+                    0,
+                    0,
+                    0
+                ],
+                "rotation_angle": 0,
+                "rotation_angle_result_anypoint": 0,
+                "selected_point_transformation": [],
+                "vertical_flip": false,
+                "horizontal_flip": false,
+                "pause_view": false,
+                "lock_ai_tracking": false,
+                "show_original_fisheye": false,
+                "label": [
+                    null,
+                    16,
+                    "Center"
+                ],
+                "pointer": [
+                    0,
+                    0
+                ]
+            },
+            {
+                "type": "anypoint",
+                "method": "maps_anypoint_mode2",
+                "args": [
+                    0.0,
+                    -45.0,
+                    8.0
+                ],
+                "crop_value": [
+                    0,
+                    0,
+                    0,
+                    0
+                ],
+                "rotation_angle": 0,
+                "rotation_angle_result_anypoint": 0,
+                "selected_point_transformation": [],
+                "vertical_flip": false,
+                "horizontal_flip": false,
+                "pause_view": false,
+                "lock_ai_tracking": false,
+                "show_original_fisheye": false,
+                "label": [
+                    null,
+                    16,
+                    "Center"
+                ],
+                "pointer": [
+                    0,
+                    0
+                ]
+            },
+            {
+                "type": "anypoint",
+                "method": "maps_anypoint_mode2",
+                "args": [
+                    0.0,
+                    60.0,
+                    8.0
+                ],
+                "crop_value": [
+                    0,
+                    0,
+                    0,
+                    0
+                ],
+                "rotation_angle": 0,
+                "rotation_angle_result_anypoint": 0,
+                "selected_point_transformation": [],
+                "vertical_flip": false,
+                "horizontal_flip": false,
+                "pause_view": false,
+                "lock_ai_tracking": false,
+                "show_original_fisheye": false,
+                "label": [
+                    null,
+                    16,
+                    "Center"
+                ],
+                "pointer": [
+                    0,
+                    0
+                ]
+            },
+            {
+                "type": "anypoint",
+                "method": "maps_anypoint_mode2",
+                "args": [
+                    0.0,
+                    45.0,
+                    8.0
+                ],
+                "crop_value": [
+                    0,
+                    0,
+                    0,
+                    0
+                ],
+                "rotation_angle": 0,
+                "rotation_angle_result_anypoint": 0,
+                "selected_point_transformation": [],
+                "vertical_flip": false,
+                "horizontal_flip": false,
+                "pause_view": false,
+                "lock_ai_tracking": false,
+                "show_original_fisheye": false,
+                "label": [
+                    null,
+                    16,
+                    "Center"
+                ],
+                "pointer": [
+                    0,
+                    0
+                ]
+            }
+        ],
+        "resolution_canvas": {
+            "height": 720,
+            "width": 1280
+        },
+        "resolution_maps": {
+            "height": 960,
+            "width": 1280
+        },
+        "vertical_slider": 0.65,
+        "horizontal_slider": 0.25,
+        "show_panorama_discussion_mode": true,
+        "index_default_view_presentation_mode": 0,
+        "limit_view": 2,
+        "rotation_angle_original_frame": 0
     },
-
-  "scale_environment" : "1.0",
-  "placement_camera" : "UP",
-  "camera_parameters": [0,"syue_7730v1_7"],
-  "media_parameters": "entaniya_vr220_13",
-  "cameraurl_parameters": "entaniya_vr220_13",
-  "media_path": "",
-  "cameraurl_path": "",
-  "latest_source": null,
-  "password_linux": null,
-  "token": null,
-  "expired_token": null
+    "scale_environment": "1.0",
+    "placement_camera": "UP",
+    "camera_parameters": [
+        0,
+        "syue_7730v1_7"
+    ],
+    "media_parameters": "entaniya_vr220_13",
+    "cameraurl_parameters": "entaniya_vr220_13",
+    "media_path": "",
+    "cameraurl_path": "",
+    "latest_source": null,
+    "password_linux": null,
+    "token": null,
+    "expired_token": null
 }

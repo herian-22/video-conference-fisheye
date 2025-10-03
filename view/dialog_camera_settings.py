@@ -35,6 +35,7 @@ logger = logging.getLogger(__name__)
 class CameraSettingsForm(QDialog):
     def __init__(self, parent=None, index=None, worker=None, ):
         super().__init__(parent)
+        self._previewing = None
         self.frame_rotation = None
         self.rotation_frame_exc = True
         self.views_config = None
@@ -129,6 +130,8 @@ class CameraSettingsForm(QDialog):
         self.original_video.setScaledContents(True)
         # Hubungkan klik ke fungsi
         self.original_video.clicked.connect(self.handle_click_on_video)
+        self.original_video.mouseMoved.connect(self.handle_mouse_move)
+        self.original_video.mouseLeft.connect(self.reset_preview_inputs)
         original_image_layout.addStretch()
         original_image_layout.addWidget(self.original_video)
         original_image_layout.addStretch()
@@ -159,6 +162,44 @@ class CameraSettingsForm(QDialog):
         control_split_layout.setStretch(0, 1)
         control_split_layout.setStretch(1, 1)
         full_controll_layout.addLayout(control_split_layout)
+
+        # X input
+        self.x_input = QDoubleSpinBox()  # Menyimpan referensi ke alpha_input
+        x_layout = QHBoxLayout()
+        x_layout.setSpacing(5)  # Kurangi jarak antar elemen
+        x_label = QLabel("x:")
+        x_label.setStyleSheet("""font-size: 12px; padding: 2px; margin: 0px; font-weight: 800;""")
+        x_label.setMaximumWidth(50)
+        self.x_input.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+        self.x_input.setFixedWidth(90)
+        self.x_input.setFixedHeight(30)
+        self.x_input.setDecimals(2)  # Atur jumlah angka desimal
+        self.x_input.setSingleStep(1)  # Langkah kenaikan/penurunan
+        self.x_input.setStyleSheet(StyleManager.generate_spinbox_style())
+        self.x_input.setMinimum(-1e9)  # very low min
+        self.x_input.setMaximum(1e9)
+        x_layout.addWidget(x_label)
+        x_layout.addWidget(self.x_input)
+        control_left_layout.addLayout(x_layout)
+
+        # Y input
+        self.y_input = QDoubleSpinBox()  # Menyimpan referensi ke alpha_input
+        y_layout = QHBoxLayout()
+        y_layout.setSpacing(5)  # Kurangi jarak antar elemen
+        y_label = QLabel("y:")
+        y_label.setStyleSheet("""font-size: 12px; padding: 2px; margin: 0px; font-weight: 800;""")
+        y_label.setMaximumWidth(50)
+        self.y_input.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+        self.y_input.setFixedWidth(90)
+        self.y_input.setFixedHeight(30)
+        self.y_input.setDecimals(2)
+        self.y_input.setSingleStep(1)
+        self.y_input.setStyleSheet(StyleManager.generate_spinbox_style())
+        self.y_input.setMinimum(0)
+        self.y_input.setMaximum(1e9)
+        y_layout.addWidget(y_label)
+        y_layout.addWidget(self.y_input)
+        control_left_layout.addLayout(y_layout)
 
         # Alpha
         self.alpha_input = QDoubleSpinBox()  # Menyimpan referensi ke alpha_input
@@ -196,7 +237,10 @@ class CameraSettingsForm(QDialog):
         beta_layout.addWidget(self.beta_input)
         control_left_layout.addLayout(beta_layout)
 
-        # bottom_layout.addLayout(control_layout)
+        self._x_backup = self.x_input.value()
+        self._y_backup = self.y_input.value()
+        self._alpha_backup = self.alpha_input.value()
+        self._beta_backup = self.beta_input.value()
 
         # Zoom
         self.zoom_input = QDoubleSpinBox()
@@ -216,25 +260,6 @@ class CameraSettingsForm(QDialog):
         zoom_layout.addWidget(zoom_label)
         zoom_layout.addWidget(self.zoom_input)
         control_left_layout.addLayout(zoom_layout)
-
-        # Rotate
-        self.rotate_input = QDoubleSpinBox()
-        rotate_layout = QHBoxLayout()
-        rotate_layout.setSpacing(5)
-        rotate_label = QLabel("rotate:")
-        rotate_label.setStyleSheet("""font-size: 12px; padding: 2px; margin: 0px; font-weight: 800;""")
-        rotate_label.setMaximumWidth(50)
-        self.rotate_input.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
-        self.rotate_input.setFixedWidth(90)
-        self.rotate_input.setFixedHeight(30)
-        self.rotate_input.setDecimals(2)
-        self.rotate_input.setRange(0.0, 360.0)
-        self.rotate_input.setSingleStep(10)
-        self.rotate_input.setStyleSheet(StyleManager.generate_spinbox_style())
-
-        rotate_layout.addWidget(rotate_label)
-        rotate_layout.addWidget(self.rotate_input)
-        control_left_layout.addLayout(rotate_layout)
 
         # Crop Top
         self.crop_top_input = QDoubleSpinBox()
@@ -307,6 +332,24 @@ class CameraSettingsForm(QDialog):
         crop_bottom_layout.addWidget(crop_bottom_label)
         crop_bottom_layout.addWidget(self.crop_bottom_input)
         control_right_layout.addLayout(crop_bottom_layout)
+
+        # Rotate
+        self.rotate_input = QDoubleSpinBox()
+        rotate_layout = QHBoxLayout()
+        rotate_layout.setSpacing(5)
+        rotate_label = QLabel("rotate:")
+        rotate_label.setStyleSheet("""font-size: 12px; padding: 2px; margin: 0px; font-weight: 800;""")
+        rotate_label.setMaximumWidth(50)
+        self.rotate_input.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+        self.rotate_input.setFixedWidth(90)
+        self.rotate_input.setFixedHeight(30)
+        self.rotate_input.setDecimals(2)
+        self.rotate_input.setRange(0.0, 360.0)
+        self.rotate_input.setSingleStep(10)
+        self.rotate_input.setStyleSheet(StyleManager.generate_spinbox_style())
+        rotate_layout.addWidget(rotate_label)
+        rotate_layout.addWidget(self.rotate_input)
+        control_right_layout.addLayout(rotate_layout)
 
         bottom_layout.addLayout(control_split_layout)
 
@@ -400,15 +443,17 @@ class CameraSettingsForm(QDialog):
         self.load_initial_values()
         self.update_maps_anypoint()
         self.update_input_fields_from_controller()
-        self.alpha_input.valueChanged.connect(self.on_input_changed)
-        self.beta_input.valueChanged.connect(self.on_input_changed)
-        self.zoom_input.valueChanged.connect(self.on_input_changed)
-        self.crop_top_input.valueChanged.connect(self.on_input_changed)
-        self.crop_bottom_input.valueChanged.connect(self.on_input_changed)
-        self.crop_right_input.valueChanged.connect(self.on_input_changed)
-        self.crop_left_input.valueChanged.connect(self.on_input_changed)
-        self.rotate_input.valueChanged.connect(self.on_input_changed)
-        self.rotate_anypoint_input.valueChanged.connect(self.on_input_changed)
+        self.x_input.editingFinished.connect(self.on_input_changed)
+        self.y_input.editingFinished.connect(self.on_input_changed)
+        self.alpha_input.editingFinished.connect(self.on_input_changed)
+        self.beta_input.editingFinished.connect(self.on_input_changed)
+        self.zoom_input.editingFinished.connect(self.on_input_changed)
+        self.crop_top_input.editingFinished.connect(self.on_input_changed)
+        self.crop_bottom_input.editingFinished.connect(self.on_input_changed)
+        self.crop_right_input.editingFinished.connect(self.on_input_changed)
+        self.crop_left_input.editingFinished.connect(self.on_input_changed)
+        self.rotate_input.editingFinished.connect(self.on_input_changed)
+        self.rotate_anypoint_input.editingFinished.connect(self.on_input_changed)
 
         # Tambahkan original container (yang sekarang berisi video dan controls) ke video_layout
         video_layout.addLayout(original_layout)
@@ -670,7 +715,8 @@ class CameraSettingsForm(QDialog):
         horizontal_flip = view["horizontal_flip"]
         vertical_flip = view["vertical_flip"]
         new_alpha, new_beta = calculation_alpha_beta(alpha_old, beta_old, horizontal_flip, vertical_flip)
-        self.worker.update_json_and_generate_map(self.index, new_alpha, new_beta, zoom_old, rotation_angle)
+        x, y = self.moildev.get_coordinate_from_alpha_beta(new_alpha, new_beta)
+        self.worker.update_json_and_generate_map(self.index, new_alpha, new_beta, zoom_old, rotation_angle, x_input=x, y_input=y)
         self.update_maps_anypoint()
         self.load_initial_values()
 
@@ -789,7 +835,13 @@ class CameraSettingsForm(QDialog):
                 rotation_angle = self.views_config[self.index]["rotation_angle"]
                 rotate_anypoint = self.views_config[self.index]["rotation_angle_result_anypoint"]
 
+                x = self.views_config[self.index]["pointer"][0]
+                y = self.views_config[self.index]["pointer"][1]
+
+
                 # Perbarui input fields
+                self.x_input.setValue(x)
+                self.y_input.setValue(y)
                 self.alpha_input.setValue(alpha)
                 self.beta_input.setValue(beta)
                 self.zoom_input.setValue(zoom)
@@ -818,8 +870,6 @@ class CameraSettingsForm(QDialog):
 
         self.validation_input_crop()
 
-        alpha = self.alpha_input.value()
-        beta = self.beta_input.value()
         zoom = self.zoom_input.value()
         top = self.crop_top_input.value()
         btm = self.crop_bottom_input.value()
@@ -828,10 +878,27 @@ class CameraSettingsForm(QDialog):
         rotation_angle = self.rotate_input.value()
         rotation_anypoint = self.rotate_anypoint_input.value()
 
-        logger.info(f"On input change {alpha, beta, zoom, rotation_angle}")
+        current_widget = self.focusWidget()
+        if current_widget in [self.alpha_input, self.beta_input]:
+            # User mengubah alpha/beta → hitung x/y
+            alpha = self.alpha_input.value()
+            beta = self.beta_input.value()
+            x, y = self.moildev.get_coordinate_from_alpha_beta(alpha, beta)
+            self.x_input.setValue(x)
+            self.y_input.setValue(y)
+        else:
+            # User mengubah x/y → hitung alpha/beta
+            x = self.x_input.value()
+            y = self.y_input.value()
+            result = 2 if str(self.views_config[self.index]["method"]).split()[
+                              2] == "Moildev.maps_anypoint_mode2" else 1
+            alpha, beta = self.moildev.get_alpha_beta(x, y, result)
+            self.alpha_input.setValue(alpha)
+            self.beta_input.setValue(beta)
+
         # Memanggil fungsi untuk memperbarui JSON dan generate map
         self.worker.update_json_and_generate_map(self.index, alpha, beta, zoom, rotation_angle, top, btm, right, left,
-                                                 rotation_anypoint)
+                                                 rotation_anypoint, x_input=x, y_input=y)
         self.update_maps_anypoint()
         self.load_initial_values()
         self.rotation_frame_exc = True
@@ -885,11 +952,18 @@ class CameraSettingsForm(QDialog):
         # logger.info(f"Klik pada QLabel: Alpha={alpha}, Beta={beta}")
 
         self.is_handling_click = True
+        self.x_input.setValue(real_x)
+        self.y_input.setValue(real_y)
         self.alpha_input.setValue(alpha)
         self.beta_input.setValue(beta)
-        logger.info(f"On Click {alpha, beta, zoom, rotation_angle}")
+        self._x_backup = real_x
+        self._y_backup = real_y
+        self._alpha_backup = alpha
+        self._beta_backup = beta
+        self._previewing = False
+        logger.info(f"On Click {x, y, alpha, beta, zoom, rotation_angle}")
         # Perbarui JSON dan generate ulang map hanya untuk indeks tersebut
-        self.worker.update_json_and_generate_map(self.index, alpha, beta, zoom, rotation_angle)
+        self.worker.update_json_and_generate_map(self.index, alpha, beta, zoom, rotation_angle, x_input=real_x, y_input=real_y)
         # Panggil update_frame untuk menggambar ulang
         self.update_maps_anypoint()
         self.is_handling_click = False
@@ -1161,9 +1235,77 @@ class CameraSettingsForm(QDialog):
             )
             self.views_config = self.worker.views_config
 
+    def handle_mouse_move(self, x, y):
+        if self.current_frame is None:
+            return
+
+        if self.original_frame_width == 0 or self.original_frame_height == 0:
+            return
+
+        if x < self.x_offset or x > self.x_offset + self.displayed_width_original or \
+                y < self.y_offset or y > self.y_offset + self.displayed_height_original:
+            return
+
+        scale_x = self.original_frame_width / self.displayed_width_original
+        scale_y = self.original_frame_height / self.displayed_height_original
+
+        real_x = int((x - self.x_offset) * scale_x)
+        real_y = int((y - self.y_offset) * scale_y)
+
+        if self.views_config is None or not (0 <= self.index < len(self.views_config)):
+            logger.error(f"Error: Konfigurasi view dengan index {self.index} tidak ditemukan.")
+            return
+
+        view_config = self.views_config[self.index]
+        method = str(view_config["method"]).split()[2]
+        result = 2 if method == "Moildev.maps_anypoint_mode2" else 1
+
+        alpha_beta = self.moildev.get_alpha_beta(real_x, real_y, result)
+        if not alpha_beta or alpha_beta[0] is None or alpha_beta[1] is None:
+            return
+
+        alpha, beta = alpha_beta
+
+        # backup hanya sekali
+        if not hasattr(self, "_previewing") or not self._previewing:
+            self._x_backup = self.x_input.value()
+            self._y_backup = self.y_input.value()
+            self._alpha_backup = self.alpha_input.value()
+            self._beta_backup = self.beta_input.value()
+            self._previewing = True
+
+        # preview
+        self.x_input.setValue(float(real_x))
+        self.y_input.setValue(float(real_y))
+        self.alpha_input.setValue(float(alpha))
+        self.beta_input.setValue(float(beta))
+
+    def reset_preview_inputs(self):
+        if hasattr(self, "_previewing") and self._previewing:
+            self.x_input.setValue(self._x_backup)
+            self.y_input.setValue(self._y_backup)
+            self.alpha_input.setValue(self._alpha_backup)
+            self.beta_input.setValue(self._beta_backup)
+            self._previewing = False
+
 
 class ClickableLabel(QLabel):
     clicked = Signal(int, int)  # Signal untuk mengirim koordinat (x, y)
+    mouseMoved = Signal(int, int)  # signal custom: x, y
+    mouseLeft = Signal()
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setMouseTracking(True)  # aktifkan tracking tanpa klik
 
     def mousePressEvent(self, event):
         self.clicked.emit(event.x(), event.y())  # Mengirim koordinat klik
+
+    def mouseMoveEvent(self, event):
+        x, y = event.position().toPoint().x(), event.position().toPoint().y()
+        self.mouseMoved.emit(x, y)  # emit posisi cursor
+        super().mouseMoveEvent(event)
+
+    def leaveEvent(self, event):
+        self.mouseLeft.emit()
+        super().leaveEvent(event)

@@ -876,7 +876,7 @@ class VirtualCameraWorker(QThread):
             logger.error(f"Error: File {old_image_path} does not exist or file {new_image_path} is missing.")
 
     def update_json_and_generate_map(self, index, alpha, beta, zoom, rotation_angle=0, top=None, btm=None, right=None,
-                                     left=None, rotation_anypoint=None):
+                                     left=None, rotation_anypoint=None, x_input=None, y_input=None):
         """Update JSON data untuk index tertentu lalu regenerasi maps."""
         cache_dir = self.get_cache_dir_for_frame()
         cache_file = os.path.join(cache_dir, "views_config.json")
@@ -893,6 +893,9 @@ class VirtualCameraWorker(QThread):
             # Pastikan indeks yang diberikan valid
             if 0 <= index < len(config_data[self.placement_camera]["views_config"]):
                 # Ubah nilai `alpha` (args[0]) dan `beta` (args[1]) di indeks tertentu
+                if x_input is not None and y_input is not None:
+                    config_data[self.placement_camera]["views_config"][index]["pointer"][0] = x_input
+                    config_data[self.placement_camera]["views_config"][index]["pointer"][1] = y_input
                 config_data[self.placement_camera]["views_config"][index]["args"][0] = alpha
                 config_data[self.placement_camera]["views_config"][index]["args"][1] = beta
                 config_data[self.placement_camera]["views_config"][index]["args"][2] = zoom
@@ -1040,7 +1043,8 @@ class VirtualCameraWorker(QThread):
                 "pause_view": view["pause_view"],
                 "lock_ai_tracking": view["lock_ai_tracking"],
                 "show_original_fisheye": view["show_original_fisheye"],
-                "label": view["label"]
+                "label": view["label"],
+                "pointer": tuple(view["pointer"])
             }
             for view in config_data_by_placement_camera["views_config"]
         ]

@@ -821,3 +821,23 @@ class Moildev(object):
             alpha, beta = None, None
 
         return alpha, beta
+
+    def get_coordinate_from_alpha_beta(self, alpha, beta):
+        """
+        Reverse mapping: from alpha, beta -> image coordinates (x, y)
+        """
+        if alpha is None or beta is None:
+            return None, None
+
+        rho = self.get_rho_from_alpha(alpha)
+
+        angle = 90 - beta
+        angle_rad = math.radians(angle)
+
+        dx = rho * math.cos(angle_rad)
+        dy = rho * math.sin(angle_rad)
+
+        x = round(self.__icx + dx)
+        y = round(self.__icy - dy)
+
+        return x, y
