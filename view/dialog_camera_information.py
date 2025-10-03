@@ -194,17 +194,12 @@ class CameraInformationDialog(QDialog):
             else:
                 version_tag = f"{tag} (Version {latest_tag} is ready)"
                 self.check_update_button.show()
-        elif latest_tag == None:
+        elif latest_tag is None:
             version_tag = f"You are in development mode."
             self.check_update_button.hide()
         else:
-            tag = app_version
-            if tag == latest_tag:
-                version_tag = tag
-                self.check_update_button.hide()
-            else:
-                version_tag = f"{tag} (Version {latest_tag} is ready)"
-                self.check_update_button.show()
+            version_tag = f"You are in development mode."
+            self.check_update_button.show()
 
         info_data = [
             ("Camera Model", self.camera_name),
