@@ -289,12 +289,12 @@ class MainController(QMainWindow):
         self._label_fs_container = False
         if self._fs_overlay:
             self._fs_overlay.hide()
-        self.ui.window_primary.showMaximized()
         width, height = int(1280), int(720)
         self.ui.video_label.setFixedSize(width, height)
         self.worker.change_canvas_resolution(width, height)
         self.hide_show_qslider(self.worker.view_mode)
         self.ui.bottom_bar.show()
+        self.ui.window_primary.showMaximized()
 
     def default_value_slider(self):
         vertical = self.worker.slider_vertical * 100
