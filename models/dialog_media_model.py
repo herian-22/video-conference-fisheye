@@ -72,6 +72,9 @@ class DialogMediaModel:
             cap = cv2.VideoCapture(source, cv2.CAP_V4L2)
             fourcc = cv2.VideoWriter_fourcc(*'MJPG')
             cap.set(cv2.CAP_PROP_FOURCC, fourcc)
+            print(f"consecutive_failures: {consecutive_failures}")
+            print(f"Testing camera at index {index} ({source})...")
+            print(f"size: {self.sizes}")
             if self.sizes is not None:
                 for w, h in self.sizes:
                     cap.set(cv2.CAP_PROP_FRAME_WIDTH, w)
@@ -87,8 +90,7 @@ class DialogMediaModel:
                             cap.release()
                             consecutive_failures = 0
                             break
-                    else:
-                        consecutive_failures+=1
+                consecutive_failures+=1
             index += 1
 
         if not self.available_cameras:
