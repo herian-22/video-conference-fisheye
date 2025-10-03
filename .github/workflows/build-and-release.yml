@@ -84,13 +84,20 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          echo "log<<EOF" >> "$GITHUB_OUTPUT"
+          # First, capture the full git log output into a variable.
           if [ -n "${{ steps.previoustag.outputs.tag }}" ]; then
-            git log ${{ steps.previoustag.outputs.tag }}..HEAD --pretty=format:"- %s (%h)"
+            CHANGELOG_BODY=$(git log ${{ steps.previoustag.outputs.tag }}..HEAD --pretty=format:"- %s (%h)")
           else
-            git log --pretty=format:"- %s (%h)"
-          fi >> "$GITHUB_OUTPUT"
-          echo "EOF" >> "$GITHUB_OUTPUT"
+            CHANGELOG_BODY=$(git log --pretty=format:"- %s (%h)")
+          fi
+
+          # Now, write the variable to the output using the recommended heredoc syntax.
+          # This is more robust than redirecting the git log command directly.
+          {
+            echo 'log<<EOF'
+            echo "$CHANGELOG_BODY"
+            echo 'EOF'
+          } >> "$GITHUB_OUTPUT"
 
       - name: Upload Windows Artifact to GitHub Release
         uses: softprops/action-gh-release@v2
@@ -185,13 +192,20 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          echo "log<<EOF" >> "$GITHUB_OUTPUT"
+          # First, capture the full git log output into a variable.
           if [ -n "${{ steps.previoustag.outputs.tag }}" ]; then
-            git log ${{ steps.previoustag.outputs.tag }}..HEAD --pretty=format:"- %s (%h)"
+            CHANGELOG_BODY=$(git log ${{ steps.previoustag.outputs.tag }}..HEAD --pretty=format:"- %s (%h)")
           else
-            git log --pretty=format:"- %s (%h)"
-          fi >> "$GITHUB_OUTPUT"
-          echo "EOF" >> "$GITHUB_OUTPUT"
+            CHANGELOG_BODY=$(git log --pretty=format:"- %s (%h)")
+          fi
+
+          # Now, write the variable to the output using the recommended heredoc syntax.
+          # This is more robust than redirecting the git log command directly.
+          {
+            echo 'log<<EOF'
+            echo "$CHANGELOG_BODY"
+            echo 'EOF'
+          } >> "$GITHUB_OUTPUT"
 
       - name: Upload Linux Artifact to GitHub Release
         uses: softprops/action-gh-release@v2
