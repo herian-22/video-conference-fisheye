@@ -72,14 +72,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if git describe --tags --abbrev=0 HEAD^ >/dev/null 2>&1; then
-            prev=$(git describe --tags --abbrev=0 HEAD^)
-            patch=$(echo "$prev" | awk -F. '{print $NF}')
-            new_patch=$((patch - 1))
-            prev=$(echo "$prev" | sed "s/[0-9]*$/$new_patch/")
-          else
-            prev=""
-          fi
+          # Ambil semua tag urut dari terbaru ke lama berdasarkan version (bukan commit parent)
+          all_tags=$(git tag --sort=-version:refname)
+          prev=$(echo "$all_tags" | sed -n 2p || true)
           echo "tag=$prev" >> "$GITHUB_OUTPUT"
 
       - name: Generate changelog (robust)
@@ -87,15 +82,16 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          # First, capture the full git log output into a variable.
-          if [ -n "${{ steps.previoustag.outputs.tag }}" ]; then
-            CHANGELOG_BODY=$(git log ${{ steps.previoustag.outputs.tag }}..HEAD --pretty=format:"- %s (%h)")
+      
+          PREV_TAG="${{ steps.previoustag.outputs.tag }}"
+          CURR_TAG="${{ env.TAG_NAME }}"
+      
+          if [ -n "$PREV_TAG" ]; then
+            CHANGELOG_BODY=$(git log "$PREV_TAG..$CURR_TAG" --pretty=format:"- %s (%h)")
           else
-            CHANGELOG_BODY=$(git log --pretty=format:"- %s (%h)")
+            CHANGELOG_BODY=$(git log "$CURR_TAG" --pretty=format:"- %s (%h)")
           fi
-
-          # Now, write the variable to the output using the recommended heredoc syntax.
-          # This is more robust than redirecting the git log command directly.
+      
           {
             echo 'log<<EOF'
             echo "$CHANGELOG_BODY"
