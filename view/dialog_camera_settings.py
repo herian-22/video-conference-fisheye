@@ -109,6 +109,7 @@ class CameraSettingsForm(QDialog):
 
         anypoint_layout.addWidget(anypoint_label)
         anypoint_layout.addWidget(self.anypoint_video)
+        anypoint_layout.addStretch()
         video_layout.addLayout(anypoint_layout)
 
         # Original View
@@ -153,15 +154,19 @@ class CameraSettingsForm(QDialog):
         control_layout.setSpacing(5)
         full_controll_layout = QVBoxLayout()
         control_split_layout = QHBoxLayout()
+        control_split_layout.setSpacing(20)
+        control_split_layout.setContentsMargins(0, 0, 0, 0)
         control_left_layout = QVBoxLayout()
         control_right_layout = QVBoxLayout()
-        control_left_layout.setSpacing(5)
-        control_right_layout.setSpacing(5)
+        control_left_layout.setSpacing(8)
+        control_right_layout.setSpacing(8)
         control_split_layout.addLayout(control_left_layout)
         control_split_layout.addLayout(control_right_layout)
         control_split_layout.setStretch(0, 1)
         control_split_layout.setStretch(1, 1)
         full_controll_layout.addLayout(control_split_layout)
+        control_split_layout.setStretchFactor(control_left_layout, 1)
+        control_split_layout.setStretchFactor(control_right_layout, 1)
 
         # X input
         self.x_input = QDoubleSpinBox()  # Menyimpan referensi ke alpha_input
@@ -267,7 +272,7 @@ class CameraSettingsForm(QDialog):
         crop_top_layout.setSpacing(5)
         crop_top_label = QLabel("Crop Top:")
         crop_top_label.setStyleSheet("""font-size: 12px; padding: 2px; margin: 0px; font-weight: 800;""")
-        crop_top_label.setMaximumWidth(70)
+        crop_top_label.setMaximumWidth(90)
         self.crop_top_input.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
         self.crop_top_input.setFixedWidth(90)
         self.crop_top_input.setFixedHeight(30)
@@ -285,7 +290,7 @@ class CameraSettingsForm(QDialog):
         crop_left_layout.setSpacing(5)
         crop_left_label = QLabel("Crop Left:")
         crop_left_label.setStyleSheet("""font-size: 12px; padding: 2px; margin: 0px; font-weight: 800;""")
-        crop_left_label.setMaximumWidth(70)
+        crop_left_label.setMaximumWidth(90)
         self.crop_left_input.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
         self.crop_left_input.setFixedWidth(90)
         self.crop_left_input.setFixedHeight(30)
@@ -303,7 +308,7 @@ class CameraSettingsForm(QDialog):
         crop_right_layout.setSpacing(5)
         crop_right_label = QLabel("Crop Right:")
         crop_right_label.setStyleSheet("""font-size: 12px; padding: 2px; margin: 0px; font-weight: 800;""")
-        crop_right_label.setMaximumWidth(70)
+        crop_right_label.setMaximumWidth(90)
         self.crop_right_input.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
         self.crop_right_input.setFixedWidth(90)
         self.crop_right_input.setFixedHeight(30)
@@ -321,7 +326,7 @@ class CameraSettingsForm(QDialog):
         crop_bottom_layout.setSpacing(5)
         crop_bottom_label = QLabel("Crop Bottom:")
         crop_bottom_label.setStyleSheet("""font-size: 12px; padding: 2px; margin: 0px; font-weight: 800;""")
-        crop_bottom_label.setMaximumWidth(70)
+        crop_bottom_label.setMaximumWidth(90)
         self.crop_bottom_input.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
         self.crop_bottom_input.setFixedWidth(90)
         self.crop_bottom_input.setFixedHeight(30)
@@ -338,8 +343,8 @@ class CameraSettingsForm(QDialog):
         rotate_layout = QHBoxLayout()
         rotate_layout.setSpacing(5)
         rotate_label = QLabel("rotate:")
+        rotate_label.setMaximumWidth(90)
         rotate_label.setStyleSheet("""font-size: 12px; padding: 2px; margin: 0px; font-weight: 800;""")
-        rotate_label.setMaximumWidth(50)
         self.rotate_input.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
         self.rotate_input.setFixedWidth(90)
         self.rotate_input.setFixedHeight(30)
@@ -461,6 +466,7 @@ class CameraSettingsForm(QDialog):
         # Tambahkan video_layout ke main_layout
         button_layout = QHBoxLayout()
         button_layout.setSpacing(10)
+        button_layout.setContentsMargins(0, 20, 0, 0)
 
         self.button_style_primary = """
             QPushButton {
