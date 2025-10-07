@@ -38,6 +38,7 @@ if __name__ == "__main__":
     os.environ["QT_AUTO_SCREEN_SCALE_FACTOR"] = "0"  # Disable automatic screen scaling
     os.environ["QT_SCALE_FACTOR"] = str(scale_factor)  # Set the scale factor
     os.environ["QT_LOGGING_RULES"] = "*.info=false;*.warning=false"  # Configure logging levels
+    
 
     # Set up logging
     setup_logging()
