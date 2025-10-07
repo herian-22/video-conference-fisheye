@@ -1123,7 +1123,6 @@ class MainController(QMainWindow):
             # Membuka dialog untuk memasukkan password root
             password_linux = self.controller.model.password_linux
             dialog = RootPasswordDialog(self)
-            dialog.exec()
             if password_linux is not None:
                 cek_password = dialog.validate_password(password_linux)
                 if cek_password:
