@@ -11,6 +11,11 @@ from models.dialog_media_model import DialogMediaModel
 
 class RootPasswordDialog(QDialog):
     def __init__(self, parent=None):
+        if not QApplication.instance():
+            os.environ["QT_QPA_PLATFORM"] = "xcb"
+            self._app = QApplication([])
+        else:
+            self._app = None
         super().__init__(parent)
         
         self.setWindowTitle("Enter Root Password")
@@ -59,6 +64,7 @@ class RootPasswordDialog(QDialog):
         self.setFocus()
         self.raise_()
         self.activateWindow()
+        self.password_input.setFocus()
 
     def showEvent(self, event):
         super().showEvent(event)
