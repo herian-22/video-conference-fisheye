@@ -59,6 +59,7 @@ class RootPasswordDialog(QDialog):
         self.setFocus()
         self.raise_()
         self.activateWindow()
+        self.password_input.setFocus()
 
     def showEvent(self, event):
         super().showEvent(event)
