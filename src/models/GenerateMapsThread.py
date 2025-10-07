@@ -5,6 +5,61 @@ from PySide6.QtCore import QThread, Signal
 
 
 class GenerateMapsThread(QThread):
+    """
+        A thread for generating and processing mapping data for different camera views.
+
+        This class handles the generation, rotation, cropping, and resizing of map data
+        used in image transformation workflows. It emits progress, completion, and error
+        signals to communicate with the main application thread during processing.
+
+        Parameters
+        ----------
+        controller : object
+            A controller instance responsible for managing views configuration and
+            storing map data. It must implement the following attributes and methods:
+            - `views_config`: list of dicts containing configuration for each view.
+            - `reload_views_config()`: reloads or refreshes the view configuration.
+            - `resize_maps(map_x, map_y, is_panorama)`: resizes the maps appropriately.
+            - `maps` and `maps_pano`: lists to store processed maps.
+
+        Signals
+        -------
+        progress : Signal(int)
+            Emitted with the percentage of completion (0–100).
+        finished : Signal()
+            Emitted when all maps are successfully generated.
+        error_signal : Signal(str)
+            Emitted when an exception occurs, with the error message as argument.
+
+        Methods
+        -------
+        rotate_map(map_x, map_y, angle_degrees)
+            Rotates the input maps by a specified angle in degrees.
+
+        largest_rotated_rect(w, h, angle, margin=0.98)
+            Computes the width and height of the largest possible axis-aligned rectangle
+            inside a rotated rectangle of given dimensions.
+
+        crop_around_center(image, width, height)
+            Crops an image around its center to the specified width and height.
+
+        run()
+            Main execution function for the thread. Iterates through each view configuration,
+            generates and processes maps, applies rotation and cropping, and stores results.
+
+        Raises
+        ------
+        Exception
+            If an unexpected error occurs during processing. The exception message is
+            emitted through `error_signal`.
+
+        Examples
+        --------
+        >>> thread = GenerateMapsThread(controller)
+        >>> thread.progress.connect(lambda p: print(f"Progress: {p}%"))
+        >>> thread.finished.connect(lambda: print("Processing done!"))
+        >>> thread.start()
+    """
     progress = Signal(int)
     finished = Signal()
     error_signal = Signal(str)
@@ -27,11 +82,27 @@ class GenerateMapsThread(QThread):
 
     def largest_rotated_rect(self, w, h, angle, margin: float = 0.98):
         """
-        Given a rectangle of size wxh that has been rotated by 'angle' (in radians),
-        computes the width and height of the largest possible axis-aligned rectangle
-        within the rotated rectangle.
+            Compute the width and height of the largest possible axis-aligned rectangle
+            that fits within a rotated rectangle of size (w, h).
 
-        margin: float (0 < margin <= 1), applies additional safety crop to avoid edge artifacts
+            Parameters
+            ----------
+            w : float
+                Original rectangle width.
+            h : float
+                Original rectangle height.
+            angle : float
+                Rotation angle in radians.
+            margin : float, optional
+                Safety scaling factor (0 < margin <= 1). Reduces size slightly to
+                avoid black borders after rotation. Default is 0.98.
+
+            Returns
+            -------
+            cropped_w : float
+                Width of the largest axis-aligned rectangle inside the rotated rectangle.
+            cropped_h : float
+                Height of the largest axis-aligned rectangle inside the rotated rectangle.
         """
         quadrant = int(math.floor(angle / (math.pi / 2))) & 3
         sign_alpha = angle if ((quadrant & 1) == 0) else math.pi - angle
@@ -57,7 +128,23 @@ class GenerateMapsThread(QThread):
         return cropped_w * margin, cropped_h * margin
 
     def crop_around_center(self, image, width, height):
-        """Crop the image to the specified width and height around its center."""
+        """
+            Crop an image around its center to the specified width and height.
+
+            Parameters
+            ----------
+            image : numpy.ndarray
+                The input image to be cropped.
+            width : int
+                Desired width of the cropped image.
+            height : int
+                Desired height of the cropped image.
+
+            Returns
+            -------
+            numpy.ndarray
+                Cropped image centered within the original.
+        """
         image_size = (image.shape[1], image.shape[0])
         image_center = (int(image_size[0] * 0.5), int(image_size[1] * 0.5))
 
@@ -74,6 +161,25 @@ class GenerateMapsThread(QThread):
         return image[y1:y2, x1:x2]
 
     def run(self):
+        """
+            Execute the map generation and processing pipeline.
+
+            This function is called when the thread starts. It:
+            - Reloads view configurations from the controller.
+            - Iterates through each view configuration.
+            - Generates, rotates, resizes, and crops mapping matrices.
+            - Updates the controller with processed maps.
+            - Emits progress, completion, or error signals.
+
+            Emits
+            -----
+            progress : int
+                The completion percentage (0–100).
+            finished : None
+                When all processing is successfully completed.
+            error_signal : str
+                If any exception occurs during execution.
+        """
         try:
             self.controller.reload_views_config()
 
