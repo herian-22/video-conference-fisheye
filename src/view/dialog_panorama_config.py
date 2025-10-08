@@ -153,6 +153,7 @@ class PanoramaConfiguration(QDialog):
         self.play_button = QPushButton()
         self.play_button.setToolTip("Play/Pause Panorama View")
         self.play_button.setStyleSheet(button_style_primary + StyleManager.TOOLTIP_STYLE)
+        self.play_button.hide()
         button_layout.addWidget(self.play_button)
 
         # Tombol Flip Horizontal

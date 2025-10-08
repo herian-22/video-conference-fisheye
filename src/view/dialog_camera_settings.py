@@ -504,6 +504,7 @@ class CameraSettingsForm(QDialog):
         self.play_button = QPushButton()
         self.play_button.setStyleSheet(self.button_style_primary + StyleManager.TOOLTIP_STYLE)
         self.play_button.setToolTip("Play/Pause View")
+        self.play_button.hide()
 
         # Flip Horizontal Button
         self.flip_h_button = QPushButton("Flip Horizontal")
