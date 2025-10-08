@@ -16,12 +16,13 @@ from src.models.cache_model import CacheModel
 
 from PySide6.QtWidgets import QLabel, QMessageBox
 from PySide6.QtGui import QPixmap, QImage, QCloseEvent
-from PySide6.QtCore import Qt, Signal, QSize
+from PySide6.QtCore import Qt, QSize
 import logging
 from src.styles import StyleManager
 from src.view.InteractiveVideoLabel import InteractiveVideoLabel
 from src.view.dialog_transformation import DialogTransformation
 from src.view.dialog_camera_label import DialogCameraLabel
+from src.controller.mouse_dialog_setting_controller import ClickableLabel
 
 logger = logging.getLogger(__name__)
 
@@ -39,6 +40,8 @@ class CameraSettingsForm(QDialog):
         self.current_frame = None
         self.worker.frame_original.connect(self.update_frame)
         self.is_handling_click = False
+        self.is_dragging = False
+        self.is_event_hover = None
         self.moildev = self.worker.moildev
         self.setStyleSheet("background-color: #222831")
         self.cache_model = CacheModel()
@@ -124,8 +127,11 @@ class CameraSettingsForm(QDialog):
         self.original_video.setAlignment(Qt.AlignCenter)
         self.original_video.setScaledContents(True)
         # Hubungkan klik ke fungsi
+        self.original_video.scrolledUp.connect(self.on_scroll_up)
+        self.original_video.scrolledDown.connect(self.on_scroll_down)
         self.original_video.clicked.connect(self.handle_click_on_video)
         self.original_video.mouseMoved.connect(self.handle_mouse_move)
+        self.original_video.dragging.connect(self.on_dragging)
         self.original_video.mouseLeft.connect(self.reset_preview_inputs)
         original_image_layout.addStretch()
         original_image_layout.addWidget(self.original_video)
@@ -864,8 +870,13 @@ class CameraSettingsForm(QDialog):
 
     def on_input_changed(self):
         """Menangani perubahan nilai input field dan memanggil fungsi untuk memperbarui data."""
+        if self.is_event_hover:
+            return
+
         if self.is_handling_click:
-            # Jangan jalankan update jika sedang menangani klik
+            return
+
+        if self.is_dragging:
             return
 
         self.validation_input_crop()
@@ -904,24 +915,69 @@ class CameraSettingsForm(QDialog):
         self.rotation_frame_exc = True
         # logger.info(f"Updated JSON with alpha={alpha}, beta={beta}, and zoom={zoom}")
 
+    def on_dragging(self, x, y):
+        if self.current_frame is None:
+            logger.warning("Frame belum tersedia!")
+            return
+        if self.original_frame_width == 0 or self.original_frame_height == 0:
+            return
+        zoom = self.zoom_input.value()
+
+        if x < self.x_offset or x > self.x_offset + self.displayed_width_original or \
+                y < self.y_offset or y > self.y_offset + self.displayed_width_original:
+            return
+
+        scale_x = self.original_frame_width / self.displayed_width_original
+        scale_y = self.original_frame_height / self.displayed_height_original
+
+        real_x = int((x - self.x_offset) * scale_x)
+        real_y = int((y - self.y_offset) * scale_y)
+
+        if self.views_config is None or not (0 <= self.index < len(self.views_config)):
+            logger.error(f"Error: Konfigurasi view dengan index {self.index} tidak ditemukan.")
+            return
+
+        view_config = self.views_config[self.index]
+
+        rotation_angle = view_config["rotation_angle"]
+        method = str(view_config["method"])
+        method = method.split()
+        method = method[2]
+
+        result = 2 if method == "Moildev.maps_anypoint_mode2" else 1
+        alpha, beta = self.moildev.get_alpha_beta(real_x, real_y, result)
+
+        self.is_dragging = True
+        self.x_input.setValue(real_x)
+        self.y_input.setValue(real_y)
+        self.alpha_input.setValue(alpha)
+        self.beta_input.setValue(beta)
+        self._x_backup = real_x
+        self._y_backup = real_y
+        self._alpha_backup = alpha
+        self._beta_backup = beta
+        self._previewing = False
+        logger.info(f"On Click {x, y, alpha, beta, zoom, rotation_angle}")
+        self.worker.update_json_and_generate_map(self.index, alpha, beta, zoom, rotation_angle, x_input=real_x,
+                                                 y_input=real_y)
+        self.update_maps_anypoint()
+        self.is_dragging = False
+        self.rotation_frame_exc = True
+
     def handle_click_on_video(self, x, y):
         """Mengonversi koordinat klik dari QLabel ke resolusi asli frame sebelum resize, hanya jika klik berada dalam gambar."""
         if self.current_frame is None:
             logger.warning("Frame belum tersedia!")
             return
 
-        # Pastikan ukuran asli frame tersedia
         if self.original_frame_width == 0 or self.original_frame_height == 0:
             # logger.info("Ukuran asli frame tidak diketahui!")
             return
 
-        # Ambil nilai zoom dari input field
-        zoom = self.zoom_input.value()  # Mengambil nilai zoom dari input field
+        zoom = self.zoom_input.value()
 
-        # Pastikan klik berada dalam area gambar (bukan padding atau desain lainnya)
         if x < self.x_offset or x > self.x_offset + self.displayed_width_original or \
                 y < self.y_offset or y > self.y_offset + self.displayed_width_original:
-            # logger.warning("Klik berada di luar area gambar!")
             return
 
         # Hitung rasio skala antara ukuran tampilan dan ukuran asli frame
@@ -931,8 +987,6 @@ class CameraSettingsForm(QDialog):
         # Konversi koordinat klik ke pixel asli dalam video
         real_x = int((x - self.x_offset) * scale_x)
         real_y = int((y - self.y_offset) * scale_y)
-
-        # logger(f"Klik pada QLabel: X={x}, Y={y} -> Koordinat asli: X={real_x}, Y={real_y}")
 
         if self.views_config is None or not (0 <= self.index < len(self.views_config)):
             logger.error(f"Error: Konfigurasi view dengan index {self.index} tidak ditemukan.")
@@ -1236,6 +1290,7 @@ class CameraSettingsForm(QDialog):
             self.views_config = self.worker.views_config
 
     def handle_mouse_move(self, x, y):
+        self.is_event_hover = True
         if self.current_frame is None:
             return
 
@@ -1287,25 +1342,4 @@ class CameraSettingsForm(QDialog):
             self.alpha_input.setValue(self._alpha_backup)
             self.beta_input.setValue(self._beta_backup)
             self._previewing = False
-
-
-class ClickableLabel(QLabel):
-    clicked = Signal(int, int)  # Signal untuk mengirim koordinat (x, y)
-    mouseMoved = Signal(int, int)  # signal custom: x, y
-    mouseLeft = Signal()
-
-    def __init__(self, parent=None):
-        super().__init__(parent)
-        self.setMouseTracking(True)  # aktifkan tracking tanpa klik
-
-    def mousePressEvent(self, event):
-        self.clicked.emit(event.x(), event.y())  # Mengirim koordinat klik
-
-    def mouseMoveEvent(self, event):
-        x, y = event.position().toPoint().x(), event.position().toPoint().y()
-        self.mouseMoved.emit(x, y)  # emit posisi cursor
-        super().mouseMoveEvent(event)
-
-    def leaveEvent(self, event):
-        self.mouseLeft.emit()
-        super().leaveEvent(event)
+            self.is_event_hover = False
