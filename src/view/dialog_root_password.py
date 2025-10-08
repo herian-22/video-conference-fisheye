@@ -4,6 +4,8 @@ from PySide6.QtWidgets import QLineEdit, QPushButton, QLabel, QDialog, QFormLayo
 from PySide6.QtCore import Qt
 from src.models.dialog_media_model import DialogMediaModel
 
+from PySide6.QtWidgets import QApplication
+
 class RootPasswordDialog(QDialog):
     def __init__(self, parent=None):
         if not QApplication.instance():
