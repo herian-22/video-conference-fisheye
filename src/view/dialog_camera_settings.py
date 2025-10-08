@@ -893,8 +893,8 @@ class CameraSettingsForm(QDialog):
             result = 2 if str(self.views_config[self.index]["method"]).split()[
                               2] == "Moildev.maps_anypoint_mode2" else 1
             alpha, beta = self.moildev.get_alpha_beta(x, y, result)
-            self.alpha_input.setValue(alpha)
-            self.beta_input.setValue(beta)
+            self.alpha_input.setValue(float(alpha))
+            self.beta_input.setValue(float(beta))
 
         # Memanggil fungsi untuk memperbarui JSON dan generate map
         self.worker.update_json_and_generate_map(self.index, alpha, beta, zoom, rotation_angle, top, btm, right, left,
