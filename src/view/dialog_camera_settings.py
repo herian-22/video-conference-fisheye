@@ -30,6 +30,8 @@ logger = logging.getLogger(__name__)
 class CameraSettingsForm(QDialog):
     def __init__(self, parent=None, index=None, worker=None, ):
         super().__init__(parent)
+        self.is_h_flipped = None
+        self.is_v_flipped = None
         self._previewing = None
         self.frame_rotation = None
         self.rotation_frame_exc = True
@@ -268,11 +270,11 @@ class CameraSettingsForm(QDialog):
 
         # Crop Top
         self.crop_top_input = QDoubleSpinBox()
-        crop_top_layout = QHBoxLayout()
-        crop_top_layout.setSpacing(5)
-        crop_top_label = QLabel("Crop Top:")
-        crop_top_label.setStyleSheet("""font-size: 12px; padding: 2px; margin: 0px; font-weight: 800;""")
-        crop_top_label.setMaximumWidth(90)
+        self.crop_top_layout = QHBoxLayout()
+        self.crop_top_layout.setSpacing(5)
+        self.crop_top_label = QLabel("Crop Top:")
+        self.crop_top_label.setStyleSheet("""font-size: 12px; padding: 2px; margin: 0px; font-weight: 800;""")
+        self.crop_top_label.setMaximumWidth(90)
         self.crop_top_input.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
         self.crop_top_input.setFixedWidth(90)
         self.crop_top_input.setFixedHeight(30)
@@ -280,17 +282,17 @@ class CameraSettingsForm(QDialog):
         self.crop_top_input.setRange(0, 99)
         self.crop_top_input.setSingleStep(1)
         self.crop_top_input.setStyleSheet(StyleManager.generate_spinbox_style())
-        crop_top_layout.addWidget(crop_top_label)
-        crop_top_layout.addWidget(self.crop_top_input)
-        control_right_layout.addLayout(crop_top_layout)
+        self.crop_top_layout.addWidget(self.crop_top_label)
+        self.crop_top_layout.addWidget(self.crop_top_input)
+        control_right_layout.addLayout(self.crop_top_layout)
 
         # Crop Left
         self.crop_left_input = QDoubleSpinBox()
-        crop_left_layout = QHBoxLayout()
-        crop_left_layout.setSpacing(5)
-        crop_left_label = QLabel("Crop Left:")
-        crop_left_label.setStyleSheet("""font-size: 12px; padding: 2px; margin: 0px; font-weight: 800;""")
-        crop_left_label.setMaximumWidth(90)
+        self.crop_left_layout = QHBoxLayout()
+        self.crop_left_layout.setSpacing(5)
+        self.crop_left_label = QLabel("Crop Left:")
+        self.crop_left_label.setStyleSheet("""font-size: 12px; padding: 2px; margin: 0px; font-weight: 800;""")
+        self.crop_left_label.setMaximumWidth(90)
         self.crop_left_input.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
         self.crop_left_input.setFixedWidth(90)
         self.crop_left_input.setFixedHeight(30)
@@ -298,17 +300,17 @@ class CameraSettingsForm(QDialog):
         self.crop_left_input.setRange(0, 99)
         self.crop_left_input.setSingleStep(1)
         self.crop_left_input.setStyleSheet(StyleManager.generate_spinbox_style())
-        crop_left_layout.addWidget(crop_left_label)
-        crop_left_layout.addWidget(self.crop_left_input)
-        control_right_layout.addLayout(crop_left_layout)
+        self.crop_left_layout.addWidget(self.crop_left_label)
+        self.crop_left_layout.addWidget(self.crop_left_input)
+        control_right_layout.addLayout(self.crop_left_layout)
 
         # Crop Right
         self.crop_right_input = QDoubleSpinBox()
-        crop_right_layout = QHBoxLayout()
-        crop_right_layout.setSpacing(5)
-        crop_right_label = QLabel("Crop Right:")
-        crop_right_label.setStyleSheet("""font-size: 12px; padding: 2px; margin: 0px; font-weight: 800;""")
-        crop_right_label.setMaximumWidth(90)
+        self.crop_right_layout = QHBoxLayout()
+        self.crop_right_layout.setSpacing(5)
+        self.crop_right_label = QLabel("Crop Right:")
+        self.crop_right_label.setStyleSheet("""font-size: 12px; padding: 2px; margin: 0px; font-weight: 800;""")
+        self.crop_right_label.setMaximumWidth(90)
         self.crop_right_input.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
         self.crop_right_input.setFixedWidth(90)
         self.crop_right_input.setFixedHeight(30)
@@ -316,17 +318,17 @@ class CameraSettingsForm(QDialog):
         self.crop_right_input.setRange(0, 99)
         self.crop_right_input.setSingleStep(1)
         self.crop_right_input.setStyleSheet(StyleManager.generate_spinbox_style())
-        crop_right_layout.addWidget(crop_right_label)
-        crop_right_layout.addWidget(self.crop_right_input)
-        control_right_layout.addLayout(crop_right_layout)
+        self.crop_right_layout.addWidget(self.crop_right_label)
+        self.crop_right_layout.addWidget(self.crop_right_input)
+        control_right_layout.addLayout(self.crop_right_layout)
 
         # Crop Bottom
         self.crop_bottom_input = QDoubleSpinBox()
-        crop_bottom_layout = QHBoxLayout()
-        crop_bottom_layout.setSpacing(5)
-        crop_bottom_label = QLabel("Crop Bottom:")
-        crop_bottom_label.setStyleSheet("""font-size: 12px; padding: 2px; margin: 0px; font-weight: 800;""")
-        crop_bottom_label.setMaximumWidth(90)
+        self.crop_bottom_layout = QHBoxLayout()
+        self.crop_bottom_layout.setSpacing(5)
+        self.crop_bottom_label = QLabel("Crop Bottom:")
+        self.crop_bottom_label.setStyleSheet("""font-size: 12px; padding: 2px; margin: 0px; font-weight: 800;""")
+        self.crop_bottom_label.setMaximumWidth(90)
         self.crop_bottom_input.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
         self.crop_bottom_input.setFixedWidth(90)
         self.crop_bottom_input.setFixedHeight(30)
@@ -334,9 +336,9 @@ class CameraSettingsForm(QDialog):
         self.crop_bottom_input.setRange(0, 99)
         self.crop_bottom_input.setSingleStep(1)
         self.crop_bottom_input.setStyleSheet(StyleManager.generate_spinbox_style())
-        crop_bottom_layout.addWidget(crop_bottom_label)
-        crop_bottom_layout.addWidget(self.crop_bottom_input)
-        control_right_layout.addLayout(crop_bottom_layout)
+        self.crop_bottom_layout.addWidget(self.crop_bottom_label)
+        self.crop_bottom_layout.addWidget(self.crop_bottom_input)
+        control_right_layout.addLayout(self.crop_bottom_layout)
 
         # Rotate
         self.rotate_input = QDoubleSpinBox()
@@ -583,6 +585,48 @@ class CameraSettingsForm(QDialog):
         self.update_play_button()
         main_layout.addLayout(button_layout)
         self.check_toggle_lock()
+        self.update_crop_labels()
+
+    def update_crop_labels(self):
+        # Cek apakah flip horizontal atau vertical aktif
+        view = self.worker.views_config[self.index]
+        horizontal_flip = view["horizontal_flip"]
+        vertical_flip = view["vertical_flip"]
+
+        # --- Logika untuk Horizontal Flip ---
+        # Hanya tukar nilai jika statusnya BERUBAH
+        if horizontal_flip != self.is_h_flipped:
+            # Simpan nilai saat ini sebelum menukarnya
+            left_val = self.crop_left_input.value()
+            right_val = self.crop_right_input.value()
+
+            # Tukar nilai di spinbox
+            self.crop_left_input.setValue(right_val)
+            self.crop_right_input.setValue(left_val)
+
+            # Perbarui status tersimpan
+            self.is_h_flipped = horizontal_flip
+
+        # --- Logika untuk Vertical Flip ---
+        # Hanya tukar nilai jika statusnya BERUBAH
+        if vertical_flip != self.is_v_flipped:
+            top_val = self.crop_top_input.value()
+            bottom_val = self.crop_bottom_input.value()
+
+            # Tukar nilai di spinbox
+            self.crop_top_input.setValue(bottom_val)
+            self.crop_bottom_input.setValue(top_val)
+
+            # Perbarui status tersimpan
+            self.is_v_flipped = vertical_flip
+
+        # --- Perbarui Teks Label berdasarkan status AKHIR ---
+        # Ini berjalan setiap kali fungsi dipanggil untuk memastikan label selalu benar
+        self.crop_left_label.setText("Crop Right:" if self.is_h_flipped else "Crop Left:")
+        self.crop_right_label.setText("Crop Left:" if self.is_h_flipped else "Crop Right:")
+
+        self.crop_top_label.setText("Crop Bottom:" if self.is_v_flipped else "Crop Top:")
+        self.crop_bottom_label.setText("Crop Top:" if self.is_v_flipped else "Crop Bottom:")
 
     def update_play_button(self):
         """
@@ -658,14 +702,17 @@ class CameraSettingsForm(QDialog):
     def flip_horizontal(self):
         self.worker.update_json_flip(self.index, horizontal_flip=True)
         self.views_config = self.worker.views_config
+        self.update_crop_labels()
 
     def flip_vertical(self):
         self.worker.update_json_flip(self.index, vertical_flip=True)
         self.views_config = self.worker.views_config
+        self.update_crop_labels()
 
     def flip_reset(self):
         self.worker.update_json_flip(self.index, reset_flip=True)
         self.views_config = self.worker.views_config
+        self.update_crop_labels()
 
     def on_scroll_up(self, x, y):
         view = self.worker.views_config[self.index]
@@ -723,7 +770,8 @@ class CameraSettingsForm(QDialog):
         vertical_flip = view["vertical_flip"]
         new_alpha, new_beta = calculation_alpha_beta(alpha_old, beta_old, horizontal_flip, vertical_flip)
         x, y = self.moildev.get_coordinate_from_alpha_beta(new_alpha, new_beta)
-        self.worker.update_json_and_generate_map(self.index, new_alpha, new_beta, zoom_old, rotation_angle, x_input=x, y_input=y)
+        self.worker.update_json_and_generate_map(self.index, new_alpha, new_beta, zoom_old, rotation_angle, x_input=x,
+                                                 y_input=y)
         self.update_maps_anypoint()
         self.load_initial_values()
 
@@ -844,7 +892,6 @@ class CameraSettingsForm(QDialog):
 
                 x = self.views_config[self.index]["pointer"][0]
                 y = self.views_config[self.index]["pointer"][1]
-
 
                 # Perbarui input fields
                 self.x_input.setValue(x)
@@ -1018,7 +1065,8 @@ class CameraSettingsForm(QDialog):
         self._previewing = False
         logger.info(f"On Click {x, y, alpha, beta, zoom, rotation_angle}")
         # Perbarui JSON dan generate ulang map hanya untuk indeks tersebut
-        self.worker.update_json_and_generate_map(self.index, alpha, beta, zoom, rotation_angle, x_input=real_x, y_input=real_y)
+        self.worker.update_json_and_generate_map(self.index, alpha, beta, zoom, rotation_angle, x_input=real_x,
+                                                 y_input=real_y)
         # Panggil update_frame untuk menggambar ulang
         self.update_maps_anypoint()
         self.is_handling_click = False
@@ -1088,8 +1136,10 @@ class CameraSettingsForm(QDialog):
             saved_original_pause_view = None
 
         processed_frame, anypoint_frame_original = ProcessFrameModel.process_frame_anypoint(self.current_frame,
-                                                                                            self.views_config[self.index],
-                                                                                            self.maps, saved_original_pause_view)
+                                                                                            self.views_config[
+                                                                                                self.index],
+                                                                                            self.maps,
+                                                                                            saved_original_pause_view)
         original_height, original_width = processed_frame.shape[:2]
 
         new_width, new_height = self.calculate_new_size(original_width, original_height, target_width, target_height)
