@@ -17,6 +17,7 @@ class ParameterConfigurationDialog(QDialog):
         self.data_parameters = data_parameters
         self.setWindowTitle("Camera Parameter Configuration")
         self.setWindowIcon(get_icon("moil"))
+        self.setMinimumWidth(500)
         self.list_parameters = list_parameters
         self.selected_parameters = selected_parameters
         
