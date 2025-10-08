@@ -127,6 +127,8 @@ class CameraSettingsForm(QDialog):
         self.original_video.setAlignment(Qt.AlignCenter)
         self.original_video.setScaledContents(True)
         # Hubungkan klik ke fungsi
+        self.original_video.scrolledUp.connect(self.on_scroll_up)
+        self.original_video.scrolledDown.connect(self.on_scroll_down)
         self.original_video.clicked.connect(self.handle_click_on_video)
         self.original_video.mouseMoved.connect(self.handle_mouse_move)
         self.original_video.dragging.connect(self.on_dragging)

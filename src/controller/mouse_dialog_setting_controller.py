@@ -1,3 +1,4 @@
+from PySide6.QtGui import QWheelEvent
 from PySide6.QtWidgets import QLabel
 from PySide6.QtCore import Signal
 
@@ -6,6 +7,8 @@ class ClickableLabel(QLabel):
     mouseMoved = Signal(int, int)  # Signal for mouse movement (x, y)
     mouseLeft = Signal()  # Signal when the mouse leaves the label
     dragging = Signal(int, int)  # Signal for dragging (x, y)
+    scrolledUp = Signal(int, int)
+    scrolledDown = Signal(int, int)
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -34,3 +37,12 @@ class ClickableLabel(QLabel):
         # Signal when the mouse leaves the label
         self.mouseLeft.emit()
         super().leaveEvent(event)
+
+    def wheelEvent(self, event: QWheelEvent):
+        pos = event.position().toPoint()
+        delta = event.angleDelta().y()
+        if delta > 0:
+            self.scrolledUp.emit(pos.x(), pos.y())
+        elif delta < 0:
+            self.scrolledDown.emit(pos.x(), pos.y())
+        super().wheelEvent(event)
