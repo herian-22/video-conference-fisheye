@@ -14,7 +14,7 @@ from src.config import get_icon
 
 from src.models.cache_model import CacheModel
 
-from PySide6.QtWidgets import QLabel, QMessageBox
+from PySide6.QtWidgets import QLabel, QMessageBox, QCheckBox, QSlider
 from PySide6.QtGui import QPixmap, QImage, QCloseEvent
 from PySide6.QtCore import Qt, QSize
 import logging
@@ -178,7 +178,7 @@ class CameraSettingsForm(QDialog):
         x_label.setStyleSheet("""font-size: 12px; padding: 2px; margin: 0px; font-weight: 800;""")
         x_label.setMaximumWidth(50)
         self.x_input.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
-        self.x_input.setFixedWidth(90)
+        self.x_input.setFixedWidth(80)
         self.x_input.setFixedHeight(30)
         self.x_input.setDecimals(2)  # Atur jumlah angka desimal
         self.x_input.setSingleStep(1)  # Langkah kenaikan/penurunan
@@ -197,7 +197,7 @@ class CameraSettingsForm(QDialog):
         y_label.setStyleSheet("""font-size: 12px; padding: 2px; margin: 0px; font-weight: 800;""")
         y_label.setMaximumWidth(50)
         self.y_input.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
-        self.y_input.setFixedWidth(90)
+        self.y_input.setFixedWidth(80)
         self.y_input.setFixedHeight(30)
         self.y_input.setDecimals(2)
         self.y_input.setSingleStep(1)
@@ -216,7 +216,7 @@ class CameraSettingsForm(QDialog):
         alpha_label.setStyleSheet("""font-size: 12px; padding: 2px; margin: 0px; font-weight: 800;""")
         alpha_label.setMaximumWidth(50)
         self.alpha_input.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
-        self.alpha_input.setFixedWidth(90)
+        self.alpha_input.setFixedWidth(80)
         self.alpha_input.setFixedHeight(30)
         self.alpha_input.setDecimals(2)  # Atur jumlah angka desimal
         self.alpha_input.setRange(-100.0, 100.0)  # Rentang nilai
@@ -234,7 +234,7 @@ class CameraSettingsForm(QDialog):
         beta_label.setStyleSheet("""font-size: 12px; padding: 2px; margin: 0px; font-weight: 800;""")
         beta_label.setMaximumWidth(50)
         self.beta_input.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
-        self.beta_input.setFixedWidth(90)
+        self.beta_input.setFixedWidth(80)
         self.beta_input.setFixedHeight(30)
         self.beta_input.setRange(-1000.0, 1000.0)  # Rentang nilai
         self.beta_input.setDecimals(2)
@@ -257,7 +257,7 @@ class CameraSettingsForm(QDialog):
         zoom_label.setStyleSheet("""font-size: 12px; padding: 2px; margin: 0px; font-weight: 800;""")
         zoom_label.setMaximumWidth(50)
         self.alpha_input.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
-        self.zoom_input.setFixedWidth(90)
+        self.zoom_input.setFixedWidth(80)
         self.zoom_input.setFixedHeight(30)
         self.zoom_input.setDecimals(2)
         self.zoom_input.setRange(1, sys.float_info.max)
@@ -274,9 +274,9 @@ class CameraSettingsForm(QDialog):
         self.crop_top_layout.setSpacing(5)
         self.crop_top_label = QLabel("Crop Top:")
         self.crop_top_label.setStyleSheet("""font-size: 12px; padding: 2px; margin: 0px; font-weight: 800;""")
-        self.crop_top_label.setMaximumWidth(90)
+        self.crop_top_label.setMaximumWidth(100)
         self.crop_top_input.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
-        self.crop_top_input.setFixedWidth(90)
+        self.crop_top_input.setFixedWidth(80)
         self.crop_top_input.setFixedHeight(30)
         self.crop_top_input.setDecimals(0)
         self.crop_top_input.setRange(0, 99)
@@ -292,9 +292,9 @@ class CameraSettingsForm(QDialog):
         self.crop_left_layout.setSpacing(5)
         self.crop_left_label = QLabel("Crop Left:")
         self.crop_left_label.setStyleSheet("""font-size: 12px; padding: 2px; margin: 0px; font-weight: 800;""")
-        self.crop_left_label.setMaximumWidth(90)
+        self.crop_left_label.setMaximumWidth(100)
         self.crop_left_input.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
-        self.crop_left_input.setFixedWidth(90)
+        self.crop_left_input.setFixedWidth(80)
         self.crop_left_input.setFixedHeight(30)
         self.crop_left_input.setDecimals(0)
         self.crop_left_input.setRange(0, 99)
@@ -310,9 +310,9 @@ class CameraSettingsForm(QDialog):
         self.crop_right_layout.setSpacing(5)
         self.crop_right_label = QLabel("Crop Right:")
         self.crop_right_label.setStyleSheet("""font-size: 12px; padding: 2px; margin: 0px; font-weight: 800;""")
-        self.crop_right_label.setMaximumWidth(90)
+        self.crop_right_label.setMaximumWidth(100)
         self.crop_right_input.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
-        self.crop_right_input.setFixedWidth(90)
+        self.crop_right_input.setFixedWidth(80)
         self.crop_right_input.setFixedHeight(30)
         self.crop_right_input.setDecimals(0)
         self.crop_right_input.setRange(0, 99)
@@ -328,9 +328,9 @@ class CameraSettingsForm(QDialog):
         self.crop_bottom_layout.setSpacing(5)
         self.crop_bottom_label = QLabel("Crop Bottom:")
         self.crop_bottom_label.setStyleSheet("""font-size: 12px; padding: 2px; margin: 0px; font-weight: 800;""")
-        self.crop_bottom_label.setMaximumWidth(90)
+        self.crop_bottom_label.setMaximumWidth(100)
         self.crop_bottom_input.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
-        self.crop_bottom_input.setFixedWidth(90)
+        self.crop_bottom_input.setFixedWidth(80)
         self.crop_bottom_input.setFixedHeight(30)
         self.crop_bottom_input.setDecimals(0)
         self.crop_bottom_input.setRange(0, 99)
@@ -344,11 +344,11 @@ class CameraSettingsForm(QDialog):
         self.rotate_input = QDoubleSpinBox()
         rotate_layout = QHBoxLayout()
         rotate_layout.setSpacing(5)
-        rotate_label = QLabel("rotate:")
-        rotate_label.setMaximumWidth(90)
+        rotate_label = QLabel("Rotate Original:")
+        rotate_label.setMaximumWidth(100)
         rotate_label.setStyleSheet("""font-size: 12px; padding: 2px; margin: 0px; font-weight: 800;""")
         self.rotate_input.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
-        self.rotate_input.setFixedWidth(90)
+        self.rotate_input.setFixedWidth(80)
         self.rotate_input.setFixedHeight(30)
         self.rotate_input.setDecimals(2)
         self.rotate_input.setRange(0.0, 360.0)
@@ -364,11 +364,11 @@ class CameraSettingsForm(QDialog):
         self.rotate_anypoint_input = QDoubleSpinBox()
         rotate_anypoint_layout = QHBoxLayout()
         # rotate_anypoint_layout.setSpacing(5)
-        rotate_anypoint_label = QLabel("Rotate Anypoint View:")
+        rotate_anypoint_label = QLabel("Rotate Result:")
         rotate_anypoint_label.setStyleSheet("""font-size: 12px; padding: 2px; margin: 0px; font-weight: 800;""")
         # rotate_anypoint_label.setMaximumWidth(70)
         self.rotate_anypoint_input.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
-        self.rotate_anypoint_input.setFixedWidth(90)
+        self.rotate_anypoint_input.setFixedWidth(80)
         self.rotate_anypoint_input.setFixedHeight(30)
         self.rotate_anypoint_input.setDecimals(0)
         self.rotate_anypoint_input.setRange(-360, 360)
@@ -439,6 +439,60 @@ class CameraSettingsForm(QDialog):
         full_nav_layout.addLayout(top_nav_layout)
         full_nav_layout.addLayout(nav_layout)
         full_nav_layout.addLayout(bottom_nav_layout)
+
+        # Mode Toggle: M1 / M2
+        mode_layout = QVBoxLayout()
+
+        # label
+        label_mode_layout = QHBoxLayout()
+        self.mode_label = QLabel("anypoint mode:")
+
+        button_mode_layout = QHBoxLayout()
+        button_mode_layout.setSpacing(10)
+        button_mode_layout.addStretch()
+
+        self.m1_button = QPushButton("Mode 1")
+        self.m2_button = QPushButton("Mode 2")
+
+        # Gaya tombol toggle
+        self.toggle_button_style_active = """
+            QPushButton {
+                background-color: #00473E;
+                color: white;
+                font-size: 12px;
+                padding: 8px;
+                border-radius: 6px;
+                font-weight: bold;
+            }
+        """
+
+        self.toggle_button_style_inactive = """
+            QPushButton {
+                background-color: #393E46;
+                color: #AAAAAA;
+                font-size: 12px;
+                padding: 8px;
+                border-radius: 6px;
+            }
+        """
+
+        self.m1_button.setFixedSize(60, 30)
+        self.m2_button.setFixedSize(60, 30)
+
+        self.m1_button.clicked.connect(self.set_mode_m1)
+        self.m2_button.clicked.connect(self.set_mode_m2)
+
+        label_mode_layout.addStretch()
+        label_mode_layout.addWidget(self.mode_label)
+        label_mode_layout.addStretch()
+        button_mode_layout.addWidget(self.m1_button)
+        button_mode_layout.addWidget(self.m2_button)
+        mode_layout.addLayout(label_mode_layout)
+        mode_layout.addLayout(button_mode_layout)
+        mode_layout.addStretch()
+
+        # Tambahkan ke full_nav_layout (di bawah nav_layout)
+        full_nav_layout.addLayout(mode_layout)
 
         bottom_layout.addLayout(full_nav_layout)
 
@@ -586,6 +640,7 @@ class CameraSettingsForm(QDialog):
         main_layout.addLayout(button_layout)
         self.check_toggle_lock()
         self.update_crop_labels()
+        self.set_mode_m1()
 
     def update_crop_labels(self):
         # Cek apakah flip horizontal atau vertical aktif
@@ -1394,3 +1449,28 @@ class CameraSettingsForm(QDialog):
             self.beta_input.setValue(self._beta_backup)
             self._previewing = False
             self.is_event_hover = False
+
+    def set_mode_m1(self):
+        """Set mode ke M1"""
+        self.m1_button.setStyleSheet(self.toggle_button_style_active)
+        self.m2_button.setStyleSheet(self.toggle_button_style_inactive)
+        # Tambahkan logika untuk mode M1 di sini
+        logger.info("Mode M1 diaktifkan")
+
+    def set_mode_m2(self):
+        """Set mode ke M2"""
+        self.m1_button.setStyleSheet(self.toggle_button_style_inactive)
+        self.m2_button.setStyleSheet(self.toggle_button_style_active)
+        # Tambahkan logika untuk mode M2 di sini
+        logger.info("Mode M2 diaktifkan")
+
+    def on_toggle_switch_changed(self):
+        """Handle toggle switch change"""
+        if self.toggle_switch.isChecked():
+            logger.info("Toggle Switch: Mode M2 diaktifkan")
+            # Tambahkan logika M2 di sini
+            # Contoh: self.worker.set_mode_m2(self.index)
+        else:
+            logger.info("Toggle Switch: Mode M1 diaktifkan")
+            # Tambahkan logika M1 di sini
+            # Contoh: self.worker.set_mode_m1(self.index)
