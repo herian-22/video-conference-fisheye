@@ -876,7 +876,7 @@ class VirtualCameraWorker(QThread):
             logger.error(f"Error: File {old_image_path} does not exist or file {new_image_path} is missing.")
 
     def update_json_and_generate_map(self, index, alpha, beta, zoom, rotation_angle=0, top=None, btm=None, right=None,
-                                     left=None, rotation_anypoint=None, x_input=None, y_input=None):
+                                     left=None, rotation_anypoint=None, x_input=None, y_input=None, method=None):
         """Update JSON data untuk index tertentu lalu regenerasi maps."""
         cache_dir = self.get_cache_dir_for_frame()
         cache_file = os.path.join(cache_dir, "views_config.json")
@@ -899,6 +899,9 @@ class VirtualCameraWorker(QThread):
                 config_data[self.placement_camera]["views_config"][index]["args"][0] = alpha
                 config_data[self.placement_camera]["views_config"][index]["args"][1] = beta
                 config_data[self.placement_camera]["views_config"][index]["args"][2] = zoom
+
+                if method is not None:
+                    config_data[self.placement_camera]["views_config"][index]["method"] = method
 
                 if top is not None:
                     config_data[self.placement_camera]["views_config"][index]["crop_value"][0] = top

@@ -212,9 +212,9 @@ class CameraSettingsForm(QDialog):
         self.alpha_input = QDoubleSpinBox()  # Menyimpan referensi ke alpha_input
         alpha_layout = QHBoxLayout()
         alpha_layout.setSpacing(5)  # Kurangi jarak antar elemen
-        alpha_label = QLabel("alpha:")
-        alpha_label.setStyleSheet("""font-size: 12px; padding: 2px; margin: 0px; font-weight: 800;""")
-        alpha_label.setMaximumWidth(50)
+        self.alpha_label = QLabel("alpha:")
+        self.alpha_label.setStyleSheet("""font-size: 12px; padding: 2px; margin: 0px; font-weight: 800;""")
+        self.alpha_label.setMaximumWidth(50)
         self.alpha_input.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
         self.alpha_input.setFixedWidth(80)
         self.alpha_input.setFixedHeight(30)
@@ -222,7 +222,7 @@ class CameraSettingsForm(QDialog):
         self.alpha_input.setRange(-100.0, 100.0)  # Rentang nilai
         self.alpha_input.setSingleStep(1)  # Langkah kenaikan/penurunan
         self.alpha_input.setStyleSheet(StyleManager.generate_spinbox_style())
-        alpha_layout.addWidget(alpha_label)
+        alpha_layout.addWidget(self.alpha_label)
         alpha_layout.addWidget(self.alpha_input)
         control_left_layout.addLayout(alpha_layout)
 
@@ -230,9 +230,9 @@ class CameraSettingsForm(QDialog):
         self.beta_input = QDoubleSpinBox()  # Menyimpan referensi ke beta_input
         beta_layout = QHBoxLayout()
         beta_layout.setSpacing(5)
-        beta_label = QLabel("beta:")
-        beta_label.setStyleSheet("""font-size: 12px; padding: 2px; margin: 0px; font-weight: 800;""")
-        beta_label.setMaximumWidth(50)
+        self.beta_label = QLabel("beta:")
+        self.beta_label.setStyleSheet("""font-size: 12px; padding: 2px; margin: 0px; font-weight: 800;""")
+        self.beta_label.setMaximumWidth(50)
         self.beta_input.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
         self.beta_input.setFixedWidth(80)
         self.beta_input.setFixedHeight(30)
@@ -240,7 +240,7 @@ class CameraSettingsForm(QDialog):
         self.beta_input.setDecimals(2)
         self.beta_input.setSingleStep(1)
         self.beta_input.setStyleSheet(StyleManager.generate_spinbox_style())
-        beta_layout.addWidget(beta_label)
+        beta_layout.addWidget(self.beta_label)
         beta_layout.addWidget(self.beta_input)
         control_left_layout.addLayout(beta_layout)
 
@@ -445,7 +445,7 @@ class CameraSettingsForm(QDialog):
 
         # label
         label_mode_layout = QHBoxLayout()
-        self.mode_label = QLabel("anypoint mode:")
+        self.mode_label = QLabel("Anypoint Mode:")
 
         button_mode_layout = QHBoxLayout()
         button_mode_layout.setSpacing(10)
@@ -640,7 +640,7 @@ class CameraSettingsForm(QDialog):
         main_layout.addLayout(button_layout)
         self.check_toggle_lock()
         self.update_crop_labels()
-        self.set_mode_m1()
+        self.set_default_mode()
 
     def update_crop_labels(self):
         # Cek apakah flip horizontal atau vertical aktif
@@ -776,7 +776,9 @@ class CameraSettingsForm(QDialog):
         zoom += 1
         self.worker.update_json_and_generate_map(self.index, alpha, beta, zoom, rotation_angle)
         self.update_maps_anypoint()
+        self.is_dragging = True
         self.load_initial_values()
+        self.is_dragging = False
 
     def on_scroll_down(self, x, y):
         view = self.worker.views_config[self.index]
@@ -785,7 +787,9 @@ class CameraSettingsForm(QDialog):
         zoom -= 1
         self.worker.update_json_and_generate_map(self.index, alpha, beta, zoom, rotation_angle)
         self.update_maps_anypoint()
+        self.is_dragging = True
         self.load_initial_values()
+        self.is_dragging = False
 
     def on_drag_drop(self, x_press, y_press, x_release, y_release):
         index_drag = self.worker.get_view_index_by_point(x_press, y_press)
@@ -828,7 +832,9 @@ class CameraSettingsForm(QDialog):
         self.worker.update_json_and_generate_map(self.index, new_alpha, new_beta, zoom_old, rotation_angle, x_input=x,
                                                  y_input=y)
         self.update_maps_anypoint()
+        self.is_dragging = True
         self.load_initial_values()
+        self.is_dragging = False
 
     def show_context_menu(self, pos):
         # Create context menu
@@ -1006,7 +1012,7 @@ class CameraSettingsForm(QDialog):
             y = self.y_input.value()
             result = 2 if str(self.views_config[self.index]["method"]).split()[
                               2] == "Moildev.maps_anypoint_mode2" else 1
-            alpha, beta = self.moildev.get_alpha_beta(x, y, result)
+            alpha, beta = self.moildev.get_alpha_beta(int(x), int(y), result)
             self.alpha_input.setValue(float(alpha))
             self.beta_input.setValue(float(beta))
 
@@ -1064,6 +1070,7 @@ class CameraSettingsForm(QDialog):
         self.worker.update_json_and_generate_map(self.index, alpha, beta, zoom, rotation_angle, x_input=real_x,
                                                  y_input=real_y)
         self.update_maps_anypoint()
+        self.load_initial_values()
         self.is_dragging = False
         self.rotation_frame_exc = True
 
@@ -1450,17 +1457,42 @@ class CameraSettingsForm(QDialog):
             self._previewing = False
             self.is_event_hover = False
 
-    def set_mode_m1(self):
+    def set_default_mode(self):
+        mode = str(self.views_config[self.index]["method"]).split()[2]
+        if mode == "Moildev.maps_anypoint_mode2":
+            self.set_mode_m2(True)
+        else:
+            self.set_mode_m1(True)
+
+    def set_mode_m1(self, first_start=False):
         """Set mode ke M1"""
         self.m1_button.setStyleSheet(self.toggle_button_style_active)
         self.m2_button.setStyleSheet(self.toggle_button_style_inactive)
+        self.alpha_label.setText("alpha:")
+        self.beta_label.setText("beta:")
+        if not first_start:
+            view = self.worker.views_config[self.index]
+            alpha, beta, zoom = view["args"]
+            rotation_angle = view["rotation_angle"]
+            self.worker.update_json_and_generate_map(self.index, alpha, beta, zoom, rotation_angle, method="maps_anypoint_mode1")
+            self.update_maps_anypoint()
+            self.load_initial_values()
         # Tambahkan logika untuk mode M1 di sini
         logger.info("Mode M1 diaktifkan")
 
-    def set_mode_m2(self):
+    def set_mode_m2(self, first_start=False):
         """Set mode ke M2"""
         self.m1_button.setStyleSheet(self.toggle_button_style_inactive)
         self.m2_button.setStyleSheet(self.toggle_button_style_active)
+        self.alpha_label.setText("pitch:")
+        self.beta_label.setText("yaw:")
+        if not first_start:
+            view = self.worker.views_config[self.index]
+            alpha, beta, zoom = view["args"]
+            rotation_angle = view["rotation_angle"]
+            self.worker.update_json_and_generate_map(self.index, alpha, beta, zoom, rotation_angle, method="maps_anypoint_mode2")
+            self.update_maps_anypoint()
+            self.load_initial_values()
         # Tambahkan logika untuk mode M2 di sini
         logger.info("Mode M2 diaktifkan")
 
