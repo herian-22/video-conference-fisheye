@@ -212,17 +212,20 @@ class MainController(QMainWindow):
     def restart_application(self):
         """Restart aplikasi menggunakan QProcess"""
         try:
-            python = sys.executable
-            args = sys.argv
+            python = sys.executable  # Mendapatkan interpreter Python yang sedang digunakan
+            args = sys.argv  # Mendapatkan argumen yang digunakan saat memulai aplikasi
 
+            # Membuat instance QProcess untuk menjalankan ulang aplikasi
             process = QProcess()
-            process.setProgram(python)
-            process.setArguments(args)
+            process.setProgram(python)  # Menentukan program yang akan dijalankan (interpreter Python)
+            process.setArguments(args)  # Menentukan argumen yang akan diteruskan
 
-            process.startDetached()
-
-            QApplication.quit()
-            # QTimer.singleShot(200, QApplication.quit)  # Pastikan aplikasi benar-benar keluar
+            # Menjalankan aplikasi baru secara terpisah (Detached)
+            if process.startDetached():
+                # Memastikan aplikasi keluar setelah proses baru dimulai
+                QTimer.singleShot(10000, QApplication.quit)
+            else:
+                raise Exception("Failed to start new process")
 
         except Exception as e:
             QMessageBox.critical(self, "Error", f"Failed to restart: {str(e)}")
