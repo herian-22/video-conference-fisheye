@@ -30,6 +30,7 @@ logger = logging.getLogger(__name__)
 class CameraSettingsForm(QDialog):
     def __init__(self, parent=None, index=None, worker=None, ):
         super().__init__(parent)
+        self.method = None
         self.is_h_flipped = None
         self.is_v_flipped = None
         self._previewing = None
@@ -939,6 +940,8 @@ class CameraSettingsForm(QDialog):
             self.views_config = self.worker.views_config
             if 0 <= self.index < len(self.views_config):
                 # Ambil nilai alpha dan beta dari JSON
+                self.method = str(self.views_config[self.index]["method"]).split()[2]
+                print(self.method)
                 alpha = self.views_config[self.index]["args"][0]
                 beta = self.views_config[self.index]["args"][1]
                 zoom = self.views_config[self.index]["args"][2]
@@ -1329,19 +1332,35 @@ class CameraSettingsForm(QDialog):
             tuple: A tuple containing the alpha and beta angles.
         """
         alpha, beta = 0, 0
-        if button_name == "up_button":
-            alpha = 90
-        elif button_name == "down_button":
-            alpha = 90
-            beta = 180
-        elif button_name == "center_button":
-            beta = 0
-        elif button_name == "left_button":
-            alpha = 90
-            beta = -90
-        elif button_name == "right_button":
-            alpha = 90
-            beta = 90
+        if self.method == "Moildev.maps_anypoint_mode1":
+            if button_name == "up_button":
+                alpha = 90
+            elif button_name == "down_button":
+                alpha = 90
+                beta = 180
+            elif button_name == "center_button":
+                alpha, beta = 0, 0
+            elif button_name == "left_button":
+                alpha = 90
+                beta = -90
+            elif button_name == "right_button":
+                alpha = 90
+                beta = 90
+        elif self.method == "Moildev.maps_anypoint_mode2":
+            if button_name == "up_button":
+                alpha = 90
+                beta = 0
+            elif button_name == "down_button":
+                alpha = -90
+                beta = 0
+            elif button_name == "center_button":
+                alpha, beta = 0, 0
+            elif button_name == "left_button":
+                alpha = 0
+                beta = -90
+            elif button_name == "right_button":
+                alpha = 0
+                beta = 90
         return alpha, beta
 
     def closeEvent(self, event: QCloseEvent):
