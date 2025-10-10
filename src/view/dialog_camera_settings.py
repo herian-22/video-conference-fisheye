@@ -941,7 +941,6 @@ class CameraSettingsForm(QDialog):
             if 0 <= self.index < len(self.views_config):
                 # Ambil nilai alpha dan beta dari JSON
                 self.method = str(self.views_config[self.index]["method"]).split()[2]
-                print(self.method)
                 alpha = self.views_config[self.index]["args"][0]
                 beta = self.views_config[self.index]["args"][1]
                 zoom = self.views_config[self.index]["args"][2]
@@ -981,18 +980,41 @@ class CameraSettingsForm(QDialog):
             self.load_initial_values()
 
     def on_input_changed(self):
+        sender = self.sender()
         """Menangani perubahan nilai input field dan memanggil fungsi untuk memperbarui data."""
         if self.is_event_hover:
             return
-
         if self.is_handling_click:
             return
-
         if self.is_dragging:
             return
 
-        self.validation_input_crop()
+        alpha = self.alpha_input.value()
+        beta = self.beta_input.value()
+        x = self.x_input.value()
+        y = self.y_input.value()
 
+        if sender in (self.alpha_input, self.beta_input):
+            x, y = self.moildev.get_coordinate_from_alpha_beta(alpha, beta)
+            self.x_input.blockSignals(True)
+            self.y_input.blockSignals(True)
+            self.x_input.setValue(x)
+            self.y_input.setValue(y)
+            self.x_input.blockSignals(False)
+            self.y_input.blockSignals(False)
+
+        elif sender in (self.x_input, self.y_input):
+            method_name = str(self.views_config[self.index]["method"]).split()[2]
+            result = 2 if method_name == "Moildev.maps_anypoint_mode2" else 1
+            alpha, beta = self.moildev.get_alpha_beta(int(x), int(y), result)
+            self.alpha_input.blockSignals(True)
+            self.beta_input.blockSignals(True)
+            self.alpha_input.setValue(alpha)
+            self.beta_input.setValue(beta)
+            self.alpha_input.blockSignals(False)
+            self.beta_input.blockSignals(False)
+
+        self.validation_input_crop()
         zoom = self.zoom_input.value()
         top = self.crop_top_input.value()
         btm = self.crop_bottom_input.value()
@@ -1000,32 +1022,13 @@ class CameraSettingsForm(QDialog):
         left = self.crop_left_input.value()
         rotation_angle = self.rotate_input.value()
         rotation_anypoint = self.rotate_anypoint_input.value()
-
-        current_widget = self.focusWidget()
-        if current_widget in [self.alpha_input, self.beta_input]:
-            # User mengubah alpha/beta → hitung x/y
-            alpha = self.alpha_input.value()
-            beta = self.beta_input.value()
-            x, y = self.moildev.get_coordinate_from_alpha_beta(alpha, beta)
-            self.x_input.setValue(x)
-            self.y_input.setValue(y)
-        else:
-            # User mengubah x/y → hitung alpha/beta
-            x = self.x_input.value()
-            y = self.y_input.value()
-            result = 2 if str(self.views_config[self.index]["method"]).split()[
-                              2] == "Moildev.maps_anypoint_mode2" else 1
-            alpha, beta = self.moildev.get_alpha_beta(int(x), int(y), result)
-            self.alpha_input.setValue(float(alpha))
-            self.beta_input.setValue(float(beta))
-
-        # Memanggil fungsi untuk memperbarui JSON dan generate map
-        self.worker.update_json_and_generate_map(self.index, alpha, beta, zoom, rotation_angle, top, btm, right, left,
-                                                 rotation_anypoint, x_input=x, y_input=y)
+        self.worker.update_json_and_generate_map(
+            self.index, alpha, beta, zoom, rotation_angle, top, btm, right, left,
+            rotation_anypoint, x_input=x, y_input=y
+        )
         self.update_maps_anypoint()
         self.load_initial_values()
         self.rotation_frame_exc = True
-        # logger.info(f"Updated JSON with alpha={alpha}, beta={beta}, and zoom={zoom}")
 
     def on_dragging(self, x, y):
         if self.current_frame is None:
@@ -1294,14 +1297,12 @@ class CameraSettingsForm(QDialog):
         if sender_button:
             button_name = sender_button.objectName()  # Dapatkan nama objek
             alpha, beta = self.get_alpha_beta_for_radio_mode(button_name)  # Ambil nilai alpha & beta
-            self.is_handling_click = True
             rotation_angle = self.rotate_input.value()
             self.worker.update_json_and_generate_map(self.index, alpha, beta, zoom,
                                                      rotation_angle)  # Perbarui JSON dan generate ulang map hanya untuk indeks tersebut
             self.update_maps_anypoint()
             self.update_view_config()
             self.update_input_fields_from_controller()
-            self.is_handling_click = False
             self.rotation_frame_exc = True
 
     def update_view_config(self):
