@@ -72,7 +72,16 @@ class VirtualCameraWorker(QThread):
         self.canvas_width, self.canvas_height = ResolutionModel(self.cache_file).get_resolution()
         self.view_parameters_dirty = True
         self.moildev = Moildev.Moildev((resource_path('models/util/camera_parameters.json')), self.camera_parameter)
-
+        imageWidth, imageHeight = self.moildev.image_width, self.moildev.image_height
+        self.image8KWidth, self.image8KHeight = 4000, 3000
+        if (imageWidth, imageHeight) < (4000, 3000):
+            self.eightKResolution = False
+            self.imageWidth, self.imageHeight = self.moildev.image_width, self.moildev.image_height
+        elif (imageWidth, imageHeight) >= (4000, 3000):
+            self.eightKResolution = True
+            self.imageWidth, self.imageHeight = self.image8KWidth, self.image8KHeight
+            self.moildev = Moildev.Moildev((resource_path('models/util/camera_parameters.json')), self.camera_parameter,
+                                           resolution_ratio=0.5)
         self.maps = None
         self.maps_pano = None
         # Set the output frame dimensions
@@ -222,9 +231,8 @@ class VirtualCameraWorker(QThread):
 
             if self.choose_path_frame == "camera" or self.choose_path_frame == "camUrl" or self.file_extension in [
                 '.mp4', '.avi', '.mov', '.mkv', '.webm']:
-                imageWidth, imageHeight = self.moildev.image_width, self.moildev.image_height
-                cap.set(cv2.CAP_PROP_FRAME_WIDTH, imageWidth)
-                cap.set(cv2.CAP_PROP_FRAME_HEIGHT, imageHeight)
+                cap.set(cv2.CAP_PROP_FRAME_WIDTH, self.imageWidth)
+                cap.set(cv2.CAP_PROP_FRAME_HEIGHT, self.imageHeight)
                 fourcc = cv2.VideoWriter_fourcc(*'MJPG')
                 cap.set(cv2.CAP_PROP_FOURCC, fourcc)
                 if sys.platform.startswith('linux'):
