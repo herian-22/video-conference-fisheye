@@ -3,7 +3,7 @@ from src.config import get_icon
 from src.styles import StyleManager
 from PySide6.QtGui import QDrag, QPixmap
 from PySide6.QtCore import QMimeData, Signal
-from PySide6.QtWidgets import QFrame, QVBoxLayout, QLabel, QPushButton, QHBoxLayout, QWidget
+from PySide6.QtWidgets import QFrame, QVBoxLayout, QLabel, QPushButton, QHBoxLayout, QWidget, QMessageBox
 from src.view.dialog_camera_settings import CameraSettingsForm
 import logging
 import json
@@ -191,13 +191,16 @@ class DeviceListWidget(QWidget):
                 self.play_button.setToolTip("Pause View")
 
         def toggle_play(self):
-            if self.worker is None or self.index == -1:
-                return
+            if self.worker.generate8K[self.index]:
+                QMessageBox.information(self, "Information", "Can't resume video in 8K mode")
+            else:
+                if self.worker is None or self.index == -1:
+                    return
 
-            # Toggle the state of pause_view
-            new_state = not self.pause_view
-            self.set_pause_state(new_state)
-            self.pause_resume_specific_view(self.index, status=new_state)
+                # Toggle the state of pause_view
+                new_state = not self.pause_view
+                self.set_pause_state(new_state)
+                self.pause_resume_specific_view(self.index, status=new_state)
 
         def pause_resume_specific_view(self, index_view, status=False):
             self.worker.update_json_pause_resume_view(index_view, status)

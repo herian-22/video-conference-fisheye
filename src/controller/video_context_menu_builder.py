@@ -1,4 +1,4 @@
-from PySide6.QtWidgets import QMenu
+from PySide6.QtWidgets import QMenu, QMessageBox
 from src.config import get_icon
 from src.styles import StyleManager
 
@@ -117,7 +117,12 @@ class VideoContextMenuBuilder:
         if view_mode:
             if pause_view:
                 act = menu.addAction(get_icon("start"), "Resume View")
-                act.triggered.connect(lambda _, idx=index_view: self.parent.pause_resume_specific_view(idx, False))
+                if self.worker.generate8K[index_view+1]:
+                    act.triggered.connect(
+                        lambda: QMessageBox.information(self.parent, "Information", "Can't resume video in 8K mode")
+                    )
+                else:
+                    act.triggered.connect(lambda _, idx=index_view: self.parent.pause_resume_specific_view(idx, False))
             else:
                 act = menu.addAction(get_icon("pause"), "Pause View")
                 act.triggered.connect(lambda _, idx=index_view: self.parent.pause_resume_specific_view(idx, True))

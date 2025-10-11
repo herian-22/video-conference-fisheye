@@ -5,7 +5,7 @@ from datetime import datetime
 import cv2
 from PySide6.QtWidgets import (
     QVBoxLayout, QHBoxLayout, QDoubleSpinBox, QPushButton, QGridLayout, QSpacerItem, QSizePolicy, QDialog, QMenu,
-    QFileDialog
+    QFileDialog, QComboBox
 )
 
 from src.models.util.moilutils import MoilUtils
@@ -16,7 +16,7 @@ from src.models.cache_model import CacheModel
 
 from PySide6.QtWidgets import QLabel, QMessageBox, QCheckBox, QSlider
 from PySide6.QtGui import QPixmap, QImage, QCloseEvent
-from PySide6.QtCore import Qt, QSize
+from PySide6.QtCore import Qt, QSize, Signal, QSettings
 import logging
 from src.styles import StyleManager
 from src.view.InteractiveVideoLabel import InteractiveVideoLabel
@@ -63,6 +63,7 @@ class CameraSettingsForm(QDialog):
             ("3200 x 2400 (Max)", "3200x2400"),
             ("3520 x 2640 (Ultra Max)", "3520x2640")
         ]
+        self.imageWidth, self.imageHeight = 4000, 3000
 
         # Layout utama
         main_layout = QVBoxLayout(self)
@@ -268,6 +269,32 @@ class CameraSettingsForm(QDialog):
         zoom_layout.addWidget(zoom_label)
         zoom_layout.addWidget(self.zoom_input)
         control_left_layout.addLayout(zoom_layout)
+
+        # Resolution
+        resolution_layout = QHBoxLayout()
+        self.resolution_label = QLabel("Resolution:")
+        self.resolution_label.setStyleSheet("color: white; font-size: 12px;")
+        self.resolution_dropdown = QComboBox()
+        self.resolution_dropdown.addItems([str(i) for i in ["4K", "8K"]])
+        self.resolution_dropdown.setFixedWidth(50)
+        self.resolution_dropdown.setToolTip("Set Resolution")
+        self.resolution_dropdown.setStyleSheet(StyleManager.TOOLTIP_STYLE)
+        resolution_layout.addWidget(self.resolution_label)
+        resolution_layout.addWidget(self.resolution_dropdown)
+        control_left_layout.addLayout(resolution_layout)
+        # Set default selected resolution based on worker state
+        if getattr(self.worker, "generate8K", None) and self.worker.generate8K[self.index]:
+            idx = self.resolution_dropdown.findText("8K")
+            if idx != -1:
+                self.resolution_dropdown.setCurrentIndex(idx)
+        # Show/hide resolution selector based on eightKResolution flag
+        if getattr(self.worker, "eightKResolution", False):
+            self.resolution_label.show()
+            self.resolution_dropdown.show()
+        else:
+            self.resolution_label.hide()
+            self.resolution_dropdown.hide()
+
 
         # Crop Top
         self.crop_top_input = QDoubleSpinBox()
@@ -516,6 +543,7 @@ class CameraSettingsForm(QDialog):
         self.crop_left_input.valueChanged.connect(self.on_input_changed)
         self.rotate_input.valueChanged.connect(self.on_input_changed)
         self.rotate_anypoint_input.valueChanged.connect(self.on_input_changed)
+        self.resolution_dropdown.currentTextChanged.connect(self.on_resolution_changed)
 
         # Tambahkan original container (yang sekarang berisi video dan controls) ke video_layout
         video_layout.addLayout(original_layout)
@@ -1364,19 +1392,6 @@ class CameraSettingsForm(QDialog):
                 beta = 90
         return alpha, beta
 
-    def closeEvent(self, event: QCloseEvent):
-        if self.worker:
-            try:
-                self.worker.frame_original.disconnect(self.update_frame)
-                self.worker.update_alpha_beta_signal.disconnect(self.update_input_fields_from_controller)
-            except Exception:
-                # Jika sudah disconnect, bisa abaikan error
-                pass
-
-        # Terima event close agar dialog benar-benar tertutup
-        self.reject()
-        event.accept()
-
     def keyPressEvent(self, event):
         if event.key() == 16777220:  # Enter key code
             event.ignore()  # Ignore the event, effectively disabling Enter
@@ -1526,3 +1541,28 @@ class CameraSettingsForm(QDialog):
             logger.info("Toggle Switch: Mode M1 diaktifkan")
             # Tambahkan logika M1 di sini
             # Contoh: self.worker.set_mode_m1(self.index)
+
+    def on_resolution_changed(self):
+        selected = self.resolution_dropdown.currentText()
+        if selected == "4K":
+            self.imageWidth, self.imageHeight = 4000, 3000
+            self.worker.generate8K[self.index] = True
+            self.pause_resume_specific_view(self.index, False)
+        elif selected == "8K":
+            self.imageWidth, self.imageHeight = 8000, 6000
+            self.worker.generate8K[self.index] = True
+            self.pause_resume_specific_view(self.index, True)
+        self.update_frame_anypoint()
+
+    def closeEvent(self, event: QCloseEvent):
+        if self.worker:
+            try:
+                self.worker.frame_original.disconnect(self.update_frame)
+                self.worker.update_alpha_beta_signal.disconnect(self.update_input_fields_from_controller)
+            except Exception:
+                # Jika sudah disconnect, bisa abaikan error
+                pass
+
+        # Terima event close agar dialog benar-benar tertutup
+        self.reject()
+        event.accept()
