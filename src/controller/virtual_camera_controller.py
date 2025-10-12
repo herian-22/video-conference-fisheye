@@ -86,7 +86,8 @@ class VirtualCameraWorker(QThread):
             5: False,
             6: False,
             7: False,
-            8: False
+            8: False,
+            9: False
         }
 
         if (imageWidth, imageHeight) < (4000, 3000):
@@ -986,7 +987,6 @@ class VirtualCameraWorker(QThread):
             logger.error("Error: File views_config.json tidak valid.")
 
     def on_generate_finished(self, index):
-        print(f"✅ Map generation finished for index {index}")
         thread = getattr(self, "generate_maps_specific_thread", None)
         if thread is not None:
             if thread.isRunning():

@@ -1489,8 +1489,12 @@ class MainController(QMainWindow):
     def closeEvent(self, event):
         """Ensure the worker thread stops safely when the application closes."""
         worker = getattr(self, "worker", None)
-
         if worker is not None:
+            if worker.eightKResolution:
+                for index, value in worker.generate8K.items():
+                    if value:
+                        worker.update_json_pause_resume_view(index, False)
+                        worker.generate8K[index] = False
             try:
                 if worker.isRunning():
                     worker.stop()
