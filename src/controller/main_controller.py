@@ -635,6 +635,12 @@ class MainController(QMainWindow):
         if dialog.exec():
             logger.info("Dialog Camera Setting ditutup dengan OK.")
             self.worker.virtual_status = current_status
+            if hasattr(dialog, "selected_resolution"):
+                QMessageBox.information(
+                    self,
+                    "Success",
+                    f"Success in changing resolutions into {dialog.selected_resolution}"
+                )
         else:
             logger.info("Dialog Camera Setting dibatalkan.")
             self.worker.virtual_status = current_status
@@ -1489,8 +1495,12 @@ class MainController(QMainWindow):
     def closeEvent(self, event):
         """Ensure the worker thread stops safely when the application closes."""
         worker = getattr(self, "worker", None)
-
         if worker is not None:
+            if worker.eightKResolution:
+                for index, value in worker.generate8K.items():
+                    if value:
+                        worker.update_json_pause_resume_view(index, False)
+                        worker.generate8K[index] = False
             try:
                 if worker.isRunning():
                     worker.stop()

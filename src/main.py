@@ -1,5 +1,8 @@
+import atexit
+import signal
 import sys
 import os
+import traceback
 
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -30,6 +33,38 @@ class MainWindow:
         self.win = MainController(ui_main_window)
         self.win.show()
 
+def safe_close(main_window, app, reason="Unknown"):
+    """
+    Safely close the MainController and application even if crash/interruption happens.
+    """
+    try:
+        if hasattr(main_window, "win") and hasattr(main_window.win, "closeEvent"):
+            # Panggil closeEvent dengan event dummy
+            from PySide6.QtGui import QCloseEvent
+            event = QCloseEvent()
+            main_window.win.closeEvent(event)
+    except Exception:
+        traceback.print_exc()
+
+    try:
+        if app:
+            app.quit()
+    except Exception:
+        pass
+
+
+# ---------- 🔧 SIGNAL HANDLERS ----------
+def handle_signal(signum, frame):
+    safe_close(window, app, reason=f"Signal {signum}")
+    sys.exit(0)
+
+
+def handle_exception(exc_type, exc_value, exc_traceback):
+    traceback.print_exception(exc_type, exc_value, exc_traceback)
+    safe_close(window, app, reason="Unhandled Exception")
+    sys.exit(1)
+
+
 if __name__ == "__main__":
     cache_model = CacheModel()
     cache_dir = os.path.join(get_cache_dir(), "cache/views_config.json")
@@ -55,8 +90,16 @@ if __name__ == "__main__":
     # Create the main window
     window = MainWindow()
 
-    # Event handler for close event
-    window.closeEvent = lambda event: app.quit()
+    # Daftarkan cleanup otomatis (atexit, signal, dan sys.excepthook)
+    atexit.register(lambda: safe_close(window, app, reason="Normal exit"))
+    signal.signal(signal.SIGINT, handle_signal)
+    signal.signal(signal.SIGTERM, handle_signal)
+    sys.excepthook = handle_exception  # Tangkap error yang tidak tertangani
 
-    # Start the application event loop
-    app.exec()
+    try:
+        app.exec()
+    except KeyboardInterrupt:
+        safe_close(window, app, reason="KeyboardInterrupt")
+    except Exception:
+        traceback.print_exc()
+        safe_close(window, app, reason="Crash/Error")

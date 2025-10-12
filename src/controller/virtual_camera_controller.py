@@ -12,6 +12,8 @@ import pyvirtualcam
 from PySide6.QtGui import QPixmap, QImage, QColor, QPainter
 from PySide6.QtSvg import QSvgRenderer
 from pyvirtualcam import PixelFormat
+
+from src.models.GenerateSpecificThread import GenerateSpecificMapThread
 from src.models.cache_model import get_cache_dir, config_save_record
 from src.config import get_icon, resource_path
 from src.models.FaceTrackerDataProcessor import FaceTrackerDataProcessor
@@ -71,17 +73,32 @@ class VirtualCameraWorker(QThread):
         self.map_x, self.map_y = None, None
         self.canvas_width, self.canvas_height = ResolutionModel(self.cache_file).get_resolution()
         self.view_parameters_dirty = True
+        self.resolution_ratio = 0.5
         self.moildev = Moildev.Moildev((resource_path('models/util/camera_parameters.json')), self.camera_parameter)
+        self.moildev_tmp = Moildev.Moildev((resource_path('models/util/camera_parameters.json')), self.camera_parameter, resolution_ratio=1)
         imageWidth, imageHeight = self.moildev.image_width, self.moildev.image_height
-        self.image8KWidth, self.image8KHeight = 4000, 3000
+        self.generate8K = {
+            0: False,
+            1: False,
+            2: False,
+            3: False,
+            4: False,
+            5: False,
+            6: False,
+            7: False,
+            8: False,
+            9: False
+        }
+
         if (imageWidth, imageHeight) < (4000, 3000):
-            self.eightKResolution = False
-            self.imageWidth, self.imageHeight = self.moildev.image_width, self.moildev.image_height
+            self.eightKResolution=False
+            self.imageWidth, self.imageHeight = imageWidth, imageHeight
         elif (imageWidth, imageHeight) >= (4000, 3000):
-            self.eightKResolution = True
-            self.imageWidth, self.imageHeight = self.image8KWidth, self.image8KHeight
+            self.eightKResolution=True
             self.moildev = Moildev.Moildev((resource_path('models/util/camera_parameters.json')), self.camera_parameter,
-                                           resolution_ratio=0.5)
+                                           resolution_ratio=self.resolution_ratio)
+            self.imageWidth, self.imageHeight = self.moildev.image_width, self.moildev.image_height
+
         self.maps = None
         self.maps_pano = None
         # Set the output frame dimensions
@@ -710,8 +727,14 @@ class VirtualCameraWorker(QThread):
         if status:
             # Pastikan current_frame adalah array NumPy (biasanya diambil dari video atau kamera)
             if isinstance(self.current_frame, np.ndarray):
-                # Menyimpan gambar menggunakan OpenCV
-                cv2.imwrite(image_path, self.current_frame)
+                if self.generate8K[image_number]:
+                    imageW, imageH = (self.moildev.image_width / self.resolution_ratio,
+                                      self.moildev.image_height / self.resolution_ratio)
+                    resized_image = cv2.resize(self.current_frame, (int(imageW), int(imageH)))
+                    # Menyimpan gambar menggunakan OpenCV
+                    cv2.imwrite(image_path, resized_image)
+                else:
+                    cv2.imwrite(image_path, self.current_frame)
                 if image_number == -1:
                     frame = cv2.imread(image_path)
                     self.pause_original_frame = frame
@@ -759,6 +782,20 @@ class VirtualCameraWorker(QThread):
             self.view_state_changed.emit(index, status)
             self.reload_views_config()
             self.save_delete_image(index, status)
+            view = self.views_config[index]
+            pause = view["pause_view"]
+            if pause and self.generate8K[index]:
+                if getattr(self, "generate_maps_specific_thread", None):
+                    if self.generate_maps_specific_thread.isRunning():
+                        self.generate_maps_specific_thread.quit()
+                        self.generate_maps_specific_thread.wait()
+
+                self.generate_maps_specific_thread = GenerateSpecificMapThread(controller=self, index=index)
+                self.generate_maps_specific_thread.finished.connect(self.on_generate_finished)
+                self.generate_maps_specific_thread.error.connect(self.on_generate_error)
+                self.generate_maps_specific_thread.start()
+            else:
+                self.generate_specific_map(index)
 
         except json.JSONDecodeError:
             logger.error("Error: File views_config.json tidak valid.")
@@ -928,13 +965,38 @@ class VirtualCameraWorker(QThread):
                     json.dump(config_data, file, indent=4)
 
                 self.reload_views_config()
-                self.generate_specific_map(index)
+                view = self.views_config[index]
+                pause = view["pause_view"]
+                if pause and self.generate8K[index]:
+                    if getattr(self, "generate_maps_specific_thread", None):
+                        if self.generate_maps_specific_thread.isRunning():
+                            self.generate_maps_specific_thread.quit()
+                            self.generate_maps_specific_thread.wait()
 
+                    self.generate_maps_specific_thread = GenerateSpecificMapThread(controller=self, index=index)
+                    self.generate_maps_specific_thread.finished.connect(self.on_generate_finished)
+                    self.generate_maps_specific_thread.error.connect(self.on_generate_error)
+                    self.generate_maps_specific_thread.start()
+                else:
+                    # ✅ run directly
+                    self.generate_specific_map(index)
             else:
                 logger.error(f"Error: Index {index} out of range.")
 
         except json.JSONDecodeError:
             logger.error("Error: File views_config.json tidak valid.")
+
+    def on_generate_finished(self, index):
+        thread = getattr(self, "generate_maps_specific_thread", None)
+        if thread is not None:
+            if thread.isRunning():
+                thread.quit()
+                thread.wait()
+            thread.deleteLater()
+            self.generate_maps_specific_thread = None
+
+    def on_generate_error(self, message):
+        print(f"❌ Thread error: {message}")
 
     def update_json_and_reload_config_view(self, index, parameter, value):
         """Update JSON data untuk index tertentu lalu regenerasi maps."""
@@ -1039,11 +1101,18 @@ class VirtualCameraWorker(QThread):
             "maps_anypoint_mode1": self.moildev.maps_anypoint_mode1,
             "maps_anypoint_mode2": self.moildev.maps_anypoint_mode2
         }
+        method_mapping_temp = {
+            "maps_panorama_car": self.moildev_tmp.maps_panorama_car,
+            "maps_panorama_tube": self.moildev_tmp.maps_panorama_tube,
+            "maps_anypoint_mode1": self.moildev_tmp.maps_anypoint_mode1,
+            "maps_anypoint_mode2": self.moildev_tmp.maps_anypoint_mode2
+        }
         config_data_by_placement_camera = config_data[self.placement_camera]
         self.views_config = [
             {
                 "type": view["type"],
                 "method": method_mapping[view["method"]],
+                "method_temp": method_mapping_temp[view["method"]],
                 "args": tuple(view["args"]),
                 "rotation_angle": view["rotation_angle"],
                 "rotation_angle_result_anypoint": view["rotation_angle_result_anypoint"],
@@ -1136,8 +1205,6 @@ class VirtualCameraWorker(QThread):
             return
 
         view = self.views_config[index]
-
-        # Generate ulang hanya untuk indeks yang diperbarui
         ori_map_x, ori_map_y = view["method"](*view["args"])
         is_panorama = view["type"] == "panorama"
         self.map_x, self.map_y = self.resize_maps(ori_map_x, ori_map_y, is_panorama)
