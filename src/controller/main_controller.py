@@ -635,6 +635,12 @@ class MainController(QMainWindow):
         if dialog.exec():
             logger.info("Dialog Camera Setting ditutup dengan OK.")
             self.worker.virtual_status = current_status
+            if hasattr(dialog, "selected_resolution"):
+                QMessageBox.information(
+                    self,
+                    "Success",
+                    f"Success in changing resolutions into {dialog.selected_resolution}"
+                )
         else:
             logger.info("Dialog Camera Setting dibatalkan.")
             self.worker.virtual_status = current_status

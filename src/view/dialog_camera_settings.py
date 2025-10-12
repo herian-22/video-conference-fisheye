@@ -1,22 +1,17 @@
 import json
 import sys
 from datetime import datetime
-
 import cv2
 from PySide6.QtWidgets import (
     QVBoxLayout, QHBoxLayout, QDoubleSpinBox, QPushButton, QGridLayout, QSpacerItem, QSizePolicy, QDialog, QMenu,
-    QFileDialog, QComboBox
+    QFileDialog, QComboBox, QLabel, QMessageBox
 )
-
 from src.models.util.moilutils import MoilUtils
 from src.models.process_frame_model import ProcessFrameModel
 from src.config import get_icon
-
 from src.models.cache_model import CacheModel
-
-from PySide6.QtWidgets import QLabel, QMessageBox, QCheckBox, QSlider
 from PySide6.QtGui import QPixmap, QImage, QCloseEvent
-from PySide6.QtCore import Qt, QSize, Signal, QSettings
+from PySide6.QtCore import Qt, QSize, QTimer
 import logging
 from src.styles import StyleManager
 from src.view.InteractiveVideoLabel import InteractiveVideoLabel
@@ -64,6 +59,7 @@ class CameraSettingsForm(QDialog):
             ("3520 x 2640 (Ultra Max)", "3520x2640")
         ]
         self.imageWidth, self.imageHeight = 4000, 3000
+        self.setAttribute(Qt.WA_DeleteOnClose, True)
 
         # Layout utama
         main_layout = QVBoxLayout(self)
@@ -285,6 +281,10 @@ class CameraSettingsForm(QDialog):
         # Set default selected resolution based on worker state
         if getattr(self.worker, "generate8K", None) and self.worker.generate8K[self.index]:
             idx = self.resolution_dropdown.findText("8K")
+            if idx != -1:
+                self.resolution_dropdown.setCurrentIndex(idx)
+        else:
+            idx = self.resolution_dropdown.findText("4K")
             if idx != -1:
                 self.resolution_dropdown.setCurrentIndex(idx)
         # Show/hide resolution selector based on eightKResolution flag
@@ -1531,28 +1531,18 @@ class CameraSettingsForm(QDialog):
         # Tambahkan logika untuk mode M2 di sini
         logger.info("Mode M2 diaktifkan")
 
-    def on_toggle_switch_changed(self):
-        """Handle toggle switch change"""
-        if self.toggle_switch.isChecked():
-            logger.info("Toggle Switch: Mode M2 diaktifkan")
-            # Tambahkan logika M2 di sini
-            # Contoh: self.worker.set_mode_m2(self.index)
-        else:
-            logger.info("Toggle Switch: Mode M1 diaktifkan")
-            # Tambahkan logika M1 di sini
-            # Contoh: self.worker.set_mode_m1(self.index)
-
     def on_resolution_changed(self):
         selected = self.resolution_dropdown.currentText()
+        self.selected_resolution = selected
         if selected == "4K":
             self.imageWidth, self.imageHeight = 4000, 3000
-            self.worker.generate8K[self.index] = True
+            self.worker.generate8K[self.index] = False
             self.pause_resume_specific_view(self.index, False)
         elif selected == "8K":
             self.imageWidth, self.imageHeight = 8000, 6000
             self.worker.generate8K[self.index] = True
             self.pause_resume_specific_view(self.index, True)
-        self.update_frame_anypoint()
+        QTimer.singleShot(0, self.accept)
 
     def closeEvent(self, event: QCloseEvent):
         if self.worker:
@@ -1564,5 +1554,5 @@ class CameraSettingsForm(QDialog):
                 pass
 
         # Terima event close agar dialog benar-benar tertutup
-        self.reject()
+        self.deleteLater()
         event.accept()

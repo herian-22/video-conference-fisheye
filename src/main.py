@@ -103,5 +103,3 @@ if __name__ == "__main__":
     except Exception:
         traceback.print_exc()
         safe_close(window, app, reason="Crash/Error")
-    finally:
-        print("[INFO] Application exited cleanly.")
