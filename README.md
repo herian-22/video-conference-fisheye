@@ -1,6 +1,8 @@
 # Video Conference Using Fisheye
 ## Outline
 
+- [Token](#token)
+ 
 - [Need to Instal](#need-to-instal)
    - [Python](#python)
    - [OS Windows](#os-windows)
@@ -21,6 +23,28 @@
   - [1. Install and Uninstall Program](#1-install-and-uninstall-program)
 ----
 
+## [Token](#outline)
+
+**All Data Camera Parameter:**
+| Token                                     | Expiration  |
+|-------------------------------------------|-------------|
+| zo3xYDow2Srjzy9K8uTR                      | 2026-12-12  |
+| uU5FXwDa81zOP9EJQ9OvFX3khiMknk           | No Expiration|
+
+**Limited Data Camera Parameter:**
+
+| Token                                     | Expiration  |
+|-------------------------------------------|-------------|
+| 2imqNTDEOJewFb1Imn8O                      | 2026-12-12  |
+
+**Expired Token:**
+
+| Token                                     | Expiration  |
+|-------------------------------------------|-------------|
+| q7mye0oJiQOUR3EoTsMH                     | 2024-09-06  |
+
+----
+
 ## [Need to Instal](#outline)
 ### [Python](#outline)
 ### [OS Windows](#outline)
@@ -28,12 +52,17 @@ First, download [OBS Studio](https://obsproject.com/download) Once downloaded, p
 
 ### [OS Linux](#outline)
 -  First, Need to disable Secure Boot in BIOS. <br>
--  Second, Install v4l2loopback with this command in terminal .
+-  Second, Install **v4l2loopback** & **mpv** with this command in terminal .
 
 ```
 sudo apt install v4l2loopback-dkms v4l2loopback-utils
 ```
-## Developer Instalation Guide 
+```
+sudo apt install mpv
+```
+
+----
+## [Developer Instalation Guide](#outline)
 ### [1. Clone this repository](#outline)
 To download the code from the repository to your local machine, use the following git clone command:
 ```
@@ -89,7 +118,7 @@ You can use the PyCharm IDE to develop or modify the code of Video Conference Us
 
 Now, you can run the Video Conference Using Fisheye project. Once the program is running, you will see the view as shown in the figure below.
 
-
+----
 ## [User Instalation Guide](#outline)
  This guide provides step-by-step instructions to install and run the Moil Meeting on Windows. 
 
