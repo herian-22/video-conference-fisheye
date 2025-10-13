@@ -16,6 +16,7 @@ class ConfigCacheModel:
         self.horizontal_slider = None
         self.show_panorama_discussion_mode = None
         self.index_default_view_presentation_mode = None
+        self.anypoint_on_top = None
         self.load_config()
 
     def load_config(self):
@@ -31,7 +32,7 @@ class ConfigCacheModel:
                 self.index_default_view_presentation_mode = data[self.placement_camera]["index_default_view_presentation_mode"]
                 self.limit_view = data[self.placement_camera]["limit_view"]
                 self.rotation_angle_original_frame = data[self.placement_camera]["rotation_angle_original_frame"]
-
+                self.anypoint_on_top = data[self.placement_camera]["anypoint_on_top"]
         except (FileNotFoundError, json.JSONDecodeError, ValueError) as e:
             logger.error(f"Error loading config data: {e}")
 
@@ -75,7 +76,13 @@ class ConfigCacheModel:
             return self.rotation_angle_original_frame
         return None
 
-    def update_data_config(self, vertical_slider=None, horizontal_slider=None, show_panorama_discussion_mode=None, index_default_view_presentation_mode=None, limit_view=None):
+    def get_anypoint_on_top(self):
+        if self.anypoint_on_top is not None:
+            return self.anypoint_on_top
+        return None
+
+    def update_data_config(self, vertical_slider=None, horizontal_slider=None, show_panorama_discussion_mode=None,
+                           index_default_view_presentation_mode=None, limit_view=None, anypoint_on_top=None):
         """Update the config and save it to the cache file."""
         try:
             with open(self.cache_path, 'r') as file:
@@ -100,6 +107,9 @@ class ConfigCacheModel:
         if limit_view is not None:
             self.limit_view = limit_view
             placement_data["limit_view"] = self.limit_view
+        if anypoint_on_top is not None:
+            self.anypoint_on_top = anypoint_on_top
+            placement_data["anypoint_on_top"] = self.anypoint_on_top
 
         # Save the updated resolution to the cache file
         try:

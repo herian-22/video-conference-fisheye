@@ -173,8 +173,19 @@ class UiMainWindow(QMainWindow):
         self.video_list_button.setIconSize(QSize(16, 16))
         self.video_list_button.setMinimumHeight(33)
 
-        self.video_list_button.setToolTip("Show Recorded Videos")
+        self.video_list_button.setToolTip("Swap Panorama to Anypoint")
         buttons_layout.addWidget(self.video_list_button)
+
+        self.swapable_button = QPushButton(" Swap Panorama to Anypoint")
+        self.swapable_button.setStyleSheet(
+            StyleManager.SIDEBAR_BUTTON_STYLE + StyleManager.TOOLTIP_STYLE
+        )
+        self.swapable_button.setIcon(get_icon("swap"))
+        self.swapable_button.setIconSize(QSize(16, 16))
+        self.swapable_button.setMinimumHeight(33)
+
+        self.swapable_button.setToolTip("Swap Panorama to Anypoint")
+        buttons_layout.addWidget(self.swapable_button)
 
         # Orientation Feature buttons layout
         orientation_buttons_layout = QHBoxLayout()

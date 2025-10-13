@@ -145,6 +145,8 @@ class VirtualCameraWorker(QThread):
         self.frame_count = 0
         self.start_time = time.time()
 
+        self.anypoint_on_top = None
+
     def cleanup(self):
         try:
             # Clean up OpenCV resources
@@ -1138,6 +1140,7 @@ class VirtualCameraWorker(QThread):
         self.set_panorama_show = config_data_by_placement_camera["show_panorama_discussion_mode"]
         self.default_view_presentation = config_data_by_placement_camera["index_default_view_presentation_mode"]
         self.limit_anypoint_show = config_data_by_placement_camera["limit_view"]
+        self.anypoint_on_top = config_data_by_placement_camera["anypoint_on_top"]
 
     def rotate_map(self, map_x, map_y, angle_degrees):
         """Rotate map_x and map_y by the specified angle in degrees."""
@@ -1704,15 +1707,21 @@ class VirtualCameraWorker(QThread):
                 canvas = np.zeros((temp_canvas_height, temp_canvas_width, 3), dtype=np.uint8)
                 # Check panorama show
                 has_panorama = self.set_panorama_show
-
                 # Main code
                 if has_panorama:
+                    # --- Calculate ratios and pixel heights ---
                     ratio_panorama_height = 1 - self.slider_vertical
-                    anypoint_height = self.slider_vertical
-                    # Round the values to 2 decimal places
-                    ratio_panorama_height = round(ratio_panorama_height, 2)
-                    anypoint_height = round(anypoint_height, 2)
-                    # Panorama at top
+                    anypoint_ratio = self.slider_vertical
+                    anypoint_height_px = int(temp_canvas_height * anypoint_ratio)
+                    panorama_height_px = int(temp_canvas_height * ratio_panorama_height)
+                    # --- Determine start positions dynamically ---
+                    if self.anypoint_on_top:
+                        anypoint_start_y = 0
+                        panorama_start_y = anypoint_height_px
+                    else:
+                        anypoint_start_y = panorama_height_px
+                        panorama_start_y = 0
+                    # --- Panorama setup ---
                     map_x, map_y = self.maps_pano[0]
                     view_config = self.views_config[0]
                     pause_view = view_config["pause_view"]
@@ -1720,35 +1729,36 @@ class VirtualCameraWorker(QThread):
                         frame_pano = self.get_saved_original_pause_view(0)
                     else:
                         frame_pano = self.current_frame
-
                     pano_view = cv2.remap(frame_pano, map_x, map_y, interpolation=cv2.INTER_LINEAR)
                     # Resize the remapped panorama view to double its width
-
-                    remapped_view = cv2.resize(pano_view,
-                                               (pano_view.shape[1] * 2, pano_view.shape[0]),
-                                               interpolation=cv2.INTER_LINEAR)
-
+                    remapped_view = cv2.resize(
+                        pano_view,
+                        (pano_view.shape[1] * 2, pano_view.shape[0]),
+                        interpolation=cv2.INTER_LINEAR
+                    )
                     if view_config.get("horizontal_flip", False):
-                        remapped_view = cv2.flip(remapped_view, 1)  # Flip horizontally
+                        remapped_view = cv2.flip(remapped_view, 1)
                     if view_config.get("vertical_flip", False):
-                        remapped_view = cv2.flip(remapped_view, 0)  # Flip vertically
+                        remapped_view = cv2.flip(remapped_view, 0)
                     self.panorama_image = remapped_view
-                    # Resize panorama to fit 25% of canvas height
-                    panorama_height = int(temp_canvas_height * ratio_panorama_height)
-                    self.place_view_on_canvas(canvas, remapped_view, 0, 0, temp_canvas_width, panorama_height)
-                    self.panorama_image_adjust = canvas[0:panorama_height, 0:temp_canvas_width].copy()
+                    # Place panorama on canvas at calculated position
+                    self.place_view_on_canvas(
+                        canvas, remapped_view, 0, panorama_start_y, temp_canvas_width, panorama_height_px
+                    )
+                    self.panorama_image_adjust = canvas[
+                        panorama_start_y:panorama_start_y + panorama_height_px, 0:temp_canvas_width].copy()
                     if pause_view:
                         self.put_icon_pause(canvas)
-                    # Anypoint views at bottom
+                    # --- Anypoint views ---
                     if len(self.maps) > 0:
                         remapped_views, anypoint_views = self.anypoint_process_show(self.maps, frame)
-                        # Generate grid layout for anypoint views
-                        anypoint_height = int(temp_canvas_height * anypoint_height)
-                        self.generate_grid_layout(canvas, remapped_views, temp_canvas_width, anypoint_height,
-                                                  start_y=panorama_height, anypoint_views=anypoint_views)
-                        # pastikan grid_info sudah diisi seperti yang kamu tunjukkan
-                        self.grid_info.update({"start_x": 0, "start_y": panorama_height})
-
+                        self.generate_grid_layout(
+                            canvas, remapped_views, temp_canvas_width, anypoint_height_px,
+                            start_y=anypoint_start_y,
+                            anypoint_views=anypoint_views
+                        )
+                        self.grid_info.update({"start_x": 0, "start_y": anypoint_start_y})
+                        # Update final anypoint image
                         self.anypoint_image = canvas
                 else:
                     # Anypoint views fill all canvas
@@ -2218,3 +2228,9 @@ class VirtualCameraWorker(QThread):
         if not os.path.exists(cache_dir):
             os.makedirs(cache_dir)
         return cache_dir
+
+    def change_anypoint_on_top(self, value):
+        self.anypoint_on_top = value
+        ConfigCacheModel(self.cache_file).update_data_config(anypoint_on_top=value)
+        self.view_parameters_dirty = True
+        logger.info(f"Anypoint on Top set to: {self.anypoint_on_top}")
