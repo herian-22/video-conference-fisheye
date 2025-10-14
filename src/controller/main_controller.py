@@ -829,7 +829,6 @@ class MainController(QMainWindow):
         if view_mode == "discussion_mode":
             index_drag = self.worker.get_view_index_by_point(x_press, y_press)
             index_drop = self.worker.get_view_index_by_point(x_release, y_release)
-            print(index_drag, index_drop)
 
         def calculation_alpha_beta(alpha_old, beta_old, horizontal_flip, vertical_flip):
             dx = x_press - x_release

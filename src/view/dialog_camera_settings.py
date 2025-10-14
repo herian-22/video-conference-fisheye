@@ -1562,21 +1562,23 @@ class CameraSettingsForm(QDialog):
     def on_resolution_changed(self):
         selected = self.resolution_dropdown.currentText()
         self.selected_resolution = selected
+        view = self.worker.views_config[self.index]
+        alpha, beta, zoom = view["args"]
+        rotation_angle = view["rotation_angle"]
         if selected == "4K":
             self.imageWidth, self.imageHeight = 4000, 3000
+            if self.worker.generate8K[self.index]:
+                adj_zoom = zoom / 2
+                self.worker.update_json_and_generate_map(self.index, alpha, beta, adj_zoom, rotation_angle)
             self.worker.generate8K[self.index] = False
             self.pause_resume_specific_view(self.index, False)
         elif selected == "8K":
             self.imageWidth, self.imageHeight = 8000, 6000
             self.worker.generate8K[self.index] = True
-
-            view_cfg = self.worker.views_config[self.index]
-            pause_view = view_cfg["pause_view"]
-            if pause_view:
-                self.worker.save_delete_image(self.index, False)
-                self.pause_resume_specific_view(self.index, True)
-            else:
-                self.pause_resume_specific_view(self.index, True)
+            self.worker.save_delete_image(self.index, False)
+            self.pause_resume_specific_view(self.index, True)
+            adj_zoom = zoom * 2
+            self.worker.update_json_and_generate_map(self.index, alpha, beta, adj_zoom, rotation_angle)
         QTimer.singleShot(0, self.accept)
 
     def closeEvent(self, event: QCloseEvent):

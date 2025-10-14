@@ -754,7 +754,7 @@ class VirtualCameraWorker(QThread):
                     self.pause_original_frame = None
                 logger.info(f"Image deleted: {image_path}")
             else:
-                logger.error(f"Error: {image_path} does not exist.")
+                logger.info(f"{image_path} does not exist.")
 
     def update_json_pause_resume_view(self, index, status):
         """Update JSON data untuk index tertentu lalu regenerasi maps."""
