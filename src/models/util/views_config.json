@@ -334,9 +334,9 @@
         "horizontal_slider": 0.25,
         "show_panorama_discussion_mode": true,
         "index_default_view_presentation_mode": 0,
-        "limit_view": 8,
+        "limit_view": 2,
         "rotation_angle_original_frame": 0,
-        "anypoint_on_top": true
+        "anypoint_on_top": false
     },
     "DOWN": {
         "views_config": [
