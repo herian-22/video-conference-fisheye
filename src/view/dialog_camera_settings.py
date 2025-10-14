@@ -11,7 +11,7 @@ from src.models.process_frame_model import ProcessFrameModel
 from src.config import get_icon
 from src.models.cache_model import CacheModel
 from PySide6.QtGui import QPixmap, QImage, QCloseEvent
-from PySide6.QtCore import Qt, QSize, QTimer
+from PySide6.QtCore import Qt, QSize, QTimer, QSignalBlocker
 import logging
 from src.styles import StyleManager
 from src.view.InteractiveVideoLabel import InteractiveVideoLabel
@@ -45,6 +45,10 @@ class CameraSettingsForm(QDialog):
         self.cache_model = CacheModel()
         self.view_config = self.worker.views_config[index]
         self.pause_view = self.view_config["pause_view"]
+        self._drag_timer = QTimer(self)
+        self._drag_timer.setSingleShot(True)
+        self._drag_timer.timeout.connect(self._apply_drag_update)
+        self._pending_drag = None
         self.resolutions = [
             ("Current Resolution", None),
             ("640 x 480 (Very Low)", "640x480"),
@@ -1059,54 +1063,78 @@ class CameraSettingsForm(QDialog):
         self.rotation_frame_exc = True
 
     def on_dragging(self, x, y):
+        # Quick guards
         if self.current_frame is None:
-            logger.warning("Frame belum tersedia!")
             return
-        if self.original_frame_width == 0 or self.original_frame_height == 0:
+        if not (self.original_frame_width and self.original_frame_height):
             return
-        zoom = self.zoom_input.value()
-
-        if x < self.x_offset or x > self.x_offset + self.displayed_width_original or \
-                y < self.y_offset or y > self.y_offset + self.displayed_width_original:
+        if self.displayed_width_original <= 0 or self.displayed_height_original <= 0:
             return
 
+        # Correct bounds check (use height for y)
+        inside_x = self.x_offset <= x < self.x_offset + self.displayed_width_original
+        inside_y = self.y_offset <= y < self.y_offset + self.displayed_height_original
+        if not (inside_x and inside_y):
+            return
+
+        # Map label coords -> image coords
         scale_x = self.original_frame_width / self.displayed_width_original
         scale_y = self.original_frame_height / self.displayed_height_original
-
         real_x = int((x - self.x_offset) * scale_x)
         real_y = int((y - self.y_offset) * scale_y)
 
-        if self.views_config is None or not (0 <= self.index < len(self.views_config)):
-            logger.error(f"Error: Konfigurasi view dengan index {self.index} tidak ditemukan.")
+        # View config
+        if not (self.views_config and 0 <= self.index < len(self.views_config)):
+            return
+        view_config = self.views_config[self.index]
+        rotation_angle = view_config.get("rotation_angle", 0)
+        method_str = str(view_config.get("method", "")).lower()
+        result = 2 if ("maps_anypoint_mode2" in method_str or "mode2" in method_str) else 1
+
+        # Alpha/beta mapping (catch errors)
+        try:
+            alpha, beta = self.moildev.get_alpha_beta(real_x, real_y, result)
+        except Exception as e:
+            logger.exception("get_alpha_beta failed: %s", e)
             return
 
-        view_config = self.views_config[self.index]
+        # Update UI fields WITHOUT re-entering handlers
+        try:
+            bx = QSignalBlocker(self.x_input)
+            by = QSignalBlocker(self.y_input)
+            ba = QSignalBlocker(self.alpha_input)
+            bb = QSignalBlocker(self.beta_input)
+            self.x_input.setValue(real_x)
+            self.y_input.setValue(real_y)
+            self.alpha_input.setValue(alpha)
+            self.beta_input.setValue(beta)
+        finally:
+            del bx, by, ba, bb  # ensure blockers go out of scope
 
-        rotation_angle = view_config["rotation_angle"]
-        method = str(view_config["method"])
-        method = method.split()
-        method = method[2]
+        # Backups
+        self._x_backup, self._y_backup = real_x, real_y
+        self._alpha_backup, self._beta_backup = alpha, beta
 
-        result = 2 if method == "Moildev.maps_anypoint_mode2" else 1
-        alpha, beta = self.moildev.get_alpha_beta(real_x, real_y, result)
+        # Debounce the heavy work (~60 fps). Don’t call load_initial_values() on drag.
+        zoom = self.zoom_input.value()
+        self._pending_drag = (self.index, alpha, beta, zoom, rotation_angle, real_x, real_y)
+        if not self._drag_timer.isActive():
+            self._drag_timer.start(16)  # 16 ms -> ~60 Hz
 
-        self.is_dragging = True
-        self.x_input.setValue(real_x)
-        self.y_input.setValue(real_y)
-        self.alpha_input.setValue(alpha)
-        self.beta_input.setValue(beta)
-        self._x_backup = real_x
-        self._y_backup = real_y
-        self._alpha_backup = alpha
-        self._beta_backup = beta
-        self._previewing = False
-        logger.info(f"On Click {x, y, alpha, beta, zoom, rotation_angle}")
-        self.worker.update_json_and_generate_map(self.index, alpha, beta, zoom, rotation_angle, x_input=real_x,
-                                                 y_input=real_y)
-        self.update_maps_anypoint()
-        self.load_initial_values()
-        self.is_dragging = False
-        self.rotation_frame_exc = True
+    def _apply_drag_update(self):
+        if not self._pending_drag:
+            return
+        idx, alpha, beta, zoom, rotation_angle, rx, ry = self._pending_drag
+        try:
+            # Do NOT touch widgets here from a background thread.
+            # If worker is threaded, only pass data in; have it emit signals queued to main thread.
+            self.worker.update_json_and_generate_map(
+                idx, alpha, beta, zoom, rotation_angle, x_input=rx, y_input=ry
+            )
+            self.update_maps_anypoint()
+            # Avoid load_initial_values() during drag — it often resets UI and triggers more signals.
+        except Exception:
+            logger.exception("drag update failed")
 
     def handle_click_on_video(self, x, y):
         """Mengonversi koordinat klik dari QLabel ke resolusi asli frame sebelum resize, hanya jika klik berada dalam gambar."""
