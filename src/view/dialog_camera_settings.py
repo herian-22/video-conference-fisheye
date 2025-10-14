@@ -1569,7 +1569,14 @@ class CameraSettingsForm(QDialog):
         elif selected == "8K":
             self.imageWidth, self.imageHeight = 8000, 6000
             self.worker.generate8K[self.index] = True
-            self.pause_resume_specific_view(self.index, True)
+
+            view_cfg = self.worker.views_config[self.index]
+            pause_view = view_cfg["pause_view"]
+            if pause_view:
+                self.worker.save_delete_image(self.index, False)
+                self.pause_resume_specific_view(self.index, True)
+            else:
+                self.pause_resume_specific_view(self.index, True)
         QTimer.singleShot(0, self.accept)
 
     def closeEvent(self, event: QCloseEvent):
