@@ -54,6 +54,8 @@ class VideoContextMenuBuilder:
 
     def _add_camera_info(self, menu, index_view):
         action = menu.addAction(get_icon("info"), "View Information")
+        if self.worker.anypoint_on_top and index_view >= self.worker.limit_anypoint_show:
+            index_view = -1
         action.triggered.connect(
             lambda _, idx=index_view: self.parent.show_camera_information_each_view(idx)
         )
@@ -75,6 +77,8 @@ class VideoContextMenuBuilder:
             return
 
         save_idx = index_view + 1
+        if self.worker.anypoint_on_top and index_view >= self.worker.limit_anypoint_show:
+            save_idx = -1
         if save_idx <= 0:
             panorama_ori = save_menu.addAction("Save Panorama View As")
             panorama_ori.triggered.connect(self.parent._download_panorama)
@@ -98,6 +102,8 @@ class VideoContextMenuBuilder:
 
     def _add_view_options(self, menu, view_mode, index_view):
         if index_view < 0:
+            index_view = -1
+        if self.worker.anypoint_on_top and index_view >= self.worker.limit_anypoint_show:
             index_view = -1
         view_cfg = self.worker.views_config[index_view + 1]
         pause_view = view_cfg["pause_view"]
@@ -131,11 +137,14 @@ class VideoContextMenuBuilder:
                 cfg.triggered.connect(lambda _, idx=index_view: self.parent.show_camera_setting_action(idx))
 
     def _add_transform_options(self, menu, index_view):
-        view_cfg = self.worker.views_config[index_view + 1]
+        if self.worker.anypoint_on_top and index_view >= self.worker.limit_anypoint_show:
+            return
+        else:
+            view_cfg = self.worker.views_config[index_view + 1]
         if view_cfg["show_original_fisheye"]:
             return
 
-        if index_view >= 0:
+        if 0 <= index_view < self.worker.limit_anypoint_show:
             act = menu.addAction(get_icon("transform"), "Adjust Perspective Transformation")
             act.triggered.connect(lambda _, idx=index_view: self.parent.show_transformation_dialog(idx))
 
@@ -146,7 +155,11 @@ class VideoContextMenuBuilder:
     def _add_flip_options(self, menu, view_mode, index_view):
         if not view_mode:
             return
-        view_cfg = self.worker.views_config[index_view + 1]
+        if self.worker.anypoint_on_top and index_view >= self.worker.limit_anypoint_show:
+            index_view = -1
+            view_cfg = self.worker.views_config[index_view]
+        else:
+            view_cfg = self.worker.views_config[index_view + 1]
         if view_cfg["show_original_fisheye"]:
             return
         menu.addAction(get_icon("flip_h"), "Flip Horizontally").triggered.connect(
@@ -156,7 +169,9 @@ class VideoContextMenuBuilder:
             lambda _, idx=index_view: self.parent.flip_vertical(idx)
         )
 
-        if index_view < 0:
+        if 0 <= index_view < self.worker.limit_anypoint_show:
+            index_view = -1
+        elif index_view < 0:
             index_view = -1
         flip_cfg = self.worker.views_config[index_view + 1]
         if flip_cfg["horizontal_flip"] or flip_cfg["vertical_flip"]:
