@@ -48,6 +48,7 @@ class MainController(QMainWindow):
         QMainWindow.__init__(self, *args, **kwargs)
         self.ui = ui_main_window
         self.check_monitor_resolution()
+        self.check_anypoint_on_top()
 
     def trigger_to_run(self):
         self.ui.setupUi(self)
@@ -100,6 +101,7 @@ class MainController(QMainWindow):
         self.ui.resolution_button.clicked.connect(self.show_resolution_config)
         self.ui.window_original_view_button.clicked.connect(lambda: self.show_window_original_view())
         self.ui.video_list_button.clicked.connect(self.show_video_list)
+        self.ui.swapable_button.clicked.connect(self.swap_layout)
         self.ui.upside_button.clicked.connect(lambda: self.set_active_orientation_button("upside"))
         self.ui.front_button.clicked.connect(lambda: self.set_active_orientation_button("front"))
         self.ui.downside_button.clicked.connect(lambda: self.set_active_orientation_button("downside"))
@@ -153,7 +155,7 @@ class MainController(QMainWindow):
             # Check if the window's position is within the monitor's geometry
             if (monitor.x <= window_x < monitor.x + monitor.width and
                     monitor.y <= window_y < monitor.y + monitor.height):
-                print(f"Window is on Monitor {i + 1}: {monitor.name}, Resolution: {monitor.width} x {monitor.height}")
+                logger.info(f"Window is on Monitor {i + 1}: {monitor.name}, Resolution: {monitor.width} x {monitor.height}")
                 break
 
         if monitor.width >= 3840:
@@ -176,7 +178,7 @@ class MainController(QMainWindow):
         current_scale = self.get_current_scale_factor()
 
         if current_scale != new_scale:
-            print(f"Changing scale from {current_scale} to {new_scale}")
+            logger.info(f"Changing scale from {current_scale} to {new_scale}")
             # Set environment variable untuk restart
             os.environ["QT_SCALE_FACTOR"] = str(new_scale)
 
@@ -205,7 +207,7 @@ class MainController(QMainWindow):
                 self.trigger_to_run()
 
         else:
-            print("Scale factor is already at the desired value.")
+            logger.info("Scale factor is already at the desired value.")
             self.trigger_to_run()
 
 
@@ -827,6 +829,7 @@ class MainController(QMainWindow):
         if view_mode == "discussion_mode":
             index_drag = self.worker.get_view_index_by_point(x_press, y_press)
             index_drop = self.worker.get_view_index_by_point(x_release, y_release)
+            print(index_drag, index_drop)
 
         def calculation_alpha_beta(alpha_old, beta_old, horizontal_flip, vertical_flip):
             dx = x_press - x_release
@@ -857,8 +860,13 @@ class MainController(QMainWindow):
 
         if view_mode == "discussion_mode":
             # Return none if you get index panorama
-            if index_drag < 0 or index_drop < 0 or index_drop >= self.worker.limit_anypoint_show:
-                return None
+            if self.worker.anypoint_on_top:
+                limit = self.worker.limit_anypoint_show
+                if index_drag > limit or index_drop >= limit:
+                    return None
+            else:
+                if index_drag < 0 or index_drop < 0 or index_drop >= self.worker.limit_anypoint_show:
+                    return None
             # Logic for drag and drop same index for update alpha beda
             if index_drag == index_drop:
                 index_anypoint = index_drag + 1
@@ -1473,6 +1481,10 @@ class MainController(QMainWindow):
                 self.set_limit_anypoint_view()
                 self.cek_panorama_show()
                 self.ui.reset_label_button.show()
+                if self.worker.anypoint_on_top:
+                    self.ui.swapable_button.setText("Swap Anypoint to Panorama")
+                else:
+                    self.ui.swapable_button.setText("Swap Panorama to Anypoint")
                 if self.worker.choose_path_frame == "media":
                     file_extension = os.path.splitext(self.worker.device)[1].lower()
                     if file_extension in ['.mp4', '.avi', '.mov', '.mkv']:
@@ -1784,3 +1796,31 @@ class MainController(QMainWindow):
             self.ui.downside_button.setEnabled(False)
             if generate:
                 self.generate_maps_switch_camera_driection("DOWN")
+        self.check_anypoint_on_top()
+
+    def check_anypoint_on_top(self):
+        anypoint_position = getattr(self.worker, "anypoint_on_top", None)
+        if anypoint_position is None:
+            return
+        # Jika anypoint tersedia dan bernilai True, jalankan
+        if anypoint_position:
+            self.ui.vertical_slider.setInvertedAppearance(True)
+            self.ui.vertical_slider.setInvertedControls(True)
+        else:
+            self.ui.vertical_slider.setInvertedAppearance(False)
+            self.ui.vertical_slider.setInvertedControls(False)
+
+    def swap_layout(self):
+        if not hasattr(self, 'worker') or not self.worker.isRunning():
+            logger.info("Worker is not running. Start the worker before changing the mode.")
+            return
+
+        anypoint_on_top = self.worker.anypoint_on_top
+        if anypoint_on_top:
+            self.ui.swapable_button.setText("Swap Panorama to Anypoint")
+            self.worker.change_anypoint_on_top(False)
+            self.check_anypoint_on_top()
+        else:
+            self.ui.swapable_button.setText("Swap Anypoint to Panorama")
+            self.worker.change_anypoint_on_top(True)
+            self.check_anypoint_on_top()
