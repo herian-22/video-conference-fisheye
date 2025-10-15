@@ -1,0 +1,120 @@
+import json
+import logging
+from src.models.cache_model import get_cache_dir
+import os
+logger = logging.getLogger(__name__)
+
+
+class ConfigCacheModel:
+    def __init__(self, cache_path=os.path.join(get_cache_dir(), "cache/views_config.json")):
+        self.scale_environment = None
+        self.placement_camera = None
+        self.rotation_angle_original_frame = None
+        self.limit_view = None
+        self.cache_path = cache_path
+        self.vertical_slider = None
+        self.horizontal_slider = None
+        self.show_panorama_discussion_mode = None
+        self.index_default_view_presentation_mode = None
+        self.anypoint_on_top = None
+        self.load_config()
+
+    def load_config(self):
+        """Load resolution from the cache file."""
+        try:
+            with open(self.cache_path, 'r') as file:
+                data = json.load(file)
+                self.scale_environment = data["scale_environment"]
+                self.placement_camera = data["placement_camera"]
+                self.vertical_slider = data[self.placement_camera]["vertical_slider"]
+                self.horizontal_slider = data[self.placement_camera]["horizontal_slider"]
+                self.show_panorama_discussion_mode = data[self.placement_camera]["show_panorama_discussion_mode"]
+                self.index_default_view_presentation_mode = data[self.placement_camera]["index_default_view_presentation_mode"]
+                self.limit_view = data[self.placement_camera]["limit_view"]
+                self.rotation_angle_original_frame = data[self.placement_camera]["rotation_angle_original_frame"]
+                self.anypoint_on_top = data[self.placement_camera]["anypoint_on_top"]
+        except (FileNotFoundError, json.JSONDecodeError, ValueError) as e:
+            logger.error(f"Error loading config data: {e}")
+
+    def get_scale_environment(self):
+        if self.scale_environment is not None:
+            return self.scale_environment
+        return None
+
+    def get_placement_camera(self):
+        if self.placement_camera is not None:
+            return self.placement_camera
+        return None
+
+    def get_vertical_slider(self):
+        if self.vertical_slider is not None:
+            return self.vertical_slider
+        return None
+
+    def get_horizontal_slider(self):
+        if self.horizontal_slider is not None:
+            return self.horizontal_slider
+        return None
+
+    def get_show_panorama_discussion_mode(self):
+        if self.show_panorama_discussion_mode is not None:
+            return self.show_panorama_discussion_mode
+        return None
+
+    def get_index_default_view_presentation_mode(self):
+        if self.index_default_view_presentation_mode is not None:
+            return self.index_default_view_presentation_mode
+        return None
+
+    def get_limit_view(self):
+        if self.limit_view is not None:
+            return self.limit_view
+        return None
+
+    def get_rotation_angle_original_frame(self):
+        if self.rotation_angle_original_frame is not None:
+            return self.rotation_angle_original_frame
+        return None
+
+    def get_anypoint_on_top(self):
+        if self.anypoint_on_top is not None:
+            return self.anypoint_on_top
+        return None
+
+    def update_data_config(self, vertical_slider=None, horizontal_slider=None, show_panorama_discussion_mode=None,
+                           index_default_view_presentation_mode=None, limit_view=None, anypoint_on_top=None):
+        """Update the config and save it to the cache file."""
+        try:
+            with open(self.cache_path, 'r') as file:
+                data = json.load(file)
+        except (FileNotFoundError, json.JSONDecodeError):
+            # If the cache file doesn't exist or is empty, initialize an empty dictionary
+            data = {}
+        self.placement_camera = data["placement_camera"]
+        placement_data = data[self.placement_camera]
+        if vertical_slider is not None:
+            self.vertical_slider = vertical_slider
+            placement_data["vertical_slider"] = self.vertical_slider
+        if horizontal_slider is not None:
+            self.horizontal_slider = horizontal_slider
+            placement_data["horizontal_slider"] = self.horizontal_slider
+        if show_panorama_discussion_mode is not None:
+            self.show_panorama_discussion_mode = show_panorama_discussion_mode
+            placement_data["show_panorama_discussion_mode"] = self.show_panorama_discussion_mode
+        if index_default_view_presentation_mode is not None:
+            self.index_default_view_presentation_mode = index_default_view_presentation_mode
+            placement_data["index_default_view_presentation_mode"] = self.index_default_view_presentation_mode
+        if limit_view is not None:
+            self.limit_view = limit_view
+            placement_data["limit_view"] = self.limit_view
+        if anypoint_on_top is not None:
+            self.anypoint_on_top = anypoint_on_top
+            placement_data["anypoint_on_top"] = self.anypoint_on_top
+
+        # Save the updated resolution to the cache file
+        try:
+            with open(self.cache_path, 'w') as file:
+                json.dump(data, file, indent=4)
+            logger.info(f"Config updated and saved to cache.")
+        except IOError as e:
+            logger.error(f"Error saving updated config to cache: {e}")
