@@ -1,7 +1,6 @@
 import sys
 from PySide6.QtGui import QPalette, QColor
 import os
-import resources_rc
 
 
 def resource_path(relative_path):

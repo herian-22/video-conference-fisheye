@@ -1,19 +1,15 @@
 # -*- mode: python ; coding: utf-8 -*-
-import mediapipe
 import os
+import mediapipe
+
+# Where mediapipe keeps its graph/data files
 mediapipe_modules = os.path.join(os.path.dirname(mediapipe.__file__), 'modules')
 
 a = Analysis(
     ['src\\main.py'],
-    pathex=[],
-    binaries=[],
-    datas=[
-        (src\\mediapipe_modules, 'src\\mediapipe\\modules'),
-        ('src\\assets\\icons', 'src\\assets\\icons'),
-        ('src\\models\\util', 'src\\models\\util'),
-        ('src\\assets', 'assets'),
-        ('version.txt', '.')
-        ],
+    pathex=['src'],
+    binaries=[('src/models/util/moildev/dll\\*.*', 'models/util/moildev/dll')],
+    datas=[(mediapipe_modules, 'mediapipe/modules'), ('src/assets/icons', 'assets/icons'), ('src/models/util', 'models/util'), ('src/assets', 'assets'), ('version.txt', '.')],
     hiddenimports=[],
     hookspath=[],
     hooksconfig={},
@@ -42,6 +38,7 @@ exe = EXE(
     entitlements_file=None,
     icon=['src\\assets\\icons\\moil.ico'],
 )
+
 coll = COLLECT(
     exe,
     a.binaries,
