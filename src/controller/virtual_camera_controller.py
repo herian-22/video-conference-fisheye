@@ -729,7 +729,7 @@ class VirtualCameraWorker(QThread):
         if status:
             # Pastikan current_frame adalah array NumPy (biasanya diambil dari video atau kamera)
             if isinstance(self.current_frame, np.ndarray):
-                if self.generate8K[image_number]:
+                if image_number != -1 and self.generate8K[image_number]:
                     imageW, imageH = (self.moildev.image_width / self.resolution_ratio,
                                       self.moildev.image_height / self.resolution_ratio)
                     resized_image = cv2.resize(self.current_frame, (int(imageW), int(imageH)))
