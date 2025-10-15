@@ -746,6 +746,8 @@ class MainController(QMainWindow):
         view_mode = self.worker.view_mode
         if view_mode == "discussion_mode":
             index_view = self.worker.get_view_index_by_point(x, y)
+            if self.worker.anypoint_on_top and index_view >= self.worker.limit_anypoint_show:
+                index_view = -1
             if index_view < 0:
                 return self.set_view_mode("global_mode")
 
