@@ -4,14 +4,14 @@ import os
 mediapipe_modules = os.path.join(os.path.dirname(mediapipe.__file__), 'modules')
 
 a = Analysis(
-    ['main.py'],
+    ['src/main.py'],
     pathex=[],
     binaries=[],
     datas=[
-        (mediapipe_modules, 'mediapipe/modules'),
-        ('assets/icons', 'assets/icons'),
-        ('models/util', 'models/util'),
-        ('assets', 'assets'),
+        (src/mediapipe_modules, 'src/mediapipe/modules'),
+        ('src/assets/icons', 'src/assets/icons'),
+        ('src/models/util', 'src/models/util'),
+        ('src/assets', 'assets'),
         ('version.txt', '.')
         ],
     hiddenimports=[],
@@ -40,7 +40,7 @@ exe = EXE(
     target_arch=None,
     codesign_identity=None,
     entitlements_file=None,
-    icon=['assets\\icons\\moil.ico'],
+    icon=['src\\assets\\icons\\moil.ico'],
 )
 coll = COLLECT(
     exe,
