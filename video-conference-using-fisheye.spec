@@ -4,14 +4,14 @@ import os
 mediapipe_modules = os.path.join(os.path.dirname(mediapipe.__file__), 'modules')
 
 a = Analysis(
-    ['src/main.py'],
+    ['src\\main.py'],
     pathex=[],
     binaries=[],
     datas=[
-        (src/mediapipe_modules, 'src/mediapipe/modules'),
-        ('src/assets/icons', 'src/assets/icons'),
-        ('src/models/util', 'src/models/util'),
-        ('src/assets', 'assets'),
+        (src\\mediapipe_modules, 'src\\mediapipe\\modules'),
+        ('src\\assets\\icons', 'src\\assets\\icons'),
+        ('src\\models\\util', 'src\\models\\util'),
+        ('src\\assets', 'assets'),
         ('version.txt', '.')
         ],
     hiddenimports=[],
