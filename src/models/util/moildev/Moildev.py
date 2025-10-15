@@ -200,7 +200,7 @@ class Moildev(object):
         Returns:
             Initial alpha and rho table.
         """
-        for i in range(1800):
+        for i in range(1800*3):
             alpha = i / 10 * math.pi / 180
             self.__alpha_to_rho_table.append(
                 (self.__parameter_0 * alpha * alpha * alpha * alpha * alpha * alpha +
@@ -213,13 +213,13 @@ class Moildev(object):
 
         i = 0
         index = 0
-        while i < 1800:
+        while i < 1800*3:
             while index < self.__alpha_to_rho_table[i]:
                 self.__rho_to_alpha_table.append(i)
                 index += 1
             i += 1
 
-        while index < 3600:
+        while index < 3600*3:
             self.__rho_to_alpha_table.append(i)
             index += 1
 
