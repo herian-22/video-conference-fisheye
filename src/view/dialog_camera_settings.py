@@ -40,7 +40,10 @@ class CameraSettingsForm(QDialog):
         self.is_handling_click = False
         self.is_dragging = False
         self.is_event_hover = None
-        self.moildev = self.worker.moildev
+        if self.worker.generate8K[self.index]:
+            self.moildev = self.worker.moildev_tmp
+        else:
+            self.moildev = self.worker.moildev
         self.setStyleSheet("background-color: #222831")
         self.cache_model = CacheModel()
         self.view_config = self.worker.views_config[index]
