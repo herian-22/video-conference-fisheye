@@ -2,14 +2,28 @@
 import os
 import mediapipe
 
-# Where mediapipe keeps its graph/data files
+here = os.path.abspath(os.path.dirname(__file__))
+
+# mediapipe data
 mediapipe_modules = os.path.join(os.path.dirname(mediapipe.__file__), 'modules')
 
+# sumber & aset
+src_dir = os.path.join(here, 'src')
+main_py = os.path.join(src_dir, 'main.py')
+icon_path = os.path.join(src_dir, 'assets', 'icons', 'moil.ico')
+dll_glob = os.path.join(src_dir, 'models', 'util', 'moildev', 'dll', '*.*')
+
 a = Analysis(
-    ['src\\main.py'],
-    pathex=['src'],
-    binaries=[('src/models/util/moildev/dll\\*.*', 'models/util/moildev/dll')],
-    datas=[(mediapipe_modules, 'mediapipe/modules'), ('src/assets/icons', 'assets/icons'), ('src/models/util', 'models/util'), ('src/assets', 'assets'), ('version.txt', '.')],
+    [main_py],
+    pathex=[src_dir],
+    binaries=[(dll_glob, 'models/util/moildev/dll')],  # glob ok di Windows & Linux
+    datas=[
+        (mediapipe_modules, 'mediapipe/modules'),
+        (os.path.join(src_dir, 'assets', 'icons'), 'assets/icons'),
+        (os.path.join(src_dir, 'models', 'util'), 'models/util'),
+        (os.path.join(src_dir, 'assets'), 'assets'),
+        ('version.txt', '.'),
+    ],
     hiddenimports=[],
     hookspath=[],
     hooksconfig={},
@@ -18,6 +32,7 @@ a = Analysis(
     noarchive=False,
     optimize=0,
 )
+
 pyz = PYZ(a.pure)
 
 exe = EXE(
@@ -36,7 +51,7 @@ exe = EXE(
     target_arch=None,
     codesign_identity=None,
     entitlements_file=None,
-    icon=['src\\assets\\icons\\moil.ico'],
+    icon=[icon_path],
 )
 
 coll = COLLECT(
