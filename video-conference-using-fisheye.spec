@@ -2,7 +2,7 @@
 import os
 import mediapipe
 
-here = os.path.abspath(os.path.dirname(__file__))
+here = os.path.abspath(os.getcwd())
 
 # mediapipe data
 mediapipe_modules = os.path.join(os.path.dirname(mediapipe.__file__), 'modules')
