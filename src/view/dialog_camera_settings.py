@@ -1007,6 +1007,14 @@ class CameraSettingsForm(QDialog):
                 self.rotate_input.setValue(rotation_angle)
                 self.rotate_anypoint_input.setValue(rotate_anypoint)
                 self.rotation_frame_exc = True
+
+                selected = self.resolution_dropdown.currentText()
+                if selected == "8K":
+                    frame = self.worker.get_saved_original_pause_view(self.index)
+                    self.update_frame(frame)
+                else:
+                    frame = self.worker.current_frame
+                    self.update_frame(frame)
             else:
                 logger.error(f"Error: Index {self.index} out of range.")
 
@@ -1200,13 +1208,7 @@ class CameraSettingsForm(QDialog):
         self.is_handling_click = False
         self.rotation_frame_exc = True
         self.load_initial_values()
-        selected = self.resolution_dropdown.currentText()
-        if selected == "8K":
-            frame = self.worker.get_saved_original_pause_view(self.index)
-            self.update_frame(frame)
-        else:
-            frame = self.worker.current_frame
-            self.update_frame(frame)
+
 
     def update_maps_anypoint(self):
         """Menyimpan data mapping (map_x, map_y) dari worker ke dalam self.maps secara real-time."""
@@ -1587,8 +1589,6 @@ class CameraSettingsForm(QDialog):
             self.pause_resume_specific_view(self.index, False)
             self.moildev = self.worker.moildev
             self.load_initial_values()
-            frame = self.worker.current_frame
-            self.update_frame(frame)
         elif selected == "8K":
             self.imageWidth, self.imageHeight = 8000, 6000
             self.worker.generate8K[self.index] = True
@@ -1598,8 +1598,6 @@ class CameraSettingsForm(QDialog):
             self.worker.update_json_and_generate_map(self.index, alpha, beta, adj_zoom, rotation_angle)
             self.moildev = self.worker.moildev_tmp
             self.load_initial_values()
-            frame = self.worker.get_saved_original_pause_view(self.index)
-            self.update_frame(frame)
 
         # QTimer.singleShot(0, self.accept)
 

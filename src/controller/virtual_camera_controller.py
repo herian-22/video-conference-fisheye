@@ -968,20 +968,21 @@ class VirtualCameraWorker(QThread):
 
                 self.reload_views_config()
                 view = self.views_config[index]
-                pause = view["pause_view"]
-                if pause and self.generate8K[index]:
-                    if getattr(self, "generate_maps_specific_thread", None):
-                        if self.generate_maps_specific_thread.isRunning():
-                            self.generate_maps_specific_thread.quit()
-                            self.generate_maps_specific_thread.wait()
-
-                    self.generate_maps_specific_thread = GenerateSpecificMapThread(controller=self, index=index)
-                    self.generate_maps_specific_thread.finished.connect(self.on_generate_finished)
-                    self.generate_maps_specific_thread.error.connect(self.on_generate_error)
-                    self.generate_maps_specific_thread.start()
-                else:
-                    # ✅ run directly
-                    self.generate_specific_map(index)
+                # pause = view["pause_view"]
+                # if pause and self.generate8K[index] and False:
+                #     if getattr(self, "generate_maps_specific_thread", None):
+                #         if self.generate_maps_specific_thread.isRunning():
+                #             self.generate_maps_specific_thread.quit()
+                #             self.generate_maps_specific_thread.wait()
+                #
+                #     self.generate_maps_specific_thread = GenerateSpecificMapThread(controller=self, index=index)
+                #     self.generate_maps_specific_thread.finished.connect(self.on_generate_finished)
+                #     self.generate_maps_specific_thread.error.connect(self.on_generate_error)
+                #     self.generate_maps_specific_thread.start()
+                # else:
+                #     # ✅ run directly
+                #     self.generate_specific_map(index)
+                self.generate_specific_map(index)
             else:
                 logger.error(f"Error: Index {index} out of range.")
 
@@ -1208,7 +1209,11 @@ class VirtualCameraWorker(QThread):
             return
 
         view = self.views_config[index]
-        ori_map_x, ori_map_y = view["method"](*view["args"])
+        pause = view["pause_view"]
+        if pause and self.generate8K[index]:
+            ori_map_x, ori_map_y = view["method_temp"](*view["args"])
+        else:
+            ori_map_x, ori_map_y = view["method"](*view["args"])
         is_panorama = view["type"] == "panorama"
         self.map_x, self.map_y = self.resize_maps(ori_map_x, ori_map_y, is_panorama)
 
