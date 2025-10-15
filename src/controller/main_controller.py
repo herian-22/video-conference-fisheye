@@ -1511,7 +1511,12 @@ class MainController(QMainWindow):
         if worker is not None:
             if worker.eightKResolution:
                 for index, value in worker.generate8K.items():
+                    view = worker.views_config[index]
+                    alpha, beta, zoom = view["args"]
+                    rotation_angle = view["rotation_angle"]
+                    adj_zoom = zoom / 2
                     if value:
+                        self.worker.update_json_and_generate_map(index, alpha, beta, adj_zoom, rotation_angle)
                         worker.update_json_pause_resume_view(index, False)
                         worker.generate8K[index] = False
             try:

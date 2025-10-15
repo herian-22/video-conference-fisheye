@@ -36,11 +36,13 @@ class CameraSettingsForm(QDialog):
         self.index = index  # Simpan index dari DeviceCard
         self.maps = None
         self.current_frame = None
-        self.worker.frame_original.connect(self.update_frame)
         self.is_handling_click = False
         self.is_dragging = False
         self.is_event_hover = None
-        self.moildev = self.worker.moildev
+        if self.worker.generate8K[self.index]:
+            self.moildev = self.worker.moildev_tmp
+        else:
+            self.moildev = self.worker.moildev
         self.setStyleSheet("background-color: #222831")
         self.cache_model = CacheModel()
         self.view_config = self.worker.views_config[index]
@@ -675,6 +677,8 @@ class CameraSettingsForm(QDialog):
         self.update_crop_labels()
         self.set_default_mode()
 
+        self.update_frame(self.worker.current_frame)
+
     def update_crop_labels(self):
         # Cek apakah flip horizontal atau vertical aktif
         view = self.worker.views_config[self.index]
@@ -1003,6 +1007,14 @@ class CameraSettingsForm(QDialog):
                 self.rotate_input.setValue(rotation_angle)
                 self.rotate_anypoint_input.setValue(rotate_anypoint)
                 self.rotation_frame_exc = True
+
+                selected = self.resolution_dropdown.currentText()
+                if selected == "8K":
+                    frame = self.worker.get_saved_original_pause_view(self.index)
+                    self.update_frame(frame)
+                else:
+                    frame = self.worker.current_frame
+                    self.update_frame(frame)
             else:
                 logger.error(f"Error: Index {self.index} out of range.")
 
@@ -1195,6 +1207,8 @@ class CameraSettingsForm(QDialog):
         self.update_maps_anypoint()
         self.is_handling_click = False
         self.rotation_frame_exc = True
+        self.load_initial_values()
+
 
     def update_maps_anypoint(self):
         """Menyimpan data mapping (map_x, map_y) dari worker ke dalam self.maps secara real-time."""
@@ -1311,7 +1325,6 @@ class CameraSettingsForm(QDialog):
         if map_x_data is None or map_y_data is None:
             logger.warning("Maps belum tersedia atau index di luar batas")
             return
-        self.update_frame_anypoint()
         self.update_rotation_frame(frame, rotation_angle)
         frame_with_polygon = MoilUtils.draw_polygon(self.frame_rotation, map_x_data, map_y_data, is_fov=False)
 
@@ -1338,6 +1351,8 @@ class CameraSettingsForm(QDialog):
         self.original_video.setFixedSize(target_width, target_height)
         scaled_pixmap = pixmap.scaled(target_width, target_height, Qt.KeepAspectRatio, Qt.SmoothTransformation)
         self.original_video.setPixmap(scaled_pixmap)
+
+        self.update_frame_anypoint()
 
     def update_rotation_frame(self, frame, rotation_angle):
         if self.rotation_frame_exc:
@@ -1572,6 +1587,8 @@ class CameraSettingsForm(QDialog):
                 self.worker.update_json_and_generate_map(self.index, alpha, beta, adj_zoom, rotation_angle)
             self.worker.generate8K[self.index] = False
             self.pause_resume_specific_view(self.index, False)
+            self.moildev = self.worker.moildev
+            self.load_initial_values()
         elif selected == "8K":
             self.imageWidth, self.imageHeight = 8000, 6000
             self.worker.generate8K[self.index] = True
@@ -1579,12 +1596,15 @@ class CameraSettingsForm(QDialog):
             self.pause_resume_specific_view(self.index, True)
             adj_zoom = zoom * 2
             self.worker.update_json_and_generate_map(self.index, alpha, beta, adj_zoom, rotation_angle)
-        QTimer.singleShot(0, self.accept)
+            self.moildev = self.worker.moildev_tmp
+            self.load_initial_values()
+
+        # QTimer.singleShot(0, self.accept)
 
     def closeEvent(self, event: QCloseEvent):
         if self.worker:
             try:
-                self.worker.frame_original.disconnect(self.update_frame)
+                # self.worker.frame_original.disconnect(self.update_frame)
                 self.worker.update_alpha_beta_signal.disconnect(self.update_input_fields_from_controller)
             except Exception:
                 # Jika sudah disconnect, bisa abaikan error
