@@ -345,6 +345,9 @@ class MainController(QMainWindow):
             self.ui.horizontal_slider.hide()
 
     def show_video_context_menu(self, pos):
+        worker = getattr(self, 'worker', None)
+        if not worker or not getattr(worker, 'isRunning', lambda: False)():
+            return
         builder = VideoContextMenuBuilder(self, self.worker)
         menu = builder.build(pos)
         menu.exec_(self.ui.video_label.mapToGlobal(pos))
