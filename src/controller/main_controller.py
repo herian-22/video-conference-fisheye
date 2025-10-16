@@ -1450,6 +1450,7 @@ class MainController(QMainWindow):
         self.ui.video_label.setPixmap(pixmap)
         self.loading_dialog.hide()
         self.ui.video_label.show()
+        self.hide_show_qslider(self.worker.view_mode)
         if not hasattr(self, "_first_load") or not self._first_load:
             if self.worker is not None:
                 self.hide_show_qslider(self.worker.view_mode)
