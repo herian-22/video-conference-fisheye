@@ -289,7 +289,7 @@ class MainController(QMainWindow):
         self.ui.video_label.setFixedSize(width, height)
 
     def _exit_label_fullscreen(self):
-        if self.overlay.isVisible():
+        if self.overlay and self.overlay.isVisible():
             return
         self._label_fs_container = False
         if self._fs_overlay:
