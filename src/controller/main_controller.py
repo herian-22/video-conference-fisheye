@@ -1424,13 +1424,15 @@ class MainController(QMainWindow):
         self.process_generate_maps_thread(False)
 
     def on_generate_finished(self):
+        view_mode = self.worker.view_mode
         self.device_list_widget.set_worker(self.worker)
-        self.device_list_widget.update_device_list(self.worker.limit_anypoint_show)
         self.worker.frame_processed.connect(self.update_video_label)
         self.worker.fps_updated.connect(self.update_fps_label)
         self.default_value_slider()
         limit_value = self.worker.limit_anypoint_show
         self.ui.limit_dropdown.setCurrentText(str(limit_value))
+        self.complete_mode_change(view_mode)
+        self.hide_show_qslider(view_mode)
 
         if not hasattr(self, 'worker') or not self.worker.isRunning():
             self.worker.error_signal.connect(self.handle_error)
@@ -1450,7 +1452,6 @@ class MainController(QMainWindow):
         self.ui.video_label.setPixmap(pixmap)
         self.loading_dialog.hide()
         self.ui.video_label.show()
-        self.hide_show_qslider(self.worker.view_mode)
         if not hasattr(self, "_first_load") or not self._first_load:
             if self.worker is not None:
                 self.hide_show_qslider(self.worker.view_mode)
@@ -1748,9 +1749,10 @@ class MainController(QMainWindow):
 
     def process_generate_maps_thread(self, worker_run=True):
         self.hide_show_qslider(None)
-        self.ui.video_label.hide()
         if worker_run:
             self.worker.frame_processed.disconnect()
+
+        self.ui.video_label.hide()
         self.loading_dialog.progress_bar.setValue(0)
         if self.worker.choose_path_frame == "media":
             file_extension = os.path.splitext(self.worker.device)[1].lower()
