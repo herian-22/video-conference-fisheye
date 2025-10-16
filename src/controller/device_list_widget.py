@@ -82,6 +82,10 @@ class DeviceListWidget(QWidget):
 
             main_layout.addLayout(top_layout)
 
+        def update_title(self, new_title):
+            """Metode untuk memperbarui teks pada label judul saja."""
+            self.label.setText(new_title)
+
         def setup_buttons(self, layout):
             """Initialize and setup all buttons"""
             # Create buttons
@@ -148,7 +152,21 @@ class DeviceListWidget(QWidget):
 
         def show_camera_setting(self):
             parent_layout = self.parent().layout()
-            if parent_layout:
+            viewmode = self.worker.view_mode
+            if viewmode == "presentation_mode":
+                index = self.worker.get_default_view_presentation()
+                logger.info(f"Card ke-{index + 1} dipilih")
+                dialog = CameraSettingsForm(self, (index + 1), self.worker)
+                old_virtual_status = self.worker.virtual_status
+                self.worker.virtual_status = False
+                if dialog.exec():
+                    logger.info("Dialog closed with OK")
+                    self.worker.virtual_status = old_virtual_status
+                else:
+                    logger.info("Dialog canceled")
+                    self.worker.virtual_status = old_virtual_status
+
+            else:
                 index = parent_layout.indexOf(self)
                 logger.info(f"Card ke-{index + 1} dipilih")
                 dialog = CameraSettingsForm(self, (index + 1), self.worker)
@@ -210,46 +228,77 @@ class DeviceListWidget(QWidget):
             # Perintahkan kartu yang benar untuk memperbarui state-nya
             self.cards[index - 1].set_pause_state(new_status)
 
-    def update_device_list(self, limit, reset_all=False):
-        if reset_all:
+    def update_device_list(self, limit, reset_all=False, set_viewcard=None):
+        """
+        Memperbarui daftar device card dengan lebih robust, menangani kasus di mana
+        set_viewcard berada di luar jangkauan card yang ada saat ini.
+        """
+
+        # FIX: Jika set_viewcard diminta dan card tersebut belum ada,
+        # kita harus memastikan 'limit' cukup besar untuk membuatnya.
+        if set_viewcard is not None and set_viewcard >= len(self.cards):
+            limit = set_viewcard + 1
+
+        current_card_count = len(self.cards)
+
+        # --- Bagian 1: Sinkronisasi Jumlah Card (Tambah/Kurang) ---
+
+        # Jika limit lebih besar, kita perlu MENAMBAH card baru
+        if limit > current_card_count:
+            # Hapus 'stretch' di akhir jika ada, agar card baru bisa ditambahkan
+            item = self.main_layout.takeAt(self.main_layout.count() - 1)
+            if item and not item.spacerItem():
+                self.main_layout.addItem(item)
+
+            for i in range(current_card_count, limit):
+                card = self.DeviceCard(f"VIEW {i + 1}", self, self.worker)
+                card.label.setStyleSheet("""
+                    QLabel {
+                        background: transparent;
+                        font-size: 14px;
+                        font-weight: bold;
+                    }
+                """)
+                card.moved_up.connect(self.move_card_up)
+                card.moved_down.connect(self.move_card_down)
+
+                self.main_layout.addWidget(card)
+                self.cards.append(card)
+
+        # Jika limit lebih kecil, kita perlu MENGHAPUS card berlebih
+        elif limit < current_card_count:
+            for _ in range(current_card_count - limit):
+                card_to_remove = self.cards.pop()
+                self.main_layout.removeWidget(card_to_remove)
+                card_to_remove.deleteLater()
+
+        # --- Bagian 2: Atur Visibilitas Card ---
+
+        # Setelah jumlah card sesuai, atur mana yang terlihat
+        if set_viewcard is not None:
+            for i, card in enumerate(self.cards):
+                # Tampilkan hanya card yang cocok, sembunyikan sisanya
+                card.setVisible(i == set_viewcard)
+        else:
+            # Jika tidak dalam mode set_viewcard, pastikan semua terlihat
             for card in self.cards:
-                self.main_layout.removeWidget(card)
-                card.setParent(None)
-            self.cards = []
-        # Remove excess cards if limit is reduced
-        if limit < len(self.cards):
-            for card in self.cards[limit:]:
-                self.main_layout.removeWidget(card)
-                card.setParent(None)
-            self.cards = self.cards[:limit]
+                card.setVisible(True)
 
-        # Add new cards if limit is increased
-        for i in range(len(self.cards), limit):
-            card = self.DeviceCard(f"VIEW {i + 1}", self, self.worker)
-            card.label.setStyleSheet("""
-                QLabel {
-                    background: transparent;
-                    font-size: 14px;
-                    font-weight: bold;
-                }
-            """)
-            card.moved_up.connect(self.move_card_up)
-            card.moved_down.connect(self.move_card_down)
-            self.main_layout.insertWidget(i, card)
-            self.cards.append(card)
+        # --- Bagian 3: Perbarui State & Layout ---
 
-        # Update pause/play button for all cards
+        # Selalu perbarui judul dan state semua card yang ada
         for i, card in enumerate(self.cards):
+            card.update_title(f"VIEW {i + 1}")
             if self.worker:
-                card.set_worker_and_index(self.worker, i)  # Ensure the button reflects the correct state
+                card.set_worker_and_index(self.worker, i)
 
-        # Remove old stretches and add one at the end
-        while self.main_layout.count() > len(self.cards):
-            item = self.main_layout.itemAt(len(self.cards))
-            if item.spacerItem():
+        # Hapus semua stretch yang mungkin ada untuk menghindari duplikasi
+        for i in reversed(range(self.main_layout.count())):
+            item = self.main_layout.itemAt(i)
+            if item and item.spacerItem():
                 self.main_layout.removeItem(item)
-            else:
-                break
+
+        # Tambahkan satu stretch baru di paling akhir untuk mendorong card ke atas
         self.main_layout.addStretch()
 
     def set_worker(self, worker):
