@@ -1566,7 +1566,7 @@ class MainController(QMainWindow):
             self.ui.limit_label.hide()
             self.ui.limit_dropdown.hide()
             self.ui.ai_tracking.show()
-            self.device_list_widget.update_device_list(1)
+            self.device_list_widget.update_device_list(9, set_viewcard=self.worker.get_default_view_presentation())
             self.ui.reset_label_button.hide()
         elif view_mode == "discussion_mode":
             self.ui.config_button.show()

@@ -75,7 +75,8 @@ class VirtualCameraWorker(QThread):
         self.view_parameters_dirty = True
         self.resolution_ratio = 0.5
         self.moildev = Moildev.Moildev((resource_path('models/util/camera_parameters.json')), self.camera_parameter)
-        self.moildev_tmp = Moildev.Moildev((resource_path('models/util/camera_parameters.json')), self.camera_parameter, resolution_ratio=1)
+        self.moildev_tmp = Moildev.Moildev((resource_path('models/util/camera_parameters.json')), self.camera_parameter,
+                                           resolution_ratio=1)
         imageWidth, imageHeight = self.moildev.image_width, self.moildev.image_height
         self.generate8K = {
             0: False,
@@ -91,10 +92,10 @@ class VirtualCameraWorker(QThread):
         }
 
         if (imageWidth, imageHeight) < (4000, 3000):
-            self.eightKResolution=False
+            self.eightKResolution = False
             self.imageWidth, self.imageHeight = imageWidth, imageHeight
         elif (imageWidth, imageHeight) >= (4000, 3000):
-            self.eightKResolution=True
+            self.eightKResolution = True
             self.moildev = Moildev.Moildev((resource_path('models/util/camera_parameters.json')), self.camera_parameter,
                                            resolution_ratio=self.resolution_ratio)
             self.imageWidth, self.imageHeight = self.moildev.image_width, self.moildev.image_height
@@ -298,7 +299,8 @@ class VirtualCameraWorker(QThread):
                         self.current_frame = self.pause_original_frame
                     else:
                         if self.rotation_angle_original_frame != 0:
-                            self.current_frame = MoilUtils.rotate_image(frame.copy(), self.rotation_angle_original_frame)
+                            self.current_frame = MoilUtils.rotate_image(frame.copy(),
+                                                                        self.rotation_angle_original_frame)
                         else:
                             self.current_frame = frame.copy()
                     self.frame_original.emit(self.current_frame)
@@ -361,7 +363,7 @@ class VirtualCameraWorker(QThread):
             self.cleanup()  # Ensure cleanup happens after worker is stopped or finished
 
     def update_movement_index(self, index):
-        self.default_view_presentation = index-1
+        self.default_view_presentation = index - 1
         self.last_index_movement = index
         self.index_moving.emit("presentation_mode")
         # print(f"Moving index: {index}")
@@ -382,7 +384,9 @@ class VirtualCameraWorker(QThread):
             return
 
         if self.writer_original is None and self.writer_preview is None:
-            self.writer_original, self.writer_preview, self.outfile, self.folder_recorded = config_save_record(width_original=self.moildev.image_width, height_original=self.moildev.image_height, width_preview=self.canvas_width, height_preview=self.canvas_height, fps=self.fps)
+            self.writer_original, self.writer_preview, self.outfile, self.folder_recorded = config_save_record(
+                width_original=self.moildev.image_width, height_original=self.moildev.image_height,
+                width_preview=self.canvas_width, height_preview=self.canvas_height, fps=self.fps)
             self.record_status = "record"
             logger.info("▶ Rekaman dimulai")
         else:
@@ -669,12 +673,15 @@ class VirtualCameraWorker(QThread):
 
             # Toggle vertical_flip (True becomes False, False becomes True)
             if vertical_flip is not None:
-                current_vertical_flip = config_data[self.placement_camera]["views_config"][index].get("vertical_flip", False)
-                config_data[self.placement_camera]["views_config"][index]["vertical_flip"] = not current_vertical_flip  # Toggle the value
+                current_vertical_flip = config_data[self.placement_camera]["views_config"][index].get("vertical_flip",
+                                                                                                      False)
+                config_data[self.placement_camera]["views_config"][index][
+                    "vertical_flip"] = not current_vertical_flip  # Toggle the value
 
             # Toggle horizontal_flip (True becomes False, False becomes True)
             if horizontal_flip is not None:
-                current_horizontal_flip = config_data[self.placement_camera]["views_config"][index].get("horizontal_flip", False)
+                current_horizontal_flip = config_data[self.placement_camera]["views_config"][index].get(
+                    "horizontal_flip", False)
                 config_data[self.placement_camera]["views_config"][index][
                     "horizontal_flip"] = not current_horizontal_flip  # Toggle the value
 
@@ -822,7 +829,8 @@ class VirtualCameraWorker(QThread):
 
             # Toggle vertical_flip (True becomes False, False becomes True)
             if status is not None:
-                config_data[self.placement_camera]["views_config"][index]["lock_ai_tracking"] = status  # Toggle the value
+                config_data[self.placement_camera]["views_config"][index][
+                    "lock_ai_tracking"] = status  # Toggle the value
 
             # Simpan perubahan kembali ke file JSON
             with open(cache_file, "w") as file:
@@ -959,7 +967,8 @@ class VirtualCameraWorker(QThread):
                 if left is not None:
                     config_data[self.placement_camera]["views_config"][index]["crop_value"][3] = left
                 if rotation_anypoint is not None:
-                    config_data[self.placement_camera]["views_config"][index]["rotation_angle_result_anypoint"] = rotation_anypoint
+                    config_data[self.placement_camera]["views_config"][index][
+                        "rotation_angle_result_anypoint"] = rotation_anypoint
 
                 config_data[self.placement_camera]["views_config"][index]["rotation_angle"] = rotation_angle
                 # Simpan perubahan kembali ke file JSON
@@ -1131,9 +1140,11 @@ class VirtualCameraWorker(QThread):
             }
             for view in config_data_by_placement_camera["views_config"]
         ]
-        self.new_width, self.new_height = config_data_by_placement_camera["resolution_maps"]["width"], config_data_by_placement_camera["resolution_maps"][
+        self.new_width, self.new_height = config_data_by_placement_camera["resolution_maps"]["width"], \
+        config_data_by_placement_camera["resolution_maps"][
             "height"]
-        self.pano_width, self.pano_height = config_data_by_placement_camera["resolution_maps"]["width"], config_data_by_placement_camera["resolution_maps"][
+        self.pano_width, self.pano_height = config_data_by_placement_camera["resolution_maps"]["width"], \
+        config_data_by_placement_camera["resolution_maps"][
             "height"]
         self.rotation_angle_original_frame = config_data_by_placement_camera["rotation_angle_original_frame"]
         self.slider_vertical = config_data_by_placement_camera["vertical_slider"]
@@ -1249,7 +1260,6 @@ class VirtualCameraWorker(QThread):
         # Crop map_x dan map_y
         map_x_cropped = self.map_x[crop_top:height_map - crop_btm, crop_left:width_map - crop_right]
         map_y_cropped = self.map_y[crop_top:height_map - crop_btm, crop_left:width_map - crop_right]
-
 
         # Simpan hasil crop ke self (jika ingin pakai ulang)
         self.map_x = map_x_cropped
@@ -1751,7 +1761,8 @@ class VirtualCameraWorker(QThread):
                         canvas, remapped_view, 0, panorama_start_y, temp_canvas_width, panorama_height_px
                     )
                     self.panorama_image_adjust = canvas[
-                        panorama_start_y:panorama_start_y + panorama_height_px, 0:temp_canvas_width].copy()
+                                                 panorama_start_y:panorama_start_y + panorama_height_px,
+                                                 0:temp_canvas_width].copy()
                     if pause_view:
                         self.put_icon_pause(canvas)
                     # --- Anypoint views ---
@@ -2059,7 +2070,7 @@ class VirtualCameraWorker(QThread):
             else:
                 # Lakukan remapping pada current_frame yang telah diputar
                 remapped_view = cv2.remap(frame, map_x, map_y,
-                                              interpolation=cv2.INTER_LINEAR)
+                                          interpolation=cv2.INTER_LINEAR)
                 anypoint_views.append(remapped_view)
 
             # Optional: Flip the remapped view
@@ -2217,6 +2228,9 @@ class VirtualCameraWorker(QThread):
     def change_default_view_presentation(self, index):
         self.default_view_presentation = index
         ConfigCacheModel(self.cache_file).update_data_config(index_default_view_presentation_mode=index)
+
+    def get_default_view_presentation(self):
+        return self.default_view_presentation
 
     def get_cache_dir_for_frame(self):
         """Mendapatkan direktori cache berdasarkan tipe path yang dipilih."""
