@@ -1144,6 +1144,7 @@ class CameraSettingsForm(QDialog):
                 idx, alpha, beta, zoom, rotation_angle, x_input=rx, y_input=ry
             )
             self.update_maps_anypoint()
+            self.load_initial_values()
             # Avoid load_initial_values() during drag — it often resets UI and triggers more signals.
         except Exception:
             logger.exception("drag update failed")
