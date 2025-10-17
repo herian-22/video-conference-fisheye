@@ -34,6 +34,9 @@ DisableProgramGroupPage=yes
 OutputBaseFilename={#MyAppName}{#MyAppVersion}
 SolidCompression=yes
 WizardStyle=modern
+PrivilegesRequired=admin
+PrivilegesRequiredOverridesAllowed=commandline
+PrivilegesRequiredDialog=yes
 
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"
@@ -62,3 +65,4 @@ Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#StringChang
 [UninstallDelete]
 Type: files; Name: "{app}\{#MyAppExeName}"
 Type: filesandordirs; Name: "{app}"
+
