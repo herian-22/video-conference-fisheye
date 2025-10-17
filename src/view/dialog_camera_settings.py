@@ -676,8 +676,8 @@ class CameraSettingsForm(QDialog):
         self.check_toggle_lock()
         self.update_crop_labels()
         self.set_default_mode()
-
-        self.update_frame(self.worker.current_frame)
+        self.update_maps_anypoint()
+        self.load_initial_values()
 
     def update_crop_labels(self):
         # Cek apakah flip horizontal atau vertical aktif
@@ -795,16 +795,22 @@ class CameraSettingsForm(QDialog):
         self.worker.update_json_flip(self.index, horizontal_flip=True)
         self.views_config = self.worker.views_config
         self.update_crop_labels()
+        self.update_maps_anypoint()
+        self.load_initial_values()
 
     def flip_vertical(self):
         self.worker.update_json_flip(self.index, vertical_flip=True)
         self.views_config = self.worker.views_config
         self.update_crop_labels()
+        self.update_maps_anypoint()
+        self.load_initial_values()
 
     def flip_reset(self):
         self.worker.update_json_flip(self.index, reset_flip=True)
         self.views_config = self.worker.views_config
         self.update_crop_labels()
+        self.update_maps_anypoint()
+        self.load_initial_values()
 
     def on_scroll_up(self, x, y):
         view = self.worker.views_config[self.index]
@@ -1461,6 +1467,8 @@ class CameraSettingsForm(QDialog):
         else:
             logger.info("Dialog Transformation dibatalkan.")
         self.views_config = self.worker.views_config
+        self.update_maps_anypoint()
+        self.load_initial_values()
 
     def show_camera_label_dialog(self):
         initial_values = {
