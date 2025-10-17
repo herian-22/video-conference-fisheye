@@ -676,6 +676,7 @@ class CameraSettingsForm(QDialog):
         self.check_toggle_lock()
         self.set_default_mode()
         self.update_maps_anypoint()
+        self.update_frame(self.worker.current_frame)
 
     def update_crop_labels(self):
         # Cek apakah flip horizontal atau vertical aktif
