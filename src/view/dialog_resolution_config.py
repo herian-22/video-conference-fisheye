@@ -25,27 +25,48 @@ class ResolutionConfigDialog(QDialog):
         title_label = QLabel("Select Resolution")
         title_label.setStyleSheet("font-size: 16px; font-weight: bold; margin-bottom: 10px;")
         layout.addWidget(title_label)
+        print(f"moil width {self.worker.moildev.image_width} height {self.worker.moildev.image_height}")
+        # Ambil ukuran maksimum dari device
+        max_width = self.worker.moildev.image_width
+        max_height = self.worker.moildev.image_height
 
+        # Daftar resolusi (tetap lengkap)
         self.resolutions = [
-            ("640 x 480 (Very Low)", "640x480"),  # Starting resolution
-            ("960 x 720 (Low)", "960x720"),  # 1.5x of 640x480
-            ("1280 x 960 (Medium)", "1280x960"),  # 2x of 640x480
-            ("1600 x 1200 (High)", "1600x1200"),  # 2.5x of 640x480
-            ("1920 x 1440 (Very High)", "1920x1440"),  # 3x of 640x480
-            ("2240 x 1680 (Ultra High)", "2240x1680"),  # 3.5x of 640x480
-            ("2560 x 1920 (Extreme)", "2560x1920"),  # 4x of 640x480
-            ("2880 x 2160 (Super Extreme)", "2880x2160"),  # 4.5x of 640x480
-            ("3200 x 2400 (Max)", "3200x2400"),  # 5x of 640x480
-            ("3520 x 2640 (Ultra Max)", "3520x2640")  # 5.5x of 640x480
+            ("640 x 480 (Very Low)", "640x480"),
+            ("960 x 720 (Low)", "960x720"),
+            ("1280 x 960 (Medium)", "1280x960"),
+            ("1600 x 1200 (High)", "1600x1200"),
+            ("1920 x 1440 (Very High)", "1920x1440"),
+            ("2240 x 1680 (Ultra High)", "2240x1680"),
+            ("2560 x 1920 (Extreme)", "2560x1920"),
+            ("2880 x 2160 (Super Extreme)", "2880x2160"),
+            ("3200 x 2400 (Max)", "3200x2400"),
+            ("3520 x 2640 (Ultra Max)", "3520x2640")
         ]
 
         self.button_group = QButtonGroup()
 
-        # Add the radio buttons for the resolutions
+        # Loop untuk menambahkan semua radio button
         for i, (text, res) in enumerate(self.resolutions):
-            radio = QRadioButton(text)
-            self.button_group.addButton(radio, i)
-            layout.addWidget(radio)
+            try:
+                # Parse resolusi
+                res_width, res_height = map(int, res.split('x'))
+
+                # Buat radio button
+                radio = QRadioButton(text)
+                self.button_group.addButton(radio, i)
+                layout.addWidget(radio)
+
+                # Non-aktifkan jika melebihi batas perangkat
+                if res_width > max_width or res_height > max_height:
+                    radio.hide() # Tidak bisa diklik
+                    logger.info(f"Disabled resolution {res}: exceeds device limits ({max_width}x{max_height})")
+                else:
+                    logger.info(f"Enabled resolution {res}: within limits")
+
+            except ValueError as e:
+                logger.error(f"Error parsing resolution '{res}': {e}")
+                continue 
 
         # Try to load cached resolution and auto-select it
         self.load_cached_resolution()
