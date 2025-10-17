@@ -183,8 +183,8 @@ class UiMainWindow(QMainWindow):
         self.swapable_button.setIcon(get_icon("swap"))
         self.swapable_button.setIconSize(QSize(16, 16))
         self.swapable_button.setMinimumHeight(33)
-
         self.swapable_button.setToolTip("Swap Panorama to Anypoint")
+        self.swapable_button.hide()
         buttons_layout.addWidget(self.swapable_button)
 
         # Orientation Feature buttons layout

@@ -1487,6 +1487,7 @@ class MainController(QMainWindow):
                 self.set_limit_anypoint_view()
                 self.cek_panorama_show()
                 self.ui.reset_label_button.show()
+                self.ui.swapable_button.show()
                 if self.worker.anypoint_on_top:
                     self.ui.swapable_button.setText("Swap Anypoint to Panorama")
                 else:
@@ -1559,6 +1560,7 @@ class MainController(QMainWindow):
             self.ui.limit_dropdown.hide()
             self.ui.ai_tracking.hide()
             self.ui.reset_label_button.hide()
+            self.ui.swapable_button.hide()
         elif view_mode == "presentation_mode":
             self.ui.config_button.show()
             self.ui.remove_panorama_button.hide()
@@ -1572,6 +1574,7 @@ class MainController(QMainWindow):
             self.ui.ai_tracking.show()
             self.device_list_widget.update_device_list(9, set_viewcard=self.worker.get_default_view_presentation())
             self.ui.reset_label_button.hide()
+            self.ui.swapable_button.hide()
         elif view_mode == "discussion_mode":
             self.ui.config_button.show()
             self.ui.identify_camera_button.show()
@@ -1586,6 +1589,7 @@ class MainController(QMainWindow):
             self.set_limit_anypoint_view()
             self.cek_panorama_show()
             self.ui.reset_label_button.show()
+            self.ui.swapable_button.show()
         elif view_mode == "patrol_mode":
             self.ui.config_button.show()
             self.ui.remove_panorama_button.hide()
@@ -1599,6 +1603,7 @@ class MainController(QMainWindow):
             self.ui.ai_tracking.hide()
             self.device_list_widget.update_device_list(1)
             self.ui.reset_label_button.hide()
+            self.ui.swapable_button.hide()
         else:
             self.ui.config_button.show()
             self.ui.remove_panorama_button.hide()
@@ -1611,6 +1616,7 @@ class MainController(QMainWindow):
             self.ui.limit_dropdown.hide()
             self.ui.ai_tracking.hide()
             self.ui.reset_label_button.hide()
+            self.ui.swapable_button.hide()
 
     def set_panorama_show(self):
         """Set the view mode dynamically."""
