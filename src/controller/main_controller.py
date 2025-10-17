@@ -1142,6 +1142,7 @@ class MainController(QMainWindow):
         """Memeriksa apakah aplikasi dijalankan dengan akses root"""
         if os.geteuid() != 0:
             # Membuka dialog untuk memasukkan password root
+            self.controller.model.load_camera_parameters_cache_from_json()
             password_linux = self.controller.model.password_linux
             dialog = RootPasswordDialog(self)
             if password_linux is not None:
@@ -1434,8 +1435,6 @@ class MainController(QMainWindow):
         self.default_value_slider()
         limit_value = self.worker.limit_anypoint_show
         self.ui.limit_dropdown.setCurrentText(str(limit_value))
-        self.complete_mode_change(view_mode)
-        self.hide_show_qslider(view_mode)
 
         if not hasattr(self, 'worker') or not self.worker.isRunning():
             self.worker.error_signal.connect(self.handle_error)
@@ -1499,6 +1498,10 @@ class MainController(QMainWindow):
                         self.worker.position_updated.connect(self.update_slider)
                         self.ui.slider.setEnabled(True)
                 self._first_load = True
+        else:
+            if self.worker is not None:
+                self.complete_mode_change(self.worker.view_mode)
+                self.hide_show_qslider(self.worker.view_mode)
 
     def handle_error(self, error_message):
         """Handle errors emitted from the worker."""
