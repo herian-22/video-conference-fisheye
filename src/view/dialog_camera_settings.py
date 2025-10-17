@@ -536,7 +536,7 @@ class CameraSettingsForm(QDialog):
         # Tambahkan layout bawah ke layout utama
         original_layout.addLayout(bottom_layout)
         self.load_initial_values()
-        self.update_maps_anypoint()
+        self.update_crop_labels()
         self.update_input_fields_from_controller()
         self.x_input.valueChanged.connect(self.on_input_changed)
         self.y_input.valueChanged.connect(self.on_input_changed)
@@ -674,10 +674,8 @@ class CameraSettingsForm(QDialog):
         self.update_play_button()
         main_layout.addLayout(button_layout)
         self.check_toggle_lock()
-        self.update_crop_labels()
         self.set_default_mode()
         self.update_maps_anypoint()
-        self.load_initial_values()
 
     def update_crop_labels(self):
         # Cek apakah flip horizontal atau vertical aktif
