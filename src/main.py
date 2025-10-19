@@ -2,11 +2,12 @@ import atexit
 import signal
 import sys
 import os
-import traceback
-
+import logging
+import threading
+import warnings
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-
 from PySide6.QtWidgets import QApplication
+from PySide6.QtCore import qInstallMessageHandler, QtMsgType
 from src.view.main_window_2 import UiMainWindow
 from src.controller.main_controller import MainController
 from src.controller.logging_config import setup_logging
@@ -39,13 +40,11 @@ def safe_close(main_window, app, reason="Unknown"):
     """
     try:
         if hasattr(main_window, "win") and hasattr(main_window.win, "closeEvent"):
-            # Panggil closeEvent dengan event dummy
             from PySide6.QtGui import QCloseEvent
             event = QCloseEvent()
             main_window.win.closeEvent(event)
     except Exception:
-        traceback.print_exc()
-
+        logging.getLogger(__name__).exception("Error during safe_close()")
     try:
         if app:
             app.quit()
@@ -53,53 +52,93 @@ def safe_close(main_window, app, reason="Unknown"):
         pass
 
 
+# ---------- 🔧 GLOBAL LOGGING BRIDGE ----------
+def _install_global_error_logging():
+    """Kumpulkan semua error dari Python & Qt ke logger, tanpa mematikan app."""
+    logger = logging.getLogger("app")
+
+    # 1) Python: main-thread unhandled exceptions
+    def _excepthook(exc_type, exc_value, exc_traceback):
+        if issubclass(exc_type, KeyboardInterrupt):
+            # biarkan signal handler yang urus (atau abaikan)
+            logger.info("KeyboardInterrupt diterima")
+            return
+        logger.error("Unhandled exception", exc_info=(exc_type, exc_value, exc_traceback))
+
+    sys.excepthook = _excepthook
+
+    # 2) Python: thread exceptions (Python >=3.8)
+    def _thread_excepthook(args: threading.ExceptHookArgs):
+        logger.error("Unhandled exception in thread %s", args.thread.name, exc_info=(args.exc_type, args.exc_value, args.exc_traceback))
+
+    if hasattr(threading, "excepthook"):
+        threading.excepthook = _thread_excepthook
+
+    # 3) Python: unraisable (mis. __del__, callbacks C)
+    def _unraisablehook(unraisable):
+        logger.error("Unraisable exception: %s", unraisable.err_msg or "", exc_info=(unraisable.exc_type, unraisable.exc_value, unraisable.exc_traceback))
+
+    sys.unraisablehook = _unraisablehook
+
+    # 4) Warnings -> logger
+    logging.captureWarnings(True)
+    warnings.simplefilter("default")
+
+    # 5) Qt messages -> logger
+    def _qt_message_handler(mode, context, message):
+        if mode == QtMsgType.QtDebugMsg:
+            logger.debug("[Qt] %s", message)
+        elif mode == QtMsgType.QtInfoMsg:
+            logger.info("[Qt] %s", message)
+        elif mode == QtMsgType.QtWarningMsg:
+            logger.warning("[Qt] %s", message)
+        elif mode in (QtMsgType.QtCriticalMsg, QtMsgType.QtFatalMsg):
+            logger.error("[Qt] %s", message)
+    qInstallMessageHandler(_qt_message_handler)
+
+
 # ---------- 🔧 SIGNAL HANDLERS ----------
 def handle_signal(signum, frame):
-    safe_close(window, app, reason=f"Signal {signum}")
-    sys.exit(0)
+    logging.getLogger("app").info("Signal %s received (ignored to keep the app running))", signum)
 
 
+# 🗒️: handle_exception TIDAK dipakai lagi karena kita override sys.excepthook
 def handle_exception(exc_type, exc_value, exc_traceback):
-    traceback.print_exception(exc_type, exc_value, exc_traceback)
-    safe_close(window, app, reason="Unhandled Exception")
-    sys.exit(1)
+    pass  # 🔴 CHANGE: unused
 
 
 if __name__ == "__main__":
+    # --- Cache & scaling
     cache_model = CacheModel()
     cache_dir = os.path.join(get_cache_dir(), "cache/views_config.json")
     cache_model.check_cache_validity(cache_path=cache_dir)
     scale_factor = ConfigCacheModel().get_scale_environment()
 
-    # Set environment variables for scaling and DPI settings
-    os.environ["QT_ENABLE_HIGHDPI_SCALING"] = "0"  # Disable Qt's automatic high DPI scaling
-    os.environ["QT_AUTO_SCREEN_SCALE_FACTOR"] = "0"  # Disable automatic screen scaling
-    os.environ["QT_SCALE_FACTOR"] = str(scale_factor)  # Set the scale factor
-    os.environ["QT_LOGGING_RULES"] = "*.info=false;*.warning=false"  # Configure logging levels
-    
+    os.environ["QT_ENABLE_HIGHDPI_SCALING"] = "0"
+    os.environ["QT_AUTO_SCREEN_SCALE_FACTOR"] = "0"
+    os.environ["QT_SCALE_FACTOR"] = str(scale_factor)
+    os.environ["QT_LOGGING_RULES"] = "*.info=false;*.warning=false"
 
-    # Set up logging
+    # --- Logging
     setup_logging()
+    _install_global_error_logging()  # 🟢 CHANGE: install all global hooks
 
-    # Initialize the application
+    # --- App
     app = QApplication([])
-
-    # Apply theme to the application
     apply_theme(app)
-
-    # Create the main window
     window = MainWindow()
 
-    # Daftarkan cleanup otomatis (atexit, signal, dan sys.excepthook)
+    # --- Cleanup hooks
     atexit.register(lambda: safe_close(window, app, reason="Normal exit"))
-    signal.signal(signal.SIGINT, handle_signal)
-    signal.signal(signal.SIGTERM, handle_signal)
-    sys.excepthook = handle_exception  # Tangkap error yang tidak tertangani
+    signal.signal(signal.SIGINT, handle_signal)   # 🟢 CHANGE: does not close automatically
+    signal.signal(signal.SIGTERM, handle_signal)  # 🟢 CHANGE: does not close automatically
 
+    # Event loop
     try:
         app.exec()
     except KeyboardInterrupt:
-        safe_close(window, app, reason="KeyboardInterrupt")
+        logging.getLogger("app").info("KeyboardInterrupt during event loop (ignored)")
+        # 🟢 CHANGE: does not close automatically
     except Exception:
-        traceback.print_exc()
-        safe_close(window, app, reason="Crash/Error")
+        logging.getLogger("app").exception("Exception leaks outside app.exec() (loops are kept intact if possible))")
+        # 🟢 CHANGE: does not close automatically
