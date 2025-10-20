@@ -1,40 +1,109 @@
+import os
 import subprocess
 from src.styles import StyleManager
 from PySide6.QtWidgets import QLineEdit, QPushButton, QLabel, QDialog, QFormLayout
 from PySide6.QtCore import Qt
 from src.models.dialog_media_model import DialogMediaModel
 
-from PySide6.QtWidgets import QApplication
+from PySide6.QtWidgets import QApplication, QWidget, QWidget, QHBoxLayout, QStyle
+
 
 class RootPasswordDialog(QDialog):
-    def __init__(self, parent=None):
+    def _init_(self, parent=None):
         if not QApplication.instance():
             os.environ["QT_QPA_PLATFORM"] = "xcb"
             self._app = QApplication([])
         else:
             self._app = None
-        super().__init__(parent)
-        
-        self.setWindowTitle("Enter Root Password")
-        self.resize(300, 100)
+        super()._init_(parent)
+
+        self.setWindowTitle("Administrator Access Required")
+        self.resize(450, 100)
         # Set window flags to ensure it stays on top and is modal
         self.setWindowFlags(
-            Qt.WindowType.WindowStaysOnTopHint | 
-            Qt.WindowType.Dialog | 
-            Qt.WindowType.CustomizeWindowHint | 
+            Qt.WindowType.WindowStaysOnTopHint |
+            Qt.WindowType.Dialog |
+            Qt.WindowType.CustomizeWindowHint |
             Qt.WindowType.WindowTitleHint |
             Qt.WindowType.WindowCloseButtonHint
         )
-        
+        pal = self.palette()
+        fg = pal.windowText().color().name()
+        border = pal.mid().color().name()
+        hi = pal.highlight().color().name()
+
+        self.setStyleSheet(f"""
+            QDialog {{
+                border-radius: 8px;
+            }}
+            QLabel#Header {{
+                font-size: 14px;
+                font-weight: 600;
+            }}
+            QLabel#Subtle {{
+                color: {fg}AA;
+                font-size: 12px;
+            }}
+            QLabel#Error {{
+                color: #D14343;
+                font-size: 12px;
+                padding-top: 4px;
+            }}
+            QLabel#Caps {{
+                color: #B26E00;
+                font-size: 12px;
+                padding-top: 2px;
+            }}
+            QLineEdit {{
+                border: 1px solid {border};
+                border-radius: 6px;
+                padding: 8px 10px;
+                selection-background-color: {hi};
+            }}
+            QLineEdit:focus {{
+                border: 2px solid {hi};
+            }}
+            QPushButton {{
+                border-radius: 6px;
+                padding: 8px 14px;
+            }}
+            QPushButton:default {{
+                font-weight: 600;
+            }}
+            QDialogButtonBox {{
+                padding-top: 8px;
+            }}
+            QWidget#HeaderBox {{
+                border-radius: 8px;
+                padding: 10px;
+            }}
+        """)
         # Make it application modal to force focus
         self.setModal(True)
-        
+
         # Layout for the input form
         self.layout = QFormLayout()
 
         # Label to provide instructions to the user
-        self.label = QLabel("Enter root password:")
-        self.layout.addRow(self.label)
+        header_box = QWidget(objectName="HeaderBox")
+        header_lay = QHBoxLayout(header_box)
+        header_lay.setContentsMargins(10, 10, 10, 10)
+        header_lay.setSpacing(12)
+
+        icon_lbl = QLabel()
+        info_icon = self.style().standardIcon(QStyle.StandardPixmap.SP_MessageBoxInformation)
+        icon_lbl.setPixmap(info_icon.pixmap(28, 28))
+
+        header_text = QLabel(
+            "This action needs administrator privileges.\n"
+            "Enter your Linux password to continue."
+        )
+        header_text.setObjectName("Header")
+        header_text.setWordWrap(True)
+
+        header_lay.addWidget(icon_lbl, 0, Qt.AlignmentFlag.AlignTop)
+        header_lay.addWidget(header_text, 1)
+        self.layout.addRow(header_box)
 
         # Input for the password (QLineEdit with echoMode Password)
         self.password_input = QLineEdit()
@@ -50,6 +119,7 @@ class RootPasswordDialog(QDialog):
         self.result_label = QLabel("")  # Label to display the status
         self.layout.addRow(self.result_label)
 
+        self.password_input.textEdited.connect(lambda _: self.result_label.setText(""))
         # Set the layout and display the dialog
         self.setLayout(self.layout)
         self.password_validated = False
@@ -74,7 +144,6 @@ class RootPasswordDialog(QDialog):
         self.setFocus()
         self.password_input.setFocus()
 
-
     def exec(self):
         """Override exec to ensure proper positioning"""
         self.activateWindow()
@@ -90,7 +159,6 @@ class RootPasswordDialog(QDialog):
     def submit_password(self):
         """Validate the entered password to run the sudo command"""
         password = self.password_input.text()
-        
         if self.validate_password(password):
             self.result_label.setText("Password accepted! Running command with sudo...")
             self.accept()  # Close the dialog
@@ -112,7 +180,7 @@ class RootPasswordDialog(QDialog):
                 stderr=subprocess.PIPE,
                 text=True
             )
-            
+
             # If the command runs successfully without error, the password is valid
             if result.returncode == 0:
                 self.password_validated = True
