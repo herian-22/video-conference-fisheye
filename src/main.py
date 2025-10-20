@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import atexit
 import signal
 import sys
@@ -5,9 +7,10 @@ import os
 import logging
 import threading
 import warnings
+import traceback  # 🟢 CHANGE: for building readable tracebacks
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from PySide6.QtWidgets import QApplication
-from PySide6.QtCore import qInstallMessageHandler, QtMsgType
+from PySide6.QtWidgets import QApplication, QMessageBox  # 🟢 CHANGE: add QMessageBox
+from PySide6.QtCore import qInstallMessageHandler, QtMsgType, QTimer  # 🟢 CHANGE: add QTimer
 from src.view.main_window_2 import UiMainWindow
 from src.controller.main_controller import MainController
 from src.controller.logging_config import setup_logging
@@ -52,39 +55,86 @@ def safe_close(main_window, app, reason="Unknown"):
         pass
 
 
+# ---------- 🧰 ERROR DIALOG HELPER ----------
+def _show_error_dialog(title: str, text: str, details: str | None = None):
+    """
+    Tampilkan QMessageBox.Critical secara thread-safe.
+    Jika belum ada QApplication, fallback ke stderr.
+    """
+    app = QApplication.instance()
+
+    def _do():
+        try:
+            box = QMessageBox()
+            box.setIcon(QMessageBox.Critical)
+            box.setWindowTitle(title)
+            main_text = text.strip() or "Terjadi kesalahan yang tidak diketahui."
+            if len(main_text) > 2000:
+                main_text = main_text[-2000:]
+            box.setText(main_text)
+            if details:
+                box.setDetailedText(details)
+            box.exec()
+        except Exception:
+            try:
+                sys.stderr.write(f"[ERROR-DIALOG-FAIL] {title}: {text}\n")
+            except Exception:
+                pass
+
+    if app is None:
+        try:
+            sys.stderr.write(f"{title}: {text}\n")
+            if details:
+                sys.stderr.write(details + "\n")
+        except Exception:
+            pass
+    else:
+        QTimer.singleShot(0, _do)
+
+
 # ---------- 🔧 GLOBAL LOGGING BRIDGE ----------
 def _install_global_error_logging():
-    """Kumpulkan semua error dari Python & Qt ke logger, tanpa mematikan app."""
+    """Kumpulkan semua error dari Python & Qt ke logger, TANPA mematikan app, dan tampilkan QMessageBox."""
     logger = logging.getLogger("app")
 
     # 1) Python: main-thread unhandled exceptions
     def _excepthook(exc_type, exc_value, exc_traceback):
         if issubclass(exc_type, KeyboardInterrupt):
-            # biarkan signal handler yang urus (atau abaikan)
             logger.info("KeyboardInterrupt diterima")
             return
+        tb = "".join(traceback.format_exception(exc_type, exc_value, exc_traceback))
         logger.error("Unhandled exception", exc_info=(exc_type, exc_value, exc_traceback))
+        _show_error_dialog("Unhandled Exception", str(exc_value), details=tb)  # 🟢 CHANGE
 
     sys.excepthook = _excepthook
 
     # 2) Python: thread exceptions (Python >=3.8)
     def _thread_excepthook(args: threading.ExceptHookArgs):
-        logger.error("Unhandled exception in thread %s", args.thread.name, exc_info=(args.exc_type, args.exc_value, args.exc_traceback))
+        tb = "".join(traceback.format_exception(args.exc_type, args.exc_value, args.exc_traceback))
+        logger.error("Unhandled exception in thread %s", args.thread.name,
+                     exc_info=(args.exc_type, args.exc_value, args.exc_traceback))
+        _show_error_dialog(f"Unhandled Exception in Thread '{args.thread.name}'",
+                           str(args.exc_value), details=tb)  # 🟢 CHANGE
 
     if hasattr(threading, "excepthook"):
         threading.excepthook = _thread_excepthook
 
     # 3) Python: unraisable (mis. __del__, callbacks C)
     def _unraisablehook(unraisable):
-        logger.error("Unraisable exception: %s", unraisable.err_msg or "", exc_info=(unraisable.exc_type, unraisable.exc_value, unraisable.exc_traceback))
+        tb = "".join(traceback.format_exception(unraisable.exc_type, unraisable.exc_value, unraisable.exc_traceback))
+        logger.error("Unraisable exception: %s", unraisable.err_msg or "",
+                     exc_info=(unraisable.exc_type, unraisable.exc_value, unraisable.exc_traceback))
+        _show_error_dialog("Unraisable Exception",
+                           unraisable.err_msg or str(unraisable.exc_value) or "Unraisable exception",  # 🟢 CHANGE
+                           details=tb)
 
     sys.unraisablehook = _unraisablehook
 
-    # 4) Warnings -> logger
+    # 4) Warnings -> logger (tidak munculkan dialog)
     logging.captureWarnings(True)
     warnings.simplefilter("default")
 
-    # 5) Qt messages -> logger
+    # 5) Qt messages -> logger (+ dialog untuk Critical/Fatal)
     def _qt_message_handler(mode, context, message):
         if mode == QtMsgType.QtDebugMsg:
             logger.debug("[Qt] %s", message)
@@ -94,6 +144,8 @@ def _install_global_error_logging():
             logger.warning("[Qt] %s", message)
         elif mode in (QtMsgType.QtCriticalMsg, QtMsgType.QtFatalMsg):
             logger.error("[Qt] %s", message)
+            _show_error_dialog("Qt Error", message)  # 🟢 CHANGE: tampilkan dialog untuk error Qt
+
     qInstallMessageHandler(_qt_message_handler)
 
 
@@ -139,6 +191,9 @@ if __name__ == "__main__":
     except KeyboardInterrupt:
         logging.getLogger("app").info("KeyboardInterrupt during event loop (ignored)")
         # 🟢 CHANGE: does not close automatically
-    except Exception:
+    except Exception as e:
+        # 🟢 CHANGE: tampilkan dialog saat ada exception yang lolos dari event loop
+        tb = traceback.format_exc()
         logging.getLogger("app").exception("Exception leaks outside app.exec() (loops are kept intact if possible))")
+        _show_error_dialog("Exception Outside app.exec()", str(e), details=tb)
         # 🟢 CHANGE: does not close automatically
