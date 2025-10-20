@@ -4,7 +4,7 @@ from PySide6.QtWidgets import (QDialog, QVBoxLayout, QLabel,
                                QHBoxLayout, QPushButton, QSizePolicy)
 from PySide6.QtCore import Qt
 from src.models.resolution_model import ResolutionModel
-from src.styles import StyleManager
+from src.models.styles import StyleManager
 import logging
 
 logger = logging.getLogger(__name__)

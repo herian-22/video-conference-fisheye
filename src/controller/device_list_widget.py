@@ -1,6 +1,6 @@
 from PySide6.QtCore import Qt, QSize
-from src.config import get_icon
-from src.styles import StyleManager
+from src.models.config import get_icon
+from src.models.styles import StyleManager
 from PySide6.QtGui import QDrag, QPixmap
 from PySide6.QtCore import QMimeData, Signal
 from PySide6.QtWidgets import QFrame, QVBoxLayout, QLabel, QPushButton, QHBoxLayout, QWidget, QMessageBox

@@ -4,8 +4,8 @@ from PySide6.QtWidgets import QApplication, QMainWindow, QMessageBox
 from screeninfo import get_monitors
 from PySide6.QtWidgets import QFileDialog, QDialog
 from PySide6.QtCore import Qt, QSize
-from src.config import get_icon
-from src.styles import StyleManager
+from src.models.config import get_icon
+from src.models.styles import StyleManager
 
 from src.models.cache_model import get_cache_dir
 from src.models.dialog_media_model import DialogMediaModel

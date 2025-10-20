@@ -8,12 +8,12 @@ from PySide6.QtWidgets import (
 )
 from src.models.util.moilutils import MoilUtils
 from src.models.process_frame_model import ProcessFrameModel
-from src.config import get_icon
+from src.models.config import get_icon
 from src.models.cache_model import CacheModel
 from PySide6.QtGui import QPixmap, QImage, QCloseEvent
 from PySide6.QtCore import Qt, QSize, QTimer, QSignalBlocker
 import logging
-from src.styles import StyleManager
+from src.models.styles import StyleManager
 from src.view.InteractiveVideoLabel import InteractiveVideoLabel
 from src.view.dialog_transformation import DialogTransformation
 from src.view.dialog_camera_label import DialogCameraLabel

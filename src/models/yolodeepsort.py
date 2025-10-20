@@ -8,7 +8,7 @@ from ultralytics import YOLO
 # Fungsi untuk memuat model YOLO dan DeepSORT
 def load_models():
     """Memuat model YOLOv8 dan menginisialisasi DeepSORT."""
-    yolo_model = YOLO('models/util/yolo-custom.pt')
+    yolo_model = YOLO('util/yolo-custom.pt')
     deepsort = DeepSort()
     return yolo_model, deepsort
 

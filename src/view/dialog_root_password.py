@@ -1,6 +1,6 @@
 import os
 import subprocess
-from src.styles import StyleManager
+from src.models.styles import StyleManager
 from PySide6.QtWidgets import QLineEdit, QPushButton, QLabel, QDialog, QFormLayout
 from PySide6.QtCore import Qt
 from src.models.dialog_media_model import DialogMediaModel

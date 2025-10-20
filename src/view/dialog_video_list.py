@@ -3,7 +3,7 @@ import sys
 import subprocess
 import shutil
 import json
-from src.config import get_icon
+from src.models.config import get_icon
 
 import cv2
 from PySide6.QtWidgets import (

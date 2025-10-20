@@ -15,7 +15,7 @@ from pyvirtualcam import PixelFormat
 
 from src.models.GenerateSpecificThread import GenerateSpecificMapThread
 from src.models.cache_model import get_cache_dir, config_save_record
-from src.config import get_icon, resource_path
+from src.models.config import get_icon, resource_path
 from src.models.FaceTrackerDataProcessor import FaceTrackerDataProcessor
 from src.models.util.moildev import Moildev
 from src.models.resolution_model import ResolutionModel

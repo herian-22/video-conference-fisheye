@@ -13,7 +13,7 @@ from src.controller.main_controller import MainController
 from src.controller.logging_config import setup_logging
 from src.models.config_cache_model import ConfigCacheModel
 from src.models.cache_model import CacheModel, get_cache_dir
-from styles import apply_theme
+from src.models.styles import apply_theme
 
 
 class MainWindow:

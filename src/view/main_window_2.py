@@ -2,8 +2,8 @@ from PySide6.QtGui import QShortcut, QKeySequence
 from PySide6.QtWidgets import (QStackedWidget, QComboBox, QScrollArea, QSlider,
                                QSizePolicy)
 from PySide6.QtCore import Qt, QSize
-from src.config import get_icon
-from src.styles import StyleManager
+from src.models.config import get_icon
+from src.models.styles import StyleManager
 from src.view.InteractiveVideoLabel import InteractiveVideoLabel
 from PySide6.QtWidgets import QVBoxLayout, QLabel, QPushButton, QHBoxLayout, QWidget
 import logging
