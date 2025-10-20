@@ -9,13 +9,13 @@ from PySide6.QtWidgets import QApplication, QWidget, QWidget, QHBoxLayout, QStyl
 
 
 class RootPasswordDialog(QDialog):
-    def _init_(self, parent=None):
+    def __init__(self, parent=None):
         if not QApplication.instance():
             os.environ["QT_QPA_PLATFORM"] = "xcb"
             self._app = QApplication([])
         else:
             self._app = None
-        super()._init_(parent)
+        super().__init__(parent)
 
         self.setWindowTitle("Administrator Access Required")
         self.resize(450, 100)
