@@ -169,7 +169,7 @@ class VideoContextMenuBuilder:
             lambda _, idx=index_view: self.parent.flip_vertical(idx)
         )
 
-        if 0 <= index_view < self.worker.limit_anypoint_show:
+        if self.worker.anypoint_on_top and index_view >= self.worker.limit_anypoint_show:
             index_view = -1
         elif index_view < 0:
             index_view = -1
