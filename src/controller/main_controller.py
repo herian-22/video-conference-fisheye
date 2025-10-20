@@ -1763,7 +1763,7 @@ class MainController(QMainWindow):
         self.hide_show_qslider(None)
         if worker_run:
             self.worker.frame_processed.disconnect()
-
+        self.worker.validate_resolution_maps()
         self.ui.video_label.hide()
         self.loading_dialog.progress_bar.setValue(0)
         if self.worker.choose_path_frame == "media":

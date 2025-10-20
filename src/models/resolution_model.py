@@ -65,7 +65,7 @@ class ResolutionModel:
         except IOError as e:
             logger.error(f"Error saving updated resolution to cache: {e}")
 
-    def update_resolution_maps(self, width, height, worker):
+    def update_resolution_maps(self, width, height, worker=None):
         """Update the resolution and save it to the cache file."""
         self.width_maps = width
         self.height_maps = height
