@@ -109,6 +109,7 @@ def handle_exception(exc_type, exc_value, exc_traceback):
 
 if __name__ == "__main__":
     # --- Cache & scaling
+    setup_logging()
     cache_model = CacheModel()
     cache_dir = os.path.join(get_cache_dir(), "cache/views_config.json")
     cache_model.check_cache_validity(cache_path=cache_dir)
@@ -120,7 +121,6 @@ if __name__ == "__main__":
     os.environ["QT_LOGGING_RULES"] = "*.info=false;*.warning=false"
 
     # --- Logging
-    setup_logging()
     _install_global_error_logging()  # 🟢 CHANGE: install all global hooks
 
     # --- App
