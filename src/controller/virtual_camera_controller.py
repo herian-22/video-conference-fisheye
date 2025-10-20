@@ -365,7 +365,8 @@ class VirtualCameraWorker(QThread):
 
     def validate_resolution_maps(self):
         max_width, max_height = self.moildev_tmp.image_width, self.moildev.image_height
-        if self.new_width > max_width or self.new_height > max_height:
+        new_width, new_height = ResolutionModel(self.cache_file).get_resolution_maps()
+        if new_width > max_width or new_height > max_height:
             ResolutionModel(self.cache_file).update_resolution_maps(1280, 960)
             self.pano_width, self.pano_height = ResolutionModel(self.cache_file).get_resolution_maps()
             self.new_width, self.new_height = ResolutionModel(self.cache_file).get_resolution_maps()
