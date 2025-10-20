@@ -53,7 +53,9 @@ First, download [OBS Studio](https://obsproject.com/download) Once downloaded, p
 ### [OS Linux](#outline)
 -  First, Need to disable Secure Boot in BIOS. <br>
 -  Second, Install **v4l2loopback** & **mpv** with this command in terminal .
-
+```
+sudo apt install libxcb-cursor0
+```
 ```
 sudo apt install v4l2loopback-dkms v4l2loopback-utils
 ```
@@ -95,7 +97,12 @@ $ pip install -r requirements.txt
 
 ### [3. Run Program](#outline)
 
-Once everything is ready, run the main program in the src directory. In your terminal, you can type the following command:
+Once everything is ready you need to change directory to src using this command:
+```
+$ cd src
+```
+
+run the main program in your terminal, you can type the following command:
 ```
 $ python main.py
 ```
