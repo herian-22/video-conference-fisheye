@@ -136,6 +136,7 @@ class CameraSettingsForm(QDialog):
         self.original_video.scrolledUp.connect(self.on_scroll_up)
         self.original_video.scrolledDown.connect(self.on_scroll_down)
         self.original_video.clicked.connect(self.handle_click_on_video)
+        self.original_video.mouseDoubleClick.connect(self.on_double_click)
         self.original_video.mouseMoved.connect(self.handle_mouse_move)
         self.original_video.dragging.connect(self.on_dragging)
         self.original_video.mouseLeft.connect(self.reset_preview_inputs)
@@ -1193,7 +1194,8 @@ class CameraSettingsForm(QDialog):
 
         result = 2 if method == "Moildev.maps_anypoint_mode2" else 1
         alpha, beta = self.moildev.get_alpha_beta(real_x, real_y, result)
-        # logger.info(f"Klik pada QLabel: Alpha={alpha}, Beta={beta}")
+        logger.info(f"Klik pada QLabel: Alpha={alpha}, Beta={beta}")
+        print(f"Klik pada QLabel: Alpha={alpha}, Beta={beta}")
 
         self.is_handling_click = True
         self.x_input.setValue(real_x)
@@ -1215,6 +1217,30 @@ class CameraSettingsForm(QDialog):
         self.rotation_frame_exc = True
         self.load_initial_values()
 
+    def on_double_click(self):
+        """Menangani double click pada QLabel untuk mengatur zoom ke level maksimum."""
+        if self.current_frame is None:
+            logger.warning("Frame belum tersedia!")
+            return
+
+        if self.original_frame_width == 0 or self.original_frame_height == 0:
+            # logger.info("Ukuran asli frame tidak diketahui!")
+            return
+
+        real_x = self.worker.moildev.icx
+        real_y = self.worker.moildev.icy
+
+        view_config = self.views_config[self.index]
+        rotation_angle = view_config["rotation_angle"]
+        zoom = self.zoom_input.value()
+
+        self.worker.update_json_and_generate_map(self.index, 0, 0, zoom, rotation_angle, x_input=real_x,
+                                                 y_input=real_y)
+        # Panggil update_frame untuk menggambar ulang
+        self.update_maps_anypoint()
+        self.is_handling_click = False
+        self.rotation_frame_exc = True
+        self.load_initial_values()
 
     def update_maps_anypoint(self):
         """Menyimpan data mapping (map_x, map_y) dari worker ke dalam self.maps secara real-time."""
