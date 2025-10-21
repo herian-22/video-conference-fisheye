@@ -291,7 +291,7 @@ class MediaSourceDialog2(QDialog):
                             }
                         """)
 
-        err_box.exec_()
+        err_box.exec()
         # lanjut ke blok else (buka dialog manual)
 
     def successMessage(self, message: str, title: str = "Success"):
@@ -334,7 +334,7 @@ class MediaSourceDialog2(QDialog):
             }
         """)
 
-        ok_box.exec_()  # di PySide6 bisa pakai ok_box.exec()
+        ok_box.exec()  # di PySide6 bisa pakai ok_box.exec()
 
     def ensure_db(self):
         """Inisialisasi Firebase Admin hanya sekali, kembalikan db client."""
