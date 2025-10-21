@@ -1418,7 +1418,7 @@ class MainController(QMainWindow):
             cache_file = os.path.join(cache_dir, "views_config.json")
             CacheModel.reset_cache(cache_file)
             self.worker.reload_views_config()
-            self._first_load = True
+            self._first_load = False
             self.process_generate_maps_thread()
 
     def start_virtual_camera(self, source, parameters, device):
@@ -1456,7 +1456,6 @@ class MainController(QMainWindow):
         self.ui.video_label.show()
         if not hasattr(self, "_first_load") or not self._first_load:
             if self.worker is not None:
-                self.hide_show_qslider(self.worker.view_mode)
                 self.default_toggle_buttons_placement()
                 self.default_identify_camera()
                 self.ui.btn_start_camera.setText("STOP CAMERA")
@@ -1497,11 +1496,9 @@ class MainController(QMainWindow):
                         self.show_playback_layout()
                         self.worker.position_updated.connect(self.update_slider)
                         self.ui.slider.setEnabled(True)
-                self._first_load = True
-        else:
-            if self.worker is not None:
                 self.complete_mode_change(self.worker.view_mode)
                 self.hide_show_qslider(self.worker.view_mode)
+                self._first_load = True
 
     def handle_error(self, error_message):
         """Handle errors emitted from the worker."""
@@ -1763,7 +1760,7 @@ class MainController(QMainWindow):
         self.hide_show_qslider(None)
         if worker_run:
             self.worker.frame_processed.disconnect()
-
+        self.worker.validate_resolution_maps()
         self.ui.video_label.hide()
         self.loading_dialog.progress_bar.setValue(0)
         if self.worker.choose_path_frame == "media":
