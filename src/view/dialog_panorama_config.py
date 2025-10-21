@@ -4,7 +4,7 @@ import os
 from src.models.config import get_icon
 import cv2
 from PySide6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QLabel,
-                               QDoubleSpinBox, QPushButton, QWidget)
+                               QDoubleSpinBox, QPushButton, QWidget, QLayout)
 from PySide6.QtCore import Qt, QSize
 from PySide6.QtGui import QPixmap, QImage, QCloseEvent
 from src.models.styles import StyleManager
@@ -53,6 +53,8 @@ class PanoramaConfiguration(QDialog):
         # Add the image label to the layout
         main_layout.addWidget(self.image_label)
         main_layout.addStretch()
+        main_layout.setSizeConstraint(QLayout.SetFixedSize)
+        self.setWindowFlags(self.windowFlags() | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint)
 
         # Input Controls in One Row
         controls_layout = QHBoxLayout()

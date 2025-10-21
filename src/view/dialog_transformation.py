@@ -289,6 +289,7 @@ class DialogTransformation(QDialog):
         # Buat message box terpisah agar bisa di-style
         msg_box = QMessageBox(self)
         msg_box.setWindowTitle("Confirm Reset")
+        msg_box.setWindowFlags(msg_box.windowFlags() | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint)
         msg_box.setText("Are you sure you want to reset the transformation points?")
         msg_box.setStyleSheet(StyleManager.ALERT_STYLE)
         msg_box.setWindowIcon(get_icon("moil"))
@@ -400,6 +401,7 @@ class DialogTransformation(QDialog):
         msg_box = QMessageBox(self)
         msg_box.setWindowTitle("Confirm Save")
         msg_box.setText("Are you sure you want to save the transformation point?")
+        msg_box.setWindowFlags(msg_box.windowFlags() | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint)
         msg_box.setStandardButtons(QMessageBox.Yes | QMessageBox.No)
         msg_box.setDefaultButton(QMessageBox.No)
         msg_box.setWindowIcon(get_icon('moil'))

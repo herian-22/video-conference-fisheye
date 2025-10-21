@@ -1,7 +1,7 @@
 from PySide6.QtGui import QCloseEvent
 from PySide6.QtWidgets import (QDialog, QVBoxLayout, QLabel,
                                QRadioButton, QButtonGroup,
-                               QHBoxLayout, QPushButton, QSizePolicy)
+                               QHBoxLayout, QPushButton, QSizePolicy, QLayout)
 from PySide6.QtCore import Qt
 from src.models.resolution_model import ResolutionModel
 from src.models.styles import StyleManager
@@ -20,7 +20,8 @@ class ResolutionConfigDialog(QDialog):
 
     def setup_ui(self):
         layout = QVBoxLayout(self)  # Layout for the main content
-
+        layout.setSizeConstraint(QLayout.SetFixedSize)
+        self.setWindowFlags(self.windowFlags() | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint)
         # Title label
         title_label = QLabel("Select Resolution")
         title_label.setStyleSheet("font-size: 16px; font-weight: bold; margin-bottom: 10px;")

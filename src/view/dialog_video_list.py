@@ -27,6 +27,7 @@ class VideoItemWidget(QWidget):
         main_layout = QHBoxLayout(self)
         main_layout.setContentsMargins(12, 8, 12, 8)
         main_layout.setSpacing(12)
+        self.setWindowFlags(self.windowFlags() | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint)
 
         # === Thumbnail ===
         self.thumbnail_label = QLabel()
@@ -168,6 +169,7 @@ class VideoListDialog(QDialog):
         super().__init__(parent)
         self.setWindowTitle("Recorded Video List")
         self.setFixedSize(800, 850)
+        self.setWindowFlags(self.windowFlags() | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint)
         # Initialize attributes before calling setup_ui
         self.worker = worker
         self.pinned_items = set()   # Set to track pinned items

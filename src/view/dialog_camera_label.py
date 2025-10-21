@@ -1,4 +1,5 @@
 # views/dialog_camera_label.py
+from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QDialog, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit, 
     QComboBox, QSpinBox, QPushButton
@@ -12,7 +13,8 @@ class DialogCameraLabel(QDialog):
         self.setWindowTitle("Camera Label Settings")
         self.setWindowIcon(get_icon("label"))
         self.setMinimumWidth(300)
-        
+        self.setWindowFlags(self.windowFlags() | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint)
+
         # Main layout
         main_layout = QVBoxLayout(self)
         main_layout.setContentsMargins(10, 10, 10, 10)

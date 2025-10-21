@@ -1199,6 +1199,7 @@ class MainController(QMainWindow):
 
         if latest_source is not None and check_file_camera_parameters:
             msg_box.setWindowTitle("Use Last Resource?")
+            msg_box.setWindowFlags(self.windowFlags() | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint)
             msg_box.setText(f"Do you want to use the last used resource from {latest_source}?")
             msg_box.setStandardButtons(QMessageBox.Yes | QMessageBox.No)
             msg_box.setDefaultButton(QMessageBox.No)
@@ -1401,6 +1402,7 @@ class MainController(QMainWindow):
         msg_box_rst_conf = QMessageBox(self)
         msg_box_rst_conf.setWindowTitle("Confirm Reset")
         msg_box_rst_conf.setText("Are you sure you want to reset all configuration?")
+        msg_box_rst_conf.setWindowFlags(msg_box_rst_conf.windowFlags() | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint)
         msg_box_rst_conf.setStyleSheet(StyleManager.ALERT_STYLE)
         msg_box_rst_conf.setWindowIcon(get_icon("moil"))
         msg_box_rst_conf.setStandardButtons(QMessageBox.Yes | QMessageBox.No)
@@ -1678,6 +1680,7 @@ class MainController(QMainWindow):
         msg_box_rst_lbl = QMessageBox(self)
         msg_box_rst_lbl.setWindowTitle("Confirm Reset")
         msg_box_rst_lbl.setText("Are you sure you want to reset all label?")
+        msg_box_rst_lbl.setWindowFlags(msg_box_rst_lbl.windowFlags() | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint)
         msg_box_rst_lbl.setStyleSheet(StyleManager.ALERT_STYLE)
         msg_box_rst_lbl.setWindowIcon(get_icon("moil"))
         msg_box_rst_lbl.setStandardButtons(QMessageBox.Yes | QMessageBox.No)
