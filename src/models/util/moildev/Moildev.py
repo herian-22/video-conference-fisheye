@@ -458,17 +458,17 @@ class Moildev(object):
 
             please reference: https://github.com/perseverance-tech-tw/moildev
         """
-        # if beta < 0:
-        #     beta = beta + 360
-        # if alpha < -110 or alpha > 110 or beta < 0 or beta > 360:
-        #     alpha = 0
-        #     beta = 0
-        #
-        # else:
-        #     alpha = -110 if alpha < -110 else alpha
-        #     alpha = 110 if alpha > 110 else alpha
-        #     beta = 0 if beta < 0 else beta
-        #     beta = 360 if beta > 360 else beta
+        if beta < 0:
+            beta = beta + 360
+        if alpha < -110 or alpha > 110 or beta < 0 or beta > 360:
+            alpha = 0
+            beta = 0
+
+        else:
+            alpha = -110 if alpha < -110 else alpha
+            alpha = 110 if alpha > 110 else alpha
+            beta = 0 if beta < 0 else beta
+            beta = 360 if beta > 360 else beta
         self.__moildev.AnypointM(self.__map_x, self.__map_y, alpha, beta, zoom)
         return self.__map_x, self.__map_y
 
@@ -486,15 +486,15 @@ class Moildev(object):
             mapX: the mapping matrices X
             mapY: the mapping matrices Y
         """
-        # if pitch < - 110 or pitch > 110 or yaw < -110 or yaw > 110:
-        #     pitch = 0
-        #     yaw = 0
-        #
-        # else:
-        #     pitch = -110 if pitch < -110 else pitch
-        #     pitch = 110 if pitch > 110 else pitch
-        #     yaw = -110 if yaw < -110 else yaw
-        #     yaw = 110 if yaw > 110 else yaw
+        if pitch < - 110 or pitch > 110 or yaw < -110 or yaw > 110:
+            pitch = 0
+            yaw = 0
+
+        else:
+            pitch = -110 if pitch < -110 else pitch
+            pitch = 110 if pitch > 110 else pitch
+            yaw = -110 if yaw < -110 else yaw
+            yaw = 110 if yaw > 110 else yaw
         self.__moildev.AnyPointM2(self.__map_x, self.__map_y, pitch, yaw, zoom)
         return self.__map_x, self.__map_y
 
@@ -513,18 +513,18 @@ class Moildev(object):
             mapX: the mapping matrices X
             mapY: the mapping matrices Y
         """
-        # if pitch < - 110 or pitch > 110 or yaw < -110 or yaw > 110 or roll < -110 or roll > 110:
-        #     pitch = 0
-        #     yaw = 0
-        #     roll = 0
-        #
-        # else:
-        #     pitch = -110 if pitch < -110 else pitch
-        #     pitch = 110 if pitch > 110 else pitch
-        #     yaw = -110 if yaw < -110 else yaw
-        #     yaw = 110 if yaw > 110 else yaw
-        #     roll = 110 if roll > 110 else roll
-        #     roll = 110 if roll > 110 else roll
+        if pitch < - 110 or pitch > 110 or yaw < -110 or yaw > 110 or roll < -110 or roll > 110:
+            pitch = 0
+            yaw = 0
+            roll = 0
+
+        else:
+            pitch = -110 if pitch < -110 else pitch
+            pitch = 110 if pitch > 110 else pitch
+            yaw = -110 if yaw < -110 else yaw
+            yaw = 110 if yaw > 110 else yaw
+            roll = 110 if roll > 110 else roll
+            roll = 110 if roll > 110 else roll
         self.__moildev.AnypointCar(self.__map_x, self.__map_y, pitch, yaw, roll, zoom)
         return self.__map_x, self.__map_y
 

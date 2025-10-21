@@ -4,6 +4,7 @@ from PySide6.QtCore import Signal, Qt
 class ClickableLabel(QLabel):
     clicked = Signal(int, int)
     mouseMoved = Signal(int, int)
+    mouseDoubleClick = Signal()
     mouseLeft = Signal()
     dragging = Signal(int, int)
     scrolledUp = Signal(int, int)
@@ -13,6 +14,14 @@ class ClickableLabel(QLabel):
         super().__init__(parent)
         self.setMouseTracking(True)
         self._dragging = False
+
+    def mouseDoubleClickEvent(self, event):
+        if event.button() == Qt.LeftButton:
+            # Emit custom signal for double click
+            self.mouseDoubleClick.emit()
+            event.accept()  # Prevent propagation to base class
+        else:
+            super().mouseDoubleClickEvent(event)
 
     def mousePressEvent(self, event):
         if event.button() == Qt.LeftButton:
