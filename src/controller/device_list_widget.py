@@ -234,7 +234,11 @@ class DeviceListWidget(QWidget):
         Memperbarui daftar device card dengan lebih robust, menangani kasus di mana
         set_viewcard berada di luar jangkauan card yang ada saat ini.
         """
-
+        if reset_all:
+            for card in self.cards:
+                self.main_layout.removeWidget(card)
+                card.setParent(None)
+            self.cards = []
         # FIX: Jika set_viewcard diminta dan card tersebut belum ada,
         # kita harus memastikan 'limit' cukup besar untuk membuatnya.
         if set_viewcard is not None and set_viewcard >= len(self.cards):
