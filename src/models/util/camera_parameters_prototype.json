@@ -1,0 +1,20 @@
+{
+    "LRCP_IMX586_4": {
+        "ratio": 1,
+        "cameraFov": 240,
+        "iCy": 3032,
+        "iCx": 3959,
+        "parameter1": 0,
+        "calibrationRatio": 1,
+        "parameter0": 0,
+        "parameter2": -184.05,
+        "cameraSensorHeight": 1,
+        "imageWidth": 8000,
+        "parameter4": -260.5,
+        "cameraSensorWidth": 1,
+        "cameraName": "LRCP_IMX586_4",
+        "parameter3": 407.03,
+        "parameter5": 2031.4,
+        "imageHeight": 6000
+    }
+}
