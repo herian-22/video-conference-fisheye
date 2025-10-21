@@ -17,6 +17,7 @@ from src.controller.virtual_camera_controller import VirtualCameraWorker
 from src.controller.dialog_media_controller import MediaDialogController
 from src.controller.video_context_menu_builder import VideoContextMenuBuilder
 from src.controller.button_camera_controller import CameraButtonController
+from src.view.dialog_media_prototype import MediaSourceDialogPrototype
 
 from src.view.full_screen_hint import FullscreenHintOverlay
 from src.view.dialog_loading import LoadingDialog
@@ -350,7 +351,7 @@ class MainController(QMainWindow):
             return
         builder = VideoContextMenuBuilder(self, self.worker)
         menu = builder.build(pos)
-        menu.exec_(self.ui.video_label.mapToGlobal(pos))
+        menu.exec(self.ui.video_label.mapToGlobal(pos))
 
     def _download_current_frame_with_resolution(self, resolution):
         """Handle the image saving based on the selected resolution and view index."""
@@ -613,9 +614,7 @@ class MainController(QMainWindow):
             # Buat dialog baru
             dialog = VideoListDialog(self, self.worker)
 
-            # Gunakan exec_() (untuk PySide6, exec() adalah built-in, jadi gunakan exec_ atau ganti ke exec)
-            # Di PySide6, Anda bisa tetap gunakan .exec() sebagai ganti .exec_()
-            result = dialog.exec()  # Mengembalikan QDialog.Accepted atau QDialog.Rejected
+            result = dialog.exec()
 
             if result == QDialog.Accepted:
                 # Opsional: lakukan sesuatu setelah dialog ditutup (misal: reload video, update UI)
@@ -1006,7 +1005,7 @@ class MainController(QMainWindow):
 
     def show_camera_information_each_view(self, index_view):
         dialog = CameraInformationDialogEachView(self.worker, index_view + 1, self)
-        dialog.exec_()
+        dialog.exec()
 
     def show_resolution_config(self):
         dialog = ResolutionConfigDialog(self, self.worker)
@@ -1196,18 +1195,17 @@ class MainController(QMainWindow):
 
         latest_source = self.controller.model.latest_source
         msg_box = QMessageBox(self)
-        check_token = self.controller.model.check_token_current()
         check_file_camera_parameters = self.controller.model.check_and_create_file_camera_parameters_json()
 
-        if latest_source is not None and check_token and check_file_camera_parameters:
+        if latest_source is not None and check_file_camera_parameters:
             msg_box.setWindowTitle("Use Last Resource?")
-            msg_box.setText(f"Do you want to use the last used resource from {latest_source} ?")
+            msg_box.setText(f"Do you want to use the last used resource from {latest_source}?")
             msg_box.setStandardButtons(QMessageBox.Yes | QMessageBox.No)
             msg_box.setDefaultButton(QMessageBox.No)
             msg_box.setWindowIcon(get_icon('moil'))
             msg_box.setStyleSheet(StyleManager.ALERT_STYLE)
             msg_box.raise_()
-            reply = msg_box.exec_()
+            reply = msg_box.exec()
         else:
             reply = QMessageBox.No
 
@@ -1308,7 +1306,7 @@ class MainController(QMainWindow):
                     }
                 """)
 
-                err_box.exec_()
+                err_box.exec()
                 # lanjut ke blok else (buka dialog manual)
 
         # kalau reply == No ATAU ok == False

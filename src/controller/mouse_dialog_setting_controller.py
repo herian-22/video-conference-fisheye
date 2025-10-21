@@ -15,15 +15,17 @@ class ClickableLabel(QLabel):
         self._dragging = False
 
     def mousePressEvent(self, event):
+        pos = event.position().toPoint()
         if event.button() == Qt.LeftButton:
             self._dragging = True
-            self.clicked.emit(event.x(), event.y())
+            self.clicked.emit(pos.x(), pos.y())
         super().mousePressEvent(event)
 
     def mouseMoveEvent(self, event):
-        self.mouseMoved.emit(event.x(), event.y())
+        pos = event.position().toPoint()
+        self.mouseMoved.emit(pos.x(), pos.y())
         if self._dragging and (event.buttons() & Qt.LeftButton):
-            self.dragging.emit(event.x(), event.y())
+            self.dragging.emit(pos.x(), pos.y())
         super().mouseMoveEvent(event)
 
     def mouseReleaseEvent(self, event):

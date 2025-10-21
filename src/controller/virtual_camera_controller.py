@@ -1128,6 +1128,7 @@ class VirtualCameraWorker(QThread):
             "maps_anypoint_mode1": self.moildev_tmp.maps_anypoint_mode1,
             "maps_anypoint_mode2": self.moildev_tmp.maps_anypoint_mode2
         }
+        self.placement_camera = config_data["placement_camera"]
         config_data_by_placement_camera = config_data[self.placement_camera]
         self.views_config = [
             {

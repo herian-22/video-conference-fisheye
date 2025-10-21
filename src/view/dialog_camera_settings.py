@@ -901,7 +901,7 @@ class CameraSettingsForm(QDialog):
             )
 
         # Show the context menu
-        context_menu.exec_(self.anypoint_video.mapToGlobal(pos))
+        context_menu.exec(self.anypoint_video.mapToGlobal(pos))
 
     def save_image_as(self, index_view, res):
         # Get the current pixmap (image)
