@@ -8,6 +8,7 @@ import logging
 import threading
 import warnings
 import traceback  # 🟢 CHANGE: for building readable tracebacks
+import resources_rc
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from PySide6.QtWidgets import QApplication, QMessageBox  # 🟢 CHANGE: add QMessageBox
 from PySide6.QtCore import qInstallMessageHandler, QtMsgType, QTimer  # 🟢 CHANGE: add QTimer
