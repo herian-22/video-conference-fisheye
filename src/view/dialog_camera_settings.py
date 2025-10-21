@@ -1195,27 +1195,29 @@ class CameraSettingsForm(QDialog):
         result = 2 if method == "Moildev.maps_anypoint_mode2" else 1
         alpha, beta = self.moildev.get_alpha_beta(real_x, real_y, result)
         logger.info(f"Klik pada QLabel: Alpha={alpha}, Beta={beta}")
-        print(f"Klik pada QLabel: Alpha={alpha}, Beta={beta}")
-
-        self.is_handling_click = True
-        self.x_input.setValue(real_x)
-        self.y_input.setValue(real_y)
-        self.alpha_input.setValue(alpha)
-        self.beta_input.setValue(beta)
-        self._x_backup = real_x
-        self._y_backup = real_y
-        self._alpha_backup = alpha
-        self._beta_backup = beta
-        self._previewing = False
-        logger.info(f"On Click {x, y, alpha, beta, zoom, rotation_angle}")
-        # Perbarui JSON dan generate ulang map hanya untuk indeks tersebut
-        self.worker.update_json_and_generate_map(self.index, alpha, beta, zoom, rotation_angle, x_input=real_x,
-                                                 y_input=real_y)
-        # Panggil update_frame untuk menggambar ulang
-        self.update_maps_anypoint()
-        self.is_handling_click = False
-        self.rotation_frame_exc = True
-        self.load_initial_values()
+        # print(f"Klik pada QLabel: Alpha={alpha}, Beta={beta}")
+        if alpha is not None and beta is not None:
+            self.is_handling_click = True
+            self.x_input.setValue(real_x)
+            self.y_input.setValue(real_y)
+            self.alpha_input.setValue(alpha)
+            self.beta_input.setValue(beta)
+            self._x_backup = real_x
+            self._y_backup = real_y
+            self._alpha_backup = alpha
+            self._beta_backup = beta
+            self._previewing = False
+            logger.info(f"On Click {x, y, alpha, beta, zoom, rotation_angle}")
+            # Perbarui JSON dan generate ulang map hanya untuk indeks tersebut
+            self.worker.update_json_and_generate_map(self.index, alpha, beta, zoom, rotation_angle, x_input=real_x,
+                                                     y_input=real_y)
+            # Panggil update_frame untuk menggambar ulang
+            self.update_maps_anypoint()
+            self.is_handling_click = False
+            self.rotation_frame_exc = True
+            self.load_initial_values()
+        else:
+            QMessageBox.warning(self, "Invalid Click", "You click in out of range area.")
 
     def on_double_click(self):
         """Menangani double click pada QLabel untuk mengatur zoom ke level maksimum."""
