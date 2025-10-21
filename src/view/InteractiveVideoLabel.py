@@ -2,7 +2,7 @@ from PySide6.QtWidgets import QLabel
 from PySide6.QtCore import Signal, Qt
 from PySide6.QtGui import QMouseEvent, QWheelEvent
 
-from src.config import get_icon
+from src.models.config import get_icon
 
 
 class InteractiveVideoLabel(QLabel):

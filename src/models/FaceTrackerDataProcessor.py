@@ -3,7 +3,7 @@ from PySide6.QtCore import QThread, Signal
 import cv2
 import logging
 from math import sqrt
-from src.config import resource_path
+from src.models.config import resource_path
 from collections import defaultdict  # Tambahan untuk struktur data yang lebih rapi
 
 logger = logging.getLogger(__name__)

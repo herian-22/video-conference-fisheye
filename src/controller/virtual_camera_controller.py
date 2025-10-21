@@ -15,7 +15,7 @@ from pyvirtualcam import PixelFormat
 
 from src.models.GenerateSpecificThread import GenerateSpecificMapThread
 from src.models.cache_model import get_cache_dir, config_save_record
-from src.config import get_icon, resource_path
+from src.models.config import get_icon, resource_path
 from src.models.FaceTrackerDataProcessor import FaceTrackerDataProcessor
 from src.models.util.moildev import Moildev
 from src.models.resolution_model import ResolutionModel
@@ -958,6 +958,10 @@ class VirtualCameraWorker(QThread):
             if 0 <= index < len(config_data[self.placement_camera]["views_config"]):
                 # Ubah nilai `alpha` (args[0]) dan `beta` (args[1]) di indeks tertentu
                 if x_input is not None and y_input is not None:
+                    if alpha == 0 and beta == 0:
+                        x_input = self.moildev.icx
+                        y_input = self.moildev.icy
+                    print(alpha, beta, x_input, y_input)
                     config_data[self.placement_camera]["views_config"][index]["pointer"][0] = x_input
                     config_data[self.placement_camera]["views_config"][index]["pointer"][1] = y_input
                 config_data[self.placement_camera]["views_config"][index]["args"][0] = alpha

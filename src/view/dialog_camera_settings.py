@@ -8,12 +8,12 @@ from PySide6.QtWidgets import (
 )
 from src.models.util.moilutils import MoilUtils
 from src.models.process_frame_model import ProcessFrameModel
-from src.config import get_icon
+from src.models.config import get_icon
 from src.models.cache_model import CacheModel
 from PySide6.QtGui import QPixmap, QImage, QCloseEvent
 from PySide6.QtCore import Qt, QSize, QTimer, QSignalBlocker
 import logging
-from src.styles import StyleManager
+from src.models.styles import StyleManager
 from src.view.InteractiveVideoLabel import InteractiveVideoLabel
 from src.view.dialog_transformation import DialogTransformation
 from src.view.dialog_camera_label import DialogCameraLabel
@@ -136,6 +136,7 @@ class CameraSettingsForm(QDialog):
         self.original_video.scrolledUp.connect(self.on_scroll_up)
         self.original_video.scrolledDown.connect(self.on_scroll_down)
         self.original_video.clicked.connect(self.handle_click_on_video)
+        self.original_video.mouseDoubleClick.connect(self.on_double_click)
         self.original_video.mouseMoved.connect(self.handle_mouse_move)
         self.original_video.dragging.connect(self.on_dragging)
         self.original_video.mouseLeft.connect(self.reset_preview_inputs)
@@ -1193,28 +1194,55 @@ class CameraSettingsForm(QDialog):
 
         result = 2 if method == "Moildev.maps_anypoint_mode2" else 1
         alpha, beta = self.moildev.get_alpha_beta(real_x, real_y, result)
-        # logger.info(f"Klik pada QLabel: Alpha={alpha}, Beta={beta}")
+        logger.info(f"Klik pada QLabel: Alpha={alpha}, Beta={beta}")
+        # print(f"Klik pada QLabel: Alpha={alpha}, Beta={beta}")
+        if alpha is not None and beta is not None:
+            self.is_handling_click = True
+            self.x_input.setValue(real_x)
+            self.y_input.setValue(real_y)
+            self.alpha_input.setValue(alpha)
+            self.beta_input.setValue(beta)
+            self._x_backup = real_x
+            self._y_backup = real_y
+            self._alpha_backup = alpha
+            self._beta_backup = beta
+            self._previewing = False
+            logger.info(f"On Click {x, y, alpha, beta, zoom, rotation_angle}")
+            # Perbarui JSON dan generate ulang map hanya untuk indeks tersebut
+            self.worker.update_json_and_generate_map(self.index, alpha, beta, zoom, rotation_angle, x_input=real_x,
+                                                     y_input=real_y)
+            # Panggil update_frame untuk menggambar ulang
+            self.update_maps_anypoint()
+            self.is_handling_click = False
+            self.rotation_frame_exc = True
+            self.load_initial_values()
+        else:
+            QMessageBox.warning(self, "Invalid Click", "You click in out of range area.")
 
-        self.is_handling_click = True
-        self.x_input.setValue(real_x)
-        self.y_input.setValue(real_y)
-        self.alpha_input.setValue(alpha)
-        self.beta_input.setValue(beta)
-        self._x_backup = real_x
-        self._y_backup = real_y
-        self._alpha_backup = alpha
-        self._beta_backup = beta
-        self._previewing = False
-        logger.info(f"On Click {x, y, alpha, beta, zoom, rotation_angle}")
-        # Perbarui JSON dan generate ulang map hanya untuk indeks tersebut
-        self.worker.update_json_and_generate_map(self.index, alpha, beta, zoom, rotation_angle, x_input=real_x,
+    def on_double_click(self):
+        """Menangani double click pada QLabel untuk mengatur zoom ke level maksimum."""
+        if self.current_frame is None:
+            logger.warning("Frame belum tersedia!")
+            return
+
+        if self.original_frame_width == 0 or self.original_frame_height == 0:
+            # logger.info("Ukuran asli frame tidak diketahui!")
+            return
+
+        real_x = self.worker.moildev.icx
+        real_y = self.worker.moildev.icy
+
+        view_config = self.views_config[self.index]
+        rotation_angle = view_config["rotation_angle"]
+        zoom = self.zoom_input.value()
+
+        self.worker.update_json_and_generate_map(self.index, 0, 0, zoom, rotation_angle, x_input=real_x,
                                                  y_input=real_y)
         # Panggil update_frame untuk menggambar ulang
         self.update_maps_anypoint()
         self.is_handling_click = False
         self.rotation_frame_exc = True
         self.load_initial_values()
-
 
     def update_maps_anypoint(self):
         """Menyimpan data mapping (map_x, map_y) dari worker ke dalam self.maps secara real-time."""

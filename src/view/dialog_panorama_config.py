@@ -1,13 +1,13 @@
 import json
 import os
 
-from src.config import get_icon
+from src.models.config import get_icon
 import cv2
 from PySide6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QLabel,
                                QDoubleSpinBox, QPushButton, QWidget)
 from PySide6.QtCore import Qt, QSize
 from PySide6.QtGui import QPixmap, QImage, QCloseEvent
-from src.styles import StyleManager
+from src.models.styles import StyleManager
 import logging
 
 logger = logging.getLogger(__name__)

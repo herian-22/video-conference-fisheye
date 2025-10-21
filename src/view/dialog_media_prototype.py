@@ -7,12 +7,12 @@ from PySide6.QtWidgets import (
 )
 from PySide6.QtGui import QFont, QCloseEvent
 from PySide6.QtCore import Qt, QSize, QTimer
-from src.config import get_icon
+from src.models.config import get_icon
 from src.view.dialog_parameter_configuration import ParameterConfigurationDialog
 import logging
 
 logger = logging.getLogger(__name__)
-from src.config import resource_path
+from src.models.config import resource_path
 from src.models.cache_model import get_cache_dir
 
 

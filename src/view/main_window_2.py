@@ -1,9 +1,9 @@
 from PySide6.QtGui import QShortcut, QKeySequence
-from PySide6.QtCore import Qt, QSize
-from PySide6.QtWidgets import (QMessageBox, QStackedWidget, QComboBox, QScrollArea, QSlider,
+from PySide6.QtWidgets import (QStackedWidget, QComboBox, QScrollArea, QSlider,
                                QSizePolicy)
-from src.config import get_icon
-from src.styles import StyleManager
+from PySide6.QtCore import Qt, QSize
+from src.models.config import get_icon
+from src.models.styles import StyleManager
 from src.view.InteractiveVideoLabel import InteractiveVideoLabel
 from PySide6.QtWidgets import QVBoxLayout, QLabel, QPushButton, QHBoxLayout, QWidget
 import logging
@@ -557,57 +557,3 @@ class UiMainWindow(QMainWindow):
 
         self.btn_pause_camera.hide()
         self.btn_start_record.hide()
-        
-        self._closing_in_progress = False  
-        MainWindow.closeEvent = self._on_mainwindow_close
-
-    def _on_mainwindow_close(self, event):
-        # Kalau sudah dalam proses menutup, langsung terima saja agar tidak muncul dialog lagi
-        if getattr(self, "_closing_in_progress", False):
-            event.accept()
-            return
-
-        # Tampilkan dialog konfirmasi
-        confirm = QMessageBox(self.window_primary)
-        confirm.setStyleSheet(StyleManager.ALERT_STYLE)
-        confirm.setWindowTitle("Confirmation")
-        confirm.setText("Are you sure you want to close the application?")
-        confirm.setStandardButtons(QMessageBox.Yes | QMessageBox.No)
-        confirm.setDefaultButton(QMessageBox.No)
-
-        if confirm.exec() == QMessageBox.No:
-            event.ignore()
-            return
-
-        # Mulai proses penutupan (set flag)
-        self._closing_in_progress = True
-
-        # Cleanup opsional
-        try:
-            worker = getattr(self, "worker", None)
-            if worker and worker.isRunning():
-                if getattr(worker, "record_status", None) is not None:
-                    worker.stop_recording()
-                worker.stop()
-                worker.wait()
-                worker.deleteLater()
-                self.worker = None
-
-            if hasattr(self, "destroy_window_original_view"):
-                self.destroy_window_original_view()
-            if hasattr(self, "hide_playback_layout"):
-                self.hide_playback_layout()
-        except Exception as e:
-            logger.exception("Cleanup error on close: %s", e)
-
-        # Lanjutkan penutupan
-        event.accept()
-
-
-
-
-
-
-            
-
-    

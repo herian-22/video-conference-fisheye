@@ -1,7 +1,7 @@
 import numpy as np
 
 from src.models.util.moilutils import MoilUtils
-from src.config import get_icon
+from src.models.config import get_icon
 import cv2
 
 

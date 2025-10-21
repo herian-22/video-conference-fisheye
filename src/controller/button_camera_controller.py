@@ -1,5 +1,5 @@
-from src.config import get_icon
-from src.styles import StyleManager
+from src.models.config import get_icon
+from src.models.styles import StyleManager
 from PySide6.QtWidgets import QMessageBox
 
 

@@ -5,7 +5,7 @@ from PySide6.QtGui import QCloseEvent, QDesktopServices
 from PySide6.QtWidgets import QDialog, QVBoxLayout, QLabel, QPushButton, QHBoxLayout, QFormLayout, QFrame, QMessageBox, \
     QProgressDialog, QFileDialog
 from PySide6.QtCore import Qt, QUrl
-from src.config import get_icon
+from src.models.config import get_icon
 from src.controller.download_worker import QtDownloader
 import subprocess
 import logging

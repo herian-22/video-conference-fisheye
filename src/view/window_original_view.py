@@ -2,7 +2,7 @@ import cv2
 from PySide6.QtGui import QCloseEvent, QPixmap, QImage, QIntValidator
 from PySide6.QtWidgets import QVBoxLayout, QLabel, QPushButton, QHBoxLayout, QLineEdit, QMainWindow, QWidget
 from PySide6.QtCore import Qt
-from src.styles import StyleManager
+from src.models.styles import StyleManager
 import logging
 
 logger = logging.getLogger(__name__)

@@ -3,8 +3,8 @@ from PySide6.QtWidgets import (
     QDialog, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit, 
     QComboBox, QSpinBox, QPushButton
 )
-from src.config import get_icon
-from src.styles import StyleManager
+from src.models.config import get_icon
+from src.models.styles import StyleManager
 
 class DialogCameraLabel(QDialog):
     def __init__(self, parent=None, initial_values=None):

@@ -6,7 +6,7 @@ import logging
 
 import cv2
 import datetime as dt
-from src.config import resource_path
+from src.models.config import resource_path
 
 logger = logging.getLogger(__name__)
 

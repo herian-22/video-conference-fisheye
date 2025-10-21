@@ -9,8 +9,8 @@ from PySide6.QtWidgets import (
 from PySide6.QtCore import Qt, QPoint, QRect
 
 from src.models.util.moilutils import MoilUtils
-from src.styles import StyleManager
-from src.config import get_icon
+from src.models.styles import StyleManager
+from src.models.config import get_icon
 import logging
 logger = logging.getLogger(__name__)
 
