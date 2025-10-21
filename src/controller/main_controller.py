@@ -326,6 +326,9 @@ class MainController(QMainWindow):
         if slider_value < 25:
             slider_value = 25
             self.ui.horizontal_slider.setValue(slider_value)
+        elif slider_value > 56:
+            slider_value = 56
+            self.ui.horizontal_slider.setValue(slider_value)
 
         self.worker.change_value_horizontal_vertical(slider_value)
         logger.info(f"Slider horizontal value changed to: {slider_value}")
@@ -906,16 +909,18 @@ class MainController(QMainWindow):
             self.worker.update_json_and_generate_map(index_view, new_alpha, new_beta, zoom_old, rotation_angle, x_input=x, y_input=y)
 
         elif view_mode == "patrol_mode":
-            index_view = 1
-            view = self.worker.views_config[index_view]
-            alpha_old, beta_old, zoom_old = view["args"]
-            rotation_angle = view["rotation_angle"]
-            horizontal_flip = view["horizontal_flip"]
-            vertical_flip = view["vertical_flip"]
-            new_alpha, new_beta = calculation_alpha_beta(alpha_old, beta_old, horizontal_flip, vertical_flip)
-            x, y = self.worker.moildev.get_coordinate_from_alpha_beta(new_alpha, new_beta)
-            self.worker.update_json_and_generate_map(index_view, new_alpha, new_beta, zoom_old, rotation_angle, x_input=x, y_input=y)
-
+            index_drag = self.worker.get_view_by_point_patrol_mode(x_press, x_press)
+            if index_drag == 0:
+                index_view = 1
+                view = self.worker.views_config[index_view]
+                alpha_old, beta_old, zoom_old = view["args"]
+                rotation_angle = view["rotation_angle"]
+                horizontal_flip = view["horizontal_flip"]
+                vertical_flip = view["vertical_flip"]
+                new_alpha, new_beta = calculation_alpha_beta(alpha_old, beta_old, horizontal_flip, vertical_flip)
+                x, y = self.worker.moildev.get_coordinate_from_alpha_beta(new_alpha, new_beta)
+                self.worker.update_json_and_generate_map(index_view, new_alpha, new_beta, zoom_old, rotation_angle, x_input=x, y_input=y)
+            return None
         else:
             return None
 

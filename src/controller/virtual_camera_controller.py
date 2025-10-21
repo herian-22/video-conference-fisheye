@@ -1614,17 +1614,22 @@ class VirtualCameraWorker(QThread):
         return index
 
     def get_view_by_point_patrol_mode(self, pos_x, pos_y):
+        # Normalisasi nilai slider ke [0, 1]
+        val = float(self.slider_horizontal)
+        if val > 1.0:  # kalau datangnya sebagai persen (0–100)
+            ratio_anypoint_width = val / 100.0
+        else:  # kalau sudah rasio (0–1)
+            ratio_anypoint_width = val
 
-        ratio_anypoint_width = round(self.slider_horizontal, 2)
-        ratio_panorama_width = 1 - ratio_anypoint_width
+        # Clamp ke [0, 1] untuk mencegah nilai aneh (mis. <0 atau >1)
+        ratio_anypoint_width = max(0.0, min(1.0, ratio_anypoint_width))
 
-        target_width = int(self.canvas_width * ratio_anypoint_width)
-        display_width = int(self.canvas_width * ratio_panorama_width)
+        target_width = int(round(self.canvas_width * ratio_anypoint_width))
 
+        # Pastikan pos dalam area kanvas
         if 0 <= pos_x < target_width and 0 <= pos_y < self.canvas_height:
             return 0
-        else:
-            return -1
+        return -1
 
     def create_pixmap_from_map(self, view, resolution=None):
         # Dapatkan map_x dan map_y
