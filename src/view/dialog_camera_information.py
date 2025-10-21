@@ -103,8 +103,9 @@ class CameraInformationDialog(QDialog):
         self.setWindowTitle("Camera Information")
         self.setWindowIcon(get_icon("information.svg"))
         self.setStyleSheet("background-color: #222831; color: white;")
-        self.setMinimumSize(500, 400)
-
+        self.setFixedSize(500, 400)
+        self.setWindowFlags(self.windowFlags() | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint)
+        
         main_layout = QVBoxLayout(self)
         main_layout.setContentsMargins(20, 20, 20, 20)
         main_layout.setSpacing(15)

@@ -1201,7 +1201,7 @@ class MainController(QMainWindow):
 
         if latest_source is not None and check_token and check_file_camera_parameters:
             msg_box.setWindowTitle("Use Last Resource?")
-            msg_box.setText(f"Do you want to use the last used resource from {latest_source} ?")
+            msg_box.setText(f"Do you want to use the last used resource from {latest_source}?")
             msg_box.setStandardButtons(QMessageBox.Yes | QMessageBox.No)
             msg_box.setDefaultButton(QMessageBox.No)
             msg_box.setWindowIcon(get_icon('moil'))
