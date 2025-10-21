@@ -224,7 +224,7 @@ class CameraSettingsForm(QDialog):
         self.alpha_input.setFixedWidth(80)
         self.alpha_input.setFixedHeight(30)
         self.alpha_input.setDecimals(2)  # Atur jumlah angka desimal
-        self.alpha_input.setRange(-100.0, 100.0)  # Rentang nilai
+        self.alpha_input.setRange(-500.0, 500)  # Rentang nilai
         self.alpha_input.setSingleStep(1)  # Langkah kenaikan/penurunan
         self.alpha_input.setStyleSheet(StyleManager.generate_spinbox_style())
         alpha_layout.addWidget(self.alpha_label)
@@ -1057,6 +1057,8 @@ class CameraSettingsForm(QDialog):
             method_name = str(self.views_config[self.index]["method"]).split()[2]
             result = 2 if method_name == "Moildev.maps_anypoint_mode2" else 1
             alpha, beta = self.moildev.get_alpha_beta(int(x), int(y), result)
+            if alpha is None or beta is None:
+                return QMessageBox.warning(self, "Invalid Coordinate", "You coordinate in out of range area.")
             self.alpha_input.blockSignals(True)
             self.beta_input.blockSignals(True)
             self.alpha_input.setValue(alpha)
