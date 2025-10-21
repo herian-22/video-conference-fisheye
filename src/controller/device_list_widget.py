@@ -35,6 +35,7 @@ class DeviceListWidget(QWidget):
 
         def __init__(self, name, parent=None, worker=None):
             super().__init__(parent)
+            self.label = None
             self.worker = worker
             self.index = -1
             self.pause_view = None
@@ -380,7 +381,10 @@ class DeviceListWidget(QWidget):
         try:
             with open(json_file, "r") as file:
                 config_data = json.load(file)
-            views_config = config_data.get("views_config", [])
+
+            placement_camera = config_data["placement_camera"]
+            config_data_by_placement_camera = config_data[placement_camera]
+            views_config = config_data_by_placement_camera.get("views_config", [])
 
             # Ensure the indices are valid
             if 0 <= old_index < len(views_config) and 0 <= new_index < len(views_config):
