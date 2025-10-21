@@ -1081,7 +1081,6 @@ class CameraSettingsForm(QDialog):
         self.rotation_frame_exc = True
 
     def on_dragging(self, x, y):
-        # Quick guards
         if self.current_frame is None:
             return
         if not (self.original_frame_width and self.original_frame_height):
@@ -1089,7 +1088,6 @@ class CameraSettingsForm(QDialog):
         if self.displayed_width_original <= 0 or self.displayed_height_original <= 0:
             return
 
-        # Correct bounds check (use height for y)
         inside_x = self.x_offset <= x < self.x_offset + self.displayed_width_original
         inside_y = self.y_offset <= y < self.y_offset + self.displayed_height_original
         if not (inside_x and inside_y):
@@ -1116,18 +1114,28 @@ class CameraSettingsForm(QDialog):
             logger.exception("get_alpha_beta failed: %s", e)
             return
 
-        # Update UI fields WITHOUT re-entering handlers
         try:
-            bx = QSignalBlocker(self.x_input)
-            by = QSignalBlocker(self.y_input)
-            ba = QSignalBlocker(self.alpha_input)
-            bb = QSignalBlocker(self.beta_input)
-            self.x_input.setValue(real_x)
-            self.y_input.setValue(real_y)
-            self.alpha_input.setValue(alpha)
-            self.beta_input.setValue(beta)
-        finally:
-            del bx, by, ba, bb  # ensure blockers go out of scope
+            widgets_ok = all(w is not None for w in (
+                self.x_input, self.y_input, self.alpha_input, self.beta_input
+            ))
+            if (alpha is not None) and (beta is not None) and widgets_ok:
+                # Hold blockers in a list so they live during the sets, then go out of scope.
+                blockers = [QSignalBlocker(w) for w in (
+                    self.x_input, self.y_input, self.alpha_input, self.beta_input
+                )]
+                try:
+                    self.x_input.setValue(real_x)
+                    self.y_input.setValue(real_y)
+                    self.alpha_input.setValue(alpha)
+                    self.beta_input.setValue(beta)
+                finally:
+                    # Not strictly necessary, but makes unblocking immediate here.
+                    del blockers
+            else:
+                QMessageBox.warning(self, "Invalid Drag", "You drag in out of range area.")
+        except Exception as e:
+            logger.exception("Updating fields failed: %s", e)
+            return
 
         # Backups
         self._x_backup, self._y_backup = real_x, real_y
