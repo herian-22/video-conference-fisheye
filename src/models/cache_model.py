@@ -52,6 +52,7 @@ def get_sub_folder_record_dir(session_ts: str = None) -> str:
     os.makedirs(record_dir, exist_ok=True)
     return record_dir
 
+# Gunakan nilai default statis, misalnya 25.0
 def config_save_record(width_original: int, height_original: int, width_preview: int, height_preview: int, fps: float = 25.0):
     session_dir = get_sub_folder_record_dir()
     original_path = os.path.join(session_dir, f"2.record_original_fisheye.avi")
