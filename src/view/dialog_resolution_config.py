@@ -26,7 +26,6 @@ class ResolutionConfigDialog(QDialog):
         title_label = QLabel("Select Resolution")
         title_label.setStyleSheet("font-size: 16px; font-weight: bold; margin-bottom: 10px;")
         layout.addWidget(title_label)
-        print(f"moil width {self.worker.moildev.image_width} height {self.worker.moildev.image_height}")
         # Ambil ukuran maksimum dari device
         max_width = self.worker.moildev.image_width
         max_height = self.worker.moildev.image_height

@@ -695,27 +695,12 @@ class CameraSettingsForm(QDialog):
         # --- Logika untuk Horizontal Flip ---
         # Hanya tukar nilai jika statusnya BERUBAH
         if horizontal_flip != self.is_h_flipped:
-            # Simpan nilai saat ini sebelum menukarnya
-            left_val = self.crop_left_input.value()
-            right_val = self.crop_right_input.value()
-
-            # Tukar nilai di spinbox
-            self.crop_left_input.setValue(right_val)
-            self.crop_right_input.setValue(left_val)
-
             # Perbarui status tersimpan
             self.is_h_flipped = horizontal_flip
 
         # --- Logika untuk Vertical Flip ---
         # Hanya tukar nilai jika statusnya BERUBAH
         if vertical_flip != self.is_v_flipped:
-            top_val = self.crop_top_input.value()
-            bottom_val = self.crop_bottom_input.value()
-
-            # Tukar nilai di spinbox
-            self.crop_top_input.setValue(bottom_val)
-            self.crop_bottom_input.setValue(top_val)
-
             # Perbarui status tersimpan
             self.is_v_flipped = vertical_flip
 
