@@ -337,6 +337,7 @@ class VideoListDialog(QDialog):
         self.worker = worker
         self.pinned_items = set()   # Set to track pinned items
         record_dir = cache_model.get_record_dir()
+        self.setWindowFlags(self.windowFlags() | Qt.WindowStaysOnTopHint | Qt.MSWindowsFixedSizeDialogHint)
         
         # Fallback jika record_dir masih None
         if not record_dir:

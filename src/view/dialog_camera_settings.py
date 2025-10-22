@@ -84,7 +84,7 @@ class CameraSettingsForm(QDialog):
         main_layout.addWidget(title_label)
         self.setWindowIcon(get_icon("moil"))
         self.setWindowTitle("View Settings")
-        self.setWindowFlags(self.windowFlags() | Qt.WindowStaysOnTopHint)
+        self.setWindowFlags(self.windowFlags() | Qt.WindowStaysOnTopHint| Qt.MSWindowsFixedSizeDialogHint)
 
         # Layout untuk tampilan video
         video_layout = QHBoxLayout()
