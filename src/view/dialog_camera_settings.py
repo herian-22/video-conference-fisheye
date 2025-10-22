@@ -1,10 +1,12 @@
 import json
 import sys
 from datetime import datetime
+from functools import partial
+
 import cv2
 from PySide6.QtWidgets import (
     QVBoxLayout, QHBoxLayout, QDoubleSpinBox, QPushButton, QGridLayout, QSpacerItem, QSizePolicy, QDialog, QMenu,
-    QFileDialog, QComboBox, QLabel, QMessageBox
+    QFileDialog, QComboBox, QLabel, QMessageBox, QAbstractSpinBox
 )
 from src.models.util.moilutils import MoilUtils
 from src.models.process_frame_model import ProcessFrameModel
@@ -224,7 +226,7 @@ class CameraSettingsForm(QDialog):
         self.alpha_input.setFixedWidth(80)
         self.alpha_input.setFixedHeight(30)
         self.alpha_input.setDecimals(2)  # Atur jumlah angka desimal
-        self.alpha_input.setRange(-500.0, 500)  # Rentang nilai
+        self.alpha_input.setRange(-110.0, 110)  # Rentang nilai
         self.alpha_input.setSingleStep(1)  # Langkah kenaikan/penurunan
         self.alpha_input.setStyleSheet(StyleManager.generate_spinbox_style())
         alpha_layout.addWidget(self.alpha_label)
@@ -241,7 +243,7 @@ class CameraSettingsForm(QDialog):
         self.beta_input.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
         self.beta_input.setFixedWidth(80)
         self.beta_input.setFixedHeight(30)
-        self.beta_input.setRange(-1000.0, 1000.0)  # Rentang nilai
+        self.beta_input.setRange(-110.0, 110.0)  # Rentang nilai
         self.beta_input.setDecimals(2)
         self.beta_input.setSingleStep(1)
         self.beta_input.setStyleSheet(StyleManager.generate_spinbox_style())
@@ -539,8 +541,13 @@ class CameraSettingsForm(QDialog):
         self.load_initial_values()
         self.update_crop_labels()
         self.update_input_fields_from_controller()
+        self.x_input.setKeyboardTracking(False)
+        self.y_input.setKeyboardTracking(False)
         self.x_input.valueChanged.connect(self.on_input_changed)
         self.y_input.valueChanged.connect(self.on_input_changed)
+        self._setup_idle_finish(self.x_input)
+        self._setup_idle_finish(self.y_input)
+
         self.alpha_input.valueChanged.connect(self.on_input_changed)
         self.beta_input.valueChanged.connect(self.on_input_changed)
         self.zoom_input.valueChanged.connect(self.on_input_changed)
@@ -1058,7 +1065,9 @@ class CameraSettingsForm(QDialog):
             result = 2 if method_name == "Moildev.maps_anypoint_mode2" else 1
             alpha, beta = self.moildev.get_alpha_beta(int(x), int(y), result)
             if alpha is None or beta is None:
-                return QMessageBox.warning(self, "Invalid Coordinate", "You coordinate in out of range area.")
+                QMessageBox.warning(self, "Invalid Coordinate", "You coordinate in out of range area.")
+                self.load_initial_values()
+                return
             self.alpha_input.blockSignals(True)
             self.beta_input.blockSignals(True)
             self.alpha_input.setValue(alpha)
@@ -1646,6 +1655,20 @@ class CameraSettingsForm(QDialog):
             self.load_initial_values()
 
         # QTimer.singleShot(0, self.accept)
+
+    def _setup_idle_finish(self, spin: QAbstractSpinBox):
+        """Pasang timer yang menganggap input selesai jika idle 1 detik."""
+        timer = QTimer(self)
+        timer.setSingleShot(True)
+        timer.setInterval(1000)
+        spin.lineEdit().textEdited.connect(lambda _text, t=timer: t.start())
+        spin.valueChanged.connect(lambda *_args, t=timer: t.start())
+        spin.editingFinished.connect(timer.stop)
+        timer.timeout.connect(partial(self._idle_commit, spin))
+        spin._idle_timer = timer
+
+    def _idle_commit(self, spin: QAbstractSpinBox):
+        spin.interpretText()
 
     def closeEvent(self, event: QCloseEvent):
         if self.worker:
