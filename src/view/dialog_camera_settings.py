@@ -1128,6 +1128,7 @@ class CameraSettingsForm(QDialog):
                     del blockers
             else:
                 QMessageBox.warning(self, "Invalid Drag", "You drag in out of range area.")
+                self.load_initial_values()
         except Exception as e:
             logger.exception("Updating fields failed: %s", e)
             return
@@ -1221,6 +1222,7 @@ class CameraSettingsForm(QDialog):
             self.load_initial_values()
         else:
             QMessageBox.warning(self, "Invalid Click", "You click in out of range area.")
+            self.load_initial_values()
 
     def on_double_click(self):
         """Menangani double click pada QLabel untuk mengatur zoom ke level maksimum."""
