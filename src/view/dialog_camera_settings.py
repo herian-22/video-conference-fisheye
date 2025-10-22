@@ -224,7 +224,7 @@ class CameraSettingsForm(QDialog):
         self.alpha_input.setFixedWidth(80)
         self.alpha_input.setFixedHeight(30)
         self.alpha_input.setDecimals(2)  # Atur jumlah angka desimal
-        self.alpha_input.setRange(-500, 500)  # Rentang nilai
+        self.alpha_input.setRange(-120, 120)  # Rentang nilai
         self.alpha_input.setSingleStep(1)  # Langkah kenaikan/penurunan
         self.alpha_input.setStyleSheet(StyleManager.generate_spinbox_style())
         alpha_layout.addWidget(self.alpha_label)
@@ -241,7 +241,7 @@ class CameraSettingsForm(QDialog):
         self.beta_input.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
         self.beta_input.setFixedWidth(80)
         self.beta_input.setFixedHeight(30)
-        self.beta_input.setRange(-500, 500)  # Rentang nilai
+        self.beta_input.setRange(-120, 120)  # Rentang nilai
         self.beta_input.setDecimals(2)
         self.beta_input.setSingleStep(1)
         self.beta_input.setStyleSheet(StyleManager.generate_spinbox_style())
