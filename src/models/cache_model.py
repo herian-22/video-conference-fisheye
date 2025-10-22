@@ -52,17 +52,24 @@ def get_sub_folder_record_dir(session_ts: str = None) -> str:
     os.makedirs(record_dir, exist_ok=True)
     return record_dir
 
-def config_save_record(width_original: int, height_original: int, width_preview: int, height_preview: int, fps: int = 30):
+def config_save_record(width_original: int, height_original: int, width_preview: int, height_preview: int, fps: float = 25.0):
     session_dir = get_sub_folder_record_dir()
     original_path = os.path.join(session_dir, f"2.record_original_fisheye.avi")
     preview_path = os.path.join(session_dir, f"1.record_preview_video_conference.avi")
+    
+    # Pastikan FPS adalah integer jika menggunakan MJPG
+    # Beberapa implementasi VideoWriter memerlukan integer untuk FPS
+    fps_int = int(round(fps)) 
+    
     fourcc = cv2.VideoWriter_fourcc(*"MJPG")  # aman di Win/macOS/Linux
 
-    original_writer = cv2.VideoWriter(original_path, fourcc, fps, (width_original, height_original))
+    # Gunakan fps_int di sini
+    original_writer = cv2.VideoWriter(original_path, fourcc, fps_int, (width_original, height_original))
     if not original_writer.isOpened():
         raise RuntimeError("Tidak bisa membuka VideoWriter (original)")
 
-    preview_writer = cv2.VideoWriter(preview_path, fourcc, fps, (width_preview, height_preview))
+    # Dan gunakan fps_int di sini juga
+    preview_writer = cv2.VideoWriter(preview_path, fourcc, fps_int, (width_preview, height_preview))
     if not preview_writer.isOpened():
         raise RuntimeError("Tidak bisa membuka VideoWriter (preview)")
 
