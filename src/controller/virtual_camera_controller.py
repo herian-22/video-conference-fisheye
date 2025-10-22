@@ -961,7 +961,6 @@ class VirtualCameraWorker(QThread):
                     if alpha == 0 and beta == 0:
                         x_input = self.moildev.icx
                         y_input = self.moildev.icy
-                    print(alpha, beta, x_input, y_input)
                     config_data[self.placement_camera]["views_config"][index]["pointer"][0] = x_input
                     config_data[self.placement_camera]["views_config"][index]["pointer"][1] = y_input
                 config_data[self.placement_camera]["views_config"][index]["args"][0] = alpha
