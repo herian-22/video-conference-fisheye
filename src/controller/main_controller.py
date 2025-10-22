@@ -277,30 +277,116 @@ class MainController(QMainWindow):
         self._fs_overlay.setGeometry(self.rect())
         return self._fs_overlay
 
+    def _exit_label_fullscreen(self):
+        if self.overlay and self.overlay.isVisible():
+            return
+            
+        self._label_fs_container = False
+        if self._fs_overlay:
+            self._fs_overlay.hide()
+        
+        # Langsung ke maximized tanpa komplikasi
+        self.ui.window_primary.showNormal()  # Kembali ke normal dulu
+        QTimer.singleShot(50, self.ui.window_primary.showMaximized)  # Lalu maximized
+        
+        # Reset UI
+        width, height = int(1280), int(720)
+        self.ui.video_label.setFixedSize(width, height)
+        if hasattr(self, 'worker') and self.worker:
+            self.worker.change_canvas_resolution(width, height)
+        
+        self.ui.bottom_bar.show()
+        current_view_mode = getattr(self.worker, 'view_mode', None)
+        self.hide_show_qslider(current_view_mode)
+
     def _enter_label_fullscreen(self):
         self._label_fs_container = True
         self.overlay = self._ensure_fs_overlay()
         self.finish_show = self.overlay.show_for()
+        
         self.ui.window_primary.showFullScreen()
         self.ui.device_list_pages.hide()
         self.ui.bottom_bar.hide()
         self.hide_show_qslider(False)
+        
         width, height = int(1920), int(1080)
         self.worker.change_canvas_resolution(width, height)
         self.ui.video_label.setFixedSize(width, height)
 
-    def _exit_label_fullscreen(self):
-        if self.overlay and self.overlay.isVisible():
-            return
-        self._label_fs_container = False
-        if self._fs_overlay:
-            self._fs_overlay.hide()
-        width, height = int(1280), int(720)
+    def _safe_show_maximized(self):
+        """Safe method untuk showMaximized pada multi-monitor"""
+        try:
+            # Dapatkan monitor yang aktif
+            screen = QApplication.primaryScreen()
+            if hasattr(self, '_pre_fullscreen_screen'):
+                screen = self._pre_fullscreen_screen
+                
+            # Set geometry ke screen yang benar
+            screen_geometry = screen.availableGeometry()
+            self.setGeometry(screen_geometry)
+            
+            # Gunakan showMaximized
+            self.ui.window_primary.showMaximized()
+            
+        except Exception as e:
+            logger.error(f"Error in safe_show_maximized: {e}")
+            # Fallback ke showNormal
+            self.ui.window_primary.showNormal()
+
+    def _reset_after_fullscreen_exit(self):
+        """Reset UI setelah keluar fullscreen"""
+        current_view_mode = getattr(self.worker, 'view_mode', None)
+        
+        # Reset resolusi berdasarkan mode
+        if current_view_mode in ["discussion_mode", "patrol_mode"]:
+            width, height = int(1280), int(720)
+        else:
+            width, height = int(1280), int(720)  # Default untuk semua mode
+        
         self.ui.video_label.setFixedSize(width, height)
-        self.worker.change_canvas_resolution(width, height)
-        self.hide_show_qslider(self.worker.view_mode)
+        if hasattr(self, 'worker') and self.worker:
+            self.worker.change_canvas_resolution(width, height)
+        
+        self.hide_show_qslider(current_view_mode)
         self.ui.bottom_bar.show()
+
+    def _save_window_state(self):
+        """Simpan state window sebelum fullscreen"""
+        self._pre_fullscreen_geometry = self.geometry()
+        self._pre_fullscreen_screen = QApplication.screenAt(self.geometry().center())
+        self._pre_fullscreen_state = self.windowState()
+
+    def _restore_window_state(self):
+        """Restore window state setelah fullscreen"""
+        try:
+            # Pastikan window berada di screen yang benar
+            if hasattr(self, '_pre_fullscreen_screen') and self._pre_fullscreen_screen:
+                # Move window ke screen yang sama
+                screen_geometry = self._pre_fullscreen_screen.availableGeometry()
+                self.move(screen_geometry.topLeft())
+            
+            # Restore geometry
+            if hasattr(self, '_pre_fullscreen_geometry'):
+                QTimer.singleShot(100, lambda: self.setGeometry(self._pre_fullscreen_geometry))
+            
+            # Restore maximized state
+            QTimer.singleShot(150, self._delayed_maximize)
+            
+        except Exception as e:
+            logger.error(f"Error restoring window state: {e}")
+            self._fallback_restore()
+
+    def _delayed_maximize(self):
+        """Maximize dengan delay untuk menghindari race condition"""
         self.ui.window_primary.showMaximized()
+
+    def _fallback_restore(self):
+        """Fallback restore jika method utama gagal"""
+        try:
+            self.showNormal()
+            QTimer.singleShot(100, self.showMaximized)
+        except:
+            self.showNormal()
 
     def default_value_slider(self):
         vertical = self.worker.slider_vertical * 100
