@@ -8,9 +8,12 @@ from src.models.config import get_icon
 import cv2
 from PySide6.QtWidgets import (
     QDialog, QVBoxLayout, QListWidget, QListWidgetItem, QHBoxLayout,
-    QLabel, QWidget, QPushButton, QFrame, QMessageBox, QMenu
+    QLabel, QWidget, QPushButton, QFrame, QMessageBox, QMenu, QSlider, QStyle
 )
-from PySide6.QtCore import Qt, QEvent
+from PySide6.QtMultimedia import QMediaPlayer, QAudioOutput
+from PySide6.QtMultimediaWidgets import QVideoWidget
+from PySide6.QtCore import Qt, QEvent, QUrl
+# -------------------------------------
 from PySide6.QtGui import QPixmap, QImage, QCloseEvent, QAction
 import src.models.cache_model as cache_model
 import datetime as dt
@@ -27,7 +30,6 @@ class VideoItemWidget(QWidget):
         main_layout = QHBoxLayout(self)
         main_layout.setContentsMargins(12, 8, 12, 8)
         main_layout.setSpacing(12)
-        self.setWindowFlags(self.windowFlags() | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint)
 
         # === Thumbnail ===
         self.thumbnail_label = QLabel()
@@ -162,6 +164,163 @@ class VideoItemWidget(QWidget):
         main_layout.addStretch()
         main_layout.addLayout(button_layout)
 
+class VideoPlayerDialog(QDialog):
+    """Dialog untuk memutar video dengan loop dan kontrol."""
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setWindowTitle("Video Player")
+        self.setMinimumSize(800, 600) 
+        self.setWindowFlags(self.windowFlags() | Qt.WindowStaysOnTopHint)
+        
+        self.total_duration = 0
+
+        # --- Inisialisasi komponen multimedia ---
+        self.media_player = QMediaPlayer()
+        self.video_widget = QVideoWidget()
+        self.audio_output = QAudioOutput()
+        
+        self.media_player.setVideoOutput(self.video_widget)
+        self.media_player.setAudioOutput(self.audio_output)
+        
+        # --- (BARU) Buat Tombol dan Slider Kontrol ---
+        self.play_pause_button = QPushButton()
+        # Atur ikon default ke "Play"
+        self.play_pause_button.setIcon(
+            self.style().standardIcon(QStyle.StandardPixmap.SP_MediaPlay)
+        )
+        self.play_pause_button.setFixedSize(40, 30) # Ukuran tombol
+
+        self.slider = QSlider(Qt.Horizontal)
+        self.slider.setRange(0, 0) # Default range 0
+
+        self.duration_label = QLabel("00:00 / 00:00")
+        self.duration_label.setStyleSheet("""
+            QLabel {
+                color: #BBBBBB; 
+                font-size: 12px;
+                padding-left: 5px; 
+            }
+        """)
+        self.duration_label.setMinimumWidth(90) # Beri ruang
+        self.duration_label.setAlignment(Qt.AlignCenter)
+
+        # --- (BARU) Buat Layout untuk Kontrol ---
+        controls_layout = QHBoxLayout()
+        controls_layout.setContentsMargins(5, 5, 5, 5) # Sedikit padding
+        controls_layout.addWidget(self.play_pause_button)
+        controls_layout.addWidget(self.slider)
+
+        controls_layout.addWidget(self.duration_label)
+
+        controls_widget = QWidget()
+        controls_widget.setLayout(controls_layout)
+        # Beri sedikit warna latar belakang agar kontras
+        controls_widget.setStyleSheet("background-color: #1A1A1A;") 
+
+        # --- (MODIFIKASI) Layout Utama ---
+        main_layout = QVBoxLayout(self)
+        main_layout.setContentsMargins(0, 0, 0, 0) # Hapus margin
+        main_layout.setSpacing(0) # Hapus spasi antar widget
+        
+        main_layout.addWidget(self.video_widget, 1) # Video (stretch factor 1)
+        main_layout.addWidget(controls_widget, 0)  # Kontrol (stretch factor 0)
+        
+        self.setLayout(main_layout)
+
+        # --- (BARU) Hubungkan Sinyal Kontrol ---
+        # 1. Tombol Play/Pause
+        self.play_pause_button.clicked.connect(self.toggle_play_pause)
+        # 2. Update ikon tombol saat state berubah (misal: selesai, di-pause)
+        self.media_player.playbackStateChanged.connect(self.update_play_pause_icon)
+        
+        # 3. Hubungkan Slider ke Player
+        self.slider.sliderMoved.connect(self.media_player.setPosition)
+        # 4. Hubungkan Player ke Slider (durasi total)
+        self.media_player.durationChanged.connect(self._on_duration_changed)
+        # 5. Hubungkan Player ke Slider (posisi saat ini)
+        self.media_player.positionChanged.connect(self.update_slider_position)
+    
+
+    # --- (BARU) Method untuk tombol Play/Pause ---
+    def toggle_play_pause(self):
+        state = self.media_player.playbackState()
+        if state == QMediaPlayer.PlaybackState.PlayingState:
+            self.media_player.pause()
+        else:
+            # Ini akan menangani PausedState dan StoppedState
+            self.media_player.play()
+
+    # --- (BARU) Method untuk update ikon tombol ---
+    def update_play_pause_icon(self, state):
+        if state == QMediaPlayer.PlaybackState.PlayingState:
+            self.play_pause_button.setIcon(
+                self.style().standardIcon(QStyle.StandardPixmap.SP_MediaPause)
+            )
+        else:
+            self.play_pause_button.setIcon(
+                self.style().standardIcon(QStyle.StandardPixmap.SP_MediaPlay)
+            )
+
+    # --- (BARU) Method untuk update posisi slider ---
+    def update_slider_position(self, position):
+        # Cek ini agar slider tidak "melompat" saat user sedang menariknya
+        if not self.slider.isSliderDown():
+            self.slider.setValue(position)
+        
+        current_time = self._format_time(position)
+        total_time = self._format_time(self.total_duration)
+        self.duration_label.setText(f"{current_time} / {total_time}")
+
+    def play_video(self, video_path):
+        """Mulai memutar video yang diberikan dari path file lokal."""
+        media_content = QUrl.fromLocalFile(video_path)
+        self.media_player.setSource(media_content)
+        
+        # Sesuai permintaan: loop tak terbatas
+        self.media_player.setLoops(QMediaPlayer.Infinite) 
+        
+        self.media_player.play()
+        
+        # (BARU) Reset slider ke 0 saat video baru dimainkan
+        self.slider.setValue(0)
+
+        self.total_duration = 0
+        self.duration_label.setText("00:00 / 00:00")
+        
+        # Tampilkan dialog
+        self.show()
+        
+        # Posisikan di tengah
+        if self.parent():
+            self.move(self.parent().geometry().center() - self.rect().center())
+        else:
+            try:
+                screen_geometry = self.screen().geometry()
+                self.move(screen_geometry.center() - self.rect().center())
+            except AttributeError:
+                pass 
+
+    @staticmethod
+    def _format_time(ms):
+        """Konversi milidetik ke string MM:SS"""
+        total_seconds = ms // 1000
+        minutes = total_seconds // 60
+        seconds = total_seconds % 60
+        return f"{minutes:02}:{seconds:02}"
+
+    # --- (BARU) Method untuk sinyal durasi ---
+    def _on_duration_changed(self, duration):
+        """Slot untuk update durasi total."""
+        self.slider.setMaximum(duration)
+        self.total_duration = duration
+        # Panggil update_slider_position untuk memperbarui label
+        self.update_slider_position(self.media_player.position())
+
+    def closeEvent(self, event):
+        """Hentikan media player saat dialog ditutup."""
+        print("Stopping video player...")
+        self.media_player.stop()
+        super().closeEvent(event)
 
 class VideoListDialog(QDialog):
     """Dialog utama untuk menampilkan daftar video"""
@@ -169,7 +328,6 @@ class VideoListDialog(QDialog):
         super().__init__(parent)
         self.setWindowTitle("Recorded Video List")
         self.setFixedSize(800, 850)
-        self.setWindowFlags(self.windowFlags() | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint)
         # Initialize attributes before calling setup_ui
         self.worker = worker
         self.pinned_items = set()   # Set to track pinned items
@@ -182,7 +340,7 @@ class VideoListDialog(QDialog):
             record_dir = os.path.join(home_dir, "MoilApp_Records")
         
         self.config_file = os.path.join(record_dir, "video_list_config.json")
-        
+        self.player_dialog = VideoPlayerDialog(self)
         # Initialize sort_order with default value
         self.sort_order = "newest"  # Default sort order
         
@@ -375,6 +533,7 @@ class VideoListDialog(QDialog):
         """Handle event ketika dialog ditutup dengan tombol close window."""
         # Save configuration before closing
         self.save_config()
+        self.player_dialog.close()
         self.reject()
         event.accept()
 
@@ -682,33 +841,45 @@ class VideoListDialog(QDialog):
     # ----------------- Play/Open helpers -----------------
     @staticmethod
     def _open_path(path: str):
+        """Membuka path (file atau folder) dengan aplikasi default sistem."""
         try:
             if sys.platform.startswith("win"):
                 os.startfile(path)
             elif sys.platform == "darwin":
-                os.system(f'open "{path}"')
+                # Gunakan subprocess untuk menghindari pemblokiran
+                subprocess.Popen(["open", path])
             else:
-                # Linux: coba pakai mpv langsung di background, kalau mpv gak ada fallback ke xdg-open
-                try:
-                    subprocess.Popen(["mpv", path],
-                                    stdout=subprocess.PIPE,
-                                    stderr=subprocess.PIPE)
-                except FileNotFoundError:
-                    os.system(f'xdg-open "{path}"')
+                # Linux: xdg-open adalah standar yang lebih baik
+                subprocess.Popen(["xdg-open", path])
         except Exception as e:
-            print(f"Error opening path: {e}")
+            print(f"Error opening path with default app: {e}")
 
     def _play_first_media_or_open_dir(self, folder_path: str):
-        media_exts = {".mp4", ".mov", ".avi", ".mkv", ".mp3", ".wav", ".m4a"}
-        chosen = None
+        """
+        Mencari file video pertama dan memutarnya di player kustom.
+        Jika tidak ada video, buka folder.
+        """
+        # Ekstensi video yang didukung QMediaPlayer (bisa disesuaikan)
+        video_exts = {".mp4", ".mov", ".avi", ".mkv", ".wmv", ".flv"}
+        video_file = None
+        
         try:
+            # Urutkan agar mendapatkan file yang konsisten
             for name in sorted(os.listdir(folder_path)):
                 ext = os.path.splitext(name)[1].lower()
-                if ext in media_exts:
-                    chosen = os.path.join(folder_path, name)
-                    break
+                if ext in video_exts:
+                    video_file = os.path.join(folder_path, name)
+                    break # Ambil video pertama yang ditemukan
         except OSError as e:
-            print(f"Error accessing folder: {e}")
+            print(f"Error mengakses folder: {e}")
+            self._open_path(folder_path) # Fallback: buka folder
+            return
 
-        print(f"Chosen media file or folder to open: {chosen if chosen else folder_path}")
-        self._open_path(chosen if chosen else folder_path)
+        if video_file:
+            # Ditemukan file video, putar di dialog kustom
+            print(f"Playing video: {video_file}")
+            self.player_dialog.play_video(video_file)
+        else:
+            # Tidak ada video, buka direktori
+            print(f"No video file found in {folder_path}. Opening directory.")
+            self._open_path(folder_path)
