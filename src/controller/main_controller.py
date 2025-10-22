@@ -1089,13 +1089,57 @@ class MainController(QMainWindow):
         self.worker.update_json_and_reload_config_view(index, "show_original_fisheye", value)
 
     def show_camera_information(self):
-        dialog = CameraInformationDialog(self.device_name, self.start_time, self.worker, self)
-        dialog.setWindowFlags(dialog.windowFlags() | Qt.WindowStaysOnTopHint)  # Selalu di depan
-        dialog.setWindowModality(Qt.NonModal)  # Non-modal agar fungsi lain tetap jalan
-        dialog.show()
+        # Cek apakah dialog sudah ada dan masih terbuka
+        if hasattr(self, 'camera_info_dialog') and self.camera_info_dialog:
+            if self.camera_info_dialog.isVisible():
+                self.camera_info_dialog.raise_()
+                self.camera_info_dialog.activateWindow()
+                return
+            else:
+                self.camera_info_dialog = None
+        
+        self.camera_info_dialog = CameraInformationDialog(self.device_name, self.start_time, self.worker, self)
+        self.camera_info_dialog.setWindowFlags(
+            self.camera_info_dialog.windowFlags() | Qt.WindowStaysOnTopHint
+        )
+        self.camera_info_dialog.setWindowModality(Qt.NonModal)
+        
+        self.camera_info_dialog.destroyed.connect(self.on_camera_info_dialog_destroyed)
+        
+        original_close_event = self.camera_info_dialog.closeEvent
+        def custom_close_event(event):
+            original_close_event(event)
+            self.camera_info_dialog = None
+        self.camera_info_dialog.closeEvent = custom_close_event
+        
+        self.camera_info_dialog.show()
+
+    def on_camera_info_dialog_destroyed(self):
+        """Handler ketika camera info dialog dihancurkan"""
+        self.camera_info_dialog = None
 
     def show_camera_information_each_view(self, index_view):
+        # Gunakan dictionary untuk menyimpan multiple dialog jika diperlukan
+        if not hasattr(self, 'camera_info_each_dialogs'):
+            self.camera_info_each_dialogs = {}
+        
+        # Cek apakah dialog untuk view ini sudah ada dan visible
+        dialog_key = f"view_{index_view}"
+        if dialog_key in self.camera_info_each_dialogs:
+            dialog = self.camera_info_each_dialogs[dialog_key]
+            if dialog and dialog.isVisible():
+                dialog.raise_()
+                dialog.activateWindow()
+                return
+        
+        # Buat dialog baru (tutup yang lama jika ada)
+        if dialog_key in self.camera_info_each_dialogs:
+            old_dialog = self.camera_info_each_dialogs[dialog_key]
+            if old_dialog:
+                old_dialog.close()
+        
         dialog = CameraInformationDialogEachView(self.worker, index_view + 1, self)
+        self.camera_info_each_dialogs[dialog_key] = dialog
         dialog.exec()
 
     def show_resolution_config(self):
@@ -1111,24 +1155,41 @@ class MainController(QMainWindow):
 
     def show_window_original_view(self):
         """Show a new window with original view and ensure it stays on top"""
-        if not hasattr(self, 'original_view_window') or not self.original_view_window:
-            self.original_view_window = show_window_original_view(self, self.worker)
-            # Set it to stay on top
-            self.original_view_window.setWindowFlags(
-                self.original_view_window.windowFlags() | Qt.WindowStaysOnTopHint
-            )
-            self.original_view_window.show()
-        else:
-            self.original_view_window.update_worker(self.worker)
-            if self.original_view_window.isHidden():
-                self.original_view_window.show()
-            # Ensure it stays on top
-            self.original_view_window.setWindowFlags(
-                self.original_view_window.windowFlags() | Qt.WindowStaysOnTopHint
-            )
-            self.original_view_window.show()
-            self.original_view_window.raise_()
-            self.original_view_window.activateWindow()
+        # Cek apakah window sudah ada dan masih valid
+        if hasattr(self, 'original_view_window') and self.original_view_window:
+            # Jika window masih ada, focus ke window tersebut
+            if self.original_view_window.isVisible():
+                self.original_view_window.raise_()
+                self.original_view_window.activateWindow()
+                return
+            else:
+                # Jika window tidak visible, reset variabel
+                self.original_view_window = None
+        
+        # Buat window baru hanya jika belum ada
+        self.original_view_window = show_window_original_view(self, self.worker)
+        # Set it to stay on top
+        self.original_view_window.setWindowFlags(
+            self.original_view_window.windowFlags() | Qt.WindowStaysOnTopHint
+        )
+        
+        self.original_view_window.destroyed.connect(self.on_original_view_window_destroyed)
+        
+        # Override closeEvent untuk handle penutupan window
+        self.original_view_window.closeEvent = lambda event: self.on_original_view_window_close(event)
+        
+        self.original_view_window.show()
+
+    def on_original_view_window_destroyed(self):
+        """Handler ketika original view window dihancurkan"""
+        self.original_view_window = None
+
+    def on_original_view_window_close(self, event):
+        """Handler ketika original view window ditutup"""
+        # Terima event close normal
+        event.accept()
+        # Reset referensi
+        self.original_view_window = None
 
     def destroy_window_original_view(self):
         """Close and destroy the original view window if it exists"""
