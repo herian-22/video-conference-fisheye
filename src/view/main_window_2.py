@@ -570,7 +570,8 @@ class UiMainWindow(QMainWindow):
         confirm = QMessageBox(self.window_primary)
         confirm.setStyleSheet(StyleManager.ALERT_STYLE)
         confirm.setWindowTitle("Confirmation")
-        confirm.setText("Are you sure you want to close the application?")
+        confirm.setText("Are you sure want to close the application?")
+        confirm.setWindowFlags(confirm.windowFlags() | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint)
         confirm.setStandardButtons(QMessageBox.Yes | QMessageBox.No)
         confirm.setDefaultButton(QMessageBox.No)
 

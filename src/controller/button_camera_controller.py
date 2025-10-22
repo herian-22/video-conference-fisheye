@@ -1,3 +1,5 @@
+from PySide6.QtCore import Qt
+
 from src.models.config import get_icon
 from src.models.styles import StyleManager
 from PySide6.QtWidgets import QMessageBox
@@ -49,6 +51,7 @@ class CameraButtonController:
         confirm_dialog.setStyleSheet(StyleManager.ALERT_STYLE)
         confirm_dialog.setWindowTitle("Confirmation")
         confirm_dialog.setText("Are you sure you want to stop the camera?")
+        confirm_dialog.setWindowFlags(confirm_dialog.windowFlags() | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint)
         confirm_dialog.setStandardButtons(QMessageBox.Yes | QMessageBox.No)
         confirm_dialog.setDefaultButton(QMessageBox.No)
 
