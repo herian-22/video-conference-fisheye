@@ -169,7 +169,7 @@ class VideoPlayerDialog(QDialog):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setWindowTitle("Video Player")
-        self.resize(800, 600) 
+        self.setMinimumSize(800, 600) 
         self.setWindowFlags(self.windowFlags() | Qt.WindowStaysOnTopHint)
         
         self.total_duration = 0

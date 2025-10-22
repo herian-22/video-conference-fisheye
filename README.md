@@ -59,9 +59,6 @@ sudo apt install libxcb-cursor0
 ```
 sudo apt install v4l2loopback-dkms v4l2loopback-utils
 ```
-```
-sudo apt install mpv
-```
 
 ----
 ## [Developer Instalation Guide](#outline)
