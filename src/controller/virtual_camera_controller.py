@@ -383,10 +383,23 @@ class VirtualCameraWorker(QThread):
         # print(f"Stop index: {index}")
 
     def change_canvas_resolution(self, width, height):
-        self.canvas_width, self.canvas_height = width, height
-        self.frame_width = width  # Width for the panorama
-        self.frame_height = height // 2  # Height for the panorama (top half)
-        return True
+        """Change canvas resolution dengan validasi"""
+        try:
+            # Validasi input
+            if width <= 0 or height <= 0:
+                logger.warning(f"Invalid resolution: {width}x{height}")
+                return False
+                
+            self.canvas_width, self.canvas_height = width, height
+            self.frame_width = width
+            self.frame_height = height // 2  # Untuk panorama
+            
+            logger.info(f"Canvas resolution changed to: {width}x{height}")
+            return True
+            
+        except Exception as e:
+            logger.error(f"Error changing canvas resolution: {e}")
+            return False
 
     def start_recording(self):
         if self.record_status == "record":
