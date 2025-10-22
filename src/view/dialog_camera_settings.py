@@ -190,8 +190,7 @@ class CameraSettingsForm(QDialog):
         self.x_input.setDecimals(2)  # Atur jumlah angka desimal
         self.x_input.setSingleStep(1)  # Langkah kenaikan/penurunan
         self.x_input.setStyleSheet(StyleManager.generate_spinbox_style())
-        self.x_input.setMinimum(-1e9)  # very low min
-        self.x_input.setMaximum(1e9)
+        self.x_input.setRange(0, 8000)
         x_layout.addWidget(x_label)
         x_layout.addWidget(self.x_input)
         control_left_layout.addLayout(x_layout)
@@ -209,8 +208,7 @@ class CameraSettingsForm(QDialog):
         self.y_input.setDecimals(2)
         self.y_input.setSingleStep(1)
         self.y_input.setStyleSheet(StyleManager.generate_spinbox_style())
-        self.y_input.setMinimum(0)
-        self.y_input.setMaximum(1e9)
+        self.y_input.setRange(0, 6000)
         y_layout.addWidget(y_label)
         y_layout.addWidget(self.y_input)
         control_left_layout.addLayout(y_layout)
@@ -226,7 +224,7 @@ class CameraSettingsForm(QDialog):
         self.alpha_input.setFixedWidth(80)
         self.alpha_input.setFixedHeight(30)
         self.alpha_input.setDecimals(2)  # Atur jumlah angka desimal
-        self.alpha_input.setRange(-110.0, 110)  # Rentang nilai
+        self.alpha_input.setRange(-500, 500)  # Rentang nilai
         self.alpha_input.setSingleStep(1)  # Langkah kenaikan/penurunan
         self.alpha_input.setStyleSheet(StyleManager.generate_spinbox_style())
         alpha_layout.addWidget(self.alpha_label)
@@ -243,7 +241,7 @@ class CameraSettingsForm(QDialog):
         self.beta_input.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
         self.beta_input.setFixedWidth(80)
         self.beta_input.setFixedHeight(30)
-        self.beta_input.setRange(-110.0, 110.0)  # Rentang nilai
+        self.beta_input.setRange(-500, 500)  # Rentang nilai
         self.beta_input.setDecimals(2)
         self.beta_input.setSingleStep(1)
         self.beta_input.setStyleSheet(StyleManager.generate_spinbox_style())
@@ -1049,7 +1047,8 @@ class CameraSettingsForm(QDialog):
             method_name = str(self.views_config[self.index]["method"]).split()[2]
             result = 2 if method_name == "Moildev.maps_anypoint_mode2" else 1
             alpha, beta = self.moildev.get_alpha_beta(int(x), int(y), result)
-            if alpha is None or beta is None:
+            print(alpha, beta)
+            if alpha is None or beta is None or alpha >= 500 or beta >= 500:
                 QMessageBox.warning(self, "Invalid Coordinate", "You coordinate in out of range area.")
                 self.load_initial_values()
                 return
