@@ -1473,6 +1473,43 @@ class CameraSettingsForm(QDialog):
                 beta = 90
         return alpha, beta
 
+    def closeEvent(self, event: QCloseEvent):
+        self.anypoint_video.clear()
+        self.original_video.clear()
+
+        # 2. Reset referensi ke data berat (frame, maps, dll)
+        self.current_frame = None
+        self.maps = None
+        self.frame_rotation = None
+
+
+        # 4. Putus koneksi sinyal dari InteractiveVideoLabel / ClickableLabel
+        try:
+            self.anypoint_video.customContextMenuRequested.disconnect()
+            self.anypoint_video.scrolledUp.disconnect()
+            self.anypoint_video.scrolledDown.disconnect()
+            self.anypoint_video.dragDropped.disconnect()
+        except (TypeError, RuntimeError):
+            pass
+
+        try:
+            self.original_video.clicked.disconnect()
+            self.original_video.mouseMoved.disconnect()
+            self.original_video.dragging.disconnect()
+            self.original_video.mouseLeft.disconnect()
+        except (TypeError, RuntimeError):
+            pass
+
+        # 5. Hentikan semua aktivitas preview atau drag yang mungkin masih berjalan
+        self.is_handling_click = False
+        self.is_dragging = False
+        self.is_event_hover = False
+        self._previewing = False
+
+        # 6. Pastikan dialog ditutup dengan benar
+        self.reject()
+        event.accept()
+
     def keyPressEvent(self, event):
         if event.key() == 16777220:  # Enter key code
             event.ignore()  # Ignore the event, effectively disabling Enter
