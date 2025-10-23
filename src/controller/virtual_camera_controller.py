@@ -99,7 +99,10 @@ class VirtualCameraWorker(QThread):
             self.moildev = Moildev.Moildev((resource_path('models/util/camera_parameters.json')), self.camera_parameter,
                                            resolution_ratio=self.resolution_ratio)
             self.imageWidth, self.imageHeight = self.moildev.image_width, self.moildev.image_height
-
+        self.alpha_limit = self.moildev.camera_fov/2
+        self.x_limit = self.moildev.image_width
+        self.y_limit = self.moildev.image_height
+        print(self.alpha_limit, self.x_limit, self.y_limit)
         self.maps = None
         self.maps_pano = None
         # Set the output frame dimensions

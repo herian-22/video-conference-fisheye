@@ -68,6 +68,9 @@ class CameraSettingsForm(QDialog):
         ]
         self.imageWidth, self.imageHeight = 4000, 3000
         self.setAttribute(Qt.WA_DeleteOnClose, True)
+        self.alpha_limit = self.worker.alpha_limit
+        self.x_limit = self.worker.x_limit
+        self.y_limit = self.worker.y_limit
 
         # Layout utama
         main_layout = QVBoxLayout(self)
@@ -190,7 +193,7 @@ class CameraSettingsForm(QDialog):
         self.x_input.setDecimals(2)  # Atur jumlah angka desimal
         self.x_input.setSingleStep(1)  # Langkah kenaikan/penurunan
         self.x_input.setStyleSheet(StyleManager.generate_spinbox_style())
-        self.x_input.setRange(0, 8000)
+        self.x_input.setRange(0, self.x_limit)
         x_layout.addWidget(x_label)
         x_layout.addWidget(self.x_input)
         control_left_layout.addLayout(x_layout)
@@ -208,7 +211,7 @@ class CameraSettingsForm(QDialog):
         self.y_input.setDecimals(2)
         self.y_input.setSingleStep(1)
         self.y_input.setStyleSheet(StyleManager.generate_spinbox_style())
-        self.y_input.setRange(0, 6000)
+        self.y_input.setRange(0, self.y_limit)
         y_layout.addWidget(y_label)
         y_layout.addWidget(self.y_input)
         control_left_layout.addLayout(y_layout)
@@ -224,7 +227,7 @@ class CameraSettingsForm(QDialog):
         self.alpha_input.setFixedWidth(80)
         self.alpha_input.setFixedHeight(30)
         self.alpha_input.setDecimals(2)  # Atur jumlah angka desimal
-        self.alpha_input.setRange(-110, 110)  # Rentang nilai
+        self.alpha_input.setRange(-self.alpha_limit, self.alpha_limit)  # Rentang nilai
         self.alpha_input.setSingleStep(1)  # Langkah kenaikan/penurunan
         self.alpha_input.setStyleSheet(StyleManager.generate_spinbox_style())
         alpha_layout.addWidget(self.alpha_label)
@@ -1036,6 +1039,10 @@ class CameraSettingsForm(QDialog):
 
         if sender in (self.alpha_input, self.beta_input):
             x, y = self.moildev.get_coordinate_from_alpha_beta(alpha, beta)
+            if x is None or y is None or x > self.x_limit or y > self.y_limit:
+                QMessageBox.warning(self, "Invalid Coordinate", "You coordinate in out of range area.")
+                self.load_initial_values()
+                return
             self.x_input.blockSignals(True)
             self.y_input.blockSignals(True)
             self.x_input.setValue(x)
@@ -1047,7 +1054,7 @@ class CameraSettingsForm(QDialog):
             method_name = str(self.views_config[self.index]["method"]).split()[2]
             result = 2 if method_name == "Moildev.maps_anypoint_mode2" else 1
             alpha, beta = self.moildev.get_alpha_beta(int(x), int(y), result)
-            if alpha is None or beta is None or alpha > 110 or beta > 359:
+            if alpha is None or beta is None or alpha > self.alpha_limit or beta > 359:
                 QMessageBox.warning(self, "Invalid Coordinate", "You coordinate in out of range area.")
                 self.load_initial_values()
                 return
@@ -1104,7 +1111,7 @@ class CameraSettingsForm(QDialog):
         # Alpha/beta mapping (catch errors)
         try:
             alpha, beta = self.moildev.get_alpha_beta(real_x, real_y, result)
-            if alpha is None or beta is None or alpha > 110 or beta > 359:
+            if alpha is None or beta is None or alpha > self.alpha_limit or beta > 359:
                 self.load_initial_values()
                 return
         except Exception as e:
@@ -1191,7 +1198,7 @@ class CameraSettingsForm(QDialog):
         alpha, beta = self.moildev.get_alpha_beta(real_x, real_y, result)
         logger.info(f"Klik pada QLabel: Alpha={alpha}, Beta={beta}")
         # print(f"Klik pada QLabel: Alpha={alpha}, Beta={beta}")
-        if alpha is not None and beta is not None and alpha <= 110 and beta <= 359:
+        if alpha is not None and beta is not None and alpha <= self.alpha_limit and beta <= 359:
             self.is_handling_click = True
             self.x_input.setValue(real_x)
             self.y_input.setValue(real_y)
@@ -1576,9 +1583,8 @@ class CameraSettingsForm(QDialog):
         result = 2 if method == "Moildev.maps_anypoint_mode2" else 1
 
         alpha_beta = self.moildev.get_alpha_beta(real_x, real_y, result)
-        if not alpha_beta or alpha_beta[0] is None or alpha_beta[1] is None:
+        if not alpha_beta or alpha_beta[0] is None or alpha_beta[1] is None or alpha_beta[0] > self.alpha_limit or alpha_beta[1] > 359:
             return
-
         alpha, beta = alpha_beta
 
         # backup hanya sekali
