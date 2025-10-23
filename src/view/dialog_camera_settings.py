@@ -1047,8 +1047,7 @@ class CameraSettingsForm(QDialog):
             method_name = str(self.views_config[self.index]["method"]).split()[2]
             result = 2 if method_name == "Moildev.maps_anypoint_mode2" else 1
             alpha, beta = self.moildev.get_alpha_beta(int(x), int(y), result)
-            print(alpha, beta)
-            if alpha is None or beta is None or alpha >= 500 or beta >= 500:
+            if alpha is None or beta is None or alpha > 110 or beta > 359:
                 QMessageBox.warning(self, "Invalid Coordinate", "You coordinate in out of range area.")
                 self.load_initial_values()
                 return
@@ -1105,6 +1104,9 @@ class CameraSettingsForm(QDialog):
         # Alpha/beta mapping (catch errors)
         try:
             alpha, beta = self.moildev.get_alpha_beta(real_x, real_y, result)
+            if alpha is None or beta is None or alpha > 110 or beta > 359:
+                self.load_initial_values()
+                return
         except Exception as e:
             logger.exception("get_alpha_beta failed: %s", e)
             return
@@ -1113,22 +1115,11 @@ class CameraSettingsForm(QDialog):
             widgets_ok = all(w is not None for w in (
                 self.x_input, self.y_input, self.alpha_input, self.beta_input
             ))
-            if (alpha is not None) and (beta is not None) and widgets_ok:
-                # Hold blockers in a list so they live during the sets, then go out of scope.
-                blockers = [QSignalBlocker(w) for w in (
-                    self.x_input, self.y_input, self.alpha_input, self.beta_input
-                )]
-                try:
-                    self.x_input.setValue(real_x)
-                    self.y_input.setValue(real_y)
-                    self.alpha_input.setValue(alpha)
-                    self.beta_input.setValue(beta)
-                finally:
-                    # Not strictly necessary, but makes unblocking immediate here.
-                    del blockers
-            else:
-                QMessageBox.warning(self, "Invalid Drag", "You drag in out of range area.")
-                self.load_initial_values()
+            if (alpha is not None) or (beta is not None) and widgets_ok:
+                self.x_input.setValue(real_x)
+                self.y_input.setValue(real_y)
+                self.alpha_input.setValue(alpha)
+                self.beta_input.setValue(beta)
         except Exception as e:
             logger.exception("Updating fields failed: %s", e)
             return
@@ -1200,7 +1191,7 @@ class CameraSettingsForm(QDialog):
         alpha, beta = self.moildev.get_alpha_beta(real_x, real_y, result)
         logger.info(f"Klik pada QLabel: Alpha={alpha}, Beta={beta}")
         # print(f"Klik pada QLabel: Alpha={alpha}, Beta={beta}")
-        if alpha is not None and beta is not None:
+        if alpha is not None and beta is not None and alpha <= 110 and beta <= 359:
             self.is_handling_click = True
             self.x_input.setValue(real_x)
             self.y_input.setValue(real_y)
