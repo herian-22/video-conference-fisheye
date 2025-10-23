@@ -1137,7 +1137,7 @@ class MainController(QMainWindow):
         
         dialog = CameraInformationDialogEachView(self.worker, index_view + 1, self)
         self.camera_info_each_dialogs[dialog_key] = dialog
-        dialog.exec()
+        dialog.show()
 
     def show_resolution_config(self):
         dialog = ResolutionConfigDialog(self, self.worker)
