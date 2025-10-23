@@ -140,6 +140,9 @@ class DeviceListWidget(QWidget):
 
         def mousePressEvent(self, event):
             if event.button() == Qt.LeftButton:
+                viewmode = self.worker.view_mode
+                if viewmode == "presentation_mode":
+                    return
                 drag = QDrag(self)
                 mime_data = QMimeData()
                 mime_data.setText(self.objectName())
@@ -340,7 +343,11 @@ class DeviceListWidget(QWidget):
                 self.worker.swap_cache_and_files_images(current_index + 1, new_index + 1)
                 self.update_json_order(current_index + 1, new_index + 1)
                 self.worker.reload_views_config()
-            self.update_device_list(len(self.cards), reset_all=True)
+
+            if self.worker.view_mode == "discussion_mode":
+                self.update_device_list(len(self.cards), reset_all=True)
+            else:
+                self.update_device_list(9, reset_all=True, set_viewcard=self.worker.get_default_view_presentation())
 
     def dragEnterEvent(self, event):
         if event.mimeData().hasText():
