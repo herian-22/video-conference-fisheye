@@ -84,14 +84,17 @@ class CameraButtonController:
         worker.save_delete_image(-1, True)
         self.ui.btn_pause_camera.setText(" PLAY CAMERA")
         self.ui.btn_pause_camera.setIcon(get_icon('start'))
-        worker.pause_recording()
+        if worker.record_status == "record":
+            worker.pause_recording()
 
     def _resume_camera(self, worker):
         worker.virtual_status = True
         worker.save_delete_image(-1, False)
         self.ui.btn_pause_camera.setText(" PAUSE CAMERA")
         self.ui.btn_pause_camera.setIcon(get_icon('pause'))
-        worker.start_recording()
+
+        if worker.record_status == "pause":
+            worker.start_recording()
 
     # ----------------------
     # UI Reset Helpers
