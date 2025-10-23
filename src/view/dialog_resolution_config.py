@@ -21,7 +21,7 @@ class ResolutionConfigDialog(QDialog):
     def setup_ui(self):
         layout = QVBoxLayout(self)  # Layout for the main content
         layout.setSizeConstraint(QLayout.SetFixedSize)
-        self.setWindowFlags(self.windowFlags() | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint)
+        self.setWindowFlags(self.windowFlags() | Qt.WindowStaysOnTopHint)
         # Title label
         title_label = QLabel("Select Resolution")
         title_label.setStyleSheet("font-size: 16px; font-weight: bold; margin-bottom: 10px;")

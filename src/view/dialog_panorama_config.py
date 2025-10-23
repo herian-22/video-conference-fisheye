@@ -54,7 +54,7 @@ class PanoramaConfiguration(QDialog):
         main_layout.addWidget(self.image_label)
         main_layout.addStretch()
         main_layout.setSizeConstraint(QLayout.SetFixedSize)
-        self.setWindowFlags(self.windowFlags() | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint)
+        self.setWindowFlags(self.windowFlags() | Qt.WindowStaysOnTopHint)
 
         # Input Controls in One Row
         controls_layout = QHBoxLayout()
