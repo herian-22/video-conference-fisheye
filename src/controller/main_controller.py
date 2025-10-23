@@ -698,23 +698,20 @@ class MainController(QMainWindow):
         if not hasattr(self, 'worker') or self.worker is None or not self.worker.isRunning():
             QMessageBox.information(self, "Info", "Please start the camera first to play videos.")
             return
-
+        dialog = None
         try:
-            # Buat dialog baru
             dialog = VideoListDialog(self, self.worker)
-
-            result = dialog.exec()
-
-            if result == QDialog.Accepted:
-                # Opsional: lakukan sesuatu setelah dialog ditutup (misal: reload video, update UI)
-                logger.info("Video list dialog closed successfully.")
-            else:
-                logger.info("Video list dialog was canceled.")
-
+            dialog.exec()
         except Exception as e:
             # Tangani kemungkinan error saat membuat atau menampilkan dialog
             logger.error(f"Failed to show video list dialog: {e}")
             QMessageBox.critical(self, "Error", f"Could not open video list: {str(e)}")
+        finally:
+            if dialog is not None:
+                try:
+                    dialog.deleteLater()
+                except RuntimeError:
+                    pass
 
     def show_camera_setting_action(self, index):
         current_status = self.worker.virtual_status

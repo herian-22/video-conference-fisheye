@@ -318,8 +318,13 @@ class VideoPlayerDialog(QDialog):
 
     def closeEvent(self, event):
         """Hentikan media player saat dialog ditutup."""
-        print("Stopping video player...")
         self.media_player.stop()
+        try:
+            self.media_player.deleteLater()
+            self.video_widget.deleteLater()
+            self.audio_output.deleteLater()
+        except Exception:
+            pass
         super().closeEvent(event)
 
 class VideoListDialog(QDialog):
@@ -331,7 +336,7 @@ class VideoListDialog(QDialog):
         # Initialize attributes before calling setup_ui
         self.worker = worker
         self.pinned_items = set()   # Set to track pinned items
-        record_dir =  cache_model.get_record_dir()
+        record_dir = cache_model.get_record_dir()
         
         # Fallback jika record_dir masih None
         if not record_dir:
@@ -448,7 +453,7 @@ class VideoListDialog(QDialog):
                 background-color: #FF4C4C;
             }
         """)
-        self.close_button.clicked.connect(self.reject)
+        self.close_button.clicked.connect(self.close)
         
         button_layout.addWidget(self.sort_button)
         button_layout.addWidget(self.refresh_button)
@@ -457,6 +462,15 @@ class VideoListDialog(QDialog):
 
         # Load data
         self.load_sessions()
+
+    def _clear_list_widget(self):
+        # Buang dari belakang agar indeks aman
+        for i in range(self.list_widget.count() - 1, -1, -1):
+            item = self.list_widget.takeItem(i)
+            w = self.list_widget.itemWidget(item)
+            if w:
+                w.setParent(None)
+                w.deleteLater()
 
     def changeEvent(self, event):
         if event.type() == QEvent.WindowStateChange:
@@ -533,9 +547,13 @@ class VideoListDialog(QDialog):
         """Handle event ketika dialog ditutup dengan tombol close window."""
         # Save configuration before closing
         self.save_config()
+        self.load_config()
+        self.load_sessions()
+        self._clear_list_widget()
         self.player_dialog.close()
-        self.reject()
+        del self.player_dialog
         event.accept()
+        super().closeEvent(event)
 
     def resizeEvent(self, event):
         super().resizeEvent(event)
