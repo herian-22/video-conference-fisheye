@@ -84,6 +84,7 @@ class CameraSettingsForm(QDialog):
         main_layout.addWidget(title_label)
         self.setWindowIcon(get_icon("moil"))
         self.setWindowTitle("View Settings")
+        self.setWindowFlags(self.windowFlags() | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint)
 
         # Layout untuk tampilan video
         video_layout = QHBoxLayout()
@@ -654,6 +655,12 @@ class CameraSettingsForm(QDialog):
         self.camera_label_button.setStyleSheet(self.button_style_primary + StyleManager.TOOLTIP_STYLE)
         self.camera_label_button.clicked.connect(self.show_camera_label_dialog)
 
+        self.close_button = QPushButton("Close")
+        self.close_button.setToolTip("Close")
+        self.close_button.setFixedSize(100, 36)  # sesuaikan kalau mau lebih kecil/besar
+        self.close_button.setStyleSheet(self.button_style_danger + StyleManager.TOOLTIP_STYLE)
+        self.close_button.clicked.connect(self.reject)
+
         # OK button
         self.ok_button = QPushButton("OK")
         self.ok_button.setFixedWidth(100)
@@ -677,6 +684,7 @@ class CameraSettingsForm(QDialog):
         button_layout.addWidget(self.lock_ai_button)
         button_layout.addWidget(self.camera_label_button)
         button_layout.addStretch()
+        button_layout.addWidget(self.close_button) 
         # button_layout.addWidget(self.cancel_button)
         # button_layout.addWidget(self.ok_button)
         # Tambahkan layout tombol ke main layout
