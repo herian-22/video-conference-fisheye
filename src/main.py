@@ -2,6 +2,9 @@ from __future__ import annotations
 
 import atexit
 import signal
+import datetime
+import getpass
+import platform
 import sys
 import os
 import logging
@@ -18,6 +21,7 @@ from src.controller.logging_config import setup_logging
 from src.models.config_cache_model import ConfigCacheModel
 from src.models.cache_model import CacheModel, get_cache_dir
 from src.models.styles import apply_theme
+from src.models.FirebaseModel import ensure_db
 
 
 class MainWindow:
@@ -37,6 +41,48 @@ class MainWindow:
         ui_main_window = UiMainWindow()
         self.win = MainController(ui_main_window)
         self.win.show()
+
+
+def log_error_to_firestore(title: str, text: str, details: str | None = None):
+    """
+    Mencatat log error ke Firestore collection 'video conference app'.
+    """
+    try:
+        db = ensure_db()
+
+        # Kumpulkan data untuk log
+        log_data = {
+            # 'tanggal' sesuai permintaan Anda, menggunakan UTC untuk konsistensi
+            'tanggal': datetime.datetime.now(datetime.timezone.utc),
+            'user': getpass.getuser(),
+
+            # Info OS dasar
+            'os_platform': platform.platform(),  # Nama OS yang lebih lengkap
+            'os_system': platform.system(),  # e.g., 'Windows', 'Linux', 'Darwin'
+            'os_release': platform.release(),  # e.g., '10', '5.4.0-77-generic'
+            'os_version': platform.version(),  # Versi OS spesifik
+
+            # Info Arsitektur & Python
+            'machine_arch': platform.machine(),  # e.g., 'x86_64'
+            'python_version': sys.version,  # Versi Python yang sedang berjalan
+
+            # Info error
+            'title': title,
+            'text': text,
+        }
+
+        # Tambahkan 'details' ke 'text' jika ada
+        if details:
+            log_data['details'] = details
+
+        # Tulis ke Firestore. 'add' akan membuat dokumen dengan ID unik.
+        db.collection("video conference app").add(log_data)
+
+    except Exception as e:
+        # Jika logging gagal, jangan sampai membuat aplikasi utama crash.
+        # Cetak error dari proses logging ini ke stderr.
+        sys.stderr.write(f"[FIRESTORE-LOG-FAIL] Gagal mencatat error: {e}\n")
+        sys.stderr.write(f"[FIRESTORE-LOG-FAIL] Data: {title} - {text}\n")
 
 def safe_close(main_window, app, reason="Unknown"):
     """
@@ -62,6 +108,8 @@ def _show_error_dialog(title: str, text: str, details: str | None = None):
     Tampilkan QMessageBox.Critical secara thread-safe.
     Jika belum ada QApplication, fallback ke stderr.
     """
+    log_error_to_firestore(title, text, details)
+
     app = QApplication.instance()
 
     def _do():
