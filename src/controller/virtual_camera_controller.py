@@ -257,15 +257,13 @@ class VirtualCameraWorker(QThread):
                 fourcc = cv2.VideoWriter_fourcc(*'MJPG')
                 cap.set(cv2.CAP_PROP_FOURCC, fourcc)
                 if sys.platform.startswith('linux'):
+                    cap.set(cv2.CAP_PROP_FPS, 30)
                     pass
 
             if self.file_extension not in ['.jpg', '.jpeg', '.png', '.bmp', '.gif']:
                 self.fps = cap.get(cv2.CAP_PROP_FPS)
-                print(f"FPS mentah dari cap.get: {self.fps}")
                 if self.fps <= 0 or self.fps >= 60:  # Ensure FPS is valid (sometimes it can return 0 or negative values)
-                    print("Peringatan: FPS tidak valid terdeteksi, menggunakan fallback 25.0")
-                    self.fps = 25.0  # Default FPS if the capture device doesn't provide it
-                print(f"FPS akhir yang digunakan: {self.fps}")
+                    self.fps = 30.0  # Default FPS if the capture device doesn't provide it
 
             with pyvirtualcam.Camera(width=self.canvas_width, height=self.canvas_height, fps=self.fps,
                                      fmt=PixelFormat.BGR) as cam:
