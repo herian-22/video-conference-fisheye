@@ -999,6 +999,11 @@ class CameraSettingsForm(QDialog):
                 x = self.views_config[self.index]["pointer"][0]
                 y = self.views_config[self.index]["pointer"][1]
 
+                if self.method == "Moildev.maps_anypoint_mode1":
+                    self.alpha_input.setRange(0, self.alpha_limit)
+                else:
+                    self.alpha_input.setRange(-self.alpha_limit, self.alpha_limit)  # Rentang nilai
+
                 # Perbarui input fields
                 self.x_input.setValue(x)
                 self.y_input.setValue(y)
@@ -1047,10 +1052,12 @@ class CameraSettingsForm(QDialog):
 
         if sender in (self.alpha_input, self.beta_input):
             x, y = self.moildev.get_coordinate_from_alpha_beta(alpha, beta)
-            if x is None or y is None or x > self.x_limit or y > self.y_limit:
-                QMessageBox.warning(self, "Invalid Coordinate", "You coordinate in out of range area.")
-                self.load_initial_values()
-                return
+            if self.method == "Moildev.maps_anypoint_mode1":
+                if x is None or y is None or x > self.x_limit or y > self.y_limit:
+                    QMessageBox.warning(self, "Invalid Coordinate", "You coordinate in out of range area.")
+                    print("x, y")
+                    self.load_initial_values()
+                    return
             self.x_input.blockSignals(True)
             self.y_input.blockSignals(True)
             self.x_input.setValue(x)
@@ -1062,10 +1069,12 @@ class CameraSettingsForm(QDialog):
             method_name = str(self.views_config[self.index]["method"]).split()[2]
             result = 2 if method_name == "Moildev.maps_anypoint_mode2" else 1
             alpha, beta = self.moildev.get_alpha_beta(int(x), int(y), result)
-            if alpha is None or beta is None or alpha > self.alpha_limit or beta > 359:
-                QMessageBox.warning(self, "Invalid Coordinate", "You coordinate in out of range area.")
-                self.load_initial_values()
-                return
+            if self.method == "Moildev.maps_anypoint_mode1":
+                if alpha is None or beta is None or alpha > self.alpha_limit or beta > 359:
+                    QMessageBox.warning(self, "Invalid Coordinate", "You coordinate in out of range area.")
+                    print("a, b")
+                    self.load_initial_values()
+                    return
             self.alpha_input.blockSignals(True)
             self.beta_input.blockSignals(True)
             self.alpha_input.setValue(alpha)
@@ -1635,7 +1644,13 @@ class CameraSettingsForm(QDialog):
             view = self.worker.views_config[self.index]
             alpha, beta, zoom = view["args"]
             rotation_angle = view["rotation_angle"]
-            self.worker.update_json_and_generate_map(self.index, alpha, beta, zoom, rotation_angle, method="maps_anypoint_mode1")
+            if None in (alpha, beta) or not (0 <= alpha <= self.alpha_limit) or not (-359 <= beta <= 359):
+                alpha, beta = 0, 0
+                x, y = self.moildev.get_coordinate_from_alpha_beta(alpha, beta)
+                self.worker.update_json_and_generate_map(self.index, alpha, beta, zoom, rotation_angle, x_input=x,
+                                                         y_input=y, method="maps_anypoint_mode1")
+            else:
+                self.worker.update_json_and_generate_map(self.index, alpha, beta, zoom, rotation_angle, method="maps_anypoint_mode1")
             self.update_maps_anypoint()
             self.load_initial_values()
         # Tambahkan logika untuk mode M1 di sini
