@@ -94,10 +94,15 @@ class VideoContextMenuBuilder:
                     lambda _, idx=index_view, r=res: self.parent.save_video_image_as(idx, r)
                 )
 
-            if view_mode != "presentation_mode":
+            if view_mode != "presentation_mode" and view_mode != "patrol_mode":
                 adj = save_menu.addAction(f"Save Adjust {name} As")
                 adj.triggered.connect(
                     lambda _, idx=index_view: self.parent._download_anypoint_single(idx)
+                )
+            if view_mode == "patrol_mode":
+                adj = save_menu.addAction(f"Save Adjust {name} As")
+                adj.triggered.connect(
+                    lambda _, idx=index_view: self.parent._download_anypoint_single_patrol(idx)
                 )
 
     def _add_view_options(self, menu, view_mode, index_view):

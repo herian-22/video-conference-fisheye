@@ -585,7 +585,7 @@ class MainController(QMainWindow):
         """
         # pastikan state ada
         if getattr(self.worker, "anypoint_image", None) is None or getattr(self.worker, "grid_info", None) is None:
-            QMessageBox.warning(self, "Download Anypoint", "Canvas/grid belum tersedia.")
+            QMessageBox.warning(self, "Download Anypoint", "Canvas/grid is not ready.")
             return
 
         gi = self.worker.grid_info
@@ -655,6 +655,55 @@ class MainController(QMainWindow):
             QMessageBox.information(self, "Download Anypoint", f"Saved: {fn}")
         else:
             QMessageBox.critical(self, "Download Anypoint", f"Failed Save : {fn}")
+
+    def _download_anypoint_single_patrol(self, index_1_based: int):
+        if getattr(self.worker, "anypoint_image", None) is None:
+            QMessageBox.warning(self, "Download Anypoint", "Canvas is not ready")
+            return
+
+        base = getattr(self.worker, "anypoint_image")
+
+        H, W = base.shape[:2]
+
+        ratio_anypoint_width = self.worker.slider_horizontal
+        ratio_anypoint_width = round(ratio_anypoint_width, 2)
+        target_width = int(W * ratio_anypoint_width)
+
+        left_image = base[0:H, 0:target_width].copy()
+
+        ts = datetime.datetime.now().strftime("%d_%m_%Y_%H_%M_%S")
+        default_name = f"adjust_patrol_anypoint_{index_1_based}_{ts}.png"
+
+        fn, selected_filter = QFileDialog.getSaveFileName(
+            self,
+            "Simpan Patrol Anypoint View",
+            default_name,
+            "PNG (*.png);;JPEG (*.jpg *.jpeg);;BMP (*.bmp)"
+        )
+        if not fn:
+            return
+
+        # Tentukan ekstensi
+        ext = os.path.splitext(fn)[1].lower()
+        if ext == "":
+            if selected_filter.startswith("PNG"):
+                fn += ".png"
+            elif selected_filter.startswith("JPEG"):
+                fn += ".jpg"
+            elif selected_filter.startswith("BMP"):
+                fn += ".bmp"
+            else:
+                fn += ".png"
+
+        # Pastikan tipe & format
+        if left_image.dtype != np.uint8:
+            left_image = np.clip(left_image, 0, 255).astype(np.uint8)
+
+        ok = cv2.imwrite(fn, left_image)
+        if ok:
+            QMessageBox.information(self, "Download Patrol Anypoint", f"Saved: {fn}")
+        else:
+            QMessageBox.critical(self, "Download Patrol Anypoint", f"Failed Save: {fn}")
 
     def get_current_scale_factor(self):
         """Mendapatkan scale factor saat ini dari environment"""
