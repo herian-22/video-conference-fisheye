@@ -16,6 +16,8 @@ logger = logging.getLogger(__name__)
 class PanoramaConfiguration(QDialog):
     def __init__(self, parent=None, worker=None):
         super().__init__(parent)
+        self.is_v_flipped = None
+        self.is_h_flipped = None
         self.views_config = None
         self.displayed_height = None
         self.displayed_width = None
@@ -78,6 +80,7 @@ class PanoramaConfiguration(QDialog):
             layout.addWidget(label)
             layout.addWidget(spinbox)
             widget.setLayout(layout)
+            widget.label = label
             return widget
 
         # Initialize all spinboxes
@@ -103,14 +106,23 @@ class PanoramaConfiguration(QDialog):
             spin.setRange(0.0, 99.0)
             spin.setSingleStep(1.0)
 
-        # Add widgets to layout
-        controls_layout.addWidget(create_labeled_spinbox("Alpha Max", self.alphamax_spin))
-        controls_layout.addWidget(create_labeled_spinbox("Alpha", self.alpha_spin))
-        controls_layout.addWidget(create_labeled_spinbox("Beta", self.beta_spin))
-        controls_layout.addWidget(create_labeled_spinbox("Crop Top", self.crop_top_spin))
-        controls_layout.addWidget(create_labeled_spinbox("Crop Bottom", self.crop_btm_spin))
-        controls_layout.addWidget(create_labeled_spinbox("Crop Left", self.crop_left_spin))
-        controls_layout.addWidget(create_labeled_spinbox("Crop Right", self.crop_right_spin))
+        # simpan widget dalam atribut supaya bisa diubah nanti
+        self.alpha_max_widget = create_labeled_spinbox("Alpha Max", self.alphamax_spin)
+        self.alpha_widget = create_labeled_spinbox("Alpha", self.alpha_spin)
+        self.beta_widget = create_labeled_spinbox("Beta", self.beta_spin)
+        self.crop_top_widget = create_labeled_spinbox("Crop Top", self.crop_top_spin)
+        self.crop_bottom_widget = create_labeled_spinbox("Crop Bottom", self.crop_btm_spin)
+        self.crop_left_widget = create_labeled_spinbox("Crop Left", self.crop_left_spin)
+        self.crop_right_widget = create_labeled_spinbox("Crop Right", self.crop_right_spin)
+
+        # tambahkan ke layout
+        controls_layout.addWidget(self.alpha_max_widget)
+        controls_layout.addWidget(self.alpha_widget)
+        controls_layout.addWidget(self.beta_widget)
+        controls_layout.addWidget(self.crop_top_widget)
+        controls_layout.addWidget(self.crop_bottom_widget)
+        controls_layout.addWidget(self.crop_left_widget)
+        controls_layout.addWidget(self.crop_right_widget)
 
         main_layout.addLayout(controls_layout)
         main_layout.addStretch()
@@ -206,6 +218,7 @@ class PanoramaConfiguration(QDialog):
         self.setStyleSheet(StyleManager.generate_spinbox_style())
 
         self.load_initial_values()
+        self.update_crop_labels_panorama()
         self.update_pano_input_fields_from_controller()
         self.update_maps_panorama()
         self.alphamax_spin.valueChanged.connect(self.on_input_changed)
@@ -261,14 +274,23 @@ class PanoramaConfiguration(QDialog):
     def flip_horizontal(self):
         self.worker.update_json_flip(0, horizontal_flip=True)
         self.views_config = self.worker.views_config
+        self.update_crop_labels_panorama()
+        self.update_maps_panorama()
+        self.load_initial_values()
 
     def flip_vertical(self):
         self.worker.update_json_flip(0, vertical_flip=True)
         self.views_config = self.worker.views_config
+        self.update_crop_labels_panorama()
+        self.update_maps_panorama()
+        self.load_initial_values()
 
     def flip_reset(self):
         self.worker.update_json_flip(0, reset_flip=True)
         self.views_config = self.worker.views_config
+        self.update_crop_labels_panorama()
+        self.update_maps_panorama()
+        self.load_initial_values()
 
     def load_initial_values(self):
         """Memuat nilai alpha dan beta dari JSON dan mengatur input field"""
@@ -454,6 +476,24 @@ class PanoramaConfiguration(QDialog):
         self.crop_btm_spin.setValue(btm)
         self.crop_right_spin.setValue(right)
         self.crop_left_spin.setValue(left)
+
+    def update_crop_labels_panorama(self):
+        view = self.worker.views_config[0]
+        horizontal_flip = view["horizontal_flip"]
+        vertical_flip = view["vertical_flip"]
+
+        if horizontal_flip != self.is_h_flipped:
+            # Perbarui status tersimpan
+            self.is_h_flipped = horizontal_flip
+
+        if vertical_flip != self.is_v_flipped:
+            self.is_v_flipped = vertical_flip
+
+        self.crop_left_widget.label.setText("Crop Right" if self.is_h_flipped else "Crop Left")
+        self.crop_right_widget.label.setText("Crop Left" if self.is_h_flipped else "Crop Right")
+
+        self.crop_top_widget.label.setText("Crop Bottom" if self.is_v_flipped else "Crop Top")
+        self.crop_bottom_widget.label.setText("Crop Top" if self.is_v_flipped else "Crop Bottom")
 
     def closeEvent(self, event: QCloseEvent):
         """Handle event ketika dialog ditutup dengan tombol close window."""
