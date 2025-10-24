@@ -137,7 +137,9 @@ class VideoContextMenuBuilder:
                 cfg.triggered.connect(lambda _, idx=index_view: self.parent.show_camera_setting_action(idx))
 
     def _add_transform_options(self, menu, index_view):
-        if self.worker.anypoint_on_top and index_view >= self.worker.limit_anypoint_show:
+        if index_view < 0:
+            return
+        elif self.worker.anypoint_on_top and index_view >= self.worker.limit_anypoint_show:
             return
         else:
             view_cfg = self.worker.views_config[index_view + 1]
@@ -155,7 +157,10 @@ class VideoContextMenuBuilder:
     def _add_flip_options(self, menu, view_mode, index_view):
         if not view_mode:
             return
-        if self.worker.anypoint_on_top and index_view >= self.worker.limit_anypoint_show:
+        if index_view < 0:
+            index_view = -1
+            view_cfg = self.worker.views_config[index_view]
+        elif self.worker.anypoint_on_top and index_view >= self.worker.limit_anypoint_show:
             index_view = -1
             view_cfg = self.worker.views_config[index_view]
         else:
