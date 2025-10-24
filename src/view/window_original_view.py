@@ -12,10 +12,16 @@ class OriginalViewWindow(QMainWindow):
     def __init__(self, parent=None, worker=None):
         super().__init__(parent)
         self.setWindowTitle("Original View Window")
-        # Allow the window to be resized
-        self.setFixedSize(1200, 900)
-        # Set window to always stay on top
         self.setWindowFlags(self.windowFlags() | Qt.WindowStaysOnTopHint)
+
+        # Set initial size (smaller), but allow resizing
+        self.resize(700, 600)
+        
+        # Allow resizing + stay on top
+        self.setWindowFlags(self.windowFlags() | Qt.WindowStaysOnTopHint)
+        
+        # Optional: Set minimum size if you don't want it too small
+        self.setMinimumSize(400, 300)
 
         # Create central widget
         central_widget = QWidget()
