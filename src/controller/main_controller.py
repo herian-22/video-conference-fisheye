@@ -766,6 +766,7 @@ class MainController(QMainWindow):
                 logger.error(f"Error saving when delete to cache: {e}")
 
     def show_transformation_dialog(self, index_view):
+        current_status = self.worker.virtual_status
         if self.worker.isRunning():
             dialog = DialogTransformation(parent=self, index=index_view, worker=self.worker)
             self.worker.virtual_status = False
@@ -774,10 +775,10 @@ class MainController(QMainWindow):
 
         if dialog.exec():
             logger.info("Dialog Transformation ditutup dengan OK.")
-            self.worker.virtual_status = True
+            self.worker.virtual_status = current_status
         else:
             logger.info("Dialog Transformation dibatalkan.")
-            self.worker.virtual_status = True
+            self.worker.virtual_status = current_status
 
     def save_video_image_as(self, index_view, res):
         if index_view < 0:
@@ -1072,15 +1073,16 @@ class MainController(QMainWindow):
 
     def show_panorama_config(self):
         """Show the panorama configuration dialog"""
+        current_status = self.worker.virtual_status
         dialog = PanoramaConfiguration(self, self.worker)
         self.worker.virtual_status = False
         if dialog.exec():
-            self.worker.virtual_status = True
+            self.worker.virtual_status = current_status
             values = dialog.get_values()
             logger.info("Panorama configuration values:", values)
         else:
             logger.info("Panorama Config dibatalkan.")
-            self.worker.virtual_status = True
+            self.worker.virtual_status = current_status
 
     def show_hide_original_view(self, index, value):
         self.worker.update_json_and_reload_config_view(index, "show_original_fisheye", value)
