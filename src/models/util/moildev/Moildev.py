@@ -830,7 +830,7 @@ class Moildev(object):
             return None, None
 
         max_deg = self.camera_fov//2
-        if abs(alpha) > max_deg or abs(beta) > max_deg:
+        if abs(alpha) > max_deg:
             return None, None
 
         if mode == 1:
