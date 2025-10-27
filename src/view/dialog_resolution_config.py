@@ -1,6 +1,6 @@
 from PySide6.QtGui import QCloseEvent
 from PySide6.QtWidgets import (QDialog, QVBoxLayout, QLabel,
-                               QRadioButton, QButtonGroup,
+                               QWidget,QRadioButton, QButtonGroup,
                                QHBoxLayout, QPushButton, QSizePolicy, QLayout)
 from PySide6.QtCore import Qt
 from src.models.resolution_model import ResolutionModel
@@ -22,6 +22,15 @@ class ResolutionConfigDialog(QDialog):
         layout = QVBoxLayout(self)  # Layout for the main content
         layout.setSizeConstraint(QLayout.SetFixedSize)
         self.setWindowFlags(self.windowFlags() | Qt.WindowStaysOnTopHint| Qt.MSWindowsFixedSizeDialogHint)
+        
+        self.setToolTip("Pilih resolusi keluaran. Jendela ini akan tetap di atas aplikasi lain.")
+        self.setStyleSheet(StyleManager.TOOLTIP_STYLE)
+
+        content = QWidget(self)
+        content_layout = QVBoxLayout(content)
+        content_layout.setContentsMargins(0, 0, 0, 0)
+        content.setStyleSheet(StyleManager.SIDEBAR_BUTTON_STYLE + StyleManager.TOOLTIP_STYLE)
+        
         # Title label
         title_label = QLabel("Select Resolution")
         title_label.setStyleSheet("font-size: 16px; font-weight: bold; margin-bottom: 10px;")
@@ -45,6 +54,7 @@ class ResolutionConfigDialog(QDialog):
         ]
 
         self.button_group = QButtonGroup()
+        
 
         # Loop untuk menambahkan semua radio button
         for i, (text, res) in enumerate(self.resolutions):
@@ -54,8 +64,25 @@ class ResolutionConfigDialog(QDialog):
 
                 # Buat radio button
                 radio = QRadioButton(text)
+                radio.setAccessibleName(text)
                 self.button_group.addButton(radio, i)
                 layout.addWidget(radio)
+
+                # Tentukan tooltip per item
+                if res_width > max_width or res_height > max_height:
+                    tip = (
+                        f"{text}\n"
+                        f"Output: {res_width}×{res_height}\n"
+                        f"Status: Melebihi batas device ({max_width}×{max_height})."
+                    )
+                else:
+                    tip = (
+                        f"{text}\n"
+                        f"Output: {res_width}×{res_height}\n"
+                        f"Status: Kompatibel dengan device ({max_width}×{max_height})."
+                    )
+
+                radio.setToolTip(tip)
 
                 # Non-aktifkan jika melebihi batas perangkat
                 if res_width > max_width or res_height > max_height:
@@ -67,6 +94,8 @@ class ResolutionConfigDialog(QDialog):
             except ValueError as e:
                 logger.error(f"Error parsing resolution '{res}': {e}")
                 continue 
+
+        layout.addWidget(content)
 
         # Try to load cached resolution and auto-select it
         self.load_cached_resolution()
@@ -80,12 +109,14 @@ class ResolutionConfigDialog(QDialog):
         ok_button = QPushButton("OK")
         ok_button.setStyleSheet(StyleManager.OK_BUTTON_STYLE)
         ok_button.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+        ok_button.setToolTip("Terapkan resolusi yang dipilih dan tutup dialog.")
         ok_button.clicked.connect(self.accept)
 
         # Create Cancel button
         cancel_button = QPushButton("Cancel")
         cancel_button.setStyleSheet(StyleManager.CANCEL_BUTTON_STYLE)
         cancel_button.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+        cancel_button.setToolTip("Batalkan perubahan dan tutup dialog.")
         cancel_button.clicked.connect(self.reject)
 
         # Add buttons to the button box layout, centered
