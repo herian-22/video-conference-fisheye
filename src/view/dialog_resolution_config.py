@@ -23,7 +23,7 @@ class ResolutionConfigDialog(QDialog):
         layout.setSizeConstraint(QLayout.SetFixedSize)
         self.setWindowFlags(self.windowFlags() | Qt.WindowStaysOnTopHint| Qt.MSWindowsFixedSizeDialogHint)
         
-        self.setToolTip("Pilih resolusi keluaran. Jendela ini akan tetap di atas aplikasi lain.")
+        self.setToolTip("Choose an output resolution. This window will stay on top of other apps.")
         self.setStyleSheet(StyleManager.TOOLTIP_STYLE)
 
         content = QWidget(self)
@@ -72,14 +72,17 @@ class ResolutionConfigDialog(QDialog):
                 if res_width > max_width or res_height > max_height:
                     tip = (
                         f"{text}\n"
-                        f"Output: {res_width}×{res_height}\n"
-                        f"Status: Melebihi batas device ({max_width}×{max_height})."
+                        f"Effect: Changes the output canvas and pixel data size to {res_width}×{res_height} "
+                        f"(resampling may occur).\n"
+                        f"Status: Exceeds device limit ({max_width}×{max_height})."
                     )
                 else:
                     tip = (
                         f"{text}\n"
                         f"Output: {res_width}×{res_height}\n"
-                        f"Status: Kompatibel dengan device ({max_width}×{max_height})."
+                        f"Effect: Changes the output canvas and pixel data size to {res_width}×{res_height} "
+                        f"(resampling may occur).\n"
+                        f"Status: Compatible with device ({max_width}×{max_height})."
                     )
 
                 radio.setToolTip(tip)
@@ -109,14 +112,14 @@ class ResolutionConfigDialog(QDialog):
         ok_button = QPushButton("OK")
         ok_button.setStyleSheet(StyleManager.OK_BUTTON_STYLE)
         ok_button.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
-        ok_button.setToolTip("Terapkan resolusi yang dipilih dan tutup dialog.")
+        ok_button.setToolTip("Apply the selected resolution and close the dialog.")
         ok_button.clicked.connect(self.accept)
 
         # Create Cancel button
         cancel_button = QPushButton("Cancel")
         cancel_button.setStyleSheet(StyleManager.CANCEL_BUTTON_STYLE)
         cancel_button.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
-        cancel_button.setToolTip("Batalkan perubahan dan tutup dialog.")
+        cancel_button.setToolTip("Discard changes and close")
         cancel_button.clicked.connect(self.reject)
 
         # Add buttons to the button box layout, centered
