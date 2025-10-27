@@ -844,6 +844,9 @@ class MainController(QMainWindow):
         elif view_mode == "discussion_mode":
             view = self.worker.views_config[index_view]
             pixmap = self.worker.create_pixmap_from_map(view, res)
+        elif view_mode == "patrol_mode":
+            view = self.worker.views_config[index_view]
+            pixmap = self.worker.create_pixmap_from_map(view, res)
         elif view_mode == "presentation_mode":
             view = self.worker.views_config[self.worker.default_view_presentation + 1]
             pixmap = self.worker.create_pixmap_from_map(view, res)
