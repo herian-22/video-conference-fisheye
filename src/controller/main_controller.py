@@ -1018,8 +1018,7 @@ class MainController(QMainWindow):
                 horizontal_flip = view["horizontal_flip"]
                 vertical_flip = view["vertical_flip"]
                 new_alpha, new_beta = calculation_alpha_beta(alpha_old, beta_old, horizontal_flip, vertical_flip)
-                x, y = self.worker.moildev.get_coordinate_from_alpha_beta(new_alpha, new_beta)
-                self.worker.update_json_and_generate_map(index_anypoint, new_alpha, new_beta, zoom_old, rotation_angle, x_input=x, y_input=y)
+                self.worker.update_json_and_generate_map(index_anypoint, new_alpha, new_beta, zoom_old, rotation_angle)
 
             # logic for switch maps anypoint
             else:
@@ -1041,8 +1040,7 @@ class MainController(QMainWindow):
             horizontal_flip = view["horizontal_flip"]
             vertical_flip = view["vertical_flip"]
             new_alpha, new_beta = calculation_alpha_beta(alpha_old, beta_old, horizontal_flip, vertical_flip)
-            x, y = self.worker.moildev.get_coordinate_from_alpha_beta(new_alpha, new_beta)
-            self.worker.update_json_and_generate_map(index_view, new_alpha, new_beta, zoom_old, rotation_angle, x_input=x, y_input=y)
+            self.worker.update_json_and_generate_map(index_view, new_alpha, new_beta, zoom_old, rotation_angle)
 
         elif view_mode == "patrol_mode":
             index_drag = self.worker.get_view_by_point_patrol_mode(x_press, x_press)
@@ -1054,8 +1052,7 @@ class MainController(QMainWindow):
                 horizontal_flip = view["horizontal_flip"]
                 vertical_flip = view["vertical_flip"]
                 new_alpha, new_beta = calculation_alpha_beta(alpha_old, beta_old, horizontal_flip, vertical_flip)
-                x, y = self.worker.moildev.get_coordinate_from_alpha_beta(new_alpha, new_beta)
-                self.worker.update_json_and_generate_map(index_view, new_alpha, new_beta, zoom_old, rotation_angle, x_input=x, y_input=y)
+                self.worker.update_json_and_generate_map(index_view, new_alpha, new_beta, zoom_old, rotation_angle)
             return None
         else:
             return None
