@@ -10,6 +10,8 @@ import os
 import logging
 import threading
 import warnings
+import socket
+from contextlib import closing
 import traceback  # 🟢 CHANGE: for building readable tracebacks
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from src.view import resources_rc
@@ -42,11 +44,30 @@ class MainWindow:
         self.win = MainController(ui_main_window)
         self.win.show()
 
+def has_internet(timeout: float = 3.0) -> bool:
+    """
+    Mengembalikan True jika koneksi internet tersedia.
+    Coba konek ke endpoint yang relevan untuk Firestore, lalu fallback ke 8.8.8.8:53.
+    """
+    targets = [
+        ("firestore.googleapis.com", 443),  # langsung ke host Firestore
+        ("8.8.8.8", 53),                    # fallback DNS Google
+    ]
+    for host, port in targets:
+        try:
+            with closing(socket.create_connection((host, port), timeout=timeout)):
+                return True
+        except OSError:
+            continue
+    return False
 
 def log_error_to_firestore(title: str, text: str, details: str | None = None):
     """
     Mencatat log error ke Firestore collection 'video conference app'.
     """
+    if not has_internet():
+        sys.stderr.write("[FIRESTORE-SKIP] Tidak ada koneksi internet; melewatkan logging ke Firestore.\n")
+        return False
     try:
         db = ensure_db()
 
