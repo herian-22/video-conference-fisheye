@@ -1150,6 +1150,22 @@ class VirtualCameraWorker(QThread):
         }
         self.placement_camera = config_data["placement_camera"]
         config_data_by_placement_camera = config_data[self.placement_camera]
+        DEFAULTS = [0, 0, 5]
+        # Normalisasi setiap view["args"]
+        for view in config_data_by_placement_camera.get("views_config", []):
+            args = list(view.get("args", []))
+            if len(args) < 3:
+                args += [None] * (3 - len(args))
+            elif len(args) > 3:
+                args = args[:3]
+            for i in range(3):
+                if args[i] is None:
+                    args[i] = DEFAULTS[i]
+            view["args"] = args
+        os.makedirs(os.path.dirname(cache_path), exist_ok=True)
+        with open(cache_path, "w") as f:
+            json.dump(config_data, f, indent=4)
+
         self.views_config = [
             {
                 "type": view["type"],

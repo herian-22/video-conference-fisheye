@@ -165,8 +165,28 @@ class CacheModel:
         except Exception as e:
             return invalid_and_delete(f"❌ Gagal membaca file cache: {e}")
 
+        DEFAULTS = [0, 0, 5]
+
+        def _normalize_args(args):
+            a = list(args) if isinstance(args, (list, tuple)) else []
+            if len(a) < 3:
+                a += [None] * (3 - len(a))
+            elif len(a) > 3:
+                a = a[:3]
+
+            new_args = []
+            changed = False
+            for i in range(3):
+                val = a[i]
+                if val is None:
+                    val = DEFAULTS[i]
+                    changed = True
+                new_args.append(val)
+            return new_args, changed
+
         # List of directions to loop through (UP, DOWN, FRONT)
         directions = ["UP", "DOWN", "FRONT"]
+        changed_any = False
         for direction in directions:
 
             if direction not in data:
@@ -178,12 +198,15 @@ class CacheModel:
             if not isinstance(views, list) or len(views) != 10:
                 return invalid_and_delete("⚠️ views_config tidak ditemukan atau kosong.")
             for view in views:
-                if not all(k in view for k in ("type", "method", "args", "crop_value", "rotation_angle",
-                                               "rotation_angle_result_anypoint", "selected_point_transformation",
-                                               "vertical_flip", "horizontal_flip", "pause_view", "lock_ai_tracking",
-                                               "show_original_fisheye", "label", "pointer")):
+                required_keys = (
+                    "type", "method", "args", "crop_value", "rotation_angle",
+                    "rotation_angle_result_anypoint", "selected_point_transformation",
+                    "vertical_flip", "horizontal_flip", "pause_view", "lock_ai_tracking",
+                    "show_original_fisheye", "label", "pointer"
+                )
+                if not all(k in view for k in required_keys):
                     return invalid_and_delete("⚠️ Ada view di views_config yang tidak lengkap.")
-
+                view["args"] = _normalize_args(view.get("args"))
             # Cek resolution_canvas
             res_canvas = data_temp.get("resolution_canvas")
             if (
@@ -214,6 +237,13 @@ class CacheModel:
                     return invalid_and_delete(f"⚠️ Variabel {var} di {direction} tidak ditemukan.")
 
         #End Looping
+        if changed_any:
+            try:
+                os.makedirs(os.path.dirname(cache_path), exist_ok=True)
+                with open(cache_path, "w") as f:
+                    json.dump(data, f, indent=4)
+            except Exception as e:
+                return invalid_and_delete(f"❌ Gagal menyimpan perubahan ke cache: {e}")
 
         if "scale_environment" not in data:
             return invalid_and_delete("⚠️ Variabel scale_environment tidak ditemukan.")
