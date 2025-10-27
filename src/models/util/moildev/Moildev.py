@@ -822,22 +822,39 @@ class Moildev(object):
 
         return alpha, beta
 
-    def get_coordinate_from_alpha_beta(self, alpha, beta):
+    def get_coordinate_from_alpha_beta(self, alpha, beta, mode=1):
         """
         Reverse mapping: from alpha, beta -> image coordinates (x, y)
         """
         if alpha is None or beta is None:
             return None, None
 
-        rho = self.get_rho_from_alpha(alpha)
+        max_deg = self.camera_fov//2
+        if abs(alpha) > max_deg or abs(beta) > max_deg:
+            return None, None
 
-        angle = 90 - beta
-        angle_rad = math.radians(angle)
+        if mode == 1:
+            # Polar inverse mapping
+            rho = self.get_rho_from_alpha(alpha)
+            angle = 90 - beta
+            angle_rad = math.radians(angle)
+            dx = rho * math.cos(angle_rad)
+            dy = rho * math.sin(angle_rad)
 
-        dx = rho * math.cos(angle_rad)
-        dy = rho * math.sin(angle_rad)
+        elif mode == 2:
+            def rho_with_sign(angle_deg):
+                return math.copysign(self.get_rho_from_alpha(abs(angle_deg)), angle_deg)
+            dx = rho_with_sign(beta)
+            dy = rho_with_sign(alpha)
+
+        else:
+            raise ValueError("Invalid mode. Use mode=1 (polar) or mode=2 (orthogonal).")
 
         x = round(self.__icx + dx)
         y = round(self.__icy - dy)
+
+        cover = self.get_rho_from_alpha(max_deg) + 4
+        if abs(x - self.__icx) > cover or abs(y - self.__icy) > cover:
+            return None, None
 
         return x, y

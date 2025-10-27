@@ -78,6 +78,8 @@ def log_error_to_firestore(title: str, text: str, details: str | None = None):
         # Tulis ke Firestore. 'add' akan membuat dokumen dengan ID unik.
         db.collection("video conference app").add(log_data)
 
+        # version_type ("protyype" or "release") bisa ditambahkan di log_data jika diperlukan.
+
     except Exception as e:
         # Jika logging gagal, jangan sampai membuat aplikasi utama crash.
         # Cetak error dari proses logging ini ke stderr.

@@ -45,6 +45,7 @@ class CameraSettingsForm(QDialog):
             self.moildev = self.worker.moildev_tmp
         else:
             self.moildev = self.worker.moildev
+        self.anypoint_mode = 1
         self.setStyleSheet("background-color: #222831")
         self.cache_model = CacheModel()
         self.view_config = self.worker.views_config[index]
@@ -872,7 +873,7 @@ class CameraSettingsForm(QDialog):
         horizontal_flip = view["horizontal_flip"]
         vertical_flip = view["vertical_flip"]
         new_alpha, new_beta = calculation_alpha_beta(alpha_old, beta_old, horizontal_flip, vertical_flip)
-        x, y = self.moildev.get_coordinate_from_alpha_beta(new_alpha, new_beta)
+        x, y = self.moildev.get_coordinate_from_alpha_beta(new_alpha, new_beta, self.anypoint_mode)
         self.worker.update_json_and_generate_map(self.index, new_alpha, new_beta, zoom_old, rotation_angle, x_input=x,
                                                  y_input=y)
         self.update_maps_anypoint()
@@ -1046,7 +1047,8 @@ class CameraSettingsForm(QDialog):
         y = self.y_input.value()
 
         if sender in (self.alpha_input, self.beta_input):
-            x, y = self.moildev.get_coordinate_from_alpha_beta(alpha, beta)
+            x, y = self.moildev.get_coordinate_from_alpha_beta(alpha, beta, self.anypoint_mode)
+            print(x, y)
             if x is None or y is None or x > self.x_limit or y > self.y_limit:
                 QMessageBox.warning(self, "Invalid Coordinate", "You coordinate in out of range area.")
                 self.load_initial_values()
@@ -1631,6 +1633,7 @@ class CameraSettingsForm(QDialog):
         self.m2_button.setStyleSheet(self.toggle_button_style_inactive)
         self.alpha_label.setText("alpha:")
         self.beta_label.setText("beta:")
+        self.anypoint_mode = 1
         if not first_start:
             view = self.worker.views_config[self.index]
             alpha, beta, zoom = view["args"]
@@ -1647,6 +1650,7 @@ class CameraSettingsForm(QDialog):
         self.m2_button.setStyleSheet(self.toggle_button_style_active)
         self.alpha_label.setText("pitch:")
         self.beta_label.setText("yaw:")
+        self.anypoint_mode = 2
         if not first_start:
             view = self.worker.views_config[self.index]
             alpha, beta, zoom = view["args"]
