@@ -27,6 +27,7 @@ logger = logging.getLogger(__name__)
 class CameraSettingsForm(QDialog):
     def __init__(self, parent=None, index=None, worker=None, ):
         super().__init__(parent)
+        self._using_sys_move = None
         self.method = None
         self.is_h_flipped = None
         self.is_v_flipped = None
@@ -1812,15 +1813,28 @@ class CameraSettingsForm(QDialog):
         event.accept()
 
     # === Fungsi drag window ===
-    def mousePressEvent(self, event):
-        if event.button() == Qt.LeftButton:
-            if self.title_label.geometry().contains(event.pos()):
-                window = self.windowHandle()
-                if window and window.startSystemMove():
-                    return
-                self._drag_pos = event.globalPos() - self.frameGeometry().topLeft()
+    def mousePressEvent(self, event: QMouseEvent):
+        if event.button() == Qt.LeftButton and self.title_label.geometry().contains(event.pos()):
+            window = self.windowHandle()
+            # Coba serahkan ke OS (Windows akan return True di sini)
+            if window and window.startSystemMove():
+                self._using_sys_move = True
+                self._drag_pos = None
+                event.accept()
+                return
+            # Fallback: drag manual (Linux, atau kalau startSystemMove gagal)
+            self._using_sys_move = False
+            self._drag_pos = event.globalPos() - self.frameGeometry().topLeft()
+            event.accept()
 
     def mouseMoveEvent(self, event: QMouseEvent):
-        if event.buttons() == Qt.LeftButton:
+        if (event.buttons() & Qt.LeftButton) and not self._using_sys_move and self._drag_pos is not None:
             self.move(event.globalPos() - self._drag_pos)
             event.accept()
+
+    def mouseReleaseEvent(self, event: QMouseEvent):
+        # Reset state saat mouse dilepas
+        if event.button() == Qt.LeftButton:
+            self._using_sys_move = False
+            self._drag_pos = None
+        super().mouseReleaseEvent(event)
