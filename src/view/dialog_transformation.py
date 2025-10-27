@@ -166,6 +166,7 @@ class DialogTransformation(QDialog):
         self.setWindowTitle(f"Dialog Perspective Transformation View {self.index + 1}")
         # self.setMinimumSize(700, 550)
         self.setFixedSize(self.sizeHint())
+        self.setWindowFlags(self.windowFlags() | Qt.WindowStaysOnTopHint | Qt.MSWindowsFixedSizeDialogHint)
     
 
         # Layout utama

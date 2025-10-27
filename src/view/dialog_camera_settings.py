@@ -85,7 +85,7 @@ class CameraSettingsForm(QDialog):
         main_layout.addWidget(title_label)
         self.setWindowIcon(get_icon("moil"))
         self.setWindowTitle("View Settings")
-        self.setWindowFlags(self.windowFlags() | Qt.WindowStaysOnTopHint)
+        self.setWindowFlags(self.windowFlags() | Qt.WindowStaysOnTopHint| Qt.MSWindowsFixedSizeDialogHint)
 
         # Layout untuk tampilan video
         video_layout = QHBoxLayout()
@@ -873,7 +873,7 @@ class CameraSettingsForm(QDialog):
         horizontal_flip = view["horizontal_flip"]
         vertical_flip = view["vertical_flip"]
         new_alpha, new_beta = calculation_alpha_beta(alpha_old, beta_old, horizontal_flip, vertical_flip)
-        x, y = self.moildev.get_coordinate_from_alpha_beta(new_alpha, new_beta, self.anypoint_mode)
+        x, y = self.moildev.get_coordinate_from_alpha_beta(new_alpha, new_beta)
         self.worker.update_json_and_generate_map(self.index, new_alpha, new_beta, zoom_old, rotation_angle, x_input=x,
                                                  y_input=y)
         self.update_maps_anypoint()
@@ -1047,12 +1047,12 @@ class CameraSettingsForm(QDialog):
         y = self.y_input.value()
 
         if sender in (self.alpha_input, self.beta_input):
-            x, y = self.moildev.get_coordinate_from_alpha_beta(alpha, beta, self.anypoint_mode)
-            print(x, y)
-            if x is None or y is None or x > self.x_limit or y > self.y_limit:
-                QMessageBox.warning(self, "Invalid Coordinate", "You coordinate in out of range area.")
-                self.load_initial_values()
-                return
+            x, y = self.moildev.get_coordinate_from_alpha_beta(alpha, beta)
+            if self.method == "Moildev.maps_anypoint_mode1":
+                if x is None or y is None or x > self.x_limit or y > self.y_limit:
+                    QMessageBox.warning(self, "Invalid Coordinate", "You coordinate in out of range area.")
+                    self.load_initial_values()
+                    return
             self.x_input.blockSignals(True)
             self.y_input.blockSignals(True)
             self.x_input.setValue(x)
@@ -1064,10 +1064,12 @@ class CameraSettingsForm(QDialog):
             method_name = str(self.views_config[self.index]["method"]).split()[2]
             result = 2 if method_name == "Moildev.maps_anypoint_mode2" else 1
             alpha, beta = self.moildev.get_alpha_beta(int(x), int(y), result)
-            if alpha is None or beta is None or alpha > self.alpha_limit or beta > 359:
-                QMessageBox.warning(self, "Invalid Coordinate", "You coordinate in out of range area.")
-                self.load_initial_values()
-                return
+            if self.method == "Moildev.maps_anypoint_mode1":
+                if alpha is None or beta is None or alpha > self.alpha_limit or beta > 359:
+                    QMessageBox.warning(self, "Invalid Coordinate", "You coordinate in out of range area.")
+                    print("a, b")
+                    self.load_initial_values()
+                    return
             self.alpha_input.blockSignals(True)
             self.beta_input.blockSignals(True)
             self.alpha_input.setValue(alpha)
@@ -1633,12 +1635,17 @@ class CameraSettingsForm(QDialog):
         self.m2_button.setStyleSheet(self.toggle_button_style_inactive)
         self.alpha_label.setText("alpha:")
         self.beta_label.setText("beta:")
-        self.anypoint_mode = 1
         if not first_start:
             view = self.worker.views_config[self.index]
             alpha, beta, zoom = view["args"]
             rotation_angle = view["rotation_angle"]
-            self.worker.update_json_and_generate_map(self.index, alpha, beta, zoom, rotation_angle, method="maps_anypoint_mode1")
+            if None in (alpha, beta) or not (0 <= alpha <= self.alpha_limit) or not (-359 <= beta <= 359):
+                alpha, beta = 0, 0
+                x, y = self.moildev.get_coordinate_from_alpha_beta(alpha, beta)
+                self.worker.update_json_and_generate_map(self.index, alpha, beta, zoom, rotation_angle, x_input=x,
+                                                         y_input=y, method="maps_anypoint_mode1")
+            else:
+                self.worker.update_json_and_generate_map(self.index, alpha, beta, zoom, rotation_angle, method="maps_anypoint_mode1")
             self.update_maps_anypoint()
             self.load_initial_values()
         # Tambahkan logika untuk mode M1 di sini
@@ -1650,7 +1657,6 @@ class CameraSettingsForm(QDialog):
         self.m2_button.setStyleSheet(self.toggle_button_style_active)
         self.alpha_label.setText("pitch:")
         self.beta_label.setText("yaw:")
-        self.anypoint_mode = 2
         if not first_start:
             view = self.worker.views_config[self.index]
             alpha, beta, zoom = view["args"]

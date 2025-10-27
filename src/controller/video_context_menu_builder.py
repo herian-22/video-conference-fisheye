@@ -94,10 +94,15 @@ class VideoContextMenuBuilder:
                     lambda _, idx=index_view, r=res: self.parent.save_video_image_as(idx, r)
                 )
 
-            if view_mode != "presentation_mode":
+            if view_mode != "presentation_mode" and view_mode != "patrol_mode":
                 adj = save_menu.addAction(f"Save Adjust {name} As")
                 adj.triggered.connect(
                     lambda _, idx=index_view: self.parent._download_anypoint_single(idx)
+                )
+            if view_mode == "patrol_mode":
+                adj = save_menu.addAction(f"Save Adjust {name} As")
+                adj.triggered.connect(
+                    lambda _, idx=index_view: self.parent._download_anypoint_single_patrol(idx)
                 )
 
     def _add_view_options(self, menu, view_mode, index_view):
@@ -137,7 +142,9 @@ class VideoContextMenuBuilder:
                 cfg.triggered.connect(lambda _, idx=index_view: self.parent.show_camera_setting_action(idx))
 
     def _add_transform_options(self, menu, index_view):
-        if self.worker.anypoint_on_top and index_view >= self.worker.limit_anypoint_show:
+        if index_view < 0:
+            return
+        elif self.worker.anypoint_on_top and index_view >= self.worker.limit_anypoint_show:
             return
         else:
             view_cfg = self.worker.views_config[index_view + 1]
@@ -155,7 +162,10 @@ class VideoContextMenuBuilder:
     def _add_flip_options(self, menu, view_mode, index_view):
         if not view_mode:
             return
-        if self.worker.anypoint_on_top and index_view >= self.worker.limit_anypoint_show:
+        if index_view < 0:
+            index_view = -1
+            view_cfg = self.worker.views_config[index_view]
+        elif self.worker.anypoint_on_top and index_view >= self.worker.limit_anypoint_show:
             index_view = -1
             view_cfg = self.worker.views_config[index_view]
         else:

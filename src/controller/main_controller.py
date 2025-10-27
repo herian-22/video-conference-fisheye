@@ -585,7 +585,7 @@ class MainController(QMainWindow):
         """
         # pastikan state ada
         if getattr(self.worker, "anypoint_image", None) is None or getattr(self.worker, "grid_info", None) is None:
-            QMessageBox.warning(self, "Download Anypoint", "Canvas/grid belum tersedia.")
+            QMessageBox.warning(self, "Download Anypoint", "Canvas/grid is not ready.")
             return
 
         gi = self.worker.grid_info
@@ -655,6 +655,55 @@ class MainController(QMainWindow):
             QMessageBox.information(self, "Download Anypoint", f"Saved: {fn}")
         else:
             QMessageBox.critical(self, "Download Anypoint", f"Failed Save : {fn}")
+
+    def _download_anypoint_single_patrol(self, index_1_based: int):
+        if getattr(self.worker, "anypoint_image", None) is None:
+            QMessageBox.warning(self, "Download Anypoint", "Canvas is not ready")
+            return
+
+        base = getattr(self.worker, "anypoint_image")
+
+        H, W = base.shape[:2]
+
+        ratio_anypoint_width = self.worker.slider_horizontal
+        ratio_anypoint_width = round(ratio_anypoint_width, 2)
+        target_width = int(W * ratio_anypoint_width)
+
+        left_image = base[0:H, 0:target_width].copy()
+
+        ts = datetime.datetime.now().strftime("%d_%m_%Y_%H_%M_%S")
+        default_name = f"adjust_patrol_anypoint_{index_1_based}_{ts}.png"
+
+        fn, selected_filter = QFileDialog.getSaveFileName(
+            self,
+            "Simpan Patrol Anypoint View",
+            default_name,
+            "PNG (*.png);;JPEG (*.jpg *.jpeg);;BMP (*.bmp)"
+        )
+        if not fn:
+            return
+
+        # Tentukan ekstensi
+        ext = os.path.splitext(fn)[1].lower()
+        if ext == "":
+            if selected_filter.startswith("PNG"):
+                fn += ".png"
+            elif selected_filter.startswith("JPEG"):
+                fn += ".jpg"
+            elif selected_filter.startswith("BMP"):
+                fn += ".bmp"
+            else:
+                fn += ".png"
+
+        # Pastikan tipe & format
+        if left_image.dtype != np.uint8:
+            left_image = np.clip(left_image, 0, 255).astype(np.uint8)
+
+        ok = cv2.imwrite(fn, left_image)
+        if ok:
+            QMessageBox.information(self, "Download Patrol Anypoint", f"Saved: {fn}")
+        else:
+            QMessageBox.critical(self, "Download Patrol Anypoint", f"Failed Save: {fn}")
 
     def get_current_scale_factor(self):
         """Mendapatkan scale factor saat ini dari environment"""
@@ -766,6 +815,7 @@ class MainController(QMainWindow):
                 logger.error(f"Error saving when delete to cache: {e}")
 
     def show_transformation_dialog(self, index_view):
+        current_status = self.worker.virtual_status
         if self.worker.isRunning():
             dialog = DialogTransformation(parent=self, index=index_view, worker=self.worker)
             self.worker.virtual_status = False
@@ -774,10 +824,10 @@ class MainController(QMainWindow):
 
         if dialog.exec():
             logger.info("Dialog Transformation ditutup dengan OK.")
-            self.worker.virtual_status = True
+            self.worker.virtual_status = current_status
         else:
             logger.info("Dialog Transformation dibatalkan.")
-            self.worker.virtual_status = True
+            self.worker.virtual_status = current_status
 
     def save_video_image_as(self, index_view, res):
         if index_view < 0:
@@ -792,6 +842,9 @@ class MainController(QMainWindow):
             pixmap = self.worker.create_pixmap_from_current_frame()
             filename = "Original_Fisheye_"
         elif view_mode == "discussion_mode":
+            view = self.worker.views_config[index_view]
+            pixmap = self.worker.create_pixmap_from_map(view, res)
+        elif view_mode == "patrol_mode":
             view = self.worker.views_config[index_view]
             pixmap = self.worker.create_pixmap_from_map(view, res)
         elif view_mode == "presentation_mode":
@@ -1072,15 +1125,16 @@ class MainController(QMainWindow):
 
     def show_panorama_config(self):
         """Show the panorama configuration dialog"""
+        current_status = self.worker.virtual_status
         dialog = PanoramaConfiguration(self, self.worker)
         self.worker.virtual_status = False
         if dialog.exec():
-            self.worker.virtual_status = True
+            self.worker.virtual_status = current_status
             values = dialog.get_values()
             logger.info("Panorama configuration values:", values)
         else:
             logger.info("Panorama Config dibatalkan.")
-            self.worker.virtual_status = True
+            self.worker.virtual_status = current_status
 
     def show_hide_original_view(self, index, value):
         self.worker.update_json_and_reload_config_view(index, "show_original_fisheye", value)
@@ -1137,7 +1191,7 @@ class MainController(QMainWindow):
         
         dialog = CameraInformationDialogEachView(self.worker, index_view + 1, self)
         self.camera_info_each_dialogs[dialog_key] = dialog
-        dialog.exec()
+        dialog.show()
 
     def show_resolution_config(self):
         dialog = ResolutionConfigDialog(self, self.worker)
