@@ -350,7 +350,6 @@ class DialogTransformation(QDialog):
             ]
             self.label_frame.set_points(self.temp_points)
             self.delete_cache_when_reset()
-            self.perform_perspective_transform()
             self.close_dialog()
             logger.info("Titik koordinat direset ke posisi default.")
 
@@ -511,9 +510,7 @@ class DialogTransformation(QDialog):
 
     def closeEvent(self, event: QCloseEvent):
         """Handle event ketika dialog ditutup dengan tombol close window."""
-        # Panggil reject() agar dialog berakhir dengan status ditolak (cancel)
-        self.reject()
-        event.accept()
+        self.accept()
 
     def close_dialog(self):
         """Close the dialog when the user confirms the save or reset action."""
