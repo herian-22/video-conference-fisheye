@@ -6,14 +6,14 @@ from functools import partial
 import cv2
 from PySide6.QtWidgets import (
     QVBoxLayout, QHBoxLayout, QDoubleSpinBox, QPushButton, QGridLayout, QSpacerItem, QSizePolicy, QDialog, QMenu,
-    QFileDialog, QComboBox, QLabel, QMessageBox, QAbstractSpinBox
+    QFileDialog, QComboBox, QLabel, QMessageBox, QAbstractSpinBox, QWidget
 )
 from src.models.util.moilutils import MoilUtils
 from src.models.process_frame_model import ProcessFrameModel
 from src.models.config import get_icon
 from src.models.cache_model import CacheModel
-from PySide6.QtGui import QPixmap, QImage, QCloseEvent
-from PySide6.QtCore import Qt, QSize, QTimer, QSignalBlocker
+from PySide6.QtGui import QPixmap, QImage, QCloseEvent, QMouseEvent
+from PySide6.QtCore import Qt, QSize, QTimer, QSignalBlocker, QPoint
 import logging
 from src.models.styles import StyleManager
 from src.view.InteractiveVideoLabel import InteractiveVideoLabel
@@ -73,19 +73,20 @@ class CameraSettingsForm(QDialog):
         self.x_limit = self.worker.x_limit
         self.y_limit = self.worker.y_limit
 
+        self.setWindowFlags(self.windowFlags() | Qt.WindowStaysOnTopHint| Qt.FramelessWindowHint)
+
         # Layout utama
         main_layout = QVBoxLayout(self)
         main_layout.setContentsMargins(20, 20, 20, 20)
         main_layout.setSpacing(10)
+
+        self._drag_pos = QPoint()
 
         # Judul
         title_label = QLabel(f"View {index} Settings")
         title_label.setStyleSheet("""color: white; font-size: 18px; font-weight: bold; text-align: center;""")
         title_label.setAlignment(Qt.AlignCenter)
         main_layout.addWidget(title_label)
-        self.setWindowIcon(get_icon("moil"))
-        self.setWindowTitle("View Settings")
-        self.setWindowFlags(self.windowFlags() | Qt.WindowStaysOnTopHint| Qt.MSWindowsFixedSizeDialogHint)
 
         # Layout untuk tampilan video
         video_layout = QHBoxLayout()
@@ -1790,3 +1791,14 @@ class CameraSettingsForm(QDialog):
         # Terima event close agar dialog benar-benar tertutup
         self.deleteLater()
         event.accept()
+
+    # === Fungsi drag window ===
+    def mousePressEvent(self, event: QMouseEvent):
+        if event.button() == Qt.LeftButton:
+            self._drag_pos = event.globalPos() - self.frameGeometry().topLeft()
+            event.accept()
+
+    def mouseMoveEvent(self, event: QMouseEvent):
+        if event.buttons() == Qt.LeftButton:
+            self.move(event.globalPos() - self._drag_pos)
+            event.accept()
