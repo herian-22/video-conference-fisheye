@@ -504,8 +504,10 @@ class MainController(QMainWindow):
 
         # OpenCV expects BGR; saving directly is fine
         ok = cv2.imwrite(fn, img)
-        if not ok:
-            logger.error(f"Failed to save image to {fn}")
+        if ok:
+            QMessageBox.information(self, "Download Success", f"Saved: {fn}")
+        else:
+            QMessageBox.critical(self, "Download Failed", f"Failed Save : {fn}")
 
     def _download_adjust_panorama(self):
         img = getattr(self.worker, "panorama_image_adjust", None)
@@ -652,9 +654,9 @@ class MainController(QMainWindow):
 
         ok = cv2.imwrite(fn, cell)
         if ok:
-            QMessageBox.information(self, "Download Anypoint", f"Saved: {fn}")
+            QMessageBox.information(self, "Download Success", f"Saved: {fn}")
         else:
-            QMessageBox.critical(self, "Download Anypoint", f"Failed Save : {fn}")
+            QMessageBox.critical(self, "Download Failed", f"Failed Save : {fn}")
 
     def _download_anypoint_single_patrol(self, index_1_based: int):
         if getattr(self.worker, "anypoint_image", None) is None:
@@ -864,9 +866,12 @@ class MainController(QMainWindow):
             file_path, _ = QFileDialog.getSaveFileName(self, "Save Image As", final_filename,
                                                        "Images (*.png *.xpm *.jpg *.jpeg)")
 
-            if file_path:
-                # Save the pixmap to the selected file path without any scaling (original resolution)
-                pixmap.save(file_path)
+            try:
+                if file_path:
+                    pixmap.save(file_path)
+                    QMessageBox.information(self, "Success", f"Saved successfully:\n{file_path}")
+            except Exception as e:
+                QMessageBox.warning(self, "Error", f"Failed to save image:\n{str(e)}")
 
     def pause_resume_specific_view(self, index_view, status=False):
         self.worker.update_json_pause_resume_view(index_view + 1, status)
