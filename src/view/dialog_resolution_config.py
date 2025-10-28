@@ -72,17 +72,13 @@ class ResolutionConfigDialog(QDialog):
                 if res_width > max_width or res_height > max_height:
                     tip = (
                         f"{text}\n"
-                        f"Effect: Changes the output canvas and pixel data size to {res_width}×{res_height} "
-                        f"(resampling may occur).\n"
-                        f"Status: Exceeds device limit ({max_width}×{max_height})."
+                        f"Effect: Pixel Data Changes Preview  {res_width}×{res_height}\n"    
                     )
                 else:
                     tip = (
                         f"{text}\n"
                         f"Output: {res_width}×{res_height}\n"
-                        f"Effect: Changes the output canvas and pixel data size to {res_width}×{res_height} "
-                        f"(resampling may occur).\n"
-                        f"Status: Compatible with device ({max_width}×{max_height})."
+                        f"Effect: Pixel Data Changes Preview {res_width}×{res_height}\n "
                     )
 
                 radio.setToolTip(tip)
