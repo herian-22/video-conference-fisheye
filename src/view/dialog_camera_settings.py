@@ -1692,6 +1692,8 @@ class CameraSettingsForm(QDialog):
         self.alpha_label.setText("alpha:")
         self.beta_label.setText("beta:")
         self.anypoint_mode = 1
+        self.beta_input.setRange(-359, 359)
+        self.alpha_input.setRange(0, self.alpha_limit)
         if not first_start:
             view = self.worker.views_config[self.index]
             alpha, beta, zoom = view["args"]
@@ -1703,8 +1705,6 @@ class CameraSettingsForm(QDialog):
             else:
                 self.worker.update_json_and_generate_map(self.index, alpha, beta, zoom, rotation_angle,
                                                          method="maps_anypoint_mode1")
-            self.beta_input.setRange(-359, 359)
-            self.alpha_input.setRange(0, self.alpha_limit)
             self.update_maps_anypoint()
             self.load_initial_values()
         # Tambahkan logika untuk mode M1 di sini
@@ -1717,6 +1717,8 @@ class CameraSettingsForm(QDialog):
         self.alpha_label.setText("pitch:")
         self.beta_label.setText("yaw:")
         self.anypoint_mode = 2
+        self.beta_input.setRange(-self.alpha_limit, self.alpha_limit)
+        self.alpha_input.setRange(-self.alpha_limit, self.alpha_limit)
         if not first_start:
             view = self.worker.views_config[self.index]
             alpha, beta, zoom = view["args"]
@@ -1730,9 +1732,6 @@ class CameraSettingsForm(QDialog):
             else:
                 self.worker.update_json_and_generate_map(self.index, alpha, beta, zoom, rotation_angle,
                                                          method="maps_anypoint_mode2")
-
-            self.beta_input.setRange(-self.alpha_limit, self.alpha_limit)
-            self.alpha_input.setRange(-self.alpha_limit, self.alpha_limit)
             self.update_maps_anypoint()
             self.load_initial_values()
         # Tambahkan logika untuk mode M2 di sini
