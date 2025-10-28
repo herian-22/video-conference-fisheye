@@ -947,7 +947,12 @@ class CameraSettingsForm(QDialog):
             pixmap = label.grab()
 
         if pixmap is None or pixmap.isNull():
-            QMessageBox.warning(self, "No Image", "No image available to save.")
+            msg = QMessageBox(self)
+            msg.setWindowTitle("No Image")
+            msg.setText("No image available to save.")
+            msg.setIcon(QMessageBox.Warning)
+            msg.setStyleSheet(StyleManager.ALERT_STYLE)
+            msg.exec()
             return
 
         if resolution is not None:
@@ -961,8 +966,12 @@ class CameraSettingsForm(QDialog):
                     Qt.SmoothTransformation
                 )
             except Exception:
-                QMessageBox.warning(self, "Invalid Resolution",
-                                    f"Resolution '{resolution}' is not valid. Use the form WIDTHxHEIGHT, e.g. 1920x1080.")
+                msg = QMessageBox(self)
+                msg.setWindowTitle("Invalid Resolution")
+                msg.setText(f"Resolution '{resolution}' is not valid. Use the form WIDTHxHEIGHT, e.g. 1920x1080.")
+                msg.setIcon(QMessageBox.Warning)
+                msg.setStyleSheet(StyleManager.ALERT_STYLE)
+                msg.exec()
                 return
 
         # Save dialog
@@ -977,13 +986,28 @@ class CameraSettingsForm(QDialog):
         )
 
         if not file_path:
-            QMessageBox.information(self, "Save Cancelled", "Image saving was cancelled.")
+            msg = QMessageBox(self)
+            msg.setWindowTitle("Save Cancelled")
+            msg.setText("Image saving was cancelled.")
+            msg.setIcon(QMessageBox.Information)
+            msg.setStyleSheet(StyleManager.ALERT_STYLE)
+            msg.exec()
             return
 
         if pixmap.save(file_path):
-            QMessageBox.information(self, "Image Saved", f"Image saved as {file_path}")
+            msg = QMessageBox(self)
+            msg.setWindowTitle("Image Saved")
+            msg.setText(f"Image saved as {file_path}")
+            msg.setIcon(QMessageBox.Information)
+            msg.setStyleSheet(StyleManager.ALERT_STYLE)
+            msg.exec()
         else:
-            QMessageBox.warning(self, "Save Failed", "Failed to save the image.")
+            msg = QMessageBox(self)
+            msg.setWindowTitle("Save Failed")
+            msg.setText("Failed to save the image.")
+            msg.setIcon(QMessageBox.Warning)
+            msg.setStyleSheet(StyleManager.ALERT_STYLE)
+            msg.exec()
 
     def load_initial_values(self):
         try:
@@ -1055,7 +1079,12 @@ class CameraSettingsForm(QDialog):
         if sender in (self.alpha_input, self.beta_input):
             x, y = self.moildev.get_coordinate_from_alpha_beta(alpha, beta, self.anypoint_mode)
             if x is None or y is None or x > self.x_limit or y > self.y_limit:
-                QMessageBox.warning(self, "Invalid Coordinate", "You coordinate in out of range area.")
+                msg = QMessageBox(self)
+                msg.setWindowTitle("Invalid Coordinate")
+                msg.setText("Your coordinate is out of range area.")
+                msg.setIcon(QMessageBox.Warning)
+                msg.setStyleSheet(StyleManager.ALERT_STYLE)
+                msg.exec() 
                 self.load_initial_values()
                 return
             self.x_input.blockSignals(True)
@@ -1071,7 +1100,12 @@ class CameraSettingsForm(QDialog):
             alpha, beta = self.moildev.get_alpha_beta(int(x), int(y), result)
             if self.method == "Moildev.maps_anypoint_mode1":
                 if alpha is None or beta is None or alpha > self.alpha_limit or beta > 359:
-                    QMessageBox.warning(self, "Invalid Coordinate", "Your Alpha or Beta in out of range area.")
+                    msg = QMessageBox(self)
+                    msg.setWindowTitle("Invalid Coordinate")
+                    msg.setText("Your Alpha or Beta is out of range area.")
+                    msg.setIcon(QMessageBox.Warning)
+                    msg.setStyleSheet(StyleManager.ALERT_STYLE)
+                    msg.exec() 
                     self.load_initial_values()
                     return
             else:
