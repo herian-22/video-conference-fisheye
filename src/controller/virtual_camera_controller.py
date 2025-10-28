@@ -72,8 +72,8 @@ class VirtualCameraWorker(QThread):
         self.canvas_width, self.canvas_height = ResolutionModel(self.cache_file).get_resolution()
         self.view_parameters_dirty = True
         self.resolution_ratio = 0.5
-        self.moildev = Moildev.Moildev((resource_path('models/util/camera_parameters.json')), self.camera_parameter)
-        self.moildev_tmp = Moildev.Moildev((resource_path('models/util/camera_parameters.json')), self.camera_parameter,
+        self.moildev = Moildev.Moildev((resource_path('models/util/camera_parameters_prototype.json')), self.camera_parameter)
+        self.moildev_tmp = Moildev.Moildev((resource_path('models/util/camera_parameters_prototype.json')), self.camera_parameter,
                                            resolution_ratio=1)
         imageWidth, imageHeight = self.moildev.image_width, self.moildev.image_height
         self.generate8K = {
@@ -94,13 +94,12 @@ class VirtualCameraWorker(QThread):
             self.imageWidth, self.imageHeight = imageWidth, imageHeight
         elif (imageWidth, imageHeight) >= (4000, 3000):
             self.eightKResolution = True
-            self.moildev = Moildev.Moildev((resource_path('models/util/camera_parameters.json')), self.camera_parameter,
+            self.moildev = Moildev.Moildev((resource_path('models/util/camera_parameters_prototype.json')), self.camera_parameter,
                                            resolution_ratio=self.resolution_ratio)
             self.imageWidth, self.imageHeight = self.moildev.image_width, self.moildev.image_height
         self.alpha_limit = self.moildev.camera_fov/2
         self.x_limit = self.moildev.image_width
         self.y_limit = self.moildev.image_height
-        print(self.alpha_limit, self.x_limit, self.y_limit)
         self.maps = None
         self.maps_pano = None
         # Set the output frame dimensions
@@ -200,6 +199,8 @@ class VirtualCameraWorker(QThread):
                 if self.file_extension in ['.jpg', '.jpeg', '.png', '.bmp', '.gif']:
                     image_path = self.device
                     frame = cv2.imread(image_path)
+                    if self.eightKResolution:
+                        frame = cv2.resize(frame, (self.imageWidth, self.imageHeight))
                     if frame is None:
                         logger.error(f"Error: Unable to read image file '{image_path}'.")
                         return

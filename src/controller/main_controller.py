@@ -1383,9 +1383,7 @@ class MainController(QMainWindow):
 
         latest_source = self.controller.model.latest_source
         msg_box = QMessageBox(self)
-        check_file_camera_parameters = self.controller.model.check_and_create_file_camera_parameters_json()
-
-        if latest_source is not None and check_file_camera_parameters:
+        if latest_source is not None:
             msg_box.setWindowTitle("Use Last Resource?")
             msg_box.setWindowFlags(self.windowFlags() | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint)
             msg_box.setText(f"Do you want to use the last used resource from {latest_source}?")
@@ -1499,7 +1497,7 @@ class MainController(QMainWindow):
                 # lanjut ke blok else (buka dialog manual)
 
         # kalau reply == No ATAU ok == False
-        dialog = MediaSourceDialog2(self.controller, self)
+        dialog = MediaSourceDialogPrototype(self.controller, self)
         if dialog.exec():
             selected_values = dialog.get_selected_values()
             selected_name = dialog.get_selected_name()
