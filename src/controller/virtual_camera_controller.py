@@ -36,8 +36,6 @@ class VirtualCameraWorker(QThread):
     index_moving = Signal(str)
     index_stopped = Signal(str)
 
-    # moildev = Moildev.Moildev("models/util/camera_parameters.json", "twarm_usb210_c")
-    # moildev = Moildev.Moildev((resource_path('models/util/camera_parameters.json')), "syue_7730v1_7")
 
     def __init__(self, source, camera_parameter, device, view, parent=None):
         super().__init__(parent)
