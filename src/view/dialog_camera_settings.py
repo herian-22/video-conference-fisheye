@@ -231,7 +231,7 @@ class CameraSettingsForm(QDialog):
         self.alpha_input.setDecimals(2)  # Atur jumlah angka desimal
         if self.anypoint_mode == 1:
             self.alpha_input.setRange(0, self.alpha_limit)
-        else:
+        elif self.anypoint_mode == 2:
             self.alpha_input.setRange(-self.alpha_limit, self.alpha_limit)
         self.alpha_input.setSingleStep(1)  # Langkah kenaikan/penurunan
         self.alpha_input.setStyleSheet(StyleManager.generate_spinbox_style())
@@ -251,7 +251,7 @@ class CameraSettingsForm(QDialog):
         self.beta_input.setFixedHeight(30)
         if self.anypoint_mode == 1:
             self.beta_input.setRange(-359, 359)  # Rentang nilai
-        else:
+        elif self.anypoint_mode == 2:
             self.beta_input.setRange(-self.alpha_limit, self.alpha_limit)
         self.beta_input.setDecimals(2)
         self.beta_input.setSingleStep(1)
@@ -991,6 +991,10 @@ class CameraSettingsForm(QDialog):
             if 0 <= self.index < len(self.views_config):
                 # Ambil nilai alpha dan beta dari JSON
                 self.method = str(self.views_config[self.index]["method"]).split()[2]
+                if self.method == "Moildev.maps_anypoint_mode1":
+                    self.anypoint_mode = 1
+                else:
+                    self.anypoint_mode = 2
                 alpha = self.views_config[self.index]["args"][0]
                 beta = self.views_config[self.index]["args"][1]
                 zoom = self.views_config[self.index]["args"][2]
@@ -1005,6 +1009,11 @@ class CameraSettingsForm(QDialog):
 
                 x = self.views_config[self.index]["pointer"][0]
                 y = self.views_config[self.index]["pointer"][1]
+
+                if self.anypoint_mode == 1:
+                    self.alpha_input.setRange(0, self.alpha_limit)
+                elif self.anypoint_mode == 2:
+                    self.alpha_input.setRange(-self.alpha_limit, self.alpha_limit)
 
                 # Perbarui input fields
                 self.x_input.setValue(x)
@@ -1054,6 +1063,7 @@ class CameraSettingsForm(QDialog):
 
         if sender in (self.alpha_input, self.beta_input):
             x, y = self.moildev.get_coordinate_from_alpha_beta(alpha, beta, self.anypoint_mode)
+            print(x, y)
             if x is None or y is None or x > self.x_limit or y > self.y_limit:
                 QMessageBox.warning(self, "Invalid Coordinate", "You coordinate in out of range area.")
                 self.load_initial_values()
@@ -1069,6 +1079,7 @@ class CameraSettingsForm(QDialog):
             method_name = str(self.views_config[self.index]["method"]).split()[2]
             result = 2 if method_name == "Moildev.maps_anypoint_mode2" else 1
             alpha, beta = self.moildev.get_alpha_beta(int(x), int(y), result)
+            print(alpha, beta)
             if self.method == "Moildev.maps_anypoint_mode1":
                 if alpha is None or beta is None or alpha > self.alpha_limit or beta > 359:
                     QMessageBox.warning(self, "Invalid Coordinate", "Your Alpha or Beta in out of range area.")
