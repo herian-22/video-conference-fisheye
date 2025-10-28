@@ -46,7 +46,15 @@ class CameraSettingsForm(QDialog):
         else:
             self.moildev = self.worker.moildev
         self.anypoint_mode = 1
-        self.setStyleSheet("background-color: #222831")
+        self.setObjectName("mainWindowFrame")
+        self.setStyleSheet("""
+            #mainWindowFrame {
+                background-color: #222831;
+                border: 2px solid #393E46;
+                border-radius: 8px;
+            }
+        """)
+
         self.cache_model = CacheModel()
         self.view_config = self.worker.views_config[index]
         self.pause_view = self.view_config["pause_view"]
@@ -83,10 +91,23 @@ class CameraSettingsForm(QDialog):
         self._drag_pos = QPoint()
 
         # Judul
-        title_label = QLabel(f"View {index} Settings")
-        title_label.setStyleSheet("""color: white; font-size: 18px; font-weight: bold; text-align: center;""")
-        title_label.setAlignment(Qt.AlignCenter)
-        main_layout.addWidget(title_label)
+        self.title_label = QLabel(f"View {index} Settings")
+        self.title_label.setStyleSheet("""
+            QLabel {
+                color: white;
+                font-size: 18px;
+                font-weight: bold;
+                text-align: center;
+                border: 2px solid #393E46;
+                border-radius: 8px;
+            }
+            QLabel:hover {
+                background-color: #50545C;   /* sedikit lebih terang saat hover */
+            }
+        """)
+        self.title_label.setFixedHeight(50)
+        self.title_label.setAlignment(Qt.AlignCenter)
+        main_layout.addWidget(self.title_label)
 
         # Layout untuk tampilan video
         video_layout = QHBoxLayout()
@@ -1088,7 +1109,6 @@ class CameraSettingsForm(QDialog):
 
         if sender in (self.alpha_input, self.beta_input):
             x, y = self.moildev.get_coordinate_from_alpha_beta(alpha, beta, self.anypoint_mode)
-            print(x, y)
             if x is None or y is None or x > self.x_limit or y > self.y_limit:
                 msg = QMessageBox(self)
                 msg.setWindowTitle("Invalid Coordinate")
@@ -1109,7 +1129,6 @@ class CameraSettingsForm(QDialog):
             method_name = str(self.views_config[self.index]["method"]).split()[2]
             result = 2 if method_name == "Moildev.maps_anypoint_mode2" else 1
             alpha, beta = self.moildev.get_alpha_beta(int(x), int(y), result)
-            print(alpha, beta)
             if self.method == "Moildev.maps_anypoint_mode1":
                 if alpha is None or beta is None or alpha > self.alpha_limit or beta > 359:
                     msg = QMessageBox(self)
@@ -1795,9 +1814,11 @@ class CameraSettingsForm(QDialog):
     # === Fungsi drag window ===
     def mousePressEvent(self, event):
         if event.button() == Qt.LeftButton:
-            window = self.windowHandle()
-            if window:
-                window.startSystemMove()
+            if self.title_label.geometry().contains(event.pos()):
+                window = self.windowHandle()
+                if window and window.startSystemMove():
+                    return
+                self._drag_pos = event.globalPos() - self.frameGeometry().topLeft()
 
     def mouseMoveEvent(self, event: QMouseEvent):
         if event.buttons() == Qt.LeftButton:
