@@ -665,13 +665,6 @@ class CameraSettingsForm(QDialog):
         self.transformation_button.setStyleSheet(self.button_style_primary + StyleManager.TOOLTIP_STYLE)
         self.transformation_button.clicked.connect(lambda: self.show_transformation_dialog(index - 1))
 
-        # Lock AI Button
-        self.lock_ai_button = QPushButton("Lock AI")
-        self.lock_ai_button.setToolTip("Lock/Unlock AI Tracking")
-        self.lock_ai_button.setIcon(get_icon("lock_open_dark"))
-        self.lock_ai_button.setIconSize(QSize(16, 16))
-        self.lock_ai_button.setStyleSheet(self.button_style_primary + StyleManager.TOOLTIP_STYLE)
-        self.lock_ai_button.clicked.connect(self.toggle_lock)
 
         # camera label button
         self.camera_label_button = QPushButton("Edit Label")
@@ -707,7 +700,6 @@ class CameraSettingsForm(QDialog):
         button_layout.addWidget(self.flip_v_button)
         button_layout.addWidget(self.flip_reset_button)
         button_layout.addWidget(self.transformation_button)
-        button_layout.addWidget(self.lock_ai_button)
         button_layout.addWidget(self.camera_label_button)
         button_layout.addStretch()
         button_layout.addWidget(self.close_button) 
@@ -716,7 +708,6 @@ class CameraSettingsForm(QDialog):
         # Tambahkan layout tombol ke main layout
         self.update_play_button()
         main_layout.addLayout(button_layout)
-        self.check_toggle_lock()
         self.set_default_mode()
         self.update_maps_anypoint()
         self.update_frame(self.worker.current_frame)
@@ -788,35 +779,6 @@ class CameraSettingsForm(QDialog):
         self.worker.update_json_pause_resume_view(index_view, status)
         self.views_config = self.worker.views_config
 
-    def toggle_lock(self):
-        checked = self.views_config[self.index]["lock_ai_tracking"]
-        if not checked:
-            self.lock_ai_button.setIcon(get_icon("lock_close_dark"))
-            self.lock_ai_button.setIconSize(QSize(16, 16))
-            self.lock_ai_button.setText("Unlock AI")
-            self.lock_ai_button.setStyleSheet(self.button_style_danger + StyleManager.TOOLTIP_STYLE)
-            self.worker.update_json_lock_ai(self.index, True)
-            self.views_config = self.worker.views_config
-        else:
-            self.lock_ai_button.setIcon(get_icon("lock_open_dark"))
-            self.lock_ai_button.setIconSize(QSize(16, 16))
-            self.lock_ai_button.setText("Lock AI")
-            self.lock_ai_button.setStyleSheet(self.button_style_primary + StyleManager.TOOLTIP_STYLE)
-            self.worker.update_json_lock_ai(self.index, False)
-            self.views_config = self.worker.views_config
-
-    def check_toggle_lock(self):
-        checked = self.views_config[self.index]["lock_ai_tracking"]
-        if checked:
-            self.lock_ai_button.setIcon(get_icon("lock_close_dark"))
-            self.lock_ai_button.setIconSize(QSize(16, 16))
-            self.lock_ai_button.setText("Unlock AI")
-            self.lock_ai_button.setStyleSheet(self.button_style_danger + StyleManager.TOOLTIP_STYLE)
-        else:
-            self.lock_ai_button.setIcon(get_icon("lock_open_dark"))
-            self.lock_ai_button.setIconSize(QSize(16, 16))
-            self.lock_ai_button.setText("Lock AI")
-            self.lock_ai_button.setStyleSheet(self.button_style_primary + StyleManager.TOOLTIP_STYLE)
 
     def flip_horizontal(self):
         self.worker.update_json_flip(self.index, horizontal_flip=True)
