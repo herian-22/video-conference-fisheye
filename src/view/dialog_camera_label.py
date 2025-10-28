@@ -23,6 +23,7 @@ class DialogCameraLabel(QDialog):
         label_name_layout = QHBoxLayout()
         label_name_label = QLabel("Label Name:")
         self.label_name_edit = QLineEdit()
+        self.label_name_edit.setMaxLength(13)
         self.label_name_edit.textChanged.connect(
             lambda: self.label_name_edit.setText(self.label_name_edit.text().upper()))
         self.label_name_edit.setStyleSheet("""
@@ -59,7 +60,7 @@ class DialogCameraLabel(QDialog):
                     border-color: #8B8B8B;
                     }
                 """)
-        self.font_size_spin.setRange(8, 72)
+        self.font_size_spin.setRange(8, 20)
         font_size_layout.addWidget(font_size_label)
         font_size_layout.addWidget(self.font_size_spin)
         
