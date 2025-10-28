@@ -291,7 +291,7 @@ class DialogTransformation(QDialog):
         msg_box = QMessageBox(self)
         msg_box.setWindowTitle("Confirm Reset")
         msg_box.setWindowFlags(msg_box.windowFlags() | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint)
-        msg_box.setText("Are you sure you want to reset the transformation points?")
+        msg_box.setText("Are you sure you want to reset the transformation points?\nThis action will be saved and the dialog will be closed.")
         msg_box.setStyleSheet(StyleManager.ALERT_STYLE)
         msg_box.setWindowIcon(get_icon("moil"))
         msg_box.setStandardButtons(QMessageBox.Yes | QMessageBox.No)
@@ -400,7 +400,7 @@ class DialogTransformation(QDialog):
     def save_points(self):
         msg_box = QMessageBox(self)
         msg_box.setWindowTitle("Confirm Save")
-        msg_box.setText("Are you sure you want to save the transformation point?")
+        msg_box.setText("Are you sure you want to save the transformation point?\nThis action will be saved and the dialog will be closed.")
         msg_box.setWindowFlags(msg_box.windowFlags() | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint)
         msg_box.setStandardButtons(QMessageBox.Yes | QMessageBox.No)
         msg_box.setDefaultButton(QMessageBox.No)

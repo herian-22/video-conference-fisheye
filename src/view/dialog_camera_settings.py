@@ -1621,6 +1621,7 @@ class CameraSettingsForm(QDialog):
         self.views_config = self.worker.views_config
         self.update_maps_anypoint()
         self.load_initial_values()
+        self.reject()
 
     def show_camera_label_dialog(self):
         initial_values = {
