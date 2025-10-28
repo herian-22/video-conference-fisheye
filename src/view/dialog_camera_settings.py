@@ -86,7 +86,7 @@ class CameraSettingsForm(QDialog):
 
         # Layout utama
         main_layout = QVBoxLayout(self)
-        main_layout.setContentsMargins(20, 20, 20, 20)
+        main_layout.setContentsMargins(20, 0, 20, 20)
         main_layout.setSpacing(10)
 
         self._drag_pos = QPoint()
@@ -99,14 +99,10 @@ class CameraSettingsForm(QDialog):
                 font-size: 18px;
                 font-weight: bold;
                 text-align: center;
-                border: 2px solid #393E46;
-                border-radius: 8px;
-            }
-            QLabel:hover {
-                background-color: #50545C;   /* sedikit lebih terang saat hover */
+                border-top: 2px solid #393E46;
             }
         """)
-        self.title_label.setFixedHeight(50)
+        self.title_label.setFixedHeight(70)
         self.title_label.setAlignment(Qt.AlignCenter)
         main_layout.addWidget(self.title_label)
 
