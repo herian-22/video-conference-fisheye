@@ -1793,10 +1793,11 @@ class CameraSettingsForm(QDialog):
         event.accept()
 
     # === Fungsi drag window ===
-    def mousePressEvent(self, event: QMouseEvent):
+    def mousePressEvent(self, event):
         if event.button() == Qt.LeftButton:
-            self._drag_pos = event.globalPos() - self.frameGeometry().topLeft()
-            event.accept()
+            window = self.windowHandle()
+            if window:
+                window.startSystemMove()
 
     def mouseMoveEvent(self, event: QMouseEvent):
         if event.buttons() == Qt.LeftButton:
