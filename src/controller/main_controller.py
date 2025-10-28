@@ -542,8 +542,10 @@ class MainController(QMainWindow):
 
         # OpenCV expects BGR; saving directly is fine
         ok = cv2.imwrite(fn, img)
-        if not ok:
-            logger.error(f"Failed to save image to {fn}")
+        if ok:
+            QMessageBox.information(self, "Download Adjusted Panorama", f"Saved: {fn}")
+        else:
+            QMessageBox.critical(self, "Download Adjusted Panorama", f"Failed Save: {fn}")
 
     def _download_panorama(self):
         img = getattr(self.worker, "panorama_image", None)
@@ -578,8 +580,10 @@ class MainController(QMainWindow):
 
         # OpenCV expects BGR; saving directly is fine
         ok = cv2.imwrite(fn, img)
-        if not ok:
-            logger.error(f"Failed to save image to {fn}")
+        if ok:
+            QMessageBox.information(self, "Download Panorama", f"Saved: {fn}")
+        else:
+            QMessageBox.critical(self, "Download Panorama", f"Failed Save: {fn}")
 
     def _download_anypoint_single(self, index_1_based: int):
         """
