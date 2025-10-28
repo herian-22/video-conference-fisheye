@@ -58,3 +58,4 @@ urllib3==2.5.0
 zipp==3.23.0
 firebase_admin
 screeninfo
+mediapipe
