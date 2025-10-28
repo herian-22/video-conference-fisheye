@@ -16,11 +16,9 @@ from pyvirtualcam import PixelFormat
 from src.models.GenerateSpecificThread import GenerateSpecificMapThread
 from src.models.cache_model import get_cache_dir, config_save_record
 from src.models.config import get_icon, resource_path
-from src.models.FaceTrackerDataProcessor import FaceTrackerDataProcessor
 from src.models.util.moildev import Moildev
 from src.models.resolution_model import ResolutionModel
 from src.models.config_cache_model import ConfigCacheModel
-import mediapipe as mp
 from src.models.util.moilutils import MoilUtils
 import logging
 
@@ -122,21 +120,13 @@ class VirtualCameraWorker(QThread):
         self.current_offset = 0
         self.direction = 1  # 1 untuk ke kanan, -1 untuk ke kiri
 
-        # Initialize MediaPipe Face Mesh
-        self.mp_face_mesh = mp.solutions.face_mesh
-        self.face_mesh = self.mp_face_mesh.FaceMesh(min_detection_confidence=0.85, min_tracking_confidence=0.85)
-        # Define lip landmarks (upper and lower lip center)
+       # Define lip landmarks (upper and lower lip center)
         self.UPPER_LIP = 13
         self.LOWER_LIP = 14
 
         self.last_detection_time = {}
 
         self.set_identify_show = False  # Flag to control text visibility
-
-        self.face_tracker = FaceTrackerDataProcessor(moildev=self.moildev, worker=self)
-        self.face_tracker.index_moving.connect(lambda idx: self.update_movement_index(idx))
-        self.face_tracker.index_stopped.connect(lambda idx: self.stop_movement_index(idx))
-        self.status_face_tracker = False  # Default to AI Tracking OFF
 
         self.slider_vertical = ConfigCacheModel(self.cache_file).get_vertical_slider()
         self.slider_horizontal = ConfigCacheModel(self.cache_file).get_horizontal_slider()
@@ -167,17 +157,6 @@ class VirtualCameraWorker(QThread):
             if hasattr(self, 'camera') and self.camera is not None:
                 self.camera.close()  # Close virtual camera to release resources
                 logger.info("Virtual camera closed.")
-
-            # Clean up the MediaPipe face mesh model
-            if hasattr(self, 'face_mesh') and self.face_mesh is not None:
-                self.face_mesh.close()  # Close the face mesh model
-                logger.info("MediaPipe face mesh model resources released.")
-
-            # Clean up face tracker resources
-            if hasattr(self, 'face_tracker') and self.face_tracker is not None:
-                self.face_tracker.stop_processing()
-                del self.face_tracker  # Release face tracker model
-                logger.info("Face tracker resources released.")
 
             # Clean up other resources such as cached images
             if hasattr(self, 'cached_images') and self.cached_images is not None:
@@ -518,13 +497,6 @@ class VirtualCameraWorker(QThread):
         self.slider_horizontal = value
         ConfigCacheModel(self.cache_file).update_data_config(horizontal_slider=value)
 
-    def switch_status_face_tracker(self, status):
-        self.status_face_tracker = status
-        if self.status_face_tracker:
-            self.face_tracker.start_processing()
-        else:
-            self.face_tracker.stop_processing()
-
     def switch_status_placement_camera(self, status):
         self.placement_camera = status
         self.placement_changed.emit(status)
@@ -550,10 +522,6 @@ class VirtualCameraWorker(QThread):
             json.dump(data, file, indent=4)
 
         self.placement_camera = status
-
-    def get_status_face_tracker(self):
-        """Update the view Panorama dynamically and mark parameters for refresh."""
-        return self.status_face_tracker
 
     def refresh_view_parameters(self):
         """Refresh mapping and dimensions based on the current view mode."""
@@ -1506,63 +1474,13 @@ class VirtualCameraWorker(QThread):
             selected_point_transformation = view_config["selected_point_transformation"]
             pause_view = view_config["pause_view"]
 
-            # Skip detection if it was detected in the last 1 seconds
-            if idx in self.last_detection_time and current_time - self.last_detection_time[idx] < 1:
-                self.place_view_on_canvas(canvas, view, x_start, y_start, each_width, each_height,
-                                          padding_color=(0, 0, 0), add_green_padding=True)
-                check_transformation()
+            self.place_view_on_canvas(canvas, view, x_start, y_start, each_width, each_height)  # Default padding
+            check_transformation()
 
-                if self.set_identify_show:
-                    self.put_text(idx, canvas, x_start, y_start, each_width, each_height)
-                if pause_view:
-                    self.put_icon_pause(canvas, x_start, y_start)
-                continue  # Skip detection if under the 3-second threshold
-
-            frame_height, frame_width = view.shape[:2]
-
-            # Convert frame to RGB for MediaPipe
-            rgb_frame = cv2.cvtColor(view, cv2.COLOR_BGR2RGB)
-
-            # Process frame with MediaPipe Face Mesh
-            results = self.face_mesh.process(rgb_frame)
-            if results.multi_face_landmarks:
-                for face_landmarks in results.multi_face_landmarks:
-                    # Extract lip landmark positions
-                    upper_lip = face_landmarks.landmark[self.UPPER_LIP]
-                    lower_lip = face_landmarks.landmark[self.LOWER_LIP]
-
-                    # Convert normalized coordinates to pixel values
-                    upper_lip_y = int(upper_lip.y * frame_height)
-                    lower_lip_y = int(lower_lip.y * frame_height)
-
-                    # Compute mouth opening distance
-                    mouth_open_distance = abs(lower_lip_y - upper_lip_y)
-
-                    # Define threshold for mouth openness (adjustable)
-                    if mouth_open_distance > 5:  # Adjust this threshold if needed
-                        mouth_open_detected = True
-                        break  # Stop checking after detecting one open mouth
-
-            # If mouth is detected, set the last detection time for that index
-            if mouth_open_detected:
-                self.last_detection_time[idx] = current_time
-                self.place_view_on_canvas(canvas, view, x_start, y_start, each_width, each_height,
-                                          padding_color=(0, 0, 0), add_green_padding=True)  # Green for open mouth
-                check_transformation()
-
-                if self.set_identify_show:
-                    self.put_text(idx, canvas, x_start, y_start, each_width, each_height)
-                if pause_view:
-                    self.put_icon_pause(canvas, x_start, y_start)
-
-            else:
-                self.place_view_on_canvas(canvas, view, x_start, y_start, each_width, each_height)  # Default padding
-                check_transformation()
-
-                if self.set_identify_show:
-                    self.put_text(idx, canvas, x_start, y_start, each_width, each_height)
-                if pause_view:
-                    self.put_icon_pause(canvas, x_start, y_start)
+            if self.set_identify_show:
+                self.put_text(idx, canvas, x_start, y_start, each_width, each_height)
+            if pause_view:
+                self.put_icon_pause(canvas, x_start, y_start)
 
     def put_icon_pause(self, canvas, x_start=0, y_start=0):
         # Mendapatkan path ikon (gunakan fungsi yang telah Anda buat untuk mengambil path)

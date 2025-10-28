@@ -536,16 +536,6 @@ class UiMainWindow(QMainWindow):
         bottom_bar_layout.addWidget(self.config_button)
         self.config_button.hide()
 
-        # AI Tracking button
-        self.ai_tracking = QPushButton("AI Tracking (OFF)")
-        self.ai_tracking.setIcon(get_icon("ai"))
-        self.ai_tracking.setIconSize(QSize(20,20))
-        self.ai_tracking.setStyleSheet(StyleManager.OFF_BUTTON_STYLE)
-        self.ai_tracking.setToolTip("Toggle AI tracking feature")
-        self.ai_tracking.hide()
-        bottom_bar_layout.addWidget(self.ai_tracking)
-
-
         main_layout.addWidget(self.bottom_bar)
 
         # Simpan referensinya biar tidak di-GC
