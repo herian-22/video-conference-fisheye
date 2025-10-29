@@ -317,15 +317,14 @@ class VideoPlayerDialog(QDialog):
         self.update_slider_position(self.media_player.position())
 
     def closeEvent(self, event):
-        """Hentikan media player saat dialog ditutup."""
-        self.media_player.stop()
+        """Pastikan video berhenti saat dialog player ditutup."""
         try:
-            self.media_player.deleteLater()
-            self.video_widget.deleteLater()
-            self.audio_output.deleteLater()
+            self.media_player.stop()
         except Exception:
             pass
-        super().closeEvent(event)
+        event.accept()
+
+
 
 class VideoListDialog(QDialog):
     """Dialog utama untuk menampilkan daftar video"""
@@ -545,16 +544,23 @@ class VideoListDialog(QDialog):
             print(f"Error saving config: {e}")
 
     def closeEvent(self, event: QCloseEvent):
-        """Handle event ketika dialog ditutup dengan tombol close window."""
-        # Save configuration before closing
+        """Handle event ketika dialog daftar video ditutup."""
+        # Simpan konfigurasi
         self.save_config()
-        self.load_config()
-        self.load_sessions()
+
+        # Hentikan video jika masih diputar
+        if hasattr(self, "player_dialog") and self.player_dialog is not None:
+            try:
+                self.player_dialog.media_player.stop()
+                self.player_dialog.hide()  # cukup disembunyikan, jangan delete
+            except Exception:
+                pass
+
+        # Bersihkan daftar dan tutup dialog
         self._clear_list_widget()
-        self.player_dialog.close()
-        del self.player_dialog
         event.accept()
         super().closeEvent(event)
+
 
     def resizeEvent(self, event):
         super().resizeEvent(event)
@@ -874,31 +880,29 @@ class VideoListDialog(QDialog):
             print(f"Error opening path with default app: {e}")
 
     def _play_first_media_or_open_dir(self, folder_path: str):
-        """
-        Mencari file video pertama dan memutarnya di player kustom.
-        Jika tidak ada video, buka folder.
-        """
-        # Ekstensi video yang didukung QMediaPlayer (bisa disesuaikan)
         video_exts = {".mp4", ".mov", ".avi", ".mkv", ".wmv", ".flv"}
         video_file = None
-        
+
         try:
-            # Urutkan agar mendapatkan file yang konsisten
             for name in sorted(os.listdir(folder_path)):
                 ext = os.path.splitext(name)[1].lower()
                 if ext in video_exts:
                     video_file = os.path.join(folder_path, name)
-                    break # Ambil video pertama yang ditemukan
+                    break
         except OSError as e:
-            print(f"Error mengakses folder: {e}")
-            self._open_path(folder_path) # Fallback: buka folder
+            print(f"Error accessing folder: {e}")
+            self._open_path(folder_path)
             return
 
         if video_file:
-            # Ditemukan file video, putar di dialog kustom
             print(f"Playing video: {video_file}")
+            # Pastikan player_dialog masih valid atau buat ulang
+            if not hasattr(self, "player_dialog") or self.player_dialog is None:
+                self.player_dialog = VideoPlayerDialog(self)
+            elif self.player_dialog.isHidden():
+                self.player_dialog = VideoPlayerDialog(self)
+
             self.player_dialog.play_video(video_file)
         else:
-            # Tidak ada video, buka direktori
             print(f"No video file found in {folder_path}. Opening directory.")
             self._open_path(folder_path)
