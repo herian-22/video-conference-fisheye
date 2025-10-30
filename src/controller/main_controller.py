@@ -1014,6 +1014,8 @@ class MainController(QMainWindow):
                 limit = self.worker.limit_anypoint_show
                 if index_drag > limit or index_drop >= limit:
                     return None
+                elif index_drag >= limit and index_drop == 0:
+                    return None
             else:
                 if index_drag < 0 or index_drop < 0 or index_drop >= self.worker.limit_anypoint_show:
                     return None
