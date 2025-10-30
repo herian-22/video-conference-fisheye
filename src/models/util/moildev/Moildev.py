@@ -11,6 +11,13 @@ import warnings
 sys.path.append(os.path.dirname(__file__))
 from .dll import MoilCV
 
+try:
+    from .dll import MoilCL
+except ImportError:
+    has_moilcl = False
+    print("MoilCL library not found.")
+else:
+    has_moilcl = True
 
 class Moildev(object):
     def __init__(self, file_camera_parameter=None, camera_type=None, resolution_ratio=1, **kwarg):
@@ -248,6 +255,29 @@ class Moildev(object):
             self.__parameter_4,
             self.__parameter_5)
 
+        if has_moilcl:
+            try:
+                self.__moilcl = MoilCL.MoilCL(
+                    self.__camera_name,
+                    self.__sensor_width,
+                    self.__sensor_height,
+                    self.__icx,
+                    self.__icy,
+                    self.__ratio,
+                    self.__image_width,
+                    self.__image_height,
+                    self.__calibration_ratio,
+                    self.__parameter_0,
+                    self.__parameter_1,
+                    self.__parameter_2,
+                    self.__parameter_3,
+                    self.__parameter_4,
+                    self.__parameter_5)
+            except Exception as e:
+                print(f"Failed to initialize MoilCL: {e}")
+                self.__moilcl = None
+
+
     def __create_maps(self):
         """
             Initialize mapping and result matrices with zeros.
@@ -469,7 +499,12 @@ class Moildev(object):
             alpha = 110 if alpha > 110 else alpha
             beta = 0 if beta < 0 else beta
             beta = 360 if beta > 360 else beta
-        self.__moildev.AnypointM(self.__map_x, self.__map_y, alpha, beta, zoom)
+        
+        if self.__moilcl is not None:
+            self.__moilcl.AnyPointM(self.__map_x, self.__map_y, alpha, beta, zoom)
+        else:
+            self.__moildev.AnypointM(self.__map_x, self.__map_y, alpha, beta, zoom)
+
         return self.__map_x, self.__map_y
 
     def maps_anypoint_mode2(self, pitch, yaw, zoom):
@@ -495,7 +530,12 @@ class Moildev(object):
             pitch = 110 if pitch > 110 else pitch
             yaw = -110 if yaw < -110 else yaw
             yaw = 110 if yaw > 110 else yaw
-        self.__moildev.AnyPointM2(self.__map_x, self.__map_y, pitch, yaw, zoom)
+        
+        if self.__moilcl is not None:
+            self.__moilcl.AnyPointM2(self.__map_x, self.__map_y, pitch, yaw, zoom)
+        else:
+            self.__moildev.AnyPointM2(self.__map_x, self.__map_y, pitch, yaw, zoom)
+
         return self.__map_x, self.__map_y
 
     def maps_anypoint_car(self, pitch, yaw, roll, zoom):
@@ -548,7 +588,11 @@ class Moildev(object):
         """
         if alpha_min < 5:
             alpha_min = 5
-        self.__moildev.PanoramaTube(self.__map_x, self.__map_y, alpha_min, alpha_max)
+        
+        if self.__moilcl is not None:
+            self.__moilcl.PanoramaTube(self.__map_x, self.__map_y, alpha_min,  alpha_max)
+        else:
+            self.__moildev.PanoramaTube(self.__map_x, self.__map_y, alpha_min, alpha_max)
         return self.__map_x, self.__map_y
 
     def maps_panorama_car(self, alpha_max, ic_alpha_degree, ic_beta_degree, flip=False):
@@ -588,11 +632,14 @@ class Moildev(object):
             # On Windows, use platform.machine() to detect architecture
             arch = platform.machine()
 
-        if arch and arch == "aarch64" or os_type == "Linux":
-            self.__moildev.PanoramaCar(self.__map_x, self.__map_y, alpha_max, ic_alpha_degree, ic_beta_degree, flip)
+        if self.__moilcl is not None:
+            self.__moilcl.PanoramaCar(self.__map_x, self.__map_y, alpha_max, ic_alpha_degree, ic_beta_degree, flip)
         else:
-            self.__moildev.PanoramaCar(self.__map_x, self.__map_y, alpha_max, ic_alpha_degree, ic_beta_degree, flip,
-                                       False)
+            if arch and arch == "aarch64" or os_type == "Linux":
+                self.__moildev.PanoramaCar(self.__map_x, self.__map_y, alpha_max, ic_alpha_degree, ic_beta_degree, flip)
+            else:
+                self.__moildev.PanoramaCar(self.__map_x, self.__map_y, alpha_max, ic_alpha_degree, ic_beta_degree, flip,
+                                        False)
         return self.__map_x, self.__map_y
 
     def maps_panorama_rt(self, alpha_max, ic_alpha_degree, ic_beta_degree):
