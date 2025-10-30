@@ -1362,25 +1362,60 @@ class CameraSettingsForm(QDialog):
                                                                                                 self.index],
                                                                                             self.maps,
                                                                                             saved_original_pause_view)
-        original_height, original_width = processed_frame.shape[:2]
+        # original_height, original_width = processed_frame.shape[:2]
+        label_size = self.anypoint_video.size()
+        target_width = label_size.width()
+        target_height = label_size.height()
+        # new_width, new_height = self.calculate_new_size(original_width, original_height, target_width, target_height)
 
-        new_width, new_height = self.calculate_new_size(original_width, original_height, target_width, target_height)
+        resized_frame = ProcessFrameModel.place_with_aspect_ratio(processed_frame, target_width, target_height)
+        if selected_point_transformation:
+            mini_map_width = target_width // 4  # You can adjust this to your preference
+            mini_map_height = target_height // 4  # Adjust this to fit the mini-map
 
-        resized_frame = ProcessFrameModel.place_with_aspect_ratio(processed_frame, new_width, new_height)
-        resized_frame = ProcessFrameModel.add_mini_map(resized_frame, anypoint_frame_original,
-                                                       selected_point_transformation, new_width, new_height)
+            # Resize the current frame to fit the mini-map size
+            mini_map = cv2.resize(anypoint_frame_original, (mini_map_width, mini_map_height))
+
+            # Place the mini-map in the top-right corner of the fitted image
+            resized_frame[0:mini_map_height, target_width - mini_map_width:target_width] = mini_map
+
         if pause_view:
             resized_frame = ProcessFrameModel.put_icon_pause(resized_frame)
 
         rgb_frame = cv2.cvtColor(resized_frame, cv2.COLOR_BGR2RGB)
-        bytes_per_line = 3 * new_width
-        qimage = QImage(rgb_frame.data, new_width, new_height, bytes_per_line, QImage.Format_RGB888)
+        h, w, ch = rgb_frame.shape
+        bytes_per_line = ch * w
+        qimage = QImage(rgb_frame.data, w, h, bytes_per_line, QImage.Format_RGB888)
         pixmap = QPixmap.fromImage(qimage)
 
-        # Set fixed size sekali saja, bisa pindahkan ke init kalau mau
-        self.anypoint_video.setFixedSize(target_width, target_height)
-        scaled_pixmap = pixmap.scaled(target_width, target_height, Qt.KeepAspectRatio, Qt.SmoothTransformation)
-        self.anypoint_video.setPixmap(scaled_pixmap)
+        self.anypoint_video.setPixmap(pixmap)
+        
+    def show_transformed_image(self, image):
+        label_size = self.label_transformed.size()
+        target_width = label_size.width()
+        target_height = label_size.height()
+
+        # Gunakan place_with_aspect_ratio untuk fitting image numpy ke ukuran label
+        fitted_image = self.worker.place_with_aspect_ratio(image, target_width, target_height)
+
+        # Define the size for the mini-map (let's say a quarter of the original size)
+        mini_map_width = target_width // 4  # You can adjust this to your preference
+        mini_map_height = target_height // 4  # Adjust this to fit the mini-map
+
+        # Resize the current frame to fit the mini-map size
+        mini_map = cv2.resize(self.current_frame, (mini_map_width, mini_map_height))
+
+        # Place the mini-map in the top-right corner of the fitted image
+        fitted_image[0:mini_map_height, target_width - mini_map_width:target_width] = mini_map
+
+        # Konversi fitted_image (BGR) ke RGB dan ke QPixmap
+        rgb_image = cv2.cvtColor(fitted_image, cv2.COLOR_BGR2RGB)
+        h, w, ch = rgb_image.shape
+        bytes_per_line = ch * w
+        qimage = QImage(rgb_image.data, w, h, bytes_per_line, QImage.Format_RGB888)
+        pixmap = QPixmap.fromImage(qimage)
+
+        self.label_transformed.setPixmap(pixmap)    
 
     def update_frame(self, frame):
         """Menampilkan frame di QLabel dengan ukuran tetap 320x240 sesuai desain."""

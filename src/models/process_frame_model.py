@@ -21,22 +21,24 @@ class ProcessFrameModel:
         if rotation_angle != 0:
             frame = MoilUtils.rotate_image(frame.copy(), rotation_angle)
 
+        anypoint_frame_original = cv2.remap(frame, map_x, map_y, interpolation=cv2.INTER_LINEAR)
+        remapped_view = anypoint_frame_original
+        horizontal = view_config.get("horizontal_flip", False)
+        vertical = view_config.get("vertical_flip", False)
+        # Optional: Flip the remapped view
+        if horizontal:
+            remapped_view = cv2.flip(remapped_view, 1)  # Flip horizontally
+        if vertical:
+            remapped_view = cv2.flip(remapped_view, 0)  # Flip vertically
+            
+        anypoint_frame_original = remapped_view
         if selected_point_transformation:
-            anypoint_frame_original = cv2.remap(frame, map_x, map_y, interpolation=cv2.INTER_LINEAR)
             remapped_view = ProcessFrameModel.perspective_transform(view_config["selected_point_transformation"],
-                                                                    anypoint_frame_original)
+                                                                    remapped_view)
         else:
             # Lakukan remapping pada current_frame yang telah diputar
             remapped_view = cv2.remap(frame, map_x, map_y,
                                       interpolation=cv2.INTER_LINEAR)
-            anypoint_frame_original = remapped_view
-
-        # Optional: Flip the remapped view
-        if view_config.get("horizontal_flip", False):
-            remapped_view = cv2.flip(remapped_view, 1)  # Flip horizontally
-        if view_config.get("vertical_flip", False):
-            remapped_view = cv2.flip(remapped_view, 0)  # Flip vertically
-
         return remapped_view, anypoint_frame_original
 
     @staticmethod

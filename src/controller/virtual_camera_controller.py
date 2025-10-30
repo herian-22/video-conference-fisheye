@@ -1318,7 +1318,7 @@ class VirtualCameraWorker(QThread):
 
     def place_view_on_canvas(self, canvas, view, x_start, y_start, target_width, target_height,
                              custom_x_offset=None, custom_y_offset=None, padding=2, padding_color=(0, 0, 0),
-                             add_green_padding=False):
+                             add_green_padding=False, transformation = None):
         """
         Crop, resize, and place a view on the canvas with optional custom offsets and padding colors.
         The function adds optional green padding inside the black padding.
@@ -1339,25 +1339,30 @@ class VirtualCameraWorker(QThread):
         """
         green_margin_color = (0, 255, 0)
         original_height, original_width = view.shape[:2]
-
-        # Calculate scaling factor to fit the view within the target dimensions minus padding
         effective_width = target_width - 2 * padding * 2  # Double padding for both inner (green) and outer (black)
         effective_height = target_height - 2 * padding * 2
         scale = max(effective_width / original_width, effective_height / original_height)
         crop_width = int(effective_width / scale)
         crop_height = int(effective_height / scale)
+        
+        if transformation is not None:
+            resized_view = self.place_with_aspect_ratio(view, target_width, target_height)
+            resized_view = cv2.resize(resized_view, (effective_width, effective_height), interpolation=cv2.INTER_LINEAR)
+        else:
+        # Calculate scaling factor to fit the view within the target dimensions minus padding
+            
 
-        # Determine x and y offsets for cropping
-        x_offset = custom_x_offset if custom_x_offset is not None else (original_width - crop_width) // 2
-        y_offset = custom_y_offset if custom_y_offset is not None else (original_height - crop_height) // 2
+            # Determine x and y offsets for cropping
+            x_offset = custom_x_offset if custom_x_offset is not None else (original_width - crop_width) // 2
+            y_offset = custom_y_offset if custom_y_offset is not None else (original_height - crop_height) // 2
 
-        # Ensure offsets stay within bounds
-        x_offset = max(0, min(x_offset, original_width - crop_width))
-        y_offset = max(0, min(y_offset, original_height - crop_height))
+            # Ensure offsets stay within bounds
+            x_offset = max(0, min(x_offset, original_width - crop_width))
+            y_offset = max(0, min(y_offset, original_height - crop_height))
 
-        # Crop and resize the view
-        cropped_view = view[y_offset:y_offset + crop_height, x_offset:x_offset + crop_width]
-        resized_view = cv2.resize(cropped_view, (effective_width, effective_height), interpolation=cv2.INTER_LINEAR)
+            # Crop and resize the view
+            cropped_view = view[y_offset:y_offset + crop_height, x_offset:x_offset + crop_width]
+            resized_view = cv2.resize(cropped_view, (effective_width, effective_height), interpolation=cv2.INTER_LINEAR)
 
         # Step 1: Add green padding inside (if requested)
         if add_green_padding:
@@ -1445,20 +1450,14 @@ class VirtualCameraWorker(QThread):
 
         def check_transformation():
             if selected_point_transformation:
-                # Hitung rasio aspek dari gambar asli
-                original_aspect_ratio = anypoint_views[idx].shape[1] / anypoint_views[idx].shape[0]
+                target_width = each_width
+                target_height = each_height
+                mini_map_width = target_width // 4  # You can adjust this to your preference
+                mini_map_height = target_height // 4  # Adjust this to fit the mini-map
 
-                # Tentukan ukuran untuk mini-map berdasarkan rasio tersebut
-                mini_map_width = each_width // 4  # Sesuaikan ini dengan preferensimu
-                mini_map_height = int(mini_map_width / original_aspect_ratio)
-
-                # Pastikan mini-map tidak melebihi tinggi canvas yang tersedia
-                if mini_map_height > each_height // 4:
-                    mini_map_height = each_height // 4
-                    mini_map_width = int(mini_map_height * original_aspect_ratio)
-
-                # Resize gambar untuk mini-map
+                # Resize the current frame to fit the mini-map size
                 mini_map = cv2.resize(anypoint_views[idx], (mini_map_width, mini_map_height))
+                
                 # Tentukan posisi x, y untuk meletakkan mini-map
                 x_start = start_x + each_width * (idx % cols)
                 y_start = start_y + each_height * (idx // cols)
@@ -1484,7 +1483,7 @@ class VirtualCameraWorker(QThread):
             # Skip detection if it was detected in the last 1 seconds
             if idx in self.last_detection_time and current_time - self.last_detection_time[idx] < 1:
                 self.place_view_on_canvas(canvas, view, x_start, y_start, each_width, each_height,
-                                          padding_color=(0, 0, 0), add_green_padding=True)
+                                          padding_color=(0, 0, 0), add_green_padding=True, transformation=selected_point_transformation)
                 check_transformation()
 
                 if self.set_identify_show:
@@ -1522,7 +1521,7 @@ class VirtualCameraWorker(QThread):
             if mouth_open_detected:
                 self.last_detection_time[idx] = current_time
                 self.place_view_on_canvas(canvas, view, x_start, y_start, each_width, each_height,
-                                          padding_color=(0, 0, 0), add_green_padding=True)  # Green for open mouth
+                                          padding_color=(0, 0, 0), add_green_padding=True, transformation=selected_point_transformation)  # Green for open mouth
                 check_transformation()
 
                 if self.set_identify_show:
@@ -1531,7 +1530,7 @@ class VirtualCameraWorker(QThread):
                     self.put_icon_pause(canvas, x_start, y_start)
 
             else:
-                self.place_view_on_canvas(canvas, view, x_start, y_start, each_width, each_height)  # Default padding
+                self.place_view_on_canvas(canvas, view, x_start, y_start, each_width, each_height, transformation=selected_point_transformation)  # Default padding
                 check_transformation()
 
                 if self.set_identify_show:
@@ -2089,25 +2088,24 @@ class VirtualCameraWorker(QThread):
             if rotation_angle != 0:
                 frame = MoilUtils.rotate_image(frame.copy(), rotation_angle)
 
-            if selected_point_transformation:
-                anypoint_frame = cv2.remap(frame, map_x, map_y, interpolation=cv2.INTER_LINEAR)
-                anypoint_views.append(anypoint_frame)
-                remapped_view = self.perspective_transform(view_config["selected_point_transformation"], anypoint_frame)
-            else:
-                # Lakukan remapping pada current_frame yang telah diputar
-                remapped_view = cv2.remap(frame, map_x, map_y,
-                                          interpolation=cv2.INTER_LINEAR)
-                anypoint_views.append(remapped_view)
 
+            anypoint_frame = cv2.remap(frame, map_x, map_y, interpolation=cv2.INTER_LINEAR)
+
+            remapped_view = anypoint_frame
+            horizontal = view_config.get("horizontal_flip", False)
+            vertical = view_config.get("vertical_flip", False)
             # Optional: Flip the remapped view
-            if view_config.get("horizontal_flip", False):
+            if horizontal:
                 remapped_view = cv2.flip(remapped_view, 1)  # Flip horizontally
-            if view_config.get("vertical_flip", False):
+            if vertical:
                 remapped_view = cv2.flip(remapped_view, 0)  # Flip vertically
-
+                
+            anypoint_views.append(remapped_view)
+            if selected_point_transformation:
+                remapped_view = self.perspective_transform(view_config["selected_point_transformation"], remapped_view)
+            
             if show_original_fisheye:
-                remapped_view = frame
-
+                remapped_view = frame    
             # Menambahkan remapped_view ke dalam list remapped_views
             remapped_views.append(remapped_view)
 
