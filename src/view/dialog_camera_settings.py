@@ -79,8 +79,8 @@ class CameraSettingsForm(QDialog):
         self.imageWidth, self.imageHeight = 4000, 3000
         self.setAttribute(Qt.WA_DeleteOnClose, True)
         self.alpha_limit = self.worker.alpha_limit
-        self.x_limit = self.worker.x_limit
-        self.y_limit = self.worker.y_limit
+        self.x_limit = self.moildev.image_width
+        self.y_limit = self.moildev.image_height
 
         self.setWindowFlags(self.windowFlags() | Qt.WindowStaysOnTopHint| Qt.FramelessWindowHint)
 
@@ -1766,6 +1766,10 @@ class CameraSettingsForm(QDialog):
             self.worker.generate8K[self.index] = False
             self.pause_resume_specific_view(self.index, False)
             self.moildev = self.worker.moildev
+            self.x_limit = self.moildev.image_width
+            self.y_limit = self.moildev.image_height
+            self.x_input.setRange(0.0, self.x_limit)
+            self.y_input.setRange(0.0, self.y_limit)
             self.load_initial_values()
         elif selected == "8K":
             self.imageWidth, self.imageHeight = 8000, 6000
@@ -1775,6 +1779,11 @@ class CameraSettingsForm(QDialog):
             adj_zoom = zoom * 2
             self.worker.update_json_and_generate_map(self.index, alpha, beta, adj_zoom, rotation_angle)
             self.moildev = self.worker.moildev_tmp
+            
+            self.x_limit = self.moildev.image_width
+            self.y_limit = self.moildev.image_height
+            self.x_input.setRange(0.0, self.x_limit)
+            self.y_input.setRange(0.0, self.y_limit)
             self.load_initial_values()
 
         # QTimer.singleShot(0, self.accept)
