@@ -1862,7 +1862,8 @@ class VirtualCameraWorker(QThread):
                     target_width=target_width,
                     target_height=target_height,
                     custom_x_offset=None,  # Otomatis di tengah horizontal
-                    custom_y_offset=None,  # Otomatis di tengah vertikal
+                    custom_y_offset=None,
+                    transformation=selected_point_transformation# Otomatis di tengah vertikal
                 )
                 if selected_point_transformation:
                     # Hitung rasio aspek dari gambar asli
@@ -1985,7 +1986,8 @@ class VirtualCameraWorker(QThread):
                     target_width=target_width,
                     target_height=target_height,
                     custom_x_offset=None,  # Otomatis di tengah horizontal
-                    custom_y_offset=None,  # Otomatis di tengah vertikal
+                    custom_y_offset=None, 
+                    transformation=selected_point_transformation# Otomatis di tengah vertikal
                 )
                 if selected_point_transformation:
                     # Hitung rasio aspek dari gambar asli
