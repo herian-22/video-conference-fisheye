@@ -1783,14 +1783,16 @@ class CameraSettingsForm(QDialog):
         rotation_angle = view["rotation_angle"]
         if selected == "4K":
             self.imageWidth, self.imageHeight = 4000, 3000
-            if self.worker.generate8K[self.index]:
-                adj_zoom = zoom / 2
-                self.worker.update_json_and_generate_map(self.index, alpha, beta, adj_zoom, rotation_angle)
-            self.worker.generate8K[self.index] = False
-            self.pause_resume_specific_view(self.index, False)
             self.moildev = self.worker.moildev
             self.x_limit = self.moildev.image_width
             self.y_limit = self.moildev.image_height
+           
+            x, y = self.moildev.get_coordinate_from_alpha_beta(alpha, beta, self.anypoint_mode)
+            if self.worker.generate8K[self.index]:
+                adj_zoom = zoom / 2
+                self.worker.update_json_and_generate_map(self.index, alpha, beta, adj_zoom, rotation_angle, x_input=x, y_input=y)
+            self.worker.generate8K[self.index] = False
+            self.pause_resume_specific_view(self.index, False)
             self.x_input.setRange(0.0, self.x_limit)
             self.y_input.setRange(0.0, self.y_limit)
             self.load_initial_values()
@@ -1800,15 +1802,17 @@ class CameraSettingsForm(QDialog):
             self.worker.save_delete_image(self.index, False)
             self.pause_resume_specific_view(self.index, True)
             adj_zoom = zoom * 2
-            self.worker.update_json_and_generate_map(self.index, alpha, beta, adj_zoom, rotation_angle)
             self.moildev = self.worker.moildev_tmp
+            x, y = self.moildev.get_coordinate_from_alpha_beta(alpha, beta, self.anypoint_mode)
+            self.worker.update_json_and_generate_map(self.index, alpha, beta, adj_zoom, rotation_angle, x_input=x, y_input=y)
+            
             
             self.x_limit = self.moildev.image_width
             self.y_limit = self.moildev.image_height
+            
             self.x_input.setRange(0.0, self.x_limit)
             self.y_input.setRange(0.0, self.y_limit)
             self.load_initial_values()
-
         # QTimer.singleShot(0, self.accept)
 
     def _setup_idle_finish(self, spin: QAbstractSpinBox):
