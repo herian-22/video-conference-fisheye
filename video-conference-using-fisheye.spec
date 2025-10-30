@@ -15,8 +15,8 @@ dll_glob = os.path.join(src_dir, 'models', 'util', 'moildev', 'dll', '*.*')
 
 a = Analysis(
     [main_py],
-    pathex=[src_dir],
-    binaries=[(dll_glob, 'models/util/moildev/dll')],  # glob ok di Windows & Linux
+    pathex=[here],
+    binaries=[(dll_glob, 'models/util/moildev/dll')],
     datas=[
         (mediapipe_modules, 'mediapipe/modules'),
         (os.path.join(src_dir, 'assets', 'icons'), 'assets/icons'),
