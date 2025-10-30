@@ -13,7 +13,7 @@ from src.models.process_frame_model import ProcessFrameModel
 from src.models.config import get_icon
 from src.models.cache_model import CacheModel
 from PySide6.QtGui import QPixmap, QImage, QCloseEvent, QMouseEvent
-from PySide6.QtCore import Qt, QSize, QTimer, QSignalBlocker, QPoint
+from PySide6.QtCore import Qt, QSize, QTimer, QSignalBlocker,Signal, QPoint
 import logging
 from src.models.styles import StyleManager
 from src.view.InteractiveVideoLabel import InteractiveVideoLabel
@@ -23,11 +23,34 @@ from src.controller.mouse_dialog_setting_controller import ClickableLabel
 
 logger = logging.getLogger(__name__)
 
+class DraggableLabel(QLabel):
+    dragging = Signal(QPoint)  # sinyal custom, kirim posisi global mouse
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self._dragging = False
+        self._start_pos = QPoint()
+
+    def mousePressEvent(self, event):
+        if event.button() == Qt.LeftButton:
+            self._dragging = True
+            self._start_pos = event.globalPos()
+        super().mousePressEvent(event)
+
+    def mouseMoveEvent(self, event):
+        if self._dragging and (event.buttons() & Qt.LeftButton):
+            self.dragging.emit(event.globalPos())
+        super().mouseMoveEvent(event)
+
+    def mouseReleaseEvent(self, event):
+        if event.button() == Qt.LeftButton:
+            self._dragging = False
+        super().mouseReleaseEvent(event)
 
 class CameraSettingsForm(QDialog):
     def __init__(self, parent=None, index=None, worker=None, ):
         super().__init__(parent)
-        self._using_sys_move = None
+        self._drag_pos = None
         self.method = None
         self.is_h_flipped = None
         self.is_v_flipped = None
@@ -89,10 +112,8 @@ class CameraSettingsForm(QDialog):
         main_layout.setContentsMargins(20, 0, 20, 20)
         main_layout.setSpacing(10)
 
-        self._drag_pos = QPoint()
-
         # Judul
-        self.title_label = QLabel(f"View {index} Settings")
+        self.title_label = DraggableLabel(f"View {index} Settings")
         self.title_label.setStyleSheet("""
             QLabel {
                 color: white;
@@ -104,6 +125,8 @@ class CameraSettingsForm(QDialog):
         """)
         self.title_label.setFixedHeight(70)
         self.title_label.setAlignment(Qt.AlignCenter)
+        # self.title_label.mouseMoved.connect(self.labelDragDrop)
+        self.title_label.dragging.connect(self.labelDragDrop)
         main_layout.addWidget(self.title_label)
 
         # Layout untuk tampilan video
@@ -1815,29 +1838,22 @@ class CameraSettingsForm(QDialog):
         self.deleteLater()
         event.accept()
 
-    # === Fungsi drag window ===
-    def mousePressEvent(self, event: QMouseEvent):
-        if event.button() == Qt.LeftButton and self.title_label.geometry().contains(event.pos()):
-            window = self.windowHandle()
-            # Coba serahkan ke OS (Windows akan return True di sini)
-            if window and window.startSystemMove():
-                self._using_sys_move = True
-                self._drag_pos = None
-                event.accept()
-                return
-            # Fallback: drag manual (Linux, atau kalau startSystemMove gagal)
-            self._using_sys_move = False
-            self._drag_pos = event.globalPos() - self.frameGeometry().topLeft()
-            event.accept()
+    def labelDragDrop(self, global_pos: QPoint):
+        """
+        Dipanggil setiap kali DraggableLabel memancarkan sinyal 'dragging'.
+        Membuat jendela mengikuti posisi mouse dengan posisi mouse di tengah dialog.
+        """
+        # Hitung ukuran jendela
+        window_rect = self.frameGeometry()
+        window_top_center = QPoint(
+            window_rect.left() + window_rect.width() // 2,
+            window_rect.top()
+        )
 
-    def mouseMoveEvent(self, event: QMouseEvent):
-        if (event.buttons() & Qt.LeftButton) and not self._using_sys_move and self._drag_pos is not None:
-            self.move(event.globalPos() - self._drag_pos)
-            event.accept()
-
-    def mouseReleaseEvent(self, event: QMouseEvent):
-        # Reset state saat mouse dilepas
-        if event.button() == Qt.LeftButton:
-            self._using_sys_move = False
-            self._drag_pos = None
-        super().mouseReleaseEvent(event)
+        if self._drag_pos is None:
+            # Simpan jarak dari posisi mouse ke titik tengah atas jendela saat awal drag
+            self._drag_pos = global_pos - window_top_center
+        else:
+            # Hitung posisi baru jendela
+            new_top_left = global_pos - self._drag_pos - QPoint(window_rect.width() // 2, 0)
+            self.move(new_top_left)
