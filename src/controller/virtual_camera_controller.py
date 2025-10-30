@@ -1345,7 +1345,7 @@ class VirtualCameraWorker(QThread):
         crop_width = int(effective_width / scale)
         crop_height = int(effective_height / scale)
         
-        if transformation is not None:
+        if transformation:
             resized_view = self.place_with_aspect_ratio(view, target_width, target_height)
             resized_view = cv2.resize(resized_view, (effective_width, effective_height), interpolation=cv2.INTER_LINEAR)
         else:
@@ -1450,11 +1450,16 @@ class VirtualCameraWorker(QThread):
 
         def check_transformation():
             if selected_point_transformation:
+                original_aspect_ratio = anypoint_views[idx].shape[1] / anypoint_views[idx].shape[0]
                 target_width = each_width
                 target_height = each_height
                 mini_map_width = target_width // 4  # You can adjust this to your preference
-                mini_map_height = target_height // 4  # Adjust this to fit the mini-map
+                mini_map_height = int(mini_map_width / original_aspect_ratio)  # Adjust this to fit the mini-map
 
+                if mini_map_height > each_height // 4:
+                    mini_map_height = each_height // 4
+                    mini_map_width = int(mini_map_height * original_aspect_ratio)
+                    
                 # Resize the current frame to fit the mini-map size
                 mini_map = cv2.resize(anypoint_views[idx], (mini_map_width, mini_map_height))
                 
@@ -1479,7 +1484,6 @@ class VirtualCameraWorker(QThread):
             view_config = self.views_config[idx + 1]
             selected_point_transformation = view_config["selected_point_transformation"]
             pause_view = view_config["pause_view"]
-
             # Skip detection if it was detected in the last 1 seconds
             if idx in self.last_detection_time and current_time - self.last_detection_time[idx] < 1:
                 self.place_view_on_canvas(canvas, view, x_start, y_start, each_width, each_height,
