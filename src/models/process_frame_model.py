@@ -37,8 +37,8 @@ class ProcessFrameModel:
                                                                     remapped_view)
         else:
             # Lakukan remapping pada current_frame yang telah diputar
-            remapped_view = cv2.remap(frame, map_x, map_y,
-                                      interpolation=cv2.INTER_LINEAR)
+            remapped_view = anypoint_frame_original
+            
         return remapped_view, anypoint_frame_original
 
     @staticmethod
