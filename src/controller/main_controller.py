@@ -1204,7 +1204,7 @@ class MainController(QMainWindow):
         dialog = ResolutionConfigDialog(self, self.worker)
         if dialog.exec() == QDialog.Accepted:
             selected_res = dialog.get_selected_resolution()
-            self._first_load = True
+            self._first_load = False
             self.process_generate_maps_thread()
             if selected_res:
                 logger.info(f"Selected resolution: {selected_res}")
