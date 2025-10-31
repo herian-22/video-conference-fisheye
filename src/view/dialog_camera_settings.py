@@ -1597,11 +1597,13 @@ class CameraSettingsForm(QDialog):
         beta = self.views_config[self.index]["args"][1]
         zoom = self.views_config[self.index]["args"][2]
         rotation_angle = self.views_config[self.index]["rotation_angle"]
-
+        self.selected_resolution = True
         self.alpha_input.setValue(alpha)
         self.beta_input.setValue(beta)
         self.zoom_input.setValue(zoom)
         self.rotate_input.setValue(rotation_angle)
+        self.selected_resolution = False
+        self.load_initial_values()
 
     def get_alpha_beta_for_radio_mode(self, button_name):
         """
@@ -1795,6 +1797,7 @@ class CameraSettingsForm(QDialog):
 
     def set_mode_m1(self, first_start=False):
         """Set mode ke M1"""
+        self.selected_resolution = True
         self.m1_button.setStyleSheet(self.toggle_button_style_active)
         self.m2_button.setStyleSheet(self.toggle_button_style_inactive)
         self.alpha_label.setText("alpha:")
@@ -1802,6 +1805,7 @@ class CameraSettingsForm(QDialog):
         self.anypoint_mode = 1
         self.beta_input.setRange(-359, 359)
         self.alpha_input.setRange(0, self.alpha_limit)
+        self.selected_resolution = False
         if not first_start:
             view = self.worker.views_config[self.index]
             alpha, beta, zoom = view["args"]
