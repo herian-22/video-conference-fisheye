@@ -160,7 +160,7 @@ class DeviceListWidget(QWidget):
             if viewmode == "presentation_mode":
                 index = self.worker.get_default_view_presentation()
                 logger.info(f"Card ke-{index + 1} dipilih")
-                dialog = CameraSettingsForm(self, (index + 1), self.worker)
+                dialog = CameraSettingsForm( (index + 1), self.worker)
                 old_virtual_status = self.worker.virtual_status
                 self.worker.virtual_status = False
                 if dialog.exec():
@@ -173,7 +173,7 @@ class DeviceListWidget(QWidget):
             else:
                 index = parent_layout.indexOf(self)
                 logger.info(f"Card ke-{index + 1} dipilih")
-                dialog = CameraSettingsForm(self, (index + 1), self.worker)
+                dialog = CameraSettingsForm( (index + 1), self.worker)
                 old_virtual_status = self.worker.virtual_status
                 self.worker.virtual_status = False
                 if dialog.exec():

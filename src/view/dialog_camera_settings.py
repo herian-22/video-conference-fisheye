@@ -13,7 +13,7 @@ from src.models.process_frame_model import ProcessFrameModel
 from src.models.config import get_icon
 from src.models.cache_model import CacheModel
 from PySide6.QtGui import QPixmap, QImage, QCloseEvent, QMouseEvent
-from PySide6.QtCore import Qt, QSize, QTimer, QSignalBlocker,Signal, QPoint
+from PySide6.QtCore import Qt, QSize, QTimer, QSignalBlocker, QPoint, Signal
 import logging
 from src.models.styles import StyleManager
 from src.view.InteractiveVideoLabel import InteractiveVideoLabel
@@ -22,34 +22,102 @@ from src.view.dialog_camera_label import DialogCameraLabel
 from src.controller.mouse_dialog_setting_controller import ClickableLabel
 
 logger = logging.getLogger(__name__)
+LEFT_BUTTON = Qt.MouseButton.LeftButton 
 
 class DraggableLabel(QLabel):
-    dragging = Signal(QPoint)  # sinyal custom, kirim posisi global mouse
+    dragging = Signal(QPoint)
+    dragEnded = Signal()
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, target=None, **kwargs):
+        """
+        target: QWidget yang MAU dipindah (contoh: instance QDialog).
+        """
         super().__init__(*args, **kwargs)
+        self._target = target         # <— penting
         self._dragging = False
-        self._start_pos = QPoint()
+        self._press_pos = QPoint()
+        self._win_start = QPoint()
+        try:
+            self.setCursor(Qt.CursorShape.OpenHandCursor)
+        except AttributeError:
+            self.setCursor(Qt.OpenHandCursor)
+
+    def _local_pos(self, event):
+        try:
+            return event.position().toPoint()  # Qt6
+        except AttributeError:
+            return event.pos()                 # Qt5
+
+    def _move_target(self, pos: QPoint):
+        # Gerakkan HANYA target yang ditentukan
+        w = self._target if self._target is not None else self.window()
+        w.move(pos)
+
+    def _target_widget(self):
+        return self._target if self._target is not None else self.window()
 
     def mousePressEvent(self, event):
-        if event.button() == Qt.LeftButton:
+        if event.button() == LEFT_BUTTON:
+            tw = self._target_widget()
+
+            # Coba system-move pada TARGET (Wayland-friendly)
+            wh = tw.windowHandle() if tw is not None else None
+            if wh is not None:
+                try:
+                    if wh.startSystemMove():
+                        event.accept()
+                        return
+                except TypeError:
+                    # Overload lain
+                    try:
+                        from PySide6.QtGui import QCursor
+                        wh.startSystemMove(QCursor.pos())
+                        event.accept()
+                        return
+                    except Exception:
+                        pass
+
+            # Fallback manual (delta lokal, hanya ke target)
             self._dragging = True
-            self._start_pos = event.globalPos()
+            self._press_pos = self._local_pos(event)
+            self._win_start = tw.pos()
+            try:
+                self.setCursor(Qt.CursorShape.ClosedHandCursor)
+            except AttributeError:
+                self.setCursor(Qt.ClosedHandCursor)
+            event.accept()
+            return
         super().mousePressEvent(event)
 
     def mouseMoveEvent(self, event):
-        if self._dragging and (event.buttons() & Qt.LeftButton):
-            self.dragging.emit(event.globalPos())
+        if self._dragging and (event.buttons() & LEFT_BUTTON):
+            delta = self._local_pos(event) - self._press_pos
+            self._move_target(self._win_start + delta)
+            # opsional: masih emit posisi global (jika ada listener lain)
+            try:
+                from PySide6.QtGui import QCursor
+                self.dragging.emit(QCursor.pos())
+            except Exception:
+                pass
+            event.accept()
+            return
         super().mouseMoveEvent(event)
 
     def mouseReleaseEvent(self, event):
-        if event.button() == Qt.LeftButton:
+        if event.button() == LEFT_BUTTON:
             self._dragging = False
+            try:
+                self.setCursor(Qt.CursorShape.OpenHandCursor)
+            except AttributeError:
+                self.setCursor(Qt.OpenHandCursor)
+            self.dragEnded.emit()
+            event.accept()
+            return
         super().mouseReleaseEvent(event)
 
 class CameraSettingsForm(QDialog):
-    def __init__(self, parent=None, index=None, worker=None, ):
-        super().__init__(parent)
+    def __init__(self, index=None, worker=None, ):
+        super().__init__()
         self.selected_resolution = False
         self._drag_pos = None
         self.method = None
@@ -114,7 +182,7 @@ class CameraSettingsForm(QDialog):
         main_layout.setSpacing(10)
 
         # Judul
-        self.title_label = DraggableLabel(f"View {index} Settings")
+        self.title_label = DraggableLabel(f"View {index} Settings", parent=self, target=self)     # <— target yang akan dipindah: DIALOG ini, bukan main window)
         self.title_label.setStyleSheet("""
             QLabel {
                 color: white;
@@ -126,8 +194,6 @@ class CameraSettingsForm(QDialog):
         """)
         self.title_label.setFixedHeight(70)
         self.title_label.setAlignment(Qt.AlignCenter)
-        # self.title_label.mouseMoved.connect(self.labelDragDrop)
-        self.title_label.dragging.connect(self.labelDragDrop)
         main_layout.addWidget(self.title_label)
 
         # Layout untuk tampilan video
@@ -1854,22 +1920,4 @@ class CameraSettingsForm(QDialog):
         self.deleteLater()
         event.accept()
 
-    def labelDragDrop(self, global_pos: QPoint):
-        """
-        Dipanggil setiap kali DraggableLabel memancarkan sinyal 'dragging'.
-        Membuat jendela mengikuti posisi mouse dengan posisi mouse di tengah dialog.
-        """
-        # Hitung ukuran jendela
-        window_rect = self.frameGeometry()
-        window_top_center = QPoint(
-            window_rect.left() + window_rect.width() // 2,
-            window_rect.top()
-        )
 
-        if self._drag_pos is None:
-            # Simpan jarak dari posisi mouse ke titik tengah atas jendela saat awal drag
-            self._drag_pos = global_pos - window_top_center
-        else:
-            # Hitung posisi baru jendela
-            new_top_left = global_pos - self._drag_pos - QPoint(window_rect.width() // 2, 0)
-            self.move(new_top_left)

@@ -773,7 +773,7 @@ class MainController(QMainWindow):
             dialog = PanoramaConfiguration(self, self.worker)
             self.worker.virtual_status = False
         else:
-            dialog = CameraSettingsForm(self, index + 1, self.worker)
+            dialog = CameraSettingsForm(index + 1, self.worker)
             self.worker.virtual_status = False
 
         if dialog.exec():
