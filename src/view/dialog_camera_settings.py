@@ -1392,9 +1392,12 @@ class CameraSettingsForm(QDialog):
 
         resized_frame = ProcessFrameModel.place_with_aspect_ratio(processed_frame, target_width, target_height)
         if selected_point_transformation:
+            original_aspect_ratio = anypoint_frame_original.shape[1] / anypoint_frame_original.shape[0]
             mini_map_width = target_width // 4  # You can adjust this to your preference
-            mini_map_height = target_height // 4  # Adjust this to fit the mini-map
-
+            mini_map_height = int(mini_map_width / original_aspect_ratio)  # Adjust this to fit the mini-map
+            if mini_map_height > target_height // 4:
+                mini_map_height = target_height // 4
+                mini_map_width = int(mini_map_height * original_aspect_ratio)
             # Resize the current frame to fit the mini-map size
             mini_map = cv2.resize(anypoint_frame_original, (mini_map_width, mini_map_height))
 
