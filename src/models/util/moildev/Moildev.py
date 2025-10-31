@@ -255,6 +255,7 @@ class Moildev(object):
             self.__parameter_4,
             self.__parameter_5)
 
+        self.__moilcl = None
         if has_moilcl:
             try:
                 self.__moilcl = MoilCL.MoilCL(
@@ -687,7 +688,7 @@ class Moildev(object):
             please reference: https://github.com/perseverance-tech-tw/moildev
         """
         map_x, map_y = self.maps_anypoint_mode1(alpha, beta, zoom)
-        image = cv2.remap(image, map_x, map_y, cv2.INTER_CUBIC)
+        image = cv2.remap(image, map_x, map_y, cv2.INTER_LINEAR)
         return image
 
     def anypoint_mode2(self, image, pitch, yaw, zoom):
@@ -711,7 +712,7 @@ class Moildev(object):
             please reference: https://github.com/perseverance-tech-tw/moildev
         """
         map_x, map_y = self.maps_anypoint_mode2(pitch, yaw, zoom)
-        image = cv2.remap(image, map_x, map_y, cv2.INTER_CUBIC)
+        image = cv2.remap(image, map_x, map_y, cv2.INTER_LINEAR)
         return image
 
     def anypoint_car(self, image, pitch, yaw, roll, zoom):
@@ -734,7 +735,7 @@ class Moildev(object):
             please reference: https://github.com/perseverance-tech-tw/moildev
         """
         map_x, map_y = self.maps_anypoint_car(pitch, yaw, roll, zoom)
-        image = cv2.remap(image, map_x, map_y, cv2.INTER_CUBIC)
+        image = cv2.remap(image, map_x, map_y, cv2.INTER_LINEAR)
         return image
 
     def panorama_tube(self, image, alpha_min, alpha_max):
@@ -754,7 +755,7 @@ class Moildev(object):
             please reference: https://github.com/perseverance-tech-tw/moildev
         """
         map_x, map_y = self.maps_panorama_tube(alpha_min, alpha_max)
-        image = cv2.remap(image, map_x, map_y, cv2.INTER_CUBIC)
+        image = cv2.remap(image, map_x, map_y, cv2.INTER_LINEAR)
         return image
 
     def panorama_car(self, image, alpha_max, alpha, beta, left, right, top, bottom, flip=False):
@@ -778,7 +779,7 @@ class Moildev(object):
             Panorama image
         """
         map_x, map_y = self.maps_panorama_car(alpha_max, alpha, beta, flip)
-        image = cv2.resize(cv2.remap(image, map_x, map_y, cv2.INTER_CUBIC),
+        image = cv2.resize(cv2.remap(image, map_x, map_y, cv2.INTER_LINEAR),
                            (image.shape[1] * 2, image.shape[0]))
         image = image[round(image.shape[0] * (top + 0.3)):round(image.shape[0] * (top + 0.3)) +
                       round(image.shape[0] * (bottom - 0.3)),
