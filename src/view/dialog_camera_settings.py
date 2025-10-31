@@ -1552,24 +1552,24 @@ class CameraSettingsForm(QDialog):
         alpha, beta = 0, 0
         if self.method == "Moildev.maps_anypoint_mode1":
             if button_name == "up_button":
-                alpha = 80
+                alpha = 70
             elif button_name == "down_button":
-                alpha = 80
+                alpha = 70
                 beta = 180
             elif button_name == "center_button":
                 alpha, beta = 0, 0
             elif button_name == "left_button":
-                alpha = 80
+                alpha = 70
                 beta = -90
             elif button_name == "right_button":
-                alpha = 80
+                alpha = 70
                 beta = 90
         elif self.method == "Moildev.maps_anypoint_mode2":
             if button_name == "up_button":
-                alpha = 80
+                alpha = 70
                 beta = 0
             elif button_name == "down_button":
-                alpha = -80
+                alpha = -70
                 beta = 0
             elif button_name == "center_button":
                 alpha, beta = 0, 0
