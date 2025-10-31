@@ -1010,13 +1010,15 @@ class MainController(QMainWindow):
 
         if view_mode == "discussion_mode":
             # Return none if you get index panorama
-            if not self.worker.anypoint_on_top:
+            
+            if self.worker.anypoint_on_top:
                 limit = self.worker.limit_anypoint_show
-                if index_drag > limit or index_drop >= limit:
+                if index_drag >= limit or index_drop >= limit:
                     return None
                 elif index_drag >= limit and index_drop == 0:
                     return None
             else:
+                
                 if index_drag < 0 or index_drop < 0 or index_drop >= self.worker.limit_anypoint_show or index_drag >= self.worker.limit_anypoint_show:
                     return None
             # Logic for drag and drop same index for update alpha beda
