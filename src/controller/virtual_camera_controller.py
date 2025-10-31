@@ -1737,7 +1737,7 @@ class VirtualCameraWorker(QThread):
                 else:
                     frame = self.current_frame
 
-                pano_view = cv2.remap(frame, map_x, map_y, interpolation=cv2.INTER_CUBIC)
+                pano_view = cv2.remap(frame, map_x, map_y, interpolation=cv2.INTER_LINEAR)
 
                 remapped_view = cv2.resize(pano_view,
                                            (pano_view.shape[1] * 2, pano_view.shape[0]),
@@ -1852,7 +1852,7 @@ class VirtualCameraWorker(QThread):
                 else:
                     frame = self.current_frame
 
-                anypoint_view = cv2.remap(frame, map_x, map_y, interpolation=cv2.INTER_CUBIC)
+                anypoint_view = cv2.remap(frame, map_x, map_y, interpolation=cv2.INTER_LINEAR)
 
                 if view_config.get("horizontal_flip", False):
                     anypoint_view = cv2.flip(anypoint_view, 1)  # Flip horizontally
@@ -1922,7 +1922,7 @@ class VirtualCameraWorker(QThread):
                     frame = self.get_saved_original_pause_view(0)
                 else:
                     frame = self.current_frame
-                pano_view = cv2.remap(frame, map_x, map_y, interpolation=cv2.INTER_CUBIC)
+                pano_view = cv2.remap(frame, map_x, map_y, interpolation=cv2.INTER_LINEAR)
                 remapped_view = cv2.resize(pano_view, (pano_view.shape[1] * 2, pano_view.shape[0]),
                                            interpolation=cv2.INTER_LINEAR)
 
@@ -1982,7 +1982,7 @@ class VirtualCameraWorker(QThread):
                 else:
                     frame = self.current_frame
 
-                anypoint_view = cv2.remap(frame, map_x, map_y, interpolation=cv2.INTER_CUBIC)
+                anypoint_view = cv2.remap(frame, map_x, map_y, interpolation=cv2.INTER_LINEAR)
 
                 if view_config.get("horizontal_flip", False):
                     anypoint_view = cv2.flip(anypoint_view, 1)  # Flip horizontally
