@@ -50,6 +50,7 @@ class DraggableLabel(QLabel):
 class CameraSettingsForm(QDialog):
     def __init__(self, parent=None, index=None, worker=None, ):
         super().__init__(parent)
+        self.selected_resolution = False
         self._drag_pos = None
         self.method = None
         self.is_h_flipped = None
@@ -1083,7 +1084,8 @@ class CameraSettingsForm(QDialog):
             return
         if self.is_dragging:
             return
-
+        if self.selected_resolution:
+            return
         alpha = self.alpha_input.value()
         beta = self.beta_input.value()
         x = self.x_input.value()
@@ -1778,6 +1780,7 @@ class CameraSettingsForm(QDialog):
         logger.info("Mode M2 diaktifkan")
 
     def on_resolution_changed(self):
+        self.selected_resolution = True
         selected = self.resolution_dropdown.currentText()
         self.selected_resolution = selected
         view = self.worker.views_config[self.index]
@@ -1799,7 +1802,7 @@ class CameraSettingsForm(QDialog):
             self.pause_resume_specific_view(self.index, False)
             self.x_input.setRange(0.0, self.x_limit)
             self.y_input.setRange(0.0, self.y_limit)
-            self.load_initial_values()
+            
         elif selected == "8K":
             self.imageWidth, self.imageHeight = 8000, 6000
             self.worker.generate8K[self.index] = True
@@ -1818,7 +1821,10 @@ class CameraSettingsForm(QDialog):
             
             self.x_input.setRange(0.0, self.x_limit)
             self.y_input.setRange(0.0, self.y_limit)
-            self.load_initial_values()
+            
+        
+        self.selected_resolution = False
+        self.load_initial_values()
         # QTimer.singleShot(0, self.accept)
 
     def _setup_idle_finish(self, spin: QAbstractSpinBox):
