@@ -1267,7 +1267,6 @@ class CameraSettingsForm(QDialog):
         result = 2 if method == "Moildev.maps_anypoint_mode2" else 1
         alpha, beta = self.moildev.get_alpha_beta(real_x, real_y, result)
         logger.info(f"Klik pada QLabel: Alpha={alpha}, Beta={beta}")
-        # print(f"Klik pada QLabel: Alpha={alpha}, Beta={beta}")
         if alpha is not None and beta is not None and alpha <= self.alpha_limit and beta <= 359:
             self.is_handling_click = True
             self.x_input.setValue(real_x)
@@ -1788,6 +1787,8 @@ class CameraSettingsForm(QDialog):
             self.y_limit = self.moildev.image_height
            
             x, y = self.moildev.get_coordinate_from_alpha_beta(alpha, beta, self.anypoint_mode)
+            self.x_input.setValue(x)
+            self.y_input.setValue(y)
             if self.worker.generate8K[self.index]:
                 adj_zoom = zoom / 2
                 self.worker.update_json_and_generate_map(self.index, alpha, beta, adj_zoom, rotation_angle, x_input=x, y_input=y)
@@ -1804,6 +1805,8 @@ class CameraSettingsForm(QDialog):
             adj_zoom = zoom * 2
             self.moildev = self.worker.moildev_tmp
             x, y = self.moildev.get_coordinate_from_alpha_beta(alpha, beta, self.anypoint_mode)
+            self.x_input.setValue(x)
+            self.y_input.setValue(y)
             self.worker.update_json_and_generate_map(self.index, alpha, beta, adj_zoom, rotation_angle, x_input=x, y_input=y)
             
             
