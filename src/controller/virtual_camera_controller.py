@@ -353,6 +353,18 @@ class VirtualCameraWorker(QThread):
         finally:
             self.cleanup()  # Ensure cleanup happens after worker is stopped or finished
 
+    def check_pause_8K_first(self):
+        for index, view in enumerate(self.views_config):
+            pause = view["pause_view"]
+            if pause:
+                saved_original_pause_view = self.get_saved_original_pause_view(index)
+                imageWidth, imageHeight = saved_original_pause_view.shape[:2]
+                if imageWidth >= 4000 and imageHeight >= 3000:
+                    self.generate8K[index] = True
+                    self.generate_specific_map(index)
+            else:
+                continue
+
     def validate_resolution_maps(self):
         max_width, max_height = self.moildev_tmp.image_width, self.moildev.image_height
         new_width, new_height = ResolutionModel(self.cache_file).get_resolution_maps()

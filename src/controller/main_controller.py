@@ -1627,7 +1627,7 @@ class MainController(QMainWindow):
         self.default_value_slider()
         limit_value = self.worker.limit_anypoint_show
         self.ui.limit_dropdown.setCurrentText(str(limit_value))
-
+        self.worker.check_pause_8K_first()
         if not hasattr(self, 'worker') or not self.worker.isRunning():
             self.worker.error_signal.connect(self.handle_error)
             self.worker.start()
