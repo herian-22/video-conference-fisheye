@@ -962,7 +962,7 @@ class MainController(QMainWindow):
         view = self.worker.views_config[index_view]
         alpha, beta, zoom = view["args"]
         rotation_angle = view["rotation_angle"]
-        zoom -= 1
+        zoom = max(2, zoom - 1)
         self.worker.update_json_and_generate_map(index_view, alpha, beta, zoom, rotation_angle)
 
     def on_drag_drop(self, x_press, y_press, x_release, y_release):

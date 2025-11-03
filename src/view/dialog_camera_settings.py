@@ -906,7 +906,7 @@ class CameraSettingsForm(QDialog):
         view = self.worker.views_config[self.index]
         alpha, beta, zoom = view["args"]
         rotation_angle = view["rotation_angle"]
-        zoom -= 1
+        zoom = max(2, zoom - 1)
         self.worker.update_json_and_generate_map(self.index, alpha, beta, zoom, rotation_angle)
         self.update_maps_anypoint()
         self.is_dragging = True
