@@ -1042,6 +1042,7 @@ class MainController(QMainWindow):
                     self.worker.swap_cache_and_files_images(index_drag + 1, index_drop + 1)
                     self.device_list_widget.update_json_order(index_drag + 1, index_drop + 1)
                     self.worker.reload_views_config()
+                    self.worker.check_pause_8K_first()
 
             self.device_list_widget.update_device_list(self.worker.limit_anypoint_show)
 
