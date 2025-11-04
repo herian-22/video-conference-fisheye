@@ -889,8 +889,9 @@ class MainController(QMainWindow):
         self.worker.update_json_flip(index_view + 1, reset_flip=True)
 
     def on_double_click(self, x, y):
-        if not hasattr(self, 'worker') or not self.worker.isRunning():
-            return
+        worker = getattr(self, 'worker', None)
+        if worker is None or not hasattr(worker, 'isRunning') or not worker.isRunning():
+            return None
 
         view_mode = self.worker.view_mode
         if view_mode == "discussion_mode":
@@ -917,8 +918,9 @@ class MainController(QMainWindow):
             return None
 
     def on_scroll_up(self, x, y):
-        if not hasattr(self, 'worker') or not self.worker.isRunning():
-            return
+        worker = getattr(self, 'worker', None)
+        if worker is None or not hasattr(worker, 'isRunning') or not worker.isRunning():
+            return None
 
         view_mode = self.worker.view_mode
         if view_mode == "discussion_mode":
@@ -941,8 +943,9 @@ class MainController(QMainWindow):
         self.worker.update_json_and_generate_map(index_view, alpha, beta, zoom, rotation_angle)
 
     def on_scroll_down(self, x, y):
-        if not hasattr(self, 'worker') or not self.worker.isRunning():
-            return
+        worker = getattr(self, 'worker', None)
+        if worker is None or not hasattr(worker, 'isRunning') or not worker.isRunning():
+            return None
 
         view_mode = self.worker.view_mode
         if view_mode == "discussion_mode":
@@ -966,15 +969,17 @@ class MainController(QMainWindow):
         self.worker.update_json_and_generate_map(index_view, alpha, beta, zoom, rotation_angle)
 
     def on_drag_drop(self, x_press, y_press, x_release, y_release):
-        if not hasattr(self, 'worker') or not self.worker.isRunning():
-            return
+        worker = getattr(self, 'worker', None)
+        if worker is None or not hasattr(worker, 'isRunning') or not worker.isRunning():
+            return None
+
         width = self.ui.video_label.width()
         height = self.ui.video_label.height()
 
         if (x_press < 0 or x_press > width or y_press < 0 or y_press > height or
                 x_release < 0 or x_release > width or y_release < 0 or y_release > height):
             logger.info("on Drag and Drop - x y out of content.")
-            return
+            return None
 
         view_mode = self.worker.view_mode
         if view_mode == "discussion_mode":
@@ -1040,6 +1045,7 @@ class MainController(QMainWindow):
                     self.worker.swap_cache_and_files_images(index_drag + 1, index_drop + 1)
                     self.device_list_widget.update_json_order(index_drag + 1, index_drop + 1)
                     self.worker.reload_views_config()
+                    self.worker.check_pause_8K_first()
 
             self.device_list_widget.update_device_list(self.worker.limit_anypoint_show)
 
@@ -1098,8 +1104,9 @@ class MainController(QMainWindow):
             self.worker.change_identify_show(True)
 
     def default_toggle_buttons_placement(self, generate=False):
-        if not hasattr(self, 'worker') or not self.worker.isRunning():
-            return
+        worker = getattr(self, 'worker', None)
+        if worker is None or not hasattr(worker, 'isRunning') or not worker.isRunning():
+            return None
         cache_dir = self.worker.get_cache_dir_for_frame()
         cache_path = os.path.join(cache_dir, "views_config.json")
         try:
@@ -1625,7 +1632,7 @@ class MainController(QMainWindow):
         self.default_value_slider()
         limit_value = self.worker.limit_anypoint_show
         self.ui.limit_dropdown.setCurrentText(str(limit_value))
-
+        self.worker.check_pause_8K_first()
         if not hasattr(self, 'worker') or not self.worker.isRunning():
             self.worker.error_signal.connect(self.handle_error)
             self.worker.start()

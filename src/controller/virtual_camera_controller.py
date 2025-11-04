@@ -95,7 +95,6 @@ class VirtualCameraWorker(QThread):
             self.moildev = Moildev.Moildev((resource_path('models/util/camera_parameters_prototype.json')), self.camera_parameter,
                                            resolution_ratio=self.resolution_ratio)
             self.imageWidth, self.imageHeight = self.moildev.image_width, self.moildev.image_height
-        self.alpha_limit = self.moildev.camera_fov/2
         self.x_limit = self.moildev.image_width
         self.y_limit = self.moildev.image_height
         self.maps = None
@@ -352,6 +351,20 @@ class VirtualCameraWorker(QThread):
             self.emit_moil_icon()
         finally:
             self.cleanup()  # Ensure cleanup happens after worker is stopped or finished
+
+    def check_pause_8K_first(self):
+        for index, view in enumerate(self.views_config):
+            pause = view["pause_view"]
+            if pause:
+                saved_original_pause_view = self.get_saved_original_pause_view(index)
+                imageWidth, imageHeight = saved_original_pause_view.shape[:2]
+                if imageWidth > 4000 and imageHeight > 3000:
+                    self.generate8K[index] = True
+                    self.generate_specific_map(index)
+                else:
+                    self.generate8K[index] = False
+            else:
+                self.generate8K[index] = False
 
     def validate_resolution_maps(self):
         max_width, max_height = self.moildev_tmp.image_width, self.moildev.image_height
@@ -901,35 +914,51 @@ class VirtualCameraWorker(QThread):
                 logger.error(f"Error: Neither {drag} nor {drop} exists in cache.")
 
     def swap_files_image(self, old, new):
-        """Menukar nama file fisik untuk old dan new, jika file baru ada, tukar nama; jika tidak, ganti nama file old dengan new."""
+        """Menukar nama file fisik untuk old dan new dengan aman (menggunakan file sementara)."""
+        # Tentukan direktori cache
         if self.choose_path_frame == "media":
             self.file_extension = os.path.splitext(self.device)[1].lower()
             if self.file_extension in ['.jpg', '.jpeg', '.png', '.bmp', '.gif']:
                 cache_dir = os.path.join(get_cache_dir(), "cache/media/image")
-                old_image_path = os.path.join(cache_dir, f"original_view_{old}.png")
-                new_image_path = os.path.join(cache_dir, f"original_view_{new}.png")
             elif self.file_extension in ['.mp4', '.avi', '.mov', '.mkv', '.webm']:
                 cache_dir = os.path.join(get_cache_dir(), "cache/media/video")
-                old_image_path = os.path.join(cache_dir, f"original_view_{old}.png")
-                new_image_path = os.path.join(cache_dir, f"original_view_{new}.png")
-        if self.choose_path_frame == "camera":
+            else:
+                logger.error("Unsupported file extension for media type.")
+                return
+        elif self.choose_path_frame == "camera":
             cache_dir = os.path.join(get_cache_dir(), "cache/camera")
-            old_image_path = os.path.join(cache_dir, f"original_view_{old}.png")
-            new_image_path = os.path.join(cache_dir, f"original_view_{new}.png")
+        else:
+            logger.error("Invalid choose_path_frame value.")
+            return
 
-        if os.path.exists(new_image_path) and os.path.exists(old_image_path):
-            os.rename(new_image_path, old_image_path)
-            os.rename(old_image_path, new_image_path)
+        old_image_path = os.path.join(cache_dir, f"original_view_{old}.png")
+        new_image_path = os.path.join(cache_dir, f"original_view_{new}.png")
 
-            logger.info(f"Files swapped: {old_image_path} renamed to {new_image_path}, "
-                        f"{new_image_path} renamed to {old_image_path}.")
+        # Cek keberadaan file
+        if os.path.exists(old_image_path) and os.path.exists(new_image_path):
+            temp_path = os.path.join(cache_dir, f"temp_swap_{os.getpid()}.png")
+
+            try:
+                os.rename(old_image_path, temp_path)  # old -> temp
+                os.rename(new_image_path, old_image_path)  # new -> old
+                os.rename(temp_path, new_image_path)  # temp -> new
+
+                logger.info(f"Swapped: {old_image_path} <-> {new_image_path}")
+            except Exception as e:
+                logger.error(f"Gagal menukar file: {e}")
+                if os.path.exists(temp_path):
+                    os.remove(temp_path)
 
         elif os.path.exists(old_image_path) and not os.path.exists(new_image_path):
-            # Jika file baru tidak ada, ganti nama file old menjadi new
-            os.rename(old_image_path, new_image_path)
-            logger.info(f"File renamed: {old_image_path} renamed to {new_image_path}.")
+            # Jika file new belum ada, rename biasa
+            try:
+                os.rename(old_image_path, new_image_path)
+                logger.info(f"File renamed: {old_image_path} -> {new_image_path}")
+            except Exception as e:
+                logger.error(f"Gagal rename file: {e}")
+
         else:
-            logger.error(f"Error: File {old_image_path} does not exist or file {new_image_path} is missing.")
+            logger.warning(f"File tidak ditemukan untuk swap: {old_image_path} / {new_image_path}")
 
     def update_json_and_generate_map(self, index, alpha, beta, zoom, rotation_angle=0, top=None, btm=None, right=None,
                                      left=None, rotation_anypoint=None, x_input=None, y_input=None, method=None):
@@ -950,9 +979,6 @@ class VirtualCameraWorker(QThread):
             if 0 <= index < len(config_data[self.placement_camera]["views_config"]):
                 # Ubah nilai `alpha` (args[0]) dan `beta` (args[1]) di indeks tertentu
                 if x_input is not None and y_input is not None:
-                    if alpha == 0 and beta == 0:
-                        x_input = self.moildev.icx
-                        y_input = self.moildev.icy
                     config_data[self.placement_camera]["views_config"][index]["pointer"][0] = x_input
                     config_data[self.placement_camera]["views_config"][index]["pointer"][1] = y_input
                 config_data[self.placement_camera]["views_config"][index]["args"][0] = alpha
@@ -1241,8 +1267,7 @@ class VirtualCameraWorker(QThread):
             return
 
         view = self.views_config[index]
-        pause = view["pause_view"]
-        if pause and self.generate8K[index]:
+        if self.generate8K[index]:
             ori_map_x, ori_map_y = view["method_temp"](*view["args"])
         else:
             ori_map_x, ori_map_y = view["method"](*view["args"])
@@ -1838,9 +1863,10 @@ class VirtualCameraWorker(QThread):
                     anypoint_view = cv2.flip(anypoint_view, 0)  # Flip vertically
 
                 selected_point_transformation = view_config["selected_point_transformation"]
+                horizontal_flip, vertical_flip = view_config["horizontal_flip"], view_config["vertical_flip"]
                 if selected_point_transformation:
                     anypoint_view_original = anypoint_view
-                    anypoint_view = self.perspective_transform(selected_point_transformation, anypoint_view)
+                    anypoint_view = self.perspective_transform(selected_point_transformation, anypoint_view, horizontal_flip, vertical_flip )
 
                 # split ratio horizontal slider
                 ratio_anypoint_width = self.slider_horizontal
@@ -1969,9 +1995,10 @@ class VirtualCameraWorker(QThread):
                     anypoint_view = cv2.flip(anypoint_view, 0)  # Flip vertically
 
                 selected_point_transformation = view_config["selected_point_transformation"]
+                horizontal_flip, vertical_flip = view_config["horizontal_flip"], view_config["vertical_flip"]
                 if selected_point_transformation:
                     anypoint_view_original = anypoint_view
-                    anypoint_view = self.perspective_transform(selected_point_transformation, anypoint_view)
+                    anypoint_view = self.perspective_transform(selected_point_transformation, anypoint_view, horizontal_flip, vertical_flip)
 
                 # Tentukan dimensi target untuk area 25%
                 target_width = temp_canvas_width
@@ -2108,7 +2135,7 @@ class VirtualCameraWorker(QThread):
                 
             anypoint_views.append(remapped_view)
             if selected_point_transformation:
-                remapped_view = self.perspective_transform(view_config["selected_point_transformation"], remapped_view)
+                remapped_view = self.perspective_transform(view_config["selected_point_transformation"], remapped_view, horizontal, vertical)
             
             if show_original_fisheye:
                 remapped_view = frame    
@@ -2117,7 +2144,7 @@ class VirtualCameraWorker(QThread):
 
         return remapped_views, anypoint_views
 
-    def perspective_transform(self, selected_point, anypoint_frame):
+    def perspective_transform(self, selected_point, anypoint_frame, flip_horizontal=False, flip_vertical=False):
         points = selected_point
         temp_points = [tuple(pt) for pt in points
                        if isinstance(pt, (list, tuple)) and len(pt) == 2
@@ -2129,7 +2156,14 @@ class VirtualCameraWorker(QThread):
         scale_x = frame_w / w_label
         scale_y = frame_h / h_label
         src_points = np.array([[x * scale_x, y * scale_y] for x, y in temp_points], dtype=np.float32)
-
+        # ==== Koreksi titik agar sesuai dengan flip pada anypoint_frame ====
+        if flip_horizontal:
+            # Jika frame sudah di-flip horizontal, maka titik ikut dipantulkan horizontal
+            src_points[:, 0] = frame_w - src_points[:, 0]
+        if flip_vertical:
+            # Jika frame sudah di-flip vertical, maka titik ikut dipantulkan vertical
+            src_points[:, 1] = frame_h - src_points[:, 1]
+        # ===================================================================
         # Hitung panjang sisi antara titik sumber untuk mempertahankan rasio aspek
         width_top = np.linalg.norm(src_points[0] - src_points[1])
         width_bottom = np.linalg.norm(src_points[3] - src_points[2])
@@ -2152,6 +2186,12 @@ class VirtualCameraWorker(QThread):
 
         # Warp perspektif dengan ukuran output yang sudah disesuaikan
         warped = cv2.warpPerspective(anypoint_frame, matrix, (max_width, max_height), borderValue=(0, 0, 0))
+        if flip_horizontal and flip_vertical:
+            warped = cv2.flip(warped, -1)  # Flip horizontal dan vertical sekaligus
+        elif flip_horizontal:
+            warped = cv2.flip(warped, 1)  # Flip horizontal
+        elif flip_vertical:
+            warped = cv2.flip(warped, 0)
         return warped
 
     def update_json_label_settings(self, index, label=None, font_size=None, position=None):
