@@ -119,6 +119,7 @@ class CameraSettingsForm(QDialog):
     def __init__(self, index=None, worker=None, ):
         super().__init__()
         self.selected_resolution = False
+        self.not_update_maps_directly = False
         self._drag_pos = None
         self.method = None
         self.is_h_flipped = None
@@ -1082,6 +1083,8 @@ class CameraSettingsForm(QDialog):
 
     def load_initial_values(self):
         try:
+
+            self.not_update_maps_directly = True
             self.views_config = self.worker.views_config
             if 0 <= self.index < len(self.views_config):
                 # Ambil nilai alpha dan beta dari JSON
@@ -1110,6 +1113,9 @@ class CameraSettingsForm(QDialog):
                 elif self.anypoint_mode == 2:
                     self.alpha_input.setRange(-self.alpha_limit, self.alpha_limit)
 
+                if x == 0 or y == 0:
+                    x, y = self.moildev.get_coordinate_from_alpha_beta(alpha, beta, self.anypoint_mode)
+
                 # Perbarui input fields
                 self.x_input.setValue(x)
                 self.y_input.setValue(y)
@@ -1123,6 +1129,7 @@ class CameraSettingsForm(QDialog):
                 self.crop_left_input.setValue(left)
 
                 self.rotate_input.setValue(rotation_angle)
+                self.not_update_maps_directly = False
                 self.rotate_anypoint_input.setValue(rotate_anypoint)
                 self.rotation_frame_exc = True
 
@@ -1151,6 +1158,8 @@ class CameraSettingsForm(QDialog):
         if self.is_dragging:
             return
         if self.selected_resolution:
+            return
+        if self.not_update_maps_directly:
             return
         alpha = self.alpha_input.value()
         beta = self.beta_input.value()
@@ -1581,8 +1590,8 @@ class CameraSettingsForm(QDialog):
             button_name = sender_button.objectName()  # Dapatkan nama objek
             alpha, beta = self.get_alpha_beta_for_radio_mode(button_name)  # Ambil nilai alpha & beta
             rotation_angle = self.rotate_input.value()
-            self.worker.update_json_and_generate_map(self.index, alpha, beta, zoom,
-                                                     rotation_angle)  # Perbarui JSON dan generate ulang map hanya untuk indeks tersebut
+            x, y = self.moildev.get_coordinate_from_alpha_beta(alpha, beta, self.anypoint_mode)
+            self.worker.update_json_and_generate_map(self.index, alpha, beta, zoom, rotation_angle, x_input=x, y_input=y)
             self.update_maps_anypoint()
             self.update_view_config()
             self.update_input_fields_from_controller()
@@ -1597,12 +1606,12 @@ class CameraSettingsForm(QDialog):
         beta = self.views_config[self.index]["args"][1]
         zoom = self.views_config[self.index]["args"][2]
         rotation_angle = self.views_config[self.index]["rotation_angle"]
-        self.selected_resolution = True
+        self.not_update_maps_directly = True
         self.alpha_input.setValue(alpha)
         self.beta_input.setValue(beta)
         self.zoom_input.setValue(zoom)
         self.rotate_input.setValue(rotation_angle)
-        self.selected_resolution = False
+        self.not_update_maps_directly = False
         self.load_initial_values()
 
     def get_alpha_beta_for_radio_mode(self, button_name):
