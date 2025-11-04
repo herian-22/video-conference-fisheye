@@ -95,7 +95,6 @@ class VirtualCameraWorker(QThread):
             self.moildev = Moildev.Moildev((resource_path('models/util/camera_parameters_prototype.json')), self.camera_parameter,
                                            resolution_ratio=self.resolution_ratio)
             self.imageWidth, self.imageHeight = self.moildev.image_width, self.moildev.image_height
-        self.alpha_limit = self.moildev.camera_fov/2
         self.x_limit = self.moildev.image_width
         self.y_limit = self.moildev.image_height
         self.maps = None
@@ -980,9 +979,6 @@ class VirtualCameraWorker(QThread):
             if 0 <= index < len(config_data[self.placement_camera]["views_config"]):
                 # Ubah nilai `alpha` (args[0]) dan `beta` (args[1]) di indeks tertentu
                 if x_input is not None and y_input is not None:
-                    if alpha == 0 and beta == 0:
-                        x_input = self.moildev.icx
-                        y_input = self.moildev.icy
                     config_data[self.placement_camera]["views_config"][index]["pointer"][0] = x_input
                     config_data[self.placement_camera]["views_config"][index]["pointer"][1] = y_input
                 config_data[self.placement_camera]["views_config"][index]["args"][0] = alpha

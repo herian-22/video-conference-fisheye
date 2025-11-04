@@ -171,7 +171,7 @@ class CameraSettingsForm(QDialog):
         ]
         self.imageWidth, self.imageHeight = 4000, 3000
         self.setAttribute(Qt.WA_DeleteOnClose, True)
-        self.alpha_limit = self.worker.alpha_limit
+        self.alpha_limit = 110
         self.x_limit = self.moildev.image_width
         self.y_limit = self.moildev.image_height
 
@@ -1168,7 +1168,7 @@ class CameraSettingsForm(QDialog):
 
         if sender in (self.alpha_input, self.beta_input):
             x, y = self.moildev.get_coordinate_from_alpha_beta(alpha, beta, self.anypoint_mode)
-            if x is None or y is None or x > self.x_limit or y > self.y_limit:
+            if x is None or y is None or x > self.x_limit or y > self.y_limit or alpha > self.alpha_limit:
                 msg = QMessageBox(self)
                 msg.setWindowTitle("Invalid Coordinate")
                 msg.setText("Your coordinate is out of range area.")
