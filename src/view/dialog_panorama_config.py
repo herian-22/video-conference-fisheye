@@ -106,14 +106,34 @@ class PanoramaConfiguration(QDialog):
             spin.setRange(0.0, 99.0)
             spin.setSingleStep(1.0)
 
-        # simpan widget dalam atribut supaya bisa diubah nanti
+        # Create widgets and add tooltips
         self.alpha_max_widget = create_labeled_spinbox("Alpha Max", self.alphamax_spin)
+        self.alpha_max_widget.setStyleSheet(StyleManager.TOOLTIP_STYLE)
+        self.alpha_max_widget.setToolTip("Maximum value for alpha.")
+
         self.alpha_widget = create_labeled_spinbox("Alpha", self.alpha_spin)
+        self.alpha_widget.setStyleSheet(StyleManager.TOOLTIP_STYLE)
+        self.alpha_widget.setToolTip("Controls the alpha transparency level.")
+
         self.beta_widget = create_labeled_spinbox("Beta", self.beta_spin)
+        self.beta_widget.setStyleSheet(StyleManager.TOOLTIP_STYLE)
+        self.beta_widget.setToolTip("Controls the beta value for adjustment.")
+
         self.crop_top_widget = create_labeled_spinbox("Crop Top", self.crop_top_spin)
+        self.crop_top_widget.setStyleSheet(StyleManager.TOOLTIP_STYLE)
+        self.crop_top_widget.setToolTip("Amount to crop from the top of the image.")
+
         self.crop_bottom_widget = create_labeled_spinbox("Crop Bottom", self.crop_btm_spin)
+        self.crop_bottom_widget.setStyleSheet(StyleManager.TOOLTIP_STYLE)
+        self.crop_bottom_widget.setToolTip("Amount to crop from the bottom of the image.")
+
         self.crop_left_widget = create_labeled_spinbox("Crop Left", self.crop_left_spin)
+        self.crop_left_widget.setStyleSheet(StyleManager.TOOLTIP_STYLE)
+        self.crop_left_widget.setToolTip("Amount to crop from the left side of the image.")
+
         self.crop_right_widget = create_labeled_spinbox("Crop Right", self.crop_right_spin)
+        self.crop_right_widget.setStyleSheet(StyleManager.TOOLTIP_STYLE)
+        self.crop_right_widget.setToolTip("Amount to crop from the right side of the image.")
 
         # tambahkan ke layout
         controls_layout.addWidget(self.alpha_max_widget)
