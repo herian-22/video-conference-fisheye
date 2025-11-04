@@ -359,11 +359,13 @@ class VirtualCameraWorker(QThread):
             if pause:
                 saved_original_pause_view = self.get_saved_original_pause_view(index)
                 imageWidth, imageHeight = saved_original_pause_view.shape[:2]
-                if imageWidth >= 4000 and imageHeight >= 3000:
+                if imageWidth > 4000 and imageHeight > 3000:
                     self.generate8K[index] = True
                     self.generate_specific_map(index)
+                else:
+                    self.generate8K[index] = False
             else:
-                continue
+                self.generate8K[index] = False
 
     def validate_resolution_maps(self):
         max_width, max_height = self.moildev_tmp.image_width, self.moildev.image_height
@@ -913,35 +915,51 @@ class VirtualCameraWorker(QThread):
                 logger.error(f"Error: Neither {drag} nor {drop} exists in cache.")
 
     def swap_files_image(self, old, new):
-        """Menukar nama file fisik untuk old dan new, jika file baru ada, tukar nama; jika tidak, ganti nama file old dengan new."""
+        """Menukar nama file fisik untuk old dan new dengan aman (menggunakan file sementara)."""
+        # Tentukan direktori cache
         if self.choose_path_frame == "media":
             self.file_extension = os.path.splitext(self.device)[1].lower()
             if self.file_extension in ['.jpg', '.jpeg', '.png', '.bmp', '.gif']:
                 cache_dir = os.path.join(get_cache_dir(), "cache/media/image")
-                old_image_path = os.path.join(cache_dir, f"original_view_{old}.png")
-                new_image_path = os.path.join(cache_dir, f"original_view_{new}.png")
             elif self.file_extension in ['.mp4', '.avi', '.mov', '.mkv', '.webm']:
                 cache_dir = os.path.join(get_cache_dir(), "cache/media/video")
-                old_image_path = os.path.join(cache_dir, f"original_view_{old}.png")
-                new_image_path = os.path.join(cache_dir, f"original_view_{new}.png")
-        if self.choose_path_frame == "camera":
+            else:
+                logger.error("Unsupported file extension for media type.")
+                return
+        elif self.choose_path_frame == "camera":
             cache_dir = os.path.join(get_cache_dir(), "cache/camera")
-            old_image_path = os.path.join(cache_dir, f"original_view_{old}.png")
-            new_image_path = os.path.join(cache_dir, f"original_view_{new}.png")
+        else:
+            logger.error("Invalid choose_path_frame value.")
+            return
 
-        if os.path.exists(new_image_path) and os.path.exists(old_image_path):
-            os.rename(new_image_path, old_image_path)
-            os.rename(old_image_path, new_image_path)
+        old_image_path = os.path.join(cache_dir, f"original_view_{old}.png")
+        new_image_path = os.path.join(cache_dir, f"original_view_{new}.png")
 
-            logger.info(f"Files swapped: {old_image_path} renamed to {new_image_path}, "
-                        f"{new_image_path} renamed to {old_image_path}.")
+        # Cek keberadaan file
+        if os.path.exists(old_image_path) and os.path.exists(new_image_path):
+            temp_path = os.path.join(cache_dir, f"temp_swap_{os.getpid()}.png")
+
+            try:
+                os.rename(old_image_path, temp_path)  # old -> temp
+                os.rename(new_image_path, old_image_path)  # new -> old
+                os.rename(temp_path, new_image_path)  # temp -> new
+
+                logger.info(f"Swapped: {old_image_path} <-> {new_image_path}")
+            except Exception as e:
+                logger.error(f"Gagal menukar file: {e}")
+                if os.path.exists(temp_path):
+                    os.remove(temp_path)
 
         elif os.path.exists(old_image_path) and not os.path.exists(new_image_path):
-            # Jika file baru tidak ada, ganti nama file old menjadi new
-            os.rename(old_image_path, new_image_path)
-            logger.info(f"File renamed: {old_image_path} renamed to {new_image_path}.")
+            # Jika file new belum ada, rename biasa
+            try:
+                os.rename(old_image_path, new_image_path)
+                logger.info(f"File renamed: {old_image_path} -> {new_image_path}")
+            except Exception as e:
+                logger.error(f"Gagal rename file: {e}")
+
         else:
-            logger.error(f"Error: File {old_image_path} does not exist or file {new_image_path} is missing.")
+            logger.warning(f"File tidak ditemukan untuk swap: {old_image_path} / {new_image_path}")
 
     def update_json_and_generate_map(self, index, alpha, beta, zoom, rotation_angle=0, top=None, btm=None, right=None,
                                      left=None, rotation_anypoint=None, x_input=None, y_input=None, method=None):
