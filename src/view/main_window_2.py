@@ -174,7 +174,7 @@ class UiMainWindow(QMainWindow):
         self.video_list_button.setIconSize(QSize(16, 16))
         self.video_list_button.setMinimumHeight(33)
 
-        self.video_list_button.setToolTip("Swap Panorama to Anypoint")
+        self.video_list_button.setToolTip("Open Recorded Videos List")
         buttons_layout.addWidget(self.video_list_button)
 
         self.swapable_button = QPushButton(" Swap Panorama to Anypoint")
