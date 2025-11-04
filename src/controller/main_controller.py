@@ -889,8 +889,9 @@ class MainController(QMainWindow):
         self.worker.update_json_flip(index_view + 1, reset_flip=True)
 
     def on_double_click(self, x, y):
-        if not hasattr(self, 'worker') or not self.worker.isRunning():
-            return
+        worker = getattr(self, 'worker', None)
+        if worker is None or not hasattr(worker, 'isRunning') or not worker.isRunning():
+            return None
 
         view_mode = self.worker.view_mode
         if view_mode == "discussion_mode":
@@ -917,8 +918,9 @@ class MainController(QMainWindow):
             return None
 
     def on_scroll_up(self, x, y):
-        if not hasattr(self, 'worker') or not self.worker.isRunning():
-            return
+        worker = getattr(self, 'worker', None)
+        if worker is None or not hasattr(worker, 'isRunning') or not worker.isRunning():
+            return None
 
         view_mode = self.worker.view_mode
         if view_mode == "discussion_mode":
@@ -941,8 +943,9 @@ class MainController(QMainWindow):
         self.worker.update_json_and_generate_map(index_view, alpha, beta, zoom, rotation_angle)
 
     def on_scroll_down(self, x, y):
-        if not hasattr(self, 'worker') or not self.worker.isRunning():
-            return
+        worker = getattr(self, 'worker', None)
+        if worker is None or not hasattr(worker, 'isRunning') or not worker.isRunning():
+            return None
 
         view_mode = self.worker.view_mode
         if view_mode == "discussion_mode":
@@ -1100,8 +1103,9 @@ class MainController(QMainWindow):
             self.worker.change_identify_show(True)
 
     def default_toggle_buttons_placement(self, generate=False):
-        if not hasattr(self, 'worker') or not self.worker.isRunning():
-            return
+        worker = getattr(self, 'worker', None)
+        if worker is None or not hasattr(worker, 'isRunning') or not worker.isRunning():
+            return None
         cache_dir = self.worker.get_cache_dir_for_frame()
         cache_path = os.path.join(cache_dir, "views_config.json")
         try:
