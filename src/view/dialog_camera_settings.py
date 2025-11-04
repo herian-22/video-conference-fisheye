@@ -294,9 +294,11 @@ class CameraSettingsForm(QDialog):
 
         # X input
         self.x_input = QDoubleSpinBox()  # Menyimpan referensi ke alpha_input
+        self.x_input.setToolTip("Set X Coordinate")
         x_layout = QHBoxLayout()
         x_layout.setSpacing(5)  # Kurangi jarak antar elemen
         x_label = QLabel("x:")
+        x_label.setToolTip("Set X Coordinate")
         x_label.setStyleSheet("""font-size: 12px; padding: 2px; margin: 0px; font-weight: 800;""")
         x_label.setMaximumWidth(50)
         self.x_input.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
@@ -312,9 +314,11 @@ class CameraSettingsForm(QDialog):
 
         # Y input
         self.y_input = QDoubleSpinBox()  # Menyimpan referensi ke alpha_input
+        self.y_input.setToolTip("Set Y Coordinate")
         y_layout = QHBoxLayout()
         y_layout.setSpacing(5)  # Kurangi jarak antar elemen
         y_label = QLabel("y:")
+        y_label.setToolTip("Set Y Coordinate")
         y_label.setStyleSheet("""font-size: 12px; padding: 2px; margin: 0px; font-weight: 800;""")
         y_label.setMaximumWidth(50)
         self.y_input.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
@@ -330,9 +334,11 @@ class CameraSettingsForm(QDialog):
 
         # Alpha
         self.alpha_input = QDoubleSpinBox()  # Menyimpan referensi ke alpha_input
+        self.alpha_input.setToolTip("Set Alpha Angle")
         alpha_layout = QHBoxLayout()
         alpha_layout.setSpacing(5)  # Kurangi jarak antar elemen
         self.alpha_label = QLabel("alpha:")
+        self.alpha_label.setToolTip("Set Alpha Angle")
         self.alpha_label.setStyleSheet("""font-size: 12px; padding: 2px; margin: 0px; font-weight: 800;""")
         self.alpha_label.setMaximumWidth(50)
         self.alpha_input.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
@@ -351,9 +357,11 @@ class CameraSettingsForm(QDialog):
 
         # Beta
         self.beta_input = QDoubleSpinBox()  # Menyimpan referensi ke beta_input
+        self.beta_input.setToolTip("Set Beta Angle")
         beta_layout = QHBoxLayout()
         beta_layout.setSpacing(5)
         self.beta_label = QLabel("beta:")
+        self.beta_label.setToolTip("Set Beta Angle")
         self.beta_label.setStyleSheet("""font-size: 12px; padding: 2px; margin: 0px; font-weight: 800;""")
         self.beta_label.setMaximumWidth(50)
         self.beta_input.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
@@ -377,9 +385,11 @@ class CameraSettingsForm(QDialog):
 
         # Zoom
         self.zoom_input = QDoubleSpinBox()
+        self.zoom_input.setToolTip("Set Zoom Level")
         zoom_layout = QHBoxLayout()
         zoom_layout.setSpacing(5)
         zoom_label = QLabel("zoom:")
+        zoom_label.setToolTip("Set Zoom Level")
         zoom_label.setStyleSheet("""font-size: 12px; padding: 2px; margin: 0px; font-weight: 800;""")
         zoom_label.setMaximumWidth(50)
         self.alpha_input.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
@@ -397,8 +407,10 @@ class CameraSettingsForm(QDialog):
         # Resolution
         resolution_layout = QHBoxLayout()
         self.resolution_label = QLabel("Resolution:")
+        self.resolution_label.setToolTip("Set Resolution")
         self.resolution_label.setStyleSheet("color: white; font-size: 12px;")
         self.resolution_dropdown = QComboBox()
+        self.resolution_dropdown.setToolTip("Set Resolution")
         self.resolution_dropdown.addItems([str(i) for i in ["4K", "8K"]])
         self.resolution_dropdown.setFixedWidth(50)
         self.resolution_dropdown.setToolTip("Set Resolution")
@@ -426,9 +438,11 @@ class CameraSettingsForm(QDialog):
 
         # Crop Top
         self.crop_top_input = QDoubleSpinBox()
+        self.crop_top_input.setToolTip("Set Crop Top Value")
         self.crop_top_layout = QHBoxLayout()
         self.crop_top_layout.setSpacing(5)
         self.crop_top_label = QLabel("Crop Top:")
+        self.crop_top_label.setToolTip("Set Crop Top Value")
         self.crop_top_label.setStyleSheet("""font-size: 12px; padding: 2px; margin: 0px; font-weight: 800;""")
         self.crop_top_label.setMaximumWidth(100)
         self.crop_top_input.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
@@ -444,9 +458,11 @@ class CameraSettingsForm(QDialog):
 
         # Crop Left
         self.crop_left_input = QDoubleSpinBox()
+        self.crop_left_input.setToolTip("Set Crop Left Value")
         self.crop_left_layout = QHBoxLayout()
         self.crop_left_layout.setSpacing(5)
         self.crop_left_label = QLabel("Crop Left:")
+        self.crop_left_label.setToolTip("Set Crop Left Value")
         self.crop_left_label.setStyleSheet("""font-size: 12px; padding: 2px; margin: 0px; font-weight: 800;""")
         self.crop_left_label.setMaximumWidth(100)
         self.crop_left_input.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
@@ -462,9 +478,11 @@ class CameraSettingsForm(QDialog):
 
         # Crop Right
         self.crop_right_input = QDoubleSpinBox()
+        self.crop_right_input.setToolTip("Set Crop Right Value")
         self.crop_right_layout = QHBoxLayout()
         self.crop_right_layout.setSpacing(5)
         self.crop_right_label = QLabel("Crop Right:")
+        self.crop_right_label.setToolTip("Set Crop Right Value")
         self.crop_right_label.setStyleSheet("""font-size: 12px; padding: 2px; margin: 0px; font-weight: 800;""")
         self.crop_right_label.setMaximumWidth(100)
         self.crop_right_input.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
@@ -480,9 +498,11 @@ class CameraSettingsForm(QDialog):
 
         # Crop Bottom
         self.crop_bottom_input = QDoubleSpinBox()
+        self.crop_bottom_input.setToolTip("Set Crop Bottom Value")
         self.crop_bottom_layout = QHBoxLayout()
         self.crop_bottom_layout.setSpacing(5)
         self.crop_bottom_label = QLabel("Crop Bottom:")
+        self.crop_bottom_label.setToolTip("Set Crop Bottom Value")
         self.crop_bottom_label.setStyleSheet("""font-size: 12px; padding: 2px; margin: 0px; font-weight: 800;""")
         self.crop_bottom_label.setMaximumWidth(100)
         self.crop_bottom_input.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
@@ -498,9 +518,11 @@ class CameraSettingsForm(QDialog):
 
         # Rotate
         self.rotate_input = QDoubleSpinBox()
+        self.rotate_input.setToolTip("Set Rotate Original Value")
         rotate_layout = QHBoxLayout()
         rotate_layout.setSpacing(5)
         rotate_label = QLabel("Rotate Original:")
+        rotate_label.setToolTip("Set Rotate Original Value")
         rotate_label.setMaximumWidth(100)
         rotate_label.setStyleSheet("""font-size: 12px; padding: 2px; margin: 0px; font-weight: 800;""")
         self.rotate_input.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
@@ -518,9 +540,11 @@ class CameraSettingsForm(QDialog):
 
         # Rotate Anypoint View
         self.rotate_anypoint_input = QDoubleSpinBox()
+        self.rotate_anypoint_input.setToolTip("Set Rotate Anypoint Value")
         rotate_anypoint_layout = QHBoxLayout()
         # rotate_anypoint_layout.setSpacing(5)
         rotate_anypoint_label = QLabel("Rotate Result:")
+        rotate_anypoint_label.setToolTip("Set Rotate Anypoint Value")
         rotate_anypoint_label.setStyleSheet("""font-size: 12px; padding: 2px; margin: 0px; font-weight: 800;""")
         # rotate_anypoint_label.setMaximumWidth(70)
         self.rotate_anypoint_input.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
@@ -608,7 +632,9 @@ class CameraSettingsForm(QDialog):
         button_mode_layout.addStretch()
 
         self.m1_button = QPushButton("Mode 1")
+        self.m1_button.setToolTip("Set Anypoint Mode to Mode 1 where Alpha is 0 to 110 and Beta is -359 to 359")
         self.m2_button = QPushButton("Mode 2")
+        self.m2_button.setToolTip("Set Anypoint Mode to Mode 2 where Pitch and Yaw are -110 to 110")
 
         # Gaya tombol toggle
         self.toggle_button_style_active = """
@@ -802,6 +828,7 @@ class CameraSettingsForm(QDialog):
         self.set_default_mode()
         self.update_maps_anypoint()
         self.update_frame(self.worker.current_frame)
+        self.setStyleSheet(StyleManager.TOOLTIP_STYLE)
 
     def update_crop_labels(self):
         # Cek apakah flip horizontal atau vertical aktif
@@ -825,9 +852,17 @@ class CameraSettingsForm(QDialog):
         # Ini berjalan setiap kali fungsi dipanggil untuk memastikan label selalu benar
         self.crop_left_label.setText("Crop Right:" if self.is_h_flipped else "Crop Left:")
         self.crop_right_label.setText("Crop Left:" if self.is_h_flipped else "Crop Right:")
+        self.crop_left_label.setToolTip("Set Crop Right Value" if self.is_h_flipped else "Set Crop Left Value")
+        self.crop_right_label.setToolTip("Set Crop Left Value" if self.is_h_flipped else "Set Crop Right Value")
+        self.crop_left_input.setToolTip("Set Crop Right Value" if self.is_h_flipped else "Set Crop Left Value")
+        self.crop_right_input.setToolTip("Set Crop Left Value" if self.is_h_flipped else "Set Crop Right Value")
 
         self.crop_top_label.setText("Crop Bottom:" if self.is_v_flipped else "Crop Top:")
         self.crop_bottom_label.setText("Crop Top:" if self.is_v_flipped else "Crop Bottom:")
+        self.crop_top_label.setToolTip("Set Crop Bottom Value" if self.is_v_flipped else "Set Crop Top Value")
+        self.crop_bottom_label.setToolTip("Set Crop Top Value" if self.is_v_flipped else "Set Crop Bottom Value")
+        self.crop_top_input.setToolTip("Set Crop Bottom Value" if self.is_v_flipped else "Set Crop Top Value")
+        self.crop_bottom_input.setToolTip("Set Crop Top Value" if self.is_v_flipped else "Set Crop Bottom Value")
 
     def update_play_button(self):
         """
@@ -1810,7 +1845,11 @@ class CameraSettingsForm(QDialog):
         self.m1_button.setStyleSheet(self.toggle_button_style_active)
         self.m2_button.setStyleSheet(self.toggle_button_style_inactive)
         self.alpha_label.setText("alpha:")
+        self.alpha_label.setToolTip("Alpha angle")
+        self.alpha_input.setToolTip("Alpha angle")
         self.beta_label.setText("beta:")
+        self.beta_label.setToolTip("Beta angle")
+        self.beta_input.setToolTip("Beta angle")
         self.anypoint_mode = 1
         self.beta_input.setRange(-359, 359)
         self.alpha_input.setRange(0, self.alpha_limit)
@@ -1836,7 +1875,11 @@ class CameraSettingsForm(QDialog):
         self.m1_button.setStyleSheet(self.toggle_button_style_inactive)
         self.m2_button.setStyleSheet(self.toggle_button_style_active)
         self.alpha_label.setText("pitch:")
+        self.alpha_label.setToolTip("Pitch angle")
+        self.alpha_input.setToolTip("Pitch angle")
         self.beta_label.setText("yaw:")
+        self.beta_label.setToolTip("Yaw angle")
+        self.beta_input.setToolTip("Yaw angle")
         self.anypoint_mode = 2
         self.beta_input.setRange(-self.alpha_limit, self.alpha_limit)
         self.alpha_input.setRange(-self.alpha_limit, self.alpha_limit)
