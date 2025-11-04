@@ -1838,9 +1838,10 @@ class VirtualCameraWorker(QThread):
                     anypoint_view = cv2.flip(anypoint_view, 0)  # Flip vertically
 
                 selected_point_transformation = view_config["selected_point_transformation"]
+                horizontal_flip, vertical_flip = view_config["horizontal_flip"], view_config["vertical_flip"]
                 if selected_point_transformation:
                     anypoint_view_original = anypoint_view
-                    anypoint_view = self.perspective_transform(selected_point_transformation, anypoint_view)
+                    anypoint_view = self.perspective_transform(selected_point_transformation, anypoint_view, horizontal_flip, vertical_flip )
 
                 # split ratio horizontal slider
                 ratio_anypoint_width = self.slider_horizontal
@@ -1969,9 +1970,10 @@ class VirtualCameraWorker(QThread):
                     anypoint_view = cv2.flip(anypoint_view, 0)  # Flip vertically
 
                 selected_point_transformation = view_config["selected_point_transformation"]
+                horizontal_flip, vertical_flip = view_config["horizontal_flip"], view_config["vertical_flip"]
                 if selected_point_transformation:
                     anypoint_view_original = anypoint_view
-                    anypoint_view = self.perspective_transform(selected_point_transformation, anypoint_view)
+                    anypoint_view = self.perspective_transform(selected_point_transformation, anypoint_view, horizontal_flip, vertical_flip)
 
                 # Tentukan dimensi target untuk area 25%
                 target_width = temp_canvas_width
@@ -2108,7 +2110,7 @@ class VirtualCameraWorker(QThread):
                 
             anypoint_views.append(remapped_view)
             if selected_point_transformation:
-                remapped_view = self.perspective_transform(view_config["selected_point_transformation"], remapped_view)
+                remapped_view = self.perspective_transform(view_config["selected_point_transformation"], remapped_view, horizontal, vertical)
             
             if show_original_fisheye:
                 remapped_view = frame    
@@ -2117,7 +2119,7 @@ class VirtualCameraWorker(QThread):
 
         return remapped_views, anypoint_views
 
-    def perspective_transform(self, selected_point, anypoint_frame):
+    def perspective_transform(self, selected_point, anypoint_frame, flip_horizontal=False, flip_vertical=False):
         points = selected_point
         temp_points = [tuple(pt) for pt in points
                        if isinstance(pt, (list, tuple)) and len(pt) == 2
@@ -2129,7 +2131,14 @@ class VirtualCameraWorker(QThread):
         scale_x = frame_w / w_label
         scale_y = frame_h / h_label
         src_points = np.array([[x * scale_x, y * scale_y] for x, y in temp_points], dtype=np.float32)
-
+        # ==== Koreksi titik agar sesuai dengan flip pada anypoint_frame ====
+        if flip_horizontal:
+            # Jika frame sudah di-flip horizontal, maka titik ikut dipantulkan horizontal
+            src_points[:, 0] = frame_w - src_points[:, 0]
+        if flip_vertical:
+            # Jika frame sudah di-flip vertical, maka titik ikut dipantulkan vertical
+            src_points[:, 1] = frame_h - src_points[:, 1]
+        # ===================================================================
         # Hitung panjang sisi antara titik sumber untuk mempertahankan rasio aspek
         width_top = np.linalg.norm(src_points[0] - src_points[1])
         width_bottom = np.linalg.norm(src_points[3] - src_points[2])
@@ -2152,6 +2161,12 @@ class VirtualCameraWorker(QThread):
 
         # Warp perspektif dengan ukuran output yang sudah disesuaikan
         warped = cv2.warpPerspective(anypoint_frame, matrix, (max_width, max_height), borderValue=(0, 0, 0))
+        if flip_horizontal and flip_vertical:
+            warped = cv2.flip(warped, -1)  # Flip horizontal dan vertical sekaligus
+        elif flip_horizontal:
+            warped = cv2.flip(warped, 1)  # Flip horizontal
+        elif flip_vertical:
+            warped = cv2.flip(warped, 0)
         return warped
 
     def update_json_label_settings(self, index, label=None, font_size=None, position=None):
