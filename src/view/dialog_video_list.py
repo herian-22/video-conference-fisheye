@@ -15,6 +15,7 @@ from PySide6.QtMultimediaWidgets import QVideoWidget
 from PySide6.QtCore import Qt, QEvent, QUrl
 # -------------------------------------
 from PySide6.QtGui import QPixmap, QImage, QCloseEvent, QAction
+from src.models.styles import StyleManager
 import src.models.cache_model as cache_model
 import datetime as dt
 
@@ -91,6 +92,7 @@ class VideoItemWidget(QWidget):
         
         # Pin button - menggunakan teks sebagai fallback jika icon tidak tersedia
         self.pin_button = QPushButton()
+        self.pin_button.setToolTip("Pin/Unpin this video")
         self.pin_button.setIcon(get_icon("pin"))
         self.pin_button.setFixedSize(36, 36)
         self.pin_button.setStyleSheet("""
@@ -113,11 +115,12 @@ class VideoItemWidget(QWidget):
             QPushButton:checked:hover {
                 background-color: #FF8F00;
             }
-        """)
+        """ + StyleManager.TOOLTIP_STYLE)
         self.pin_button.setCheckable(True)
         
         # Delete button - menggunakan teks sebagai fallback
         self.delete_button = QPushButton()
+        self.delete_button.setToolTip("Delete this video")
         self.delete_button.setIcon(get_icon("delete"))
         self.delete_button.setFixedSize(36, 36)
         self.delete_button.setStyleSheet("""
@@ -133,10 +136,11 @@ class VideoItemWidget(QWidget):
             QPushButton:pressed {
                 background-color: #9A0007;
             }
-        """)
+        """ + StyleManager.TOOLTIP_STYLE)
         
         # Play button
         self.play_button = QPushButton("▶ Play")
+        self.play_button.setToolTip("Play this video")
         self.play_button.setFixedSize(80, 36)
         self.play_button.setStyleSheet("""
             QPushButton {
@@ -152,7 +156,7 @@ class VideoItemWidget(QWidget):
             QPushButton:pressed {
                 background-color: #00735C;
             }
-        """)
+        """ + StyleManager.TOOLTIP_STYLE)
 
         button_layout.addWidget(self.pin_button)
         button_layout.addWidget(self.delete_button)
@@ -411,6 +415,7 @@ class VideoListDialog(QDialog):
 
         # Sort button with dropdown menu
         self.sort_button = QPushButton("Sort: Newest First")
+        self.sort_button.setToolTip("Change sort order")
         self.sort_button.setFixedSize(150, 35)
         self.sort_button.setStyleSheet("""
             QPushButton {
@@ -422,10 +427,11 @@ class VideoListDialog(QDialog):
             QPushButton:hover {
                 background-color: #555;
             }
-        """)
+        """ + StyleManager.TOOLTIP_STYLE)
         self.sort_button.clicked.connect(self.show_sort_menu)
         
         self.refresh_button = QPushButton("Refresh")
+        self.refresh_button.setToolTip("Reload video list")
         self.refresh_button.setFixedSize(100, 35)
         self.refresh_button.setStyleSheet("""
             QPushButton {
@@ -437,7 +443,7 @@ class VideoListDialog(QDialog):
             QPushButton:hover {
                 background-color: #008E76;
             }
-        """)
+        """ + StyleManager.TOOLTIP_STYLE)
         self.refresh_button.clicked.connect(self.load_sessions)
 
         self.close_button = QPushButton("Close")
@@ -452,7 +458,7 @@ class VideoListDialog(QDialog):
             QPushButton:hover {
                 background-color: #FF4C4C;
             }
-        """)
+        """ + StyleManager.TOOLTIP_STYLE)
         self.close_button.clicked.connect(self.close)
         
         button_layout.addWidget(self.sort_button)

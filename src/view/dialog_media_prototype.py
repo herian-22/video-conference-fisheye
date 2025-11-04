@@ -8,6 +8,7 @@ from PySide6.QtWidgets import (
 from PySide6.QtGui import QFont, QCloseEvent
 from PySide6.QtCore import Qt, QSize, QTimer
 from src.models.config import get_icon
+from src.models.styles import StyleManager
 from src.view.dialog_parameter_configuration import ParameterConfigurationDialog
 import logging
 
@@ -90,6 +91,8 @@ class MediaSourceDialogPrototype(QDialog):
         self.param_combo.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Fixed)
 
         self.config_button = QPushButton("Configure")
+        self.config_button.setToolTip("Configure Camera Parameters")
+        self.config_button.setStyleSheet(StyleManager.TOOLTIP_STYLE)
         self.config_button.setFixedWidth(100)
         self.config_button.clicked.connect(self.on_config_clicked)
 
@@ -313,6 +316,7 @@ class MediaSourceDialogPrototype(QDialog):
 
         self.refresh_button = QPushButton()
         self.refresh_button.setIcon(get_icon("refresh"))
+        self.refresh_button.setStyleSheet(StyleManager.TOOLTIP_STYLE)
         self.refresh_button.setIconSize(QSize(16, 16))
         self.refresh_button.setToolTip("Refresh device list")
         self.refresh_button.setMinimumSize(25, 25)

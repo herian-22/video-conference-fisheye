@@ -1083,10 +1083,10 @@ class MainController(QMainWindow):
         check = self.worker.get_identify_show_value()
         if check:
             self.ui.identify_camera_button.setText("View Numbers Show")
-            self.ui.identify_camera_button.setStyleSheet(StyleManager.SUCCES_BUTTON_STYLE)
+            self.ui.identify_camera_button.setStyleSheet(StyleManager.SUCCES_BUTTON_STYLE + StyleManager.TOOLTIP_STYLE)
         else:
             self.ui.identify_camera_button.setText("View Numbers Hide")
-            self.ui.identify_camera_button.setStyleSheet(StyleManager.DANGER_BUTTON_STYLE)
+            self.ui.identify_camera_button.setStyleSheet(StyleManager.DANGER_BUTTON_STYLE + StyleManager.TOOLTIP_STYLE)
 
     def toggle_identify_camera(self):
         if not hasattr(self, 'worker') or not self.worker.isRunning():
