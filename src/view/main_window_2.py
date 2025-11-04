@@ -331,17 +331,19 @@ class UiMainWindow(QMainWindow):
 
         # Horizontal slider
         self.horizontal_slider = QSlider(Qt.Horizontal)
+        self.horizontal_slider.setToolTip("Adjust Video Size")
         self.horizontal_slider.setRange(1, 99)
         self.horizontal_slider.setFixedWidth(1280)
-        self.horizontal_slider.setStyleSheet(StyleManager.HORIZONTAL_SLIDER_STYLE)
+        self.horizontal_slider.setStyleSheet(StyleManager.HORIZONTAL_SLIDER_STYLE + StyleManager.TOOLTIP_STYLE)
         self.horizontal_slider.hide()
 
         # Vertical slider
         self.vertical_slider = QSlider(Qt.Vertical)
+        self.vertical_slider.setToolTip("Adjust Panorama Size")
         self.vertical_slider.setRange(1, 99)
         self.vertical_slider.setFixedHeight(720)
         self.vertical_slider.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Minimum)
-        self.vertical_slider.setStyleSheet(StyleManager.VERTICAL_SLIDER_STYLE)
+        self.vertical_slider.setStyleSheet(StyleManager.VERTICAL_SLIDER_STYLE + StyleManager.TOOLTIP_STYLE)
         self.vertical_slider.hide()
 
         # playback layout
