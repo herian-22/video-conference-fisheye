@@ -966,15 +966,17 @@ class MainController(QMainWindow):
         self.worker.update_json_and_generate_map(index_view, alpha, beta, zoom, rotation_angle)
 
     def on_drag_drop(self, x_press, y_press, x_release, y_release):
-        if not hasattr(self, 'worker') or not self.worker.isRunning():
-            return
+        worker = getattr(self, 'worker', None)
+        if worker is None or not hasattr(worker, 'isRunning') or not worker.isRunning():
+            return None
+
         width = self.ui.video_label.width()
         height = self.ui.video_label.height()
 
         if (x_press < 0 or x_press > width or y_press < 0 or y_press > height or
                 x_release < 0 or x_release > width or y_release < 0 or y_release > height):
             logger.info("on Drag and Drop - x y out of content.")
-            return
+            return None
 
         view_mode = self.worker.view_mode
         if view_mode == "discussion_mode":
