@@ -1271,8 +1271,7 @@ class VirtualCameraWorker(QThread):
             return
 
         view = self.views_config[index]
-        pause = view["pause_view"]
-        if pause and self.generate8K[index]:
+        if self.generate8K[index]:
             ori_map_x, ori_map_y = view["method_temp"](*view["args"])
         else:
             ori_map_x, ori_map_y = view["method"](*view["args"])

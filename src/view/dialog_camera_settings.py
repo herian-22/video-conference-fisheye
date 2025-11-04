@@ -1861,7 +1861,6 @@ class CameraSettingsForm(QDialog):
     def on_resolution_changed(self):
         self.selected_resolution = True
         selected = self.resolution_dropdown.currentText()
-        self.selected_resolution = selected
         view = self.worker.views_config[self.index]
         alpha, beta, zoom = view["args"]
         rotation_angle = view["rotation_angle"]
@@ -1903,6 +1902,7 @@ class CameraSettingsForm(QDialog):
             
         
         self.selected_resolution = False
+        self.update_maps_anypoint()
         self.load_initial_values()
         # QTimer.singleShot(0, self.accept)
 
