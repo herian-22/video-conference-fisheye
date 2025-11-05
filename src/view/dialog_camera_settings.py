@@ -575,31 +575,31 @@ class CameraSettingsForm(QDialog):
         up_button.setIcon(get_icon("up"))
         up_button.setIconSize(QSize(30, 30))
         up_button.setStyleSheet(
-            """background-color: #00473E; color: white; font-size: 24px; padding: 10px; border-radius: 4px;""")
+            """background-color: #00473E; color: white; font-size: 14px; padding: 10px; border-radius: 4px;""")
         down_button = QPushButton()
         down_button.setToolTip("Move Down")
         down_button.setIcon(get_icon("down"))
         down_button.setIconSize(QSize(30, 30))
         down_button.setStyleSheet(
-            """background-color: #00473E; color: white; font-size: 24px; padding: 4px; border-radius: 4px;""")
+            """background-color: #00473E; color: white; font-size: 14px; padding: 4px; border-radius: 4px;""")
         left_button = QPushButton()
         left_button.setToolTip("Move Left")
         left_button.setIcon(get_icon("left"))
         left_button.setIconSize(QSize(30, 30))
         left_button.setStyleSheet(
-            """background-color: #00473E; color: white; font-size: 16px; padding: 10px; border-radius: 4px;""")
+            """background-color: #00473E; color: white; font-size: 14px; padding: 10px; border-radius: 4px;""")
         right_button = QPushButton()
         right_button.setToolTip("Move Right")
         right_button.setIcon(get_icon("right"))
         right_button.setIconSize(QSize(30, 30))
         right_button.setStyleSheet(
-            """background-color: #00473E; color: white; font-size: 16px; padding: 10px; border-radius: 4px;""")
+            """background-color: #00473E; color: white; font-size: 14px; padding: 10px; border-radius: 4px;""")
         center_button = QPushButton()
         center_button.setToolTip("Center Position")
         center_button.setIcon(get_icon("center"))
         center_button.setIconSize(QSize(20, 20))
         center_button.setStyleSheet(
-            """background-color: #00473E; color: white; font-size: 16px; padding: 10px; border-radius: 4px;""")
+            """background-color: #00473E; color: white; font-size: 14px; padding: 10px; border-radius: 4px;""")
 
         for button in [up_button, down_button, left_button, right_button, center_button]:
             button.setFixedSize(35, 35)
