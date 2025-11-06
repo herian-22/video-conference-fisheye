@@ -12,7 +12,7 @@ from src.models.util.moilutils import MoilUtils
 from src.models.process_frame_model import ProcessFrameModel
 from src.models.config import get_icon
 from src.models.cache_model import CacheModel
-from PySide6.QtGui import QPixmap, QImage, QCloseEvent, QMouseEvent
+from PySide6.QtGui import QPixmap, QImage, QCloseEvent, QMouseEvent, QShortcut, QKeySequence
 from PySide6.QtCore import Qt, QSize, QTimer, QSignalBlocker, QPoint, Signal
 import logging
 from src.models.styles import StyleManager
@@ -834,6 +834,9 @@ class CameraSettingsForm(QDialog):
         self.update_maps_anypoint()
         self.update_frame(self.worker.current_frame)
         self.setStyleSheet(StyleManager.TOOLTIP_STYLE)
+
+        sc_exit = QShortcut(QKeySequence("Esc"), self)
+        sc_exit.activated.connect(lambda: self.closeEvent(QCloseEvent()))
 
     def update_crop_labels(self):
         # Cek apakah flip horizontal atau vertical aktif

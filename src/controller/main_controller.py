@@ -11,7 +11,7 @@ from src.models.cache_model import get_cache_dir
 from src.models.dialog_media_model import DialogMediaModel
 from src.models.GenerateMapsThread import GenerateMapsThread
 from src.models.cache_model import CacheModel
-
+from src.controller.shortcut import setup_shortcuts
 from src.controller.device_list_widget import DeviceListWidget
 from src.controller.virtual_camera_controller import VirtualCameraWorker
 from src.controller.dialog_media_controller import MediaDialogController
@@ -93,6 +93,8 @@ class MainController(QMainWindow):
         self.connect_event()
         self.overlay = None
         self.finish_show = None
+
+        self.shortcuts = setup_shortcuts(self)
 
     def connect_event(self):
         self.ui.identify_camera_button.clicked.connect(self.toggle_identify_camera)
