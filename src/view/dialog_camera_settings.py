@@ -294,11 +294,21 @@ class CameraSettingsForm(QDialog):
 
         # X input
         self.x_input = QDoubleSpinBox()  # Menyimpan referensi ke alpha_input
-        self.x_input.setToolTip("Set X Coordinate")
+        self.x_input.setToolTip(    "X Coordinate (Horizontal Position)\n\n"
+                                    "• Represents the horizontal pixel coordinate in the original image\n"
+                                    "• Range: 0 to {self.x_limit} pixels\n"
+                                    "• Corresponds to the horizontal position in the source image\n"
+                                    "• Changing this value will automatically update Alpha and Beta angles\n"
+                                    "• Click on the original view to set X coordinate directly")
         x_layout = QHBoxLayout()
         x_layout.setSpacing(5)  # Kurangi jarak antar elemen
         x_label = QLabel("x:")
-        x_label.setToolTip("Set X Coordinate")
+        x_label.setToolTip(    "X Coordinate (Horizontal Position)\n\n"
+                                "• Represents the horizontal pixel coordinate in the original image\n"
+                                "• Range: 0 to {self.x_limit} pixels\n"
+                                "• Corresponds to the horizontal position in the source image\n"
+                                "• Changing this value will automatically update Alpha and Beta angles\n"
+                                "• Click on the original view to set X coordinate directly")
         x_label.setStyleSheet("""font-size: 12px; padding: 2px; margin: 0px; font-weight: 800;""")
         x_label.setMaximumWidth(50)
         self.x_input.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
@@ -314,11 +324,21 @@ class CameraSettingsForm(QDialog):
 
         # Y input
         self.y_input = QDoubleSpinBox()  # Menyimpan referensi ke alpha_input
-        self.y_input.setToolTip("Set Y Coordinate")
+        self.y_input.setToolTip(    "Y Coordinate (Vertical Position)\n\n"
+                                    "• Represents the vertical pixel coordinate in the original image\n"
+                                    "• Range: 0 to {self.y_limit} pixels\n"
+                                    "• Corresponds to the vertical position in the source image\n"
+                                    "• Changing this value will automatically update Alpha and Beta angles\n"
+                                    "• Click on the original view to set Y coordinate directly")
         y_layout = QHBoxLayout()
         y_layout.setSpacing(5)  # Kurangi jarak antar elemen
         y_label = QLabel("y:")
-        y_label.setToolTip("Set Y Coordinate")
+        y_label.setToolTip(    "Y Coordinate (Vertical Position)\n\n"
+                                "• Represents the vertical pixel coordinate in the original image\n"
+                                "• Range: 0 to {self.y_limit} pixels\n"
+                                "• Corresponds to the vertical position in the source image\n"
+                                "• Changing this value will automatically update Alpha and Beta angles\n"
+                                "• Click on the original view to set Y coordinate directly")
         y_label.setStyleSheet("""font-size: 12px; padding: 2px; margin: 0px; font-weight: 800;""")
         y_label.setMaximumWidth(50)
         self.y_input.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
@@ -334,11 +354,21 @@ class CameraSettingsForm(QDialog):
 
         # Alpha
         self.alpha_input = QDoubleSpinBox()  # Menyimpan referensi ke alpha_input
-        self.alpha_input.setToolTip("Set Alpha Angle")
+        self.alpha_input.setToolTip(    "Alpha Angle (Field of View Direction)\n\n"
+                                        "• Controls the vertical viewing direction in Mode 1\n"
+                                        "• Range: 0° to 110° from the optical center\n"
+                                        "• 0°: Looking straight forward\n"
+                                        "• 90°: Looking directly upward/downward\n"
+                                        "• Higher values provide more extreme viewing angles")
         alpha_layout = QHBoxLayout()
         alpha_layout.setSpacing(5)  # Kurangi jarak antar elemen
         self.alpha_label = QLabel("alpha:")
-        self.alpha_label.setToolTip("Set Alpha Angle")
+        self.alpha_label.setToolTip(    "Alpha Angle (Field of View Direction)\n\n"
+                                        "• Controls the vertical viewing direction in Mode 1\n"
+                                        "• Range: 0° to 110° from the optical center\n"
+                                        "• 0°: Looking straight forward\n"
+                                        "• 90°: Looking directly upward/downward\n"
+                                        "• Higher values provide more extreme viewing angles")
         self.alpha_label.setStyleSheet("""font-size: 12px; padding: 2px; margin: 0px; font-weight: 800;""")
         self.alpha_label.setMaximumWidth(50)
         self.alpha_input.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
@@ -357,11 +387,23 @@ class CameraSettingsForm(QDialog):
 
         # Beta
         self.beta_input = QDoubleSpinBox()  # Menyimpan referensi ke beta_input
-        self.beta_input.setToolTip("Set Beta Angle")
+        self.beta_input.setToolTip(    "Beta Angle (Panoramic Rotation)\n\n"
+                                        "• Controls the horizontal rotation around the optical center\n"
+                                        "• Range: -359° to +359° (full circle)\n"
+                                        "• 0°: Forward direction\n"
+                                        "• 90°: Right side\n"
+                                        "• 180°: Backward direction\n"
+                                        "• -90°: Left side")
         beta_layout = QHBoxLayout()
         beta_layout.setSpacing(5)
         self.beta_label = QLabel("beta:")
-        self.beta_label.setToolTip("Set Beta Angle")
+        self.beta_label.setToolTip(    "Beta Angle (Panoramic Rotation)\n\n"
+                                        "• Controls the horizontal rotation around the optical center\n"
+                                        "• Range: -359° to +359° (full circle)\n"
+                                        "• 0°: Forward direction\n"
+                                        "• 90°: Right side\n"
+                                        "• 180°: Backward direction\n"
+                                        "• -90°: Left side")
         self.beta_label.setStyleSheet("""font-size: 12px; padding: 2px; margin: 0px; font-weight: 800;""")
         self.beta_label.setMaximumWidth(50)
         self.beta_input.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
@@ -385,11 +427,23 @@ class CameraSettingsForm(QDialog):
 
         # Zoom
         self.zoom_input = QDoubleSpinBox()
-        self.zoom_input.setToolTip("Set Zoom Level")
+        self.zoom_input.setToolTip(    "Zoom Level (Magnification)\n\n"
+                                        "• Controls the magnification of the anypoint view\n"
+                                        "• Range: 1.0 to maximum (higher values = more zoom)\n"
+                                        "• 1.0: No zoom (original size)\n"
+                                        "• 2.0: 2x magnification\n"
+                                        "• Higher values show more detail but smaller field of view\n"
+                                        "• Use mouse wheel on anypoint view for quick adjustment")
         zoom_layout = QHBoxLayout()
         zoom_layout.setSpacing(5)
         zoom_label = QLabel("zoom:")
-        zoom_label.setToolTip("Set Zoom Level")
+        zoom_label.setToolTip(    "Zoom Level (Magnification)\n\n"
+                                "• Controls the magnification of the anypoint view\n"
+                                "• Range: 1.0 to maximum (higher values = more zoom)\n"
+                                "• 1.0: No zoom (original size)\n"
+                                "• 2.0: 2x magnification\n"
+                                "• Higher values show more detail but smaller field of view\n"
+                                "• Use mouse wheel on anypoint view for quick adjustment")
         zoom_label.setStyleSheet("""font-size: 12px; padding: 2px; margin: 0px; font-weight: 800;""")
         zoom_label.setMaximumWidth(50)
         self.alpha_input.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
@@ -438,11 +492,21 @@ class CameraSettingsForm(QDialog):
 
         # Crop Top
         self.crop_top_input = QDoubleSpinBox()
-        self.crop_top_input.setToolTip("Set Crop Top Value")
+        self.crop_top_input.setToolTip(    "Crop Top (Remove from Top Edge)\n\n"
+                                            "• Removes pixels from the top of the image\n"
+                                            "• Range: 0 to 99%\n"
+                                            "• 0%: No cropping from top\n"
+                                            "• 50%: Remove half of image height from top\n"
+                                            "• Useful for removing unwanted areas or borders")
         self.crop_top_layout = QHBoxLayout()
         self.crop_top_layout.setSpacing(5)
         self.crop_top_label = QLabel("Crop Top:")
-        self.crop_top_label.setToolTip("Set Crop Top Value")
+        self.crop_top_label.setToolTip(    "Crop Top (Remove from Top Edge)\n\n"
+                                            "• Removes pixels from the top of the image\n"
+                                            "• Range: 0 to 99%\n"
+                                            "• 0%: No cropping from top\n"
+                                            "• 50%: Remove half of image height from top\n"
+                                            "• Useful for removing unwanted areas or borders")
         self.crop_top_label.setStyleSheet("""font-size: 12px; padding: 2px; margin: 0px; font-weight: 800;""")
         self.crop_top_label.setMaximumWidth(100)
         self.crop_top_input.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
@@ -458,11 +522,21 @@ class CameraSettingsForm(QDialog):
 
         # Crop Left
         self.crop_left_input = QDoubleSpinBox()
-        self.crop_left_input.setToolTip("Set Crop Left Value")
+        self.crop_left_input.setToolTip(    "Crop Left (Remove from Left Edge)\n\n"
+                                            "• Removes pixels from the left side of the image\n"
+                                            "• Range: 0 to 99%\n"
+                                            "• 0%: No cropping from left\n"
+                                            "• 50%: Remove half of image width from left\n"
+                                            "• Label changes to 'Crop Right' when horizontal flip is active")
         self.crop_left_layout = QHBoxLayout()
         self.crop_left_layout.setSpacing(5)
         self.crop_left_label = QLabel("Crop Left:")
-        self.crop_left_label.setToolTip("Set Crop Left Value")
+        self.crop_left_label.setToolTip(    "Crop Left (Remove from Left Edge)\n\n"
+                                            "• Removes pixels from the left side of the image\n"
+                                            "• Range: 0 to 99%\n"
+                                            "• 0%: No cropping from left\n"
+                                            "• 50%: Remove half of image width from left\n"
+                                            "• Label changes to 'Crop Right' when horizontal flip is active")
         self.crop_left_label.setStyleSheet("""font-size: 12px; padding: 2px; margin: 0px; font-weight: 800;""")
         self.crop_left_label.setMaximumWidth(100)
         self.crop_left_input.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
@@ -478,11 +552,23 @@ class CameraSettingsForm(QDialog):
 
         # Crop Right
         self.crop_right_input = QDoubleSpinBox()
-        self.crop_right_input.setToolTip("Set Crop Right Value")
+        self.crop_right_input.setToolTip(    "Crop Right (Remove from Right Edge)\n\n"
+                                            "• Removes pixels from the right side of the image\n"
+                                            "• Range: 0 to 99%\n"
+                                            "• 0%: No cropping from right\n"
+                                            "• 50%: Remove half of image width from right\n"
+                                            "• Label changes to 'Crop Left' when horizontal flip is active\n"
+                                            "• Total horizontal crop (left + right) cannot exceed 99%")
         self.crop_right_layout = QHBoxLayout()
         self.crop_right_layout.setSpacing(5)
         self.crop_right_label = QLabel("Crop Right:")
-        self.crop_right_label.setToolTip("Set Crop Right Value")
+        self.crop_right_label.setToolTip(    "Crop Right (Remove from Right Edge)\n\n"
+                                            "• Removes pixels from the right side of the image\n"
+                                            "• Range: 0 to 99%\n"
+                                            "• 0%: No cropping from right\n"
+                                            "• 50%: Remove half of image width from right\n"
+                                            "• Label changes to 'Crop Left' when horizontal flip is active\n"
+                                            "• Total horizontal crop (left + right) cannot exceed 99%")
         self.crop_right_label.setStyleSheet("""font-size: 12px; padding: 2px; margin: 0px; font-weight: 800;""")
         self.crop_right_label.setMaximumWidth(100)
         self.crop_right_input.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
@@ -498,11 +584,21 @@ class CameraSettingsForm(QDialog):
 
         # Crop Bottom
         self.crop_bottom_input = QDoubleSpinBox()
-        self.crop_bottom_input.setToolTip("Set Crop Bottom Value")
+        self.crop_bottom_input.setToolTip(    "Crop Bottom (Remove from Bottom Edge)\n\n"
+                                                "• Removes pixels from the bottom of the image\n"
+                                                "• Range: 0 to 99%\n"
+                                                "• 0%: No cropping from bottom\n"
+                                                "• 50%: Remove half of image height from bottom\n"
+                                                "• Total vertical crop (top + bottom) cannot exceed 99%")
         self.crop_bottom_layout = QHBoxLayout()
         self.crop_bottom_layout.setSpacing(5)
         self.crop_bottom_label = QLabel("Crop Bottom:")
-        self.crop_bottom_label.setToolTip("Set Crop Bottom Value")
+        self.crop_bottom_label.setToolTip(    "Crop Bottom (Remove from Bottom Edge)\n\n"
+                                                "• Removes pixels from the bottom of the image\n"
+                                                "• Range: 0 to 99%\n"
+                                                "• 0%: No cropping from bottom\n"
+                                                "• 50%: Remove half of image height from bottom\n"
+                                                "• Total vertical crop (top + bottom) cannot exceed 99%")
         self.crop_bottom_label.setStyleSheet("""font-size: 12px; padding: 2px; margin: 0px; font-weight: 800;""")
         self.crop_bottom_label.setMaximumWidth(100)
         self.crop_bottom_input.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
@@ -518,11 +614,25 @@ class CameraSettingsForm(QDialog):
 
         # Rotate
         self.rotate_input = QDoubleSpinBox()
-        self.rotate_input.setToolTip("Set Rotate Original Value")
+        self.rotate_input.setToolTip(    "Rotate Original Image\n\n"
+                                        "• Rotates the source image before anypoint transformation\n"
+                                        "• Range: 0° to 360°\n"
+                                        "• 0°: Original orientation\n"
+                                        "• 90°: Quarter turn clockwise\n"
+                                        "• 180°: Upside down\n"
+                                        "• 270°: Three-quarter turn clockwise\n"
+                                        "• Applied to the input image before any processing")
         rotate_layout = QHBoxLayout()
         rotate_layout.setSpacing(5)
         rotate_label = QLabel("Rotate Original:")
-        rotate_label.setToolTip("Set Rotate Original Value")
+        rotate_label.setToolTip(    "Rotate Original Image\n\n"
+                                    "• Rotates the source image before anypoint transformation\n"
+                                    "• Range: 0° to 360°\n"
+                                    "• 0°: Original orientation\n"
+                                    "• 90°: Quarter turn clockwise\n"
+                                    "• 180°: Upside down\n"
+                                    "• 270°: Three-quarter turn clockwise\n"
+                                    "• Applied to the input image before any processing")
         rotate_label.setMaximumWidth(100)
         rotate_label.setStyleSheet("""font-size: 12px; padding: 2px; margin: 0px; font-weight: 800;""")
         self.rotate_input.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
@@ -540,11 +650,23 @@ class CameraSettingsForm(QDialog):
 
         # Rotate Anypoint View
         self.rotate_anypoint_input = QDoubleSpinBox()
-        self.rotate_anypoint_input.setToolTip("Set Rotate Anypoint Value")
+        self.rotate_anypoint_input.setToolTip(    "Rotate Anypoint Result\n\n"
+                                                    "• Rotates the final anypoint view output\n"
+                                                    "• Range: -360° to +360°\n"
+                                                    "• Positive values: Rotate clockwise\n"
+                                                    "• Negative values: Rotate counter-clockwise\n"
+                                                    "• 0°: No rotation applied to result\n"
+                                                    "• Useful for fine-tuning the output orientation")
         rotate_anypoint_layout = QHBoxLayout()
         # rotate_anypoint_layout.setSpacing(5)
         rotate_anypoint_label = QLabel("Rotate Result:")
-        rotate_anypoint_label.setToolTip("Set Rotate Anypoint Value")
+        rotate_anypoint_label.setToolTip(    "Rotate Anypoint Result\n\n"
+                                            "• Rotates the final anypoint view output\n"
+                                            "• Range: -360° to +360°\n"
+                                            "• Positive values: Rotate clockwise\n"
+                                            "• Negative values: Rotate counter-clockwise\n"
+                                            "• 0°: No rotation applied to result\n"
+                                            "• Useful for fine-tuning the output orientation")
         rotate_anypoint_label.setStyleSheet("""font-size: 12px; padding: 2px; margin: 0px; font-weight: 800;""")
         # rotate_anypoint_label.setMaximumWidth(70)
         self.rotate_anypoint_input.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
@@ -860,17 +982,117 @@ class CameraSettingsForm(QDialog):
         # Ini berjalan setiap kali fungsi dipanggil untuk memastikan label selalu benar
         self.crop_left_label.setText("Crop Right:" if self.is_h_flipped else "Crop Left:")
         self.crop_right_label.setText("Crop Left:" if self.is_h_flipped else "Crop Right:")
-        self.crop_left_label.setToolTip("Set Crop Right Value" if self.is_h_flipped else "Set Crop Left Value")
-        self.crop_right_label.setToolTip("Set Crop Left Value" if self.is_h_flipped else "Set Crop Right Value")
-        self.crop_left_input.setToolTip("Set Crop Right Value" if self.is_h_flipped else "Set Crop Left Value")
-        self.crop_right_input.setToolTip("Set Crop Left Value" if self.is_h_flipped else "Set Crop Right Value")
+        self.crop_left_label.setToolTip(        "Crop Right (Remove from Right Edge)\n\n"
+                                                "• Removes pixels from the right side of the image\n"
+                                                "• Range: 0 to 99%\n"
+                                                "• 0%: No cropping from right\n"
+                                                "• 50%: Remove half of image width from right\n"
+                                                "• Label changes to 'Crop Left' when horizontal flip is active\n"
+                                                "• Total horizontal crop (left + right) cannot exceed 99%" if self.is_h_flipped 
+                                                else 
+                                                "Crop Left (Remove from Left Edge)\n\n"
+                                                "• Removes pixels from the left side of the image\n"
+                                                "• Range: 0 to 99%\n"
+                                                "• 0%: No cropping from left\n"
+                                                "• 50%: Remove half of image width from left\n"
+                                                "• Label changes to 'Crop Right' when horizontal flip is active")
+        self.crop_right_label.setToolTip(       "Crop Left (Remove from Left Edge)\n\n"
+                                                "• Removes pixels from the left side of the image\n"
+                                                "• Range: 0 to 99%\n"
+                                                "• 0%: No cropping from left\n"
+                                                "• 50%: Remove half of image width from left\n"
+                                                "• Label changes to 'Crop Right' when horizontal flip is active" if self.is_h_flipped 
+                                                else     
+                                                "Crop Right (Remove from Right Edge)\n\n"
+                                                "• Removes pixels from the right side of the image\n"
+                                                "• Range: 0 to 99%\n"
+                                                "• 0%: No cropping from right\n"
+                                                "• 50%: Remove half of image width from right\n"
+                                                "• Label changes to 'Crop Left' when horizontal flip is active\n"
+                                                "• Total horizontal crop (left + right) cannot exceed 99%")
+        self.crop_left_input.setToolTip(    "Crop Right (Remove from Right Edge)\n\n"
+                                                "• Removes pixels from the right side of the image\n"
+                                                "• Range: 0 to 99%\n"
+                                                "• 0%: No cropping from right\n"
+                                                "• 50%: Remove half of image width from right\n"
+                                                "• Label changes to 'Crop Left' when horizontal flip is active\n"
+                                                "• Total horizontal crop (left + right) cannot exceed 99%" if self.is_h_flipped 
+                                                else 
+                                                "Crop Left (Remove from Left Edge)\n\n"
+                                                "• Removes pixels from the left side of the image\n"
+                                                "• Range: 0 to 99%\n"
+                                                "• 0%: No cropping from left\n"
+                                                "• 50%: Remove half of image width from left\n"
+                                                "• Label changes to 'Crop Right' when horizontal flip is active")
+        self.crop_right_input.setToolTip(    "Crop Left (Remove from Left Edge)\n\n"
+                                                "• Removes pixels from the left side of the image\n"
+                                                "• Range: 0 to 99%\n"
+                                                "• 0%: No cropping from left\n"
+                                                "• 50%: Remove half of image width from left\n"
+                                                "• Label changes to 'Crop Right' when horizontal flip is active" if self.is_h_flipped 
+                                                else     
+                                                "Crop Right (Remove from Right Edge)\n\n"
+                                                "• Removes pixels from the right side of the image\n"
+                                                "• Range: 0 to 99%\n"
+                                                "• 0%: No cropping from right\n"
+                                                "• 50%: Remove half of image width from right\n"
+                                                "• Label changes to 'Crop Left' when horizontal flip is active\n"
+                                                "• Total horizontal crop (left + right) cannot exceed 99%")
 
         self.crop_top_label.setText("Crop Bottom:" if self.is_v_flipped else "Crop Top:")
         self.crop_bottom_label.setText("Crop Top:" if self.is_v_flipped else "Crop Bottom:")
-        self.crop_top_label.setToolTip("Set Crop Bottom Value" if self.is_v_flipped else "Set Crop Top Value")
-        self.crop_bottom_label.setToolTip("Set Crop Top Value" if self.is_v_flipped else "Set Crop Bottom Value")
-        self.crop_top_input.setToolTip("Set Crop Bottom Value" if self.is_v_flipped else "Set Crop Top Value")
-        self.crop_bottom_input.setToolTip("Set Crop Top Value" if self.is_v_flipped else "Set Crop Bottom Value")
+        self.crop_top_label.setToolTip(    "Crop Bottom (Remove from Bottom Edge)\n\n"
+                                            "• Removes pixels from the bottom of the image\n"
+                                            "• Range: 0 to 99%\n"
+                                            "• 0%: No cropping from bottom\n"
+                                            "• 50%: Remove half of image height from bottom\n"
+                                            "• Total vertical crop (top + bottom) cannot exceed 99%" if self.is_v_flipped 
+                                            else 
+                                            "Crop Top (Remove from Top Edge)\n\n"
+                                            "• Removes pixels from the top of the image\n"
+                                            "• Range: 0 to 99%\n"
+                                            "• 0%: No cropping from top\n"
+                                            "• 50%: Remove half of image height from top\n"
+                                            "• Useful for removing unwanted areas or borders")
+        self.crop_bottom_label.setToolTip(  "Crop Top (Remove from Top Edge)\n\n"
+                                            "• Removes pixels from the top of the image\n"
+                                            "• Range: 0 to 99%\n"
+                                            "• 0%: No cropping from top\n"
+                                            "• 50%: Remove half of image height from top\n"
+                                            "• Useful for removing unwanted areas or borders" if self.is_v_flipped 
+                                            else 
+                                            "Crop Bottom (Remove from Bottom Edge)\n\n"
+                                            "• Removes pixels from the bottom of the image\n"
+                                            "• Range: 0 to 99%\n"
+                                            "• 0%: No cropping from bottom\n"
+                                            "• 50%: Remove half of image height from bottom\n"
+                                            "• Total vertical crop (top + bottom) cannot exceed 99%")
+        self.crop_top_input.setToolTip(     "Crop Bottom (Remove from Bottom Edge)\n\n"
+                                            "• Removes pixels from the bottom of the image\n"
+                                            "• Range: 0 to 99%\n"
+                                            "• 0%: No cropping from bottom\n"
+                                            "• 50%: Remove half of image height from bottom\n"
+                                            "• Total vertical crop (top + bottom) cannot exceed 99%" if self.is_v_flipped 
+                                            else 
+                                            "Crop Top (Remove from Top Edge)\n\n"
+                                            "• Removes pixels from the top of the image\n"
+                                            "• Range: 0 to 99%\n"
+                                            "• 0%: No cropping from top\n"
+                                            "• 50%: Remove half of image height from top\n"
+                                            "• Useful for removing unwanted areas or borders")
+        self.crop_bottom_input.setToolTip("Crop Top (Remove from Top Edge)\n\n"
+                                            "• Removes pixels from the top of the image\n"
+                                            "• Range: 0 to 99%\n"
+                                            "• 0%: No cropping from top\n"
+                                            "• 50%: Remove half of image height from top\n"
+                                            "• Useful for removing unwanted areas or borders" if self.is_v_flipped 
+                                            else 
+                                            "Crop Bottom (Remove from Bottom Edge)\n\n"
+                                            "• Removes pixels from the bottom of the image\n"
+                                            "• Range: 0 to 99%\n"
+                                            "• 0%: No cropping from bottom\n"
+                                            "• 50%: Remove half of image height from bottom\n"
+                                            "• Total vertical crop (top + bottom) cannot exceed 99%")
 
     def update_play_button(self):
         """
@@ -1853,11 +2075,33 @@ class CameraSettingsForm(QDialog):
         self.m1_button.setStyleSheet(self.toggle_button_style_active)
         self.m2_button.setStyleSheet(self.toggle_button_style_inactive)
         self.alpha_label.setText("alpha:")
-        self.alpha_label.setToolTip("Alpha angle")
-        self.alpha_input.setToolTip("Alpha angle")
+        self.alpha_label.setToolTip(    "Alpha Angle (Field of View Direction)\n\n"
+                                        "• Controls the vertical viewing direction in Mode 1\n"
+                                        "• Range: 0° to 110° from the optical center\n"
+                                        "• 0°: Looking straight forward\n"
+                                        "• 90°: Looking directly upward/downward\n"
+                                        "• Higher values provide more extreme viewing angles")
+        self.alpha_input.setToolTip(    "Alpha Angle (Field of View Direction)\n\n"
+                                        "• Controls the vertical viewing direction in Mode 1\n"
+                                        "• Range: 0° to 110° from the optical center\n"
+                                        "• 0°: Looking straight forward\n"
+                                        "• 90°: Looking directly upward/downward\n"
+                                        "• Higher values provide more extreme viewing angles")
         self.beta_label.setText("beta:")
-        self.beta_label.setToolTip("Beta angle")
-        self.beta_input.setToolTip("Beta angle")
+        self.beta_label.setToolTip(    "Beta Angle (Panoramic Rotation)\n\n"
+                                        "• Controls the horizontal rotation around the optical center\n"
+                                        "• Range: -359° to +359° (full circle)\n"
+                                        "• 0°: Forward direction\n"
+                                        "• 90°: Right side\n"
+                                        "• 180°: Backward direction\n"
+                                        "• -90°: Left side")
+        self.beta_input.setToolTip(    "Beta Angle (Panoramic Rotation)\n\n"
+                                        "• Controls the horizontal rotation around the optical center\n"
+                                        "• Range: -359° to +359° (full circle)\n"
+                                        "• 0°: Forward direction\n"
+                                        "• 90°: Right side\n"
+                                        "• 180°: Backward direction\n"
+                                        "• -90°: Left side")
         self.anypoint_mode = 1
         self.beta_input.setRange(-359, 359)
         self.alpha_input.setRange(0, self.alpha_limit)
@@ -1883,11 +2127,31 @@ class CameraSettingsForm(QDialog):
         self.m1_button.setStyleSheet(self.toggle_button_style_inactive)
         self.m2_button.setStyleSheet(self.toggle_button_style_active)
         self.alpha_label.setText("pitch:")
-        self.alpha_label.setToolTip("Pitch angle")
-        self.alpha_input.setToolTip("Pitch angle")
+        self.alpha_label.setToolTip(    "Pitch Angle (Vertical Rotation)\n\n"
+                                        "• Controls the vertical rotation in Mode 2\n"
+                                        "• Range: -110° to +110°\n"
+                                        "• Positive values: Tilt upward\n"
+                                        "• Negative values: Tilt downward\n"
+                                        "• 0°: Level/horizontal view")
+        self.alpha_input.setToolTip(    "Pitch Angle (Vertical Rotation)\n\n"
+                                        "• Controls the vertical rotation in Mode 2\n"
+                                        "• Range: -110° to +110°\n"
+                                        "• Positive values: Tilt upward\n"
+                                        "• Negative values: Tilt downward\n"
+                                        "• 0°: Level/horizontal view")
         self.beta_label.setText("yaw:")
-        self.beta_label.setToolTip("Yaw angle")
-        self.beta_input.setToolTip("Yaw angle")
+        self.beta_label.setToolTip(    "Yaw Angle (Horizontal Rotation)\n\n"
+                                        "• Controls the horizontal rotation in Mode 2\n"
+                                        "• Range: -110° to +110°\n"
+                                        "• Positive values: Rotate to the right\n"
+                                        "• Negative values: Rotate to the left\n"
+                                        "• 0°: Straight ahead")
+        self.beta_input.setToolTip(     "Yaw Angle (Horizontal Rotation)\n\n"
+                                        "• Controls the horizontal rotation in Mode 2\n"
+                                        "• Range: -110° to +110°\n"
+                                        "• Positive values: Rotate to the right\n"
+                                        "• Negative values: Rotate to the left\n"
+                                        "• 0°: Straight ahead")
         self.anypoint_mode = 2
         self.beta_input.setRange(-self.alpha_limit, self.alpha_limit)
         self.alpha_input.setRange(-self.alpha_limit, self.alpha_limit)
