@@ -38,7 +38,7 @@ class DialogMediaModel:
         self.cache_path = os.path.join(get_cache_dir(), "cache/views_config.json")
         self.load_parameters_from_json()
         self.load_camera_parameters_cache_from_json()
-        self.out_path = resource_path("models/util/camera_parameters_prototype.json")
+        self.out_path = resource_path("models/util/camera_parameters.json")
 
     def detect_cameras(self, force_refresh=False):
         """Detect available cameras on the system and their indices."""
@@ -159,7 +159,7 @@ class DialogMediaModel:
     def load_parameters_from_json(self):
         # Membaca data dari file JSON
         try:
-            with open(resource_path("models/util/camera_parameters_prototype.json"), "r") as file:
+            with open(resource_path("models/util/camera_parameters.json"), "r") as file:
                 self.data = json.load(file)
 
                 # Sorting keys based on numeric sorting

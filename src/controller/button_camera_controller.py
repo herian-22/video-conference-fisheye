@@ -109,6 +109,7 @@ class CameraButtonController:
         self.parent.device_list_widget.hide()
         self.ui.limit_label.hide()
         self.ui.limit_dropdown.hide()
+        self.ui.ai_tracking.hide()
 
     def _reset_ui_after_stop(self):
         """Reset UI elements when stopping camera."""
@@ -116,6 +117,7 @@ class CameraButtonController:
         self.ui.device_list_pages.hide()
         self.ui.limit_label.hide()
         self.ui.limit_dropdown.hide()
+        self.ui.ai_tracking.hide()
         self.ui.remove_panorama_button.hide()
 
         self.ui.btn_start_camera.setText("START CAMERA")
@@ -149,6 +151,7 @@ class CameraButtonController:
         self.ui.view_list_label.hide()
         self.parent.device_list_widget.hide()
         self.ui.limit_label.hide()
+        self.ui.ai_tracking.hide()
         self.ui.limit_dropdown.hide()
         self.ui.config_button.show()
         self.parent.hide_camera_direction()
@@ -173,6 +176,7 @@ class CameraButtonController:
             self.parent.device_list_widget.show()
             self.ui.limit_label.show()
             self.ui.limit_dropdown.show()
+            self.ui.ai_tracking.show()
             self.parent.set_limit_anypoint_view()
 
         elif view_mode == "patrol_mode":

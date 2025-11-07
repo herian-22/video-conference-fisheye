@@ -12,6 +12,7 @@ import pyvirtualcam
 from PySide6.QtGui import QPixmap, QImage, QColor, QPainter
 from PySide6.QtSvg import QSvgRenderer
 from pyvirtualcam import PixelFormat
+from src.models.FaceTrackerDataProcessor import FaceTrackerDataProcessor
 import mediapipe as mp
 from src.models.GenerateSpecificThread import GenerateSpecificMapThread
 from src.models.cache_model import get_cache_dir, config_save_record
@@ -70,8 +71,8 @@ class VirtualCameraWorker(QThread):
         self.canvas_width, self.canvas_height = ResolutionModel(self.cache_file).get_resolution()
         self.view_parameters_dirty = True
         self.resolution_ratio = 0.5
-        self.moildev = Moildev.Moildev((resource_path('models/util/camera_parameters_prototype.json')), self.camera_parameter)
-        self.moildev_tmp = Moildev.Moildev((resource_path('models/util/camera_parameters_prototype.json')), self.camera_parameter,
+        self.moildev = Moildev.Moildev((resource_path('models/util/camera_parameters.json')), self.camera_parameter)
+        self.moildev_tmp = Moildev.Moildev((resource_path('models/util/camera_parameters.json')), self.camera_parameter,
                                            resolution_ratio=1)
         imageWidth, imageHeight = self.moildev.image_width, self.moildev.image_height
         self.generate8K = {
@@ -92,7 +93,7 @@ class VirtualCameraWorker(QThread):
             self.imageWidth, self.imageHeight = imageWidth, imageHeight
         elif (imageWidth, imageHeight) >= (4000, 3000):
             self.eightKResolution = True
-            self.moildev = Moildev.Moildev((resource_path('models/util/camera_parameters_prototype.json')), self.camera_parameter,
+            self.moildev = Moildev.Moildev((resource_path('models/util/camera_parameters.json')), self.camera_parameter,
                                            resolution_ratio=self.resolution_ratio)
             self.imageWidth, self.imageHeight = self.moildev.image_width, self.moildev.image_height
         self.x_limit = self.moildev.image_width
@@ -126,6 +127,11 @@ class VirtualCameraWorker(QThread):
         self.last_detection_time = {}
 
         self.set_identify_show = False  # Flag to control text visibility
+
+        self.face_tracker = FaceTrackerDataProcessor(moildev=self.moildev, worker=self)
+        self.face_tracker.index_moving.connect(lambda idx: self.update_movement_index(idx))
+        self.face_tracker.index_stopped.connect(lambda idx: self.stop_movement_index(idx))
+        self.status_face_tracker = False  # Default to AI Tracking OFF
 
         self.slider_vertical = ConfigCacheModel(self.cache_file).get_vertical_slider()
         self.slider_horizontal = ConfigCacheModel(self.cache_file).get_horizontal_slider()
@@ -517,6 +523,13 @@ class VirtualCameraWorker(QThread):
         self.slider_horizontal = value
         ConfigCacheModel(self.cache_file).update_data_config(horizontal_slider=value)
 
+    def switch_status_face_tracker(self, status):
+        self.status_face_tracker = status
+        if self.status_face_tracker:
+            self.face_tracker.start_processing()
+        else:
+            self.face_tracker.stop_processing()
+
     def switch_status_placement_camera(self, status):
         self.placement_camera = status
         self.placement_changed.emit(status)
@@ -542,6 +555,10 @@ class VirtualCameraWorker(QThread):
             json.dump(data, file, indent=4)
 
         self.placement_camera = status
+
+    def get_status_face_tracker(self):
+        """Update the view Panorama dynamically and mark parameters for refresh."""
+        return self.status_face_tracker
 
     def refresh_view_parameters(self):
         """Refresh mapping and dimensions based on the current view mode."""

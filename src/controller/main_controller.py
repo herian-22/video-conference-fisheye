@@ -124,6 +124,7 @@ class MainController(QMainWindow):
         self.ui.remove_panorama_button.clicked.connect(self.set_panorama_show)
         self.ui.limit_dropdown.currentTextChanged.connect(self.set_limit_anypoint_view)
         self.ui.config_button.clicked.connect(self.toggle_device_list)
+        self.ui.ai_tracking.clicked.connect(self.set_status_ai_tracking)
         self.ui.sc_fullscreen.activated.connect(self._toggle_label_fullscreen)
         self.ui.sc_escape.activated.connect(self._exit_label_fullscreen)
 
@@ -1269,6 +1270,26 @@ class MainController(QMainWindow):
             self.original_view_window.deleteLater()  # Lepaskan dari memori Qt
             self.original_view_window = None  # Reset referensi
 
+    def set_status_ai_tracking(self):
+        """Set the view mode dynamically."""
+        if not hasattr(self, 'worker') or not self.worker.isRunning():
+            logger.info("Worker is not running. Start the worker before changing the mode.")
+            return
+
+        check = self.worker.get_status_face_tracker()
+        if check:
+            self.ui.ai_tracking.setText("AI Tracking (OFF)")
+            self.worker.index_stopped.disconnect()
+            self.worker.index_moving.disconnect()
+            self.ui.ai_tracking.setStyleSheet(StyleManager.OFF_BUTTON_STYLE)
+            self.worker.switch_status_face_tracker(False)
+        else:
+            self.ui.ai_tracking.setText("AI Tracking (ON)")
+            self.ui.ai_tracking.setStyleSheet(StyleManager.ON_BUTTON_STYLE)
+            self.worker.switch_status_face_tracker(True)
+            self.worker.index_moving.connect(self.on_index_moving)
+            self.worker.index_stopped.connect(self.on_index_stopped)
+
     def auto_set_view_mode(self):
         """Dipanggil secara otomatis setelah 5 detik jika tidak ada index_stopped."""
         # print("No index_stopped received, auto setting view mode to presentation_mode.")
@@ -1398,7 +1419,9 @@ class MainController(QMainWindow):
 
         latest_source = self.controller.model.latest_source
         msg_box = QMessageBox(self)
-        if latest_source is not None:
+        check_file_camera_parameters = self.controller.model.check_and_create_file_camera_parameters_json()
+
+        if latest_source is not None and check_file_camera_parameters:
             msg_box.setWindowTitle("Use Last Resource?")
             msg_box.setWindowFlags(self.windowFlags() | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint)
             msg_box.setText(f"Do you want to use the last used resource from {latest_source}?")
@@ -1512,7 +1535,7 @@ class MainController(QMainWindow):
                 # lanjut ke blok else (buka dialog manual)
 
         # kalau reply == No ATAU ok == False
-        dialog = MediaSourceDialogPrototype(self.controller, self)
+        dialog = MediaSourceDialog2(self.controller, self)
         if dialog.exec():
             selected_values = dialog.get_selected_values()
             selected_name = dialog.get_selected_name()
@@ -1682,6 +1705,7 @@ class MainController(QMainWindow):
                 self.device_list_widget.show()
                 self.ui.limit_label.show()
                 self.ui.limit_dropdown.show()
+                self.ui.ai_tracking.show()
                 self.set_limit_anypoint_view()
                 self.cek_panorama_show()
                 self.ui.reset_label_button.show()
@@ -1758,6 +1782,7 @@ class MainController(QMainWindow):
             self.device_list_widget.hide()
             self.ui.limit_label.hide()
             self.ui.limit_dropdown.hide()
+            self.ui.ai_tracking.hide()
             self.ui.reset_label_button.hide()
             self.ui.swapable_button.hide()
         elif view_mode == "presentation_mode":
@@ -1770,6 +1795,7 @@ class MainController(QMainWindow):
             self.device_list_widget.show()
             self.ui.limit_label.hide()
             self.ui.limit_dropdown.hide()
+            self.ui.ai_tracking.show()
             self.device_list_widget.update_device_list(9, set_viewcard=self.worker.get_default_view_presentation())
             self.ui.reset_label_button.hide()
             self.ui.swapable_button.hide()
@@ -1783,6 +1809,7 @@ class MainController(QMainWindow):
             self.device_list_widget.show()
             self.ui.limit_label.show()
             self.ui.limit_dropdown.show()
+            self.ui.ai_tracking.show()
             self.set_limit_anypoint_view()
             self.cek_panorama_show()
             self.ui.reset_label_button.show()
@@ -1797,6 +1824,7 @@ class MainController(QMainWindow):
             self.device_list_widget.show()
             self.ui.limit_label.hide()
             self.ui.limit_dropdown.hide()
+            self.ui.ai_tracking.hide()
             self.device_list_widget.update_device_list(1)
             self.ui.reset_label_button.hide()
             self.ui.swapable_button.hide()
@@ -1810,6 +1838,7 @@ class MainController(QMainWindow):
             self.device_list_widget.hide()
             self.ui.limit_label.hide()
             self.ui.limit_dropdown.hide()
+            self.ui.ai_tracking.hide()
             self.ui.reset_label_button.hide()
             self.ui.swapable_button.hide()
 
