@@ -106,7 +106,6 @@ class PanoramaConfiguration(QDialog):
             spin.setRange(0.0, 99.0)
             spin.setSingleStep(1.0)
 
-        # simpan widget dalam atribut supaya bisa diubah nanti
         # Create widgets and add tooltips
         self.alpha_max_widget = create_labeled_spinbox("Alpha Max", self.alphamax_spin)
         self.alpha_max_widget.setStyleSheet(StyleManager.TOOLTIP_STYLE)
