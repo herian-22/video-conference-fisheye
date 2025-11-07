@@ -12,15 +12,13 @@ import pyvirtualcam
 from PySide6.QtGui import QPixmap, QImage, QColor, QPainter
 from PySide6.QtSvg import QSvgRenderer
 from pyvirtualcam import PixelFormat
-
+import mediapipe as mp
 from src.models.GenerateSpecificThread import GenerateSpecificMapThread
 from src.models.cache_model import get_cache_dir, config_save_record
 from src.models.config import get_icon, resource_path
-from src.models.FaceTrackerDataProcessor import FaceTrackerDataProcessor
 from src.models.util.moildev import Moildev
 from src.models.resolution_model import ResolutionModel
 from src.models.config_cache_model import ConfigCacheModel
-import mediapipe as mp
 from src.models.util.moilutils import MoilUtils
 import logging
 
@@ -38,8 +36,6 @@ class VirtualCameraWorker(QThread):
     index_moving = Signal(str)
     index_stopped = Signal(str)
 
-    # moildev = Moildev.Moildev("models/util/camera_parameters.json", "twarm_usb210_c")
-    # moildev = Moildev.Moildev((resource_path('models/util/camera_parameters.json')), "syue_7730v1_7")
 
     def __init__(self, source, camera_parameter, device, view, parent=None):
         super().__init__(parent)
@@ -74,8 +70,8 @@ class VirtualCameraWorker(QThread):
         self.canvas_width, self.canvas_height = ResolutionModel(self.cache_file).get_resolution()
         self.view_parameters_dirty = True
         self.resolution_ratio = 0.5
-        self.moildev = Moildev.Moildev((resource_path('models/util/camera_parameters.json')), self.camera_parameter)
-        self.moildev_tmp = Moildev.Moildev((resource_path('models/util/camera_parameters.json')), self.camera_parameter,
+        self.moildev = Moildev.Moildev((resource_path('models/util/camera_parameters_prototype.json')), self.camera_parameter)
+        self.moildev_tmp = Moildev.Moildev((resource_path('models/util/camera_parameters_prototype.json')), self.camera_parameter,
                                            resolution_ratio=1)
         imageWidth, imageHeight = self.moildev.image_width, self.moildev.image_height
         self.generate8K = {
@@ -96,13 +92,11 @@ class VirtualCameraWorker(QThread):
             self.imageWidth, self.imageHeight = imageWidth, imageHeight
         elif (imageWidth, imageHeight) >= (4000, 3000):
             self.eightKResolution = True
-            self.moildev = Moildev.Moildev((resource_path('models/util/camera_parameters.json')), self.camera_parameter,
+            self.moildev = Moildev.Moildev((resource_path('models/util/camera_parameters_prototype.json')), self.camera_parameter,
                                            resolution_ratio=self.resolution_ratio)
             self.imageWidth, self.imageHeight = self.moildev.image_width, self.moildev.image_height
-        self.alpha_limit = self.moildev.camera_fov/2
         self.x_limit = self.moildev.image_width
         self.y_limit = self.moildev.image_height
-        print(self.alpha_limit, self.x_limit, self.y_limit)
         self.maps = None
         self.maps_pano = None
         # Set the output frame dimensions
@@ -125,18 +119,13 @@ class VirtualCameraWorker(QThread):
         # Initialize MediaPipe Face Mesh
         self.mp_face_mesh = mp.solutions.face_mesh
         self.face_mesh = self.mp_face_mesh.FaceMesh(min_detection_confidence=0.85, min_tracking_confidence=0.85)
-        # Define lip landmarks (upper and lower lip center)
+       # Define lip landmarks (upper and lower lip center)
         self.UPPER_LIP = 13
         self.LOWER_LIP = 14
 
         self.last_detection_time = {}
 
         self.set_identify_show = False  # Flag to control text visibility
-
-        self.face_tracker = FaceTrackerDataProcessor(moildev=self.moildev, worker=self)
-        self.face_tracker.index_moving.connect(lambda idx: self.update_movement_index(idx))
-        self.face_tracker.index_stopped.connect(lambda idx: self.stop_movement_index(idx))
-        self.status_face_tracker = False  # Default to AI Tracking OFF
 
         self.slider_vertical = ConfigCacheModel(self.cache_file).get_vertical_slider()
         self.slider_horizontal = ConfigCacheModel(self.cache_file).get_horizontal_slider()
@@ -172,12 +161,6 @@ class VirtualCameraWorker(QThread):
             if hasattr(self, 'face_mesh') and self.face_mesh is not None:
                 self.face_mesh.close()  # Close the face mesh model
                 logger.info("MediaPipe face mesh model resources released.")
-
-            # Clean up face tracker resources
-            if hasattr(self, 'face_tracker') and self.face_tracker is not None:
-                self.face_tracker.stop_processing()
-                del self.face_tracker  # Release face tracker model
-                logger.info("Face tracker resources released.")
 
             # Clean up other resources such as cached images
             if hasattr(self, 'cached_images') and self.cached_images is not None:
@@ -221,6 +204,8 @@ class VirtualCameraWorker(QThread):
                 if self.file_extension in ['.jpg', '.jpeg', '.png', '.bmp', '.gif']:
                     image_path = self.device
                     frame = cv2.imread(image_path)
+                    if self.eightKResolution:
+                        frame = cv2.resize(frame, (self.imageWidth, self.imageHeight))
                     if frame is None:
                         logger.error(f"Error: Unable to read image file '{image_path}'.")
                         return
@@ -366,6 +351,20 @@ class VirtualCameraWorker(QThread):
             self.emit_moil_icon()
         finally:
             self.cleanup()  # Ensure cleanup happens after worker is stopped or finished
+
+    def check_pause_8K_first(self):
+        for index, view in enumerate(self.views_config):
+            pause = view["pause_view"]
+            if pause:
+                saved_original_pause_view = self.get_saved_original_pause_view(index)
+                imageWidth, imageHeight = saved_original_pause_view.shape[:2]
+                if imageWidth > 4000 and imageHeight > 3000:
+                    self.generate8K[index] = True
+                    self.generate_specific_map(index)
+                else:
+                    self.generate8K[index] = False
+            else:
+                self.generate8K[index] = False
 
     def validate_resolution_maps(self):
         max_width, max_height = self.moildev_tmp.image_width, self.moildev.image_height
@@ -518,13 +517,6 @@ class VirtualCameraWorker(QThread):
         self.slider_horizontal = value
         ConfigCacheModel(self.cache_file).update_data_config(horizontal_slider=value)
 
-    def switch_status_face_tracker(self, status):
-        self.status_face_tracker = status
-        if self.status_face_tracker:
-            self.face_tracker.start_processing()
-        else:
-            self.face_tracker.stop_processing()
-
     def switch_status_placement_camera(self, status):
         self.placement_camera = status
         self.placement_changed.emit(status)
@@ -550,10 +542,6 @@ class VirtualCameraWorker(QThread):
             json.dump(data, file, indent=4)
 
         self.placement_camera = status
-
-    def get_status_face_tracker(self):
-        """Update the view Panorama dynamically and mark parameters for refresh."""
-        return self.status_face_tracker
 
     def refresh_view_parameters(self):
         """Refresh mapping and dimensions based on the current view mode."""
@@ -926,35 +914,51 @@ class VirtualCameraWorker(QThread):
                 logger.error(f"Error: Neither {drag} nor {drop} exists in cache.")
 
     def swap_files_image(self, old, new):
-        """Menukar nama file fisik untuk old dan new, jika file baru ada, tukar nama; jika tidak, ganti nama file old dengan new."""
+        """Menukar nama file fisik untuk old dan new dengan aman (menggunakan file sementara)."""
+        # Tentukan direktori cache
         if self.choose_path_frame == "media":
             self.file_extension = os.path.splitext(self.device)[1].lower()
             if self.file_extension in ['.jpg', '.jpeg', '.png', '.bmp', '.gif']:
                 cache_dir = os.path.join(get_cache_dir(), "cache/media/image")
-                old_image_path = os.path.join(cache_dir, f"original_view_{old}.png")
-                new_image_path = os.path.join(cache_dir, f"original_view_{new}.png")
             elif self.file_extension in ['.mp4', '.avi', '.mov', '.mkv', '.webm']:
                 cache_dir = os.path.join(get_cache_dir(), "cache/media/video")
-                old_image_path = os.path.join(cache_dir, f"original_view_{old}.png")
-                new_image_path = os.path.join(cache_dir, f"original_view_{new}.png")
-        if self.choose_path_frame == "camera":
+            else:
+                logger.error("Unsupported file extension for media type.")
+                return
+        elif self.choose_path_frame == "camera":
             cache_dir = os.path.join(get_cache_dir(), "cache/camera")
-            old_image_path = os.path.join(cache_dir, f"original_view_{old}.png")
-            new_image_path = os.path.join(cache_dir, f"original_view_{new}.png")
+        else:
+            logger.error("Invalid choose_path_frame value.")
+            return
 
-        if os.path.exists(new_image_path) and os.path.exists(old_image_path):
-            os.rename(new_image_path, old_image_path)
-            os.rename(old_image_path, new_image_path)
+        old_image_path = os.path.join(cache_dir, f"original_view_{old}.png")
+        new_image_path = os.path.join(cache_dir, f"original_view_{new}.png")
 
-            logger.info(f"Files swapped: {old_image_path} renamed to {new_image_path}, "
-                        f"{new_image_path} renamed to {old_image_path}.")
+        # Cek keberadaan file
+        if os.path.exists(old_image_path) and os.path.exists(new_image_path):
+            temp_path = os.path.join(cache_dir, f"temp_swap_{os.getpid()}.png")
+
+            try:
+                os.rename(old_image_path, temp_path)  # old -> temp
+                os.rename(new_image_path, old_image_path)  # new -> old
+                os.rename(temp_path, new_image_path)  # temp -> new
+
+                logger.info(f"Swapped: {old_image_path} <-> {new_image_path}")
+            except Exception as e:
+                logger.error(f"Gagal menukar file: {e}")
+                if os.path.exists(temp_path):
+                    os.remove(temp_path)
 
         elif os.path.exists(old_image_path) and not os.path.exists(new_image_path):
-            # Jika file baru tidak ada, ganti nama file old menjadi new
-            os.rename(old_image_path, new_image_path)
-            logger.info(f"File renamed: {old_image_path} renamed to {new_image_path}.")
+            # Jika file new belum ada, rename biasa
+            try:
+                os.rename(old_image_path, new_image_path)
+                logger.info(f"File renamed: {old_image_path} -> {new_image_path}")
+            except Exception as e:
+                logger.error(f"Gagal rename file: {e}")
+
         else:
-            logger.error(f"Error: File {old_image_path} does not exist or file {new_image_path} is missing.")
+            logger.warning(f"File tidak ditemukan untuk swap: {old_image_path} / {new_image_path}")
 
     def update_json_and_generate_map(self, index, alpha, beta, zoom, rotation_angle=0, top=None, btm=None, right=None,
                                      left=None, rotation_anypoint=None, x_input=None, y_input=None, method=None):
@@ -975,9 +979,6 @@ class VirtualCameraWorker(QThread):
             if 0 <= index < len(config_data[self.placement_camera]["views_config"]):
                 # Ubah nilai `alpha` (args[0]) dan `beta` (args[1]) di indeks tertentu
                 if x_input is not None and y_input is not None:
-                    if alpha == 0 and beta == 0:
-                        x_input = self.moildev.icx
-                        y_input = self.moildev.icy
                     config_data[self.placement_camera]["views_config"][index]["pointer"][0] = x_input
                     config_data[self.placement_camera]["views_config"][index]["pointer"][1] = y_input
                 config_data[self.placement_camera]["views_config"][index]["args"][0] = alpha
@@ -1266,8 +1267,7 @@ class VirtualCameraWorker(QThread):
             return
 
         view = self.views_config[index]
-        pause = view["pause_view"]
-        if pause and self.generate8K[index]:
+        if self.generate8K[index]:
             ori_map_x, ori_map_y = view["method_temp"](*view["args"])
         else:
             ori_map_x, ori_map_y = view["method"](*view["args"])
@@ -1343,7 +1343,7 @@ class VirtualCameraWorker(QThread):
 
     def place_view_on_canvas(self, canvas, view, x_start, y_start, target_width, target_height,
                              custom_x_offset=None, custom_y_offset=None, padding=2, padding_color=(0, 0, 0),
-                             add_green_padding=False):
+                             add_green_padding=False, transformation = None):
         """
         Crop, resize, and place a view on the canvas with optional custom offsets and padding colors.
         The function adds optional green padding inside the black padding.
@@ -1364,25 +1364,30 @@ class VirtualCameraWorker(QThread):
         """
         green_margin_color = (0, 255, 0)
         original_height, original_width = view.shape[:2]
-
-        # Calculate scaling factor to fit the view within the target dimensions minus padding
         effective_width = target_width - 2 * padding * 2  # Double padding for both inner (green) and outer (black)
         effective_height = target_height - 2 * padding * 2
         scale = max(effective_width / original_width, effective_height / original_height)
         crop_width = int(effective_width / scale)
         crop_height = int(effective_height / scale)
+        
+        if transformation:
+            resized_view = self.place_with_aspect_ratio(view, target_width, target_height)
+            resized_view = cv2.resize(resized_view, (effective_width, effective_height), interpolation=cv2.INTER_LINEAR)
+        else:
+        # Calculate scaling factor to fit the view within the target dimensions minus padding
+            
 
-        # Determine x and y offsets for cropping
-        x_offset = custom_x_offset if custom_x_offset is not None else (original_width - crop_width) // 2
-        y_offset = custom_y_offset if custom_y_offset is not None else (original_height - crop_height) // 2
+            # Determine x and y offsets for cropping
+            x_offset = custom_x_offset if custom_x_offset is not None else (original_width - crop_width) // 2
+            y_offset = custom_y_offset if custom_y_offset is not None else (original_height - crop_height) // 2
 
-        # Ensure offsets stay within bounds
-        x_offset = max(0, min(x_offset, original_width - crop_width))
-        y_offset = max(0, min(y_offset, original_height - crop_height))
+            # Ensure offsets stay within bounds
+            x_offset = max(0, min(x_offset, original_width - crop_width))
+            y_offset = max(0, min(y_offset, original_height - crop_height))
 
-        # Crop and resize the view
-        cropped_view = view[y_offset:y_offset + crop_height, x_offset:x_offset + crop_width]
-        resized_view = cv2.resize(cropped_view, (effective_width, effective_height), interpolation=cv2.INTER_LINEAR)
+            # Crop and resize the view
+            cropped_view = view[y_offset:y_offset + crop_height, x_offset:x_offset + crop_width]
+            resized_view = cv2.resize(cropped_view, (effective_width, effective_height), interpolation=cv2.INTER_LINEAR)
 
         # Step 1: Add green padding inside (if requested)
         if add_green_padding:
@@ -1470,20 +1475,19 @@ class VirtualCameraWorker(QThread):
 
         def check_transformation():
             if selected_point_transformation:
-                # Hitung rasio aspek dari gambar asli
                 original_aspect_ratio = anypoint_views[idx].shape[1] / anypoint_views[idx].shape[0]
+                target_width = each_width
+                target_height = each_height
+                mini_map_width = target_width // 4  # You can adjust this to your preference
+                mini_map_height = int(mini_map_width / original_aspect_ratio)  # Adjust this to fit the mini-map
 
-                # Tentukan ukuran untuk mini-map berdasarkan rasio tersebut
-                mini_map_width = each_width // 4  # Sesuaikan ini dengan preferensimu
-                mini_map_height = int(mini_map_width / original_aspect_ratio)
-
-                # Pastikan mini-map tidak melebihi tinggi canvas yang tersedia
                 if mini_map_height > each_height // 4:
                     mini_map_height = each_height // 4
                     mini_map_width = int(mini_map_height * original_aspect_ratio)
-
-                # Resize gambar untuk mini-map
+                    
+                # Resize the current frame to fit the mini-map size
                 mini_map = cv2.resize(anypoint_views[idx], (mini_map_width, mini_map_height))
+                
                 # Tentukan posisi x, y untuk meletakkan mini-map
                 x_start = start_x + each_width * (idx % cols)
                 y_start = start_y + each_height * (idx // cols)
@@ -1505,11 +1509,10 @@ class VirtualCameraWorker(QThread):
             view_config = self.views_config[idx + 1]
             selected_point_transformation = view_config["selected_point_transformation"]
             pause_view = view_config["pause_view"]
-
             # Skip detection if it was detected in the last 1 seconds
             if idx in self.last_detection_time and current_time - self.last_detection_time[idx] < 1:
                 self.place_view_on_canvas(canvas, view, x_start, y_start, each_width, each_height,
-                                          padding_color=(0, 0, 0), add_green_padding=True)
+                                          padding_color=(0, 0, 0), add_green_padding=True, transformation=selected_point_transformation)
                 check_transformation()
 
                 if self.set_identify_show:
@@ -1547,7 +1550,7 @@ class VirtualCameraWorker(QThread):
             if mouth_open_detected:
                 self.last_detection_time[idx] = current_time
                 self.place_view_on_canvas(canvas, view, x_start, y_start, each_width, each_height,
-                                          padding_color=(0, 0, 0), add_green_padding=True)  # Green for open mouth
+                                          padding_color=(0, 0, 0), add_green_padding=True, transformation=selected_point_transformation)  # Green for open mouth
                 check_transformation()
 
                 if self.set_identify_show:
@@ -1556,7 +1559,7 @@ class VirtualCameraWorker(QThread):
                     self.put_icon_pause(canvas, x_start, y_start)
 
             else:
-                self.place_view_on_canvas(canvas, view, x_start, y_start, each_width, each_height)  # Default padding
+                self.place_view_on_canvas(canvas, view, x_start, y_start, each_width, each_height, transformation=selected_point_transformation)  # Default padding
                 check_transformation()
 
                 if self.set_identify_show:
@@ -1860,9 +1863,10 @@ class VirtualCameraWorker(QThread):
                     anypoint_view = cv2.flip(anypoint_view, 0)  # Flip vertically
 
                 selected_point_transformation = view_config["selected_point_transformation"]
+                horizontal_flip, vertical_flip = view_config["horizontal_flip"], view_config["vertical_flip"]
                 if selected_point_transformation:
                     anypoint_view_original = anypoint_view
-                    anypoint_view = self.perspective_transform(selected_point_transformation, anypoint_view)
+                    anypoint_view = self.perspective_transform(selected_point_transformation, anypoint_view, horizontal_flip, vertical_flip )
 
                 # split ratio horizontal slider
                 ratio_anypoint_width = self.slider_horizontal
@@ -1884,7 +1888,8 @@ class VirtualCameraWorker(QThread):
                     target_width=target_width,
                     target_height=target_height,
                     custom_x_offset=None,  # Otomatis di tengah horizontal
-                    custom_y_offset=None,  # Otomatis di tengah vertikal
+                    custom_y_offset=None,
+                    transformation=selected_point_transformation# Otomatis di tengah vertikal
                 )
                 if selected_point_transformation:
                     # Hitung rasio aspek dari gambar asli
@@ -1990,9 +1995,10 @@ class VirtualCameraWorker(QThread):
                     anypoint_view = cv2.flip(anypoint_view, 0)  # Flip vertically
 
                 selected_point_transformation = view_config["selected_point_transformation"]
+                horizontal_flip, vertical_flip = view_config["horizontal_flip"], view_config["vertical_flip"]
                 if selected_point_transformation:
                     anypoint_view_original = anypoint_view
-                    anypoint_view = self.perspective_transform(selected_point_transformation, anypoint_view)
+                    anypoint_view = self.perspective_transform(selected_point_transformation, anypoint_view, horizontal_flip, vertical_flip)
 
                 # Tentukan dimensi target untuk area 25%
                 target_width = temp_canvas_width
@@ -2007,7 +2013,8 @@ class VirtualCameraWorker(QThread):
                     target_width=target_width,
                     target_height=target_height,
                     custom_x_offset=None,  # Otomatis di tengah horizontal
-                    custom_y_offset=None,  # Otomatis di tengah vertikal
+                    custom_y_offset=None, 
+                    transformation=selected_point_transformation# Otomatis di tengah vertikal
                 )
                 if selected_point_transformation:
                     # Hitung rasio aspek dari gambar asli
@@ -2114,31 +2121,30 @@ class VirtualCameraWorker(QThread):
             if rotation_angle != 0:
                 frame = MoilUtils.rotate_image(frame.copy(), rotation_angle)
 
-            if selected_point_transformation:
-                anypoint_frame = cv2.remap(frame, map_x, map_y, interpolation=cv2.INTER_LINEAR)
-                anypoint_views.append(anypoint_frame)
-                remapped_view = self.perspective_transform(view_config["selected_point_transformation"], anypoint_frame)
-            else:
-                # Lakukan remapping pada current_frame yang telah diputar
-                remapped_view = cv2.remap(frame, map_x, map_y,
-                                          interpolation=cv2.INTER_LINEAR)
-                anypoint_views.append(remapped_view)
 
+            anypoint_frame = cv2.remap(frame, map_x, map_y, interpolation=cv2.INTER_LINEAR)
+
+            remapped_view = anypoint_frame
+            horizontal = view_config.get("horizontal_flip", False)
+            vertical = view_config.get("vertical_flip", False)
             # Optional: Flip the remapped view
-            if view_config.get("horizontal_flip", False):
+            if horizontal:
                 remapped_view = cv2.flip(remapped_view, 1)  # Flip horizontally
-            if view_config.get("vertical_flip", False):
+            if vertical:
                 remapped_view = cv2.flip(remapped_view, 0)  # Flip vertically
-
+                
+            anypoint_views.append(remapped_view)
+            if selected_point_transformation:
+                remapped_view = self.perspective_transform(view_config["selected_point_transformation"], remapped_view, horizontal, vertical)
+            
             if show_original_fisheye:
-                remapped_view = frame
-
+                remapped_view = frame    
             # Menambahkan remapped_view ke dalam list remapped_views
             remapped_views.append(remapped_view)
 
         return remapped_views, anypoint_views
 
-    def perspective_transform(self, selected_point, anypoint_frame):
+    def perspective_transform(self, selected_point, anypoint_frame, flip_horizontal=False, flip_vertical=False):
         points = selected_point
         temp_points = [tuple(pt) for pt in points
                        if isinstance(pt, (list, tuple)) and len(pt) == 2
@@ -2150,7 +2156,14 @@ class VirtualCameraWorker(QThread):
         scale_x = frame_w / w_label
         scale_y = frame_h / h_label
         src_points = np.array([[x * scale_x, y * scale_y] for x, y in temp_points], dtype=np.float32)
-
+        # ==== Koreksi titik agar sesuai dengan flip pada anypoint_frame ====
+        if flip_horizontal:
+            # Jika frame sudah di-flip horizontal, maka titik ikut dipantulkan horizontal
+            src_points[:, 0] = frame_w - src_points[:, 0]
+        if flip_vertical:
+            # Jika frame sudah di-flip vertical, maka titik ikut dipantulkan vertical
+            src_points[:, 1] = frame_h - src_points[:, 1]
+        # ===================================================================
         # Hitung panjang sisi antara titik sumber untuk mempertahankan rasio aspek
         width_top = np.linalg.norm(src_points[0] - src_points[1])
         width_bottom = np.linalg.norm(src_points[3] - src_points[2])
@@ -2173,6 +2186,12 @@ class VirtualCameraWorker(QThread):
 
         # Warp perspektif dengan ukuran output yang sudah disesuaikan
         warped = cv2.warpPerspective(anypoint_frame, matrix, (max_width, max_height), borderValue=(0, 0, 0))
+        if flip_horizontal and flip_vertical:
+            warped = cv2.flip(warped, -1)  # Flip horizontal dan vertical sekaligus
+        elif flip_horizontal:
+            warped = cv2.flip(warped, 1)  # Flip horizontal
+        elif flip_vertical:
+            warped = cv2.flip(warped, 0)
         return warped
 
     def update_json_label_settings(self, index, label=None, font_size=None, position=None):

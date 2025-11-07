@@ -160,7 +160,7 @@ class DeviceListWidget(QWidget):
             if viewmode == "presentation_mode":
                 index = self.worker.get_default_view_presentation()
                 logger.info(f"Card ke-{index + 1} dipilih")
-                dialog = CameraSettingsForm(self, (index + 1), self.worker)
+                dialog = CameraSettingsForm( (index + 1), self.worker)
                 old_virtual_status = self.worker.virtual_status
                 self.worker.virtual_status = False
                 if dialog.exec():
@@ -173,7 +173,7 @@ class DeviceListWidget(QWidget):
             else:
                 index = parent_layout.indexOf(self)
                 logger.info(f"Card ke-{index + 1} dipilih")
-                dialog = CameraSettingsForm(self, (index + 1), self.worker)
+                dialog = CameraSettingsForm( (index + 1), self.worker)
                 old_virtual_status = self.worker.virtual_status
                 self.worker.virtual_status = False
                 if dialog.exec():
@@ -343,6 +343,7 @@ class DeviceListWidget(QWidget):
                 self.worker.swap_cache_and_files_images(current_index + 1, new_index + 1)
                 self.update_json_order(current_index + 1, new_index + 1)
                 self.worker.reload_views_config()
+                self.worker.check_pause_8K_first()
 
             if self.worker.view_mode == "discussion_mode":
                 self.update_device_list(len(self.cards), reset_all=True)
@@ -380,6 +381,7 @@ class DeviceListWidget(QWidget):
                     self.worker.swap_cache_and_files_images(old_index + 1, new_index + 1)
                     self.update_json_order(old_index + 1, new_index + 1)
                     self.worker.reload_views_config()
+                    self.worker.check_pause_8K_first()
                 self.update_device_list(len(self.cards), reset_all=True)
 
             event.accept()

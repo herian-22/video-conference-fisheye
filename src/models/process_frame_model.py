@@ -12,6 +12,7 @@ class ProcessFrameModel:
         selected_point_transformation = view_config["selected_point_transformation"]
         pause_view = view_config["pause_view"]
         show_original_fisheye = view_config["show_original_fisheye"]
+        horizontal_flip,  vertical_flip = view_config["horizontal_flip"], view_config["vertical_flip"]
         map_x, map_y = maps[0], maps[1]
         if pause_view:
             frame = saved_original_pause_view
@@ -21,26 +22,28 @@ class ProcessFrameModel:
         if rotation_angle != 0:
             frame = MoilUtils.rotate_image(frame.copy(), rotation_angle)
 
+        anypoint_frame_original = cv2.remap(frame, map_x, map_y, interpolation=cv2.INTER_LINEAR)
+        remapped_view = anypoint_frame_original
+        horizontal = view_config.get("horizontal_flip", False)
+        vertical = view_config.get("vertical_flip", False)
+        # Optional: Flip the remapped view
+        if horizontal:
+            remapped_view = cv2.flip(remapped_view, 1)  # Flip horizontally
+        if vertical:
+            remapped_view = cv2.flip(remapped_view, 0)  # Flip vertically
+            
+        anypoint_frame_original = remapped_view
         if selected_point_transformation:
-            anypoint_frame_original = cv2.remap(frame, map_x, map_y, interpolation=cv2.INTER_LINEAR)
             remapped_view = ProcessFrameModel.perspective_transform(view_config["selected_point_transformation"],
-                                                                    anypoint_frame_original)
+                                                                    remapped_view, horizontal_flip, vertical_flip)
         else:
             # Lakukan remapping pada current_frame yang telah diputar
-            remapped_view = cv2.remap(frame, map_x, map_y,
-                                      interpolation=cv2.INTER_LINEAR)
-            anypoint_frame_original = remapped_view
-
-        # Optional: Flip the remapped view
-        if view_config.get("horizontal_flip", False):
-            remapped_view = cv2.flip(remapped_view, 1)  # Flip horizontally
-        if view_config.get("vertical_flip", False):
-            remapped_view = cv2.flip(remapped_view, 0)  # Flip vertically
-
+            remapped_view = anypoint_frame_original
+            
         return remapped_view, anypoint_frame_original
 
     @staticmethod
-    def perspective_transform(selected_point, anypoint_frame):
+    def perspective_transform(selected_point, anypoint_frame, flip_horizontal=False, flip_vertical=False, flip_point=True):
         points = selected_point
         temp_points = [tuple(pt) for pt in points
                        if isinstance(pt, (list, tuple)) and len(pt) == 2
@@ -48,12 +51,22 @@ class ProcessFrameModel:
 
         frame_h, frame_w = anypoint_frame.shape[:2]
         w_label, h_label = 640, 480
-        # Scale selected points from label coordinates to original frame coordinates
+
+        # Skala titik ke ukuran frame sebenarnya
         scale_x = frame_w / w_label
         scale_y = frame_h / h_label
         src_points = np.array([[x * scale_x, y * scale_y] for x, y in temp_points], dtype=np.float32)
 
-        # Hitung panjang sisi antara titik sumber untuk mempertahankan rasio aspek
+        # ==== Koreksi titik agar sesuai dengan flip pada anypoint_frame ====
+        if flip_horizontal and flip_point:
+            # Jika frame sudah di-flip horizontal, maka titik ikut dipantulkan horizontal
+            src_points[:, 0] = frame_w - src_points[:, 0]
+        if flip_vertical and flip_point:
+            # Jika frame sudah di-flip vertical, maka titik ikut dipantulkan vertical
+            src_points[:, 1] = frame_h - src_points[:, 1]
+        # ===================================================================
+
+        # Hitung ukuran output
         width_top = np.linalg.norm(src_points[0] - src_points[1])
         width_bottom = np.linalg.norm(src_points[3] - src_points[2])
         max_width = max(int(width_top), int(width_bottom))
@@ -62,7 +75,7 @@ class ProcessFrameModel:
         height_right = np.linalg.norm(src_points[1] - src_points[2])
         max_height = max(int(height_left), int(height_right))
 
-        # Tentukan dst_points berdasarkan ukuran output dengan rasio yang sesuai
+        # Titik tujuan
         dst_points = np.array([
             [0, 0],
             [max_width - 1, 0],
@@ -70,11 +83,18 @@ class ProcessFrameModel:
             [0, max_height - 1]
         ], dtype=np.float32)
 
-        # Hitung matriks transformasi perspektif
+        # Hitung matriks transformasi
         matrix = cv2.getPerspectiveTransform(src_points, dst_points)
 
-        # Warp perspektif dengan ukuran output yang sudah disesuaikan
+        # Warp hasil perspektif
         warped = cv2.warpPerspective(anypoint_frame, matrix, (max_width, max_height), borderValue=(0, 0, 0))
+
+        if flip_horizontal and flip_vertical:
+            warped = cv2.flip(warped, -1)  # Flip horizontal dan vertical sekaligus
+        elif flip_horizontal:
+            warped = cv2.flip(warped, 1)  # Flip horizontal
+        elif flip_vertical:
+            warped = cv2.flip(warped, 0)
         return warped
 
     @staticmethod

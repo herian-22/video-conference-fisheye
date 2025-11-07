@@ -23,6 +23,7 @@ from src.models.config_cache_model import ConfigCacheModel
 from src.models.cache_model import CacheModel, get_cache_dir
 from src.models.styles import apply_theme
 from src.models.FirebaseModel import ensure_db
+from src.view import resources_rc
 
 
 class MainWindow:

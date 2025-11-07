@@ -16,5 +16,23 @@
         "parameter3": 407.03,
         "parameter5": 2031.4,
         "imageHeight": 6000
+    },
+    "wxsj_7730_4": {
+        "ratio": 1,
+        "cameraFov": 220,
+        "iCy": 977,
+        "iCx": 1245,
+        "parameter1": 0,
+        "imageWidth": 2592,
+        "parameter0": 0,
+        "parameter2": -32.973,
+        "cameraSensorHeight": 1,
+        "calibrationRatio": 1,
+        "cameraName": "wxsj_7730_4",
+        "cameraSensorWidth": 1,
+        "parameter4": -41.581,
+        "imageHeight": 1944,
+        "parameter5": 504.7,
+        "parameter3": 67.825
     }
 }

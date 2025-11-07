@@ -12,8 +12,8 @@ from src.models.util.moilutils import MoilUtils
 from src.models.process_frame_model import ProcessFrameModel
 from src.models.config import get_icon
 from src.models.cache_model import CacheModel
-from PySide6.QtGui import QPixmap, QImage, QCloseEvent, QMouseEvent
-from PySide6.QtCore import Qt, QSize, QTimer, QSignalBlocker, QPoint
+from PySide6.QtGui import QPixmap, QImage, QCloseEvent, QMouseEvent, QShortcut, QKeySequence
+from PySide6.QtCore import Qt, QSize, QTimer, QSignalBlocker, QPoint, Signal
 import logging
 from src.models.styles import StyleManager
 from src.view.InteractiveVideoLabel import InteractiveVideoLabel
@@ -22,12 +22,105 @@ from src.view.dialog_camera_label import DialogCameraLabel
 from src.controller.mouse_dialog_setting_controller import ClickableLabel
 
 logger = logging.getLogger(__name__)
+LEFT_BUTTON = Qt.MouseButton.LeftButton 
 
+class DraggableLabel(QLabel):
+    dragging = Signal(QPoint)
+    dragEnded = Signal()
+
+    def __init__(self, *args, target=None, **kwargs):
+        """
+        target: QWidget yang MAU dipindah (contoh: instance QDialog).
+        """
+        super().__init__(*args, **kwargs)
+        self._target = target         # <— penting
+        self._dragging = False
+        self._press_pos = QPoint()
+        self._win_start = QPoint()
+        try:
+            self.setCursor(Qt.CursorShape.OpenHandCursor)
+        except AttributeError:
+            self.setCursor(Qt.OpenHandCursor)
+
+    def _local_pos(self, event):
+        try:
+            return event.position().toPoint()  # Qt6
+        except AttributeError:
+            return event.pos()                 # Qt5
+
+    def _move_target(self, pos: QPoint):
+        # Gerakkan HANYA target yang ditentukan
+        w = self._target if self._target is not None else self.window()
+        w.move(pos)
+
+    def _target_widget(self):
+        return self._target if self._target is not None else self.window()
+
+    def mousePressEvent(self, event):
+        if event.button() == LEFT_BUTTON:
+            tw = self._target_widget()
+
+            # Coba system-move pada TARGET (Wayland-friendly)
+            wh = tw.windowHandle() if tw is not None else None
+            if wh is not None:
+                try:
+                    if wh.startSystemMove():
+                        event.accept()
+                        return
+                except TypeError:
+                    # Overload lain
+                    try:
+                        from PySide6.QtGui import QCursor
+                        wh.startSystemMove(QCursor.pos())
+                        event.accept()
+                        return
+                    except Exception:
+                        pass
+
+            # Fallback manual (delta lokal, hanya ke target)
+            self._dragging = True
+            self._press_pos = self._local_pos(event)
+            self._win_start = tw.pos()
+            try:
+                self.setCursor(Qt.CursorShape.ClosedHandCursor)
+            except AttributeError:
+                self.setCursor(Qt.ClosedHandCursor)
+            event.accept()
+            return
+        super().mousePressEvent(event)
+
+    def mouseMoveEvent(self, event):
+        if self._dragging and (event.buttons() & LEFT_BUTTON):
+            delta = self._local_pos(event) - self._press_pos
+            self._move_target(self._win_start + delta)
+            # opsional: masih emit posisi global (jika ada listener lain)
+            try:
+                from PySide6.QtGui import QCursor
+                self.dragging.emit(QCursor.pos())
+            except Exception:
+                pass
+            event.accept()
+            return
+        super().mouseMoveEvent(event)
+
+    def mouseReleaseEvent(self, event):
+        if event.button() == LEFT_BUTTON:
+            self._dragging = False
+            try:
+                self.setCursor(Qt.CursorShape.OpenHandCursor)
+            except AttributeError:
+                self.setCursor(Qt.OpenHandCursor)
+            self.dragEnded.emit()
+            event.accept()
+            return
+        super().mouseReleaseEvent(event)
 
 class CameraSettingsForm(QDialog):
-    def __init__(self, parent=None, index=None, worker=None, ):
-        super().__init__(parent)
-        self._using_sys_move = None
+    def __init__(self, index=None, worker=None, ):
+        super().__init__()
+        self.selected_resolution = False
+        self.not_update_maps_directly = False
+        self._drag_pos = None
         self.method = None
         self.is_h_flipped = None
         self.is_v_flipped = None
@@ -78,9 +171,9 @@ class CameraSettingsForm(QDialog):
         ]
         self.imageWidth, self.imageHeight = 4000, 3000
         self.setAttribute(Qt.WA_DeleteOnClose, True)
-        self.alpha_limit = self.worker.alpha_limit
-        self.x_limit = self.worker.x_limit
-        self.y_limit = self.worker.y_limit
+        self.alpha_limit = 110
+        self.x_limit = self.moildev.image_width
+        self.y_limit = self.moildev.image_height
 
         self.setWindowFlags(self.windowFlags() | Qt.WindowStaysOnTopHint| Qt.FramelessWindowHint)
 
@@ -89,10 +182,8 @@ class CameraSettingsForm(QDialog):
         main_layout.setContentsMargins(20, 0, 20, 20)
         main_layout.setSpacing(10)
 
-        self._drag_pos = QPoint()
-
         # Judul
-        self.title_label = QLabel(f"View {index} Settings")
+        self.title_label = DraggableLabel(f"View {index} Settings", parent=self, target=self)     # <— target yang akan dipindah: DIALOG ini, bukan main window)
         self.title_label.setStyleSheet("""
             QLabel {
                 color: white;
@@ -203,9 +294,21 @@ class CameraSettingsForm(QDialog):
 
         # X input
         self.x_input = QDoubleSpinBox()  # Menyimpan referensi ke alpha_input
+        self.x_input.setToolTip(    "X Coordinate (Horizontal Position)\n\n"
+                                    "• Represents the horizontal pixel coordinate in the original image\n"
+                                    "• Range: 0 to {self.x_limit} pixels\n"
+                                    "• Corresponds to the horizontal position in the source image\n"
+                                    "• Changing this value will automatically update Alpha and Beta angles\n"
+                                    "• Click on the original view to set X coordinate directly")
         x_layout = QHBoxLayout()
         x_layout.setSpacing(5)  # Kurangi jarak antar elemen
         x_label = QLabel("x:")
+        x_label.setToolTip(    "X Coordinate (Horizontal Position)\n\n"
+                                "• Represents the horizontal pixel coordinate in the original image\n"
+                                "• Range: 0 to {self.x_limit} pixels\n"
+                                "• Corresponds to the horizontal position in the source image\n"
+                                "• Changing this value will automatically update Alpha and Beta angles\n"
+                                "• Click on the original view to set X coordinate directly")
         x_label.setStyleSheet("""font-size: 12px; padding: 2px; margin: 0px; font-weight: 800;""")
         x_label.setMaximumWidth(50)
         self.x_input.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
@@ -221,9 +324,21 @@ class CameraSettingsForm(QDialog):
 
         # Y input
         self.y_input = QDoubleSpinBox()  # Menyimpan referensi ke alpha_input
+        self.y_input.setToolTip(    "Y Coordinate (Vertical Position)\n\n"
+                                    "• Represents the vertical pixel coordinate in the original image\n"
+                                    "• Range: 0 to {self.y_limit} pixels\n"
+                                    "• Corresponds to the vertical position in the source image\n"
+                                    "• Changing this value will automatically update Alpha and Beta angles\n"
+                                    "• Click on the original view to set Y coordinate directly")
         y_layout = QHBoxLayout()
         y_layout.setSpacing(5)  # Kurangi jarak antar elemen
         y_label = QLabel("y:")
+        y_label.setToolTip(    "Y Coordinate (Vertical Position)\n\n"
+                                "• Represents the vertical pixel coordinate in the original image\n"
+                                "• Range: 0 to {self.y_limit} pixels\n"
+                                "• Corresponds to the vertical position in the source image\n"
+                                "• Changing this value will automatically update Alpha and Beta angles\n"
+                                "• Click on the original view to set Y coordinate directly")
         y_label.setStyleSheet("""font-size: 12px; padding: 2px; margin: 0px; font-weight: 800;""")
         y_label.setMaximumWidth(50)
         self.y_input.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
@@ -239,9 +354,21 @@ class CameraSettingsForm(QDialog):
 
         # Alpha
         self.alpha_input = QDoubleSpinBox()  # Menyimpan referensi ke alpha_input
+        self.alpha_input.setToolTip(    "Alpha Angle (Field of View Direction)\n\n"
+                                        "• Controls the vertical viewing direction in Mode 1\n"
+                                        "• Range: 0° to 110° from the optical center\n"
+                                        "• 0°: Looking straight forward\n"
+                                        "• 90°: Looking directly upward/downward\n"
+                                        "• Higher values provide more extreme viewing angles")
         alpha_layout = QHBoxLayout()
         alpha_layout.setSpacing(5)  # Kurangi jarak antar elemen
         self.alpha_label = QLabel("alpha:")
+        self.alpha_label.setToolTip(    "Alpha Angle (Field of View Direction)\n\n"
+                                        "• Controls the vertical viewing direction in Mode 1\n"
+                                        "• Range: 0° to 110° from the optical center\n"
+                                        "• 0°: Looking straight forward\n"
+                                        "• 90°: Looking directly upward/downward\n"
+                                        "• Higher values provide more extreme viewing angles")
         self.alpha_label.setStyleSheet("""font-size: 12px; padding: 2px; margin: 0px; font-weight: 800;""")
         self.alpha_label.setMaximumWidth(50)
         self.alpha_input.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
@@ -260,9 +387,23 @@ class CameraSettingsForm(QDialog):
 
         # Beta
         self.beta_input = QDoubleSpinBox()  # Menyimpan referensi ke beta_input
+        self.beta_input.setToolTip(    "Beta Angle (Panoramic Rotation)\n\n"
+                                        "• Controls the horizontal rotation around the optical center\n"
+                                        "• Range: -359° to +359° (full circle)\n"
+                                        "• 0°: Forward direction\n"
+                                        "• 90°: Right side\n"
+                                        "• 180°: Backward direction\n"
+                                        "• -90°: Left side")
         beta_layout = QHBoxLayout()
         beta_layout.setSpacing(5)
         self.beta_label = QLabel("beta:")
+        self.beta_label.setToolTip(    "Beta Angle (Panoramic Rotation)\n\n"
+                                        "• Controls the horizontal rotation around the optical center\n"
+                                        "• Range: -359° to +359° (full circle)\n"
+                                        "• 0°: Forward direction\n"
+                                        "• 90°: Right side\n"
+                                        "• 180°: Backward direction\n"
+                                        "• -90°: Left side")
         self.beta_label.setStyleSheet("""font-size: 12px; padding: 2px; margin: 0px; font-weight: 800;""")
         self.beta_label.setMaximumWidth(50)
         self.beta_input.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
@@ -286,9 +427,23 @@ class CameraSettingsForm(QDialog):
 
         # Zoom
         self.zoom_input = QDoubleSpinBox()
+        self.zoom_input.setToolTip(    "Zoom Level (Magnification)\n\n"
+                                        "• Controls the magnification of the anypoint view\n"
+                                        "• Range: 1.0 to maximum (higher values = more zoom)\n"
+                                        "• 1.0: No zoom (original size)\n"
+                                        "• 2.0: 2x magnification\n"
+                                        "• Higher values show more detail but smaller field of view\n"
+                                        "• Use mouse wheel on anypoint view for quick adjustment")
         zoom_layout = QHBoxLayout()
         zoom_layout.setSpacing(5)
         zoom_label = QLabel("zoom:")
+        zoom_label.setToolTip(    "Zoom Level (Magnification)\n\n"
+                                "• Controls the magnification of the anypoint view\n"
+                                "• Range: 1.0 to maximum (higher values = more zoom)\n"
+                                "• 1.0: No zoom (original size)\n"
+                                "• 2.0: 2x magnification\n"
+                                "• Higher values show more detail but smaller field of view\n"
+                                "• Use mouse wheel on anypoint view for quick adjustment")
         zoom_label.setStyleSheet("""font-size: 12px; padding: 2px; margin: 0px; font-weight: 800;""")
         zoom_label.setMaximumWidth(50)
         self.alpha_input.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
@@ -306,8 +461,10 @@ class CameraSettingsForm(QDialog):
         # Resolution
         resolution_layout = QHBoxLayout()
         self.resolution_label = QLabel("Resolution:")
+        self.resolution_label.setToolTip("Set Resolution")
         self.resolution_label.setStyleSheet("color: white; font-size: 12px;")
         self.resolution_dropdown = QComboBox()
+        self.resolution_dropdown.setToolTip("Set Resolution")
         self.resolution_dropdown.addItems([str(i) for i in ["4K", "8K"]])
         self.resolution_dropdown.setFixedWidth(50)
         self.resolution_dropdown.setToolTip("Set Resolution")
@@ -335,9 +492,21 @@ class CameraSettingsForm(QDialog):
 
         # Crop Top
         self.crop_top_input = QDoubleSpinBox()
+        self.crop_top_input.setToolTip(    "Crop Top (Remove from Top Edge)\n\n"
+                                            "• Removes pixels from the top of the image\n"
+                                            "• Range: 0 to 99%\n"
+                                            "• 0%: No cropping from top\n"
+                                            "• 50%: Remove half of image height from top\n"
+                                            "• Useful for removing unwanted areas or borders")
         self.crop_top_layout = QHBoxLayout()
         self.crop_top_layout.setSpacing(5)
         self.crop_top_label = QLabel("Crop Top:")
+        self.crop_top_label.setToolTip(    "Crop Top (Remove from Top Edge)\n\n"
+                                            "• Removes pixels from the top of the image\n"
+                                            "• Range: 0 to 99%\n"
+                                            "• 0%: No cropping from top\n"
+                                            "• 50%: Remove half of image height from top\n"
+                                            "• Useful for removing unwanted areas or borders")
         self.crop_top_label.setStyleSheet("""font-size: 12px; padding: 2px; margin: 0px; font-weight: 800;""")
         self.crop_top_label.setMaximumWidth(100)
         self.crop_top_input.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
@@ -353,9 +522,21 @@ class CameraSettingsForm(QDialog):
 
         # Crop Left
         self.crop_left_input = QDoubleSpinBox()
+        self.crop_left_input.setToolTip(    "Crop Left (Remove from Left Edge)\n\n"
+                                            "• Removes pixels from the left side of the image\n"
+                                            "• Range: 0 to 99%\n"
+                                            "• 0%: No cropping from left\n"
+                                            "• 50%: Remove half of image width from left\n"
+                                            "• Label changes to 'Crop Right' when horizontal flip is active")
         self.crop_left_layout = QHBoxLayout()
         self.crop_left_layout.setSpacing(5)
         self.crop_left_label = QLabel("Crop Left:")
+        self.crop_left_label.setToolTip(    "Crop Left (Remove from Left Edge)\n\n"
+                                            "• Removes pixels from the left side of the image\n"
+                                            "• Range: 0 to 99%\n"
+                                            "• 0%: No cropping from left\n"
+                                            "• 50%: Remove half of image width from left\n"
+                                            "• Label changes to 'Crop Right' when horizontal flip is active")
         self.crop_left_label.setStyleSheet("""font-size: 12px; padding: 2px; margin: 0px; font-weight: 800;""")
         self.crop_left_label.setMaximumWidth(100)
         self.crop_left_input.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
@@ -371,9 +552,23 @@ class CameraSettingsForm(QDialog):
 
         # Crop Right
         self.crop_right_input = QDoubleSpinBox()
+        self.crop_right_input.setToolTip(    "Crop Right (Remove from Right Edge)\n\n"
+                                            "• Removes pixels from the right side of the image\n"
+                                            "• Range: 0 to 99%\n"
+                                            "• 0%: No cropping from right\n"
+                                            "• 50%: Remove half of image width from right\n"
+                                            "• Label changes to 'Crop Left' when horizontal flip is active\n"
+                                            "• Total horizontal crop (left + right) cannot exceed 99%")
         self.crop_right_layout = QHBoxLayout()
         self.crop_right_layout.setSpacing(5)
         self.crop_right_label = QLabel("Crop Right:")
+        self.crop_right_label.setToolTip(    "Crop Right (Remove from Right Edge)\n\n"
+                                            "• Removes pixels from the right side of the image\n"
+                                            "• Range: 0 to 99%\n"
+                                            "• 0%: No cropping from right\n"
+                                            "• 50%: Remove half of image width from right\n"
+                                            "• Label changes to 'Crop Left' when horizontal flip is active\n"
+                                            "• Total horizontal crop (left + right) cannot exceed 99%")
         self.crop_right_label.setStyleSheet("""font-size: 12px; padding: 2px; margin: 0px; font-weight: 800;""")
         self.crop_right_label.setMaximumWidth(100)
         self.crop_right_input.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
@@ -389,9 +584,21 @@ class CameraSettingsForm(QDialog):
 
         # Crop Bottom
         self.crop_bottom_input = QDoubleSpinBox()
+        self.crop_bottom_input.setToolTip(    "Crop Bottom (Remove from Bottom Edge)\n\n"
+                                                "• Removes pixels from the bottom of the image\n"
+                                                "• Range: 0 to 99%\n"
+                                                "• 0%: No cropping from bottom\n"
+                                                "• 50%: Remove half of image height from bottom\n"
+                                                "• Total vertical crop (top + bottom) cannot exceed 99%")
         self.crop_bottom_layout = QHBoxLayout()
         self.crop_bottom_layout.setSpacing(5)
         self.crop_bottom_label = QLabel("Crop Bottom:")
+        self.crop_bottom_label.setToolTip(    "Crop Bottom (Remove from Bottom Edge)\n\n"
+                                                "• Removes pixels from the bottom of the image\n"
+                                                "• Range: 0 to 99%\n"
+                                                "• 0%: No cropping from bottom\n"
+                                                "• 50%: Remove half of image height from bottom\n"
+                                                "• Total vertical crop (top + bottom) cannot exceed 99%")
         self.crop_bottom_label.setStyleSheet("""font-size: 12px; padding: 2px; margin: 0px; font-weight: 800;""")
         self.crop_bottom_label.setMaximumWidth(100)
         self.crop_bottom_input.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
@@ -407,9 +614,25 @@ class CameraSettingsForm(QDialog):
 
         # Rotate
         self.rotate_input = QDoubleSpinBox()
+        self.rotate_input.setToolTip(    "Rotate Original Image\n\n"
+                                        "• Rotates the source image before anypoint transformation\n"
+                                        "• Range: 0° to 360°\n"
+                                        "• 0°: Original orientation\n"
+                                        "• 90°: Quarter turn clockwise\n"
+                                        "• 180°: Upside down\n"
+                                        "• 270°: Three-quarter turn clockwise\n"
+                                        "• Applied to the input image before any processing")
         rotate_layout = QHBoxLayout()
         rotate_layout.setSpacing(5)
         rotate_label = QLabel("Rotate Original:")
+        rotate_label.setToolTip(    "Rotate Original Image\n\n"
+                                    "• Rotates the source image before anypoint transformation\n"
+                                    "• Range: 0° to 360°\n"
+                                    "• 0°: Original orientation\n"
+                                    "• 90°: Quarter turn clockwise\n"
+                                    "• 180°: Upside down\n"
+                                    "• 270°: Three-quarter turn clockwise\n"
+                                    "• Applied to the input image before any processing")
         rotate_label.setMaximumWidth(100)
         rotate_label.setStyleSheet("""font-size: 12px; padding: 2px; margin: 0px; font-weight: 800;""")
         self.rotate_input.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
@@ -427,9 +650,23 @@ class CameraSettingsForm(QDialog):
 
         # Rotate Anypoint View
         self.rotate_anypoint_input = QDoubleSpinBox()
+        self.rotate_anypoint_input.setToolTip(    "Rotate Anypoint Result\n\n"
+                                                    "• Rotates the final anypoint view output\n"
+                                                    "• Range: -360° to +360°\n"
+                                                    "• Positive values: Rotate clockwise\n"
+                                                    "• Negative values: Rotate counter-clockwise\n"
+                                                    "• 0°: No rotation applied to result\n"
+                                                    "• Useful for fine-tuning the output orientation")
         rotate_anypoint_layout = QHBoxLayout()
         # rotate_anypoint_layout.setSpacing(5)
         rotate_anypoint_label = QLabel("Rotate Result:")
+        rotate_anypoint_label.setToolTip(    "Rotate Anypoint Result\n\n"
+                                            "• Rotates the final anypoint view output\n"
+                                            "• Range: -360° to +360°\n"
+                                            "• Positive values: Rotate clockwise\n"
+                                            "• Negative values: Rotate counter-clockwise\n"
+                                            "• 0°: No rotation applied to result\n"
+                                            "• Useful for fine-tuning the output orientation")
         rotate_anypoint_label.setStyleSheet("""font-size: 12px; padding: 2px; margin: 0px; font-weight: 800;""")
         # rotate_anypoint_label.setMaximumWidth(70)
         self.rotate_anypoint_input.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
@@ -456,30 +693,35 @@ class CameraSettingsForm(QDialog):
         nav_layout.setHorizontalSpacing(2)
         nav_layout.setVerticalSpacing(2)
         up_button = QPushButton()
+        up_button.setToolTip("Move Up")
         up_button.setIcon(get_icon("up"))
         up_button.setIconSize(QSize(30, 30))
         up_button.setStyleSheet(
-            """background-color: #00473E; color: white; font-size: 24px; padding: 10px; border-radius: 4px;""")
+            """background-color: #00473E; color: white; font-size: 14px; padding: 10px; border-radius: 4px;""")
         down_button = QPushButton()
+        down_button.setToolTip("Move Down")
         down_button.setIcon(get_icon("down"))
         down_button.setIconSize(QSize(30, 30))
         down_button.setStyleSheet(
-            """background-color: #00473E; color: white; font-size: 24px; padding: 4px; border-radius: 4px;""")
+            """background-color: #00473E; color: white; font-size: 14px; padding: 4px; border-radius: 4px;""")
         left_button = QPushButton()
+        left_button.setToolTip("Move Left")
         left_button.setIcon(get_icon("left"))
         left_button.setIconSize(QSize(30, 30))
         left_button.setStyleSheet(
-            """background-color: #00473E; color: white; font-size: 16px; padding: 10px; border-radius: 4px;""")
+            """background-color: #00473E; color: white; font-size: 14px; padding: 10px; border-radius: 4px;""")
         right_button = QPushButton()
+        right_button.setToolTip("Move Right")
         right_button.setIcon(get_icon("right"))
         right_button.setIconSize(QSize(30, 30))
         right_button.setStyleSheet(
-            """background-color: #00473E; color: white; font-size: 16px; padding: 10px; border-radius: 4px;""")
+            """background-color: #00473E; color: white; font-size: 14px; padding: 10px; border-radius: 4px;""")
         center_button = QPushButton()
+        center_button.setToolTip("Center Position")
         center_button.setIcon(get_icon("center"))
         center_button.setIconSize(QSize(20, 20))
         center_button.setStyleSheet(
-            """background-color: #00473E; color: white; font-size: 16px; padding: 10px; border-radius: 4px;""")
+            """background-color: #00473E; color: white; font-size: 14px; padding: 10px; border-radius: 4px;""")
 
         for button in [up_button, down_button, left_button, right_button, center_button]:
             button.setFixedSize(35, 35)
@@ -517,7 +759,9 @@ class CameraSettingsForm(QDialog):
         button_mode_layout.addStretch()
 
         self.m1_button = QPushButton("Mode 1")
+        self.m1_button.setToolTip("Set Anypoint Mode to Mode 1 where Alpha is 0 to 110 and Beta is -359 to 359")
         self.m2_button = QPushButton("Mode 2")
+        self.m2_button.setToolTip("Set Anypoint Mode to Mode 2 where Pitch and Yaw are -110 to 110")
 
         # Gaya tombol toggle
         self.toggle_button_style_active = """
@@ -665,13 +909,6 @@ class CameraSettingsForm(QDialog):
         self.transformation_button.setStyleSheet(self.button_style_primary + StyleManager.TOOLTIP_STYLE)
         self.transformation_button.clicked.connect(lambda: self.show_transformation_dialog(index - 1))
 
-        # Lock AI Button
-        self.lock_ai_button = QPushButton("Lock AI")
-        self.lock_ai_button.setToolTip("Lock/Unlock AI Tracking")
-        self.lock_ai_button.setIcon(get_icon("lock_open_dark"))
-        self.lock_ai_button.setIconSize(QSize(16, 16))
-        self.lock_ai_button.setStyleSheet(self.button_style_primary + StyleManager.TOOLTIP_STYLE)
-        self.lock_ai_button.clicked.connect(self.toggle_lock)
 
         # camera label button
         self.camera_label_button = QPushButton("Edit Label")
@@ -707,7 +944,6 @@ class CameraSettingsForm(QDialog):
         button_layout.addWidget(self.flip_v_button)
         button_layout.addWidget(self.flip_reset_button)
         button_layout.addWidget(self.transformation_button)
-        button_layout.addWidget(self.lock_ai_button)
         button_layout.addWidget(self.camera_label_button)
         button_layout.addStretch()
         button_layout.addWidget(self.close_button) 
@@ -716,10 +952,13 @@ class CameraSettingsForm(QDialog):
         # Tambahkan layout tombol ke main layout
         self.update_play_button()
         main_layout.addLayout(button_layout)
-        self.check_toggle_lock()
         self.set_default_mode()
         self.update_maps_anypoint()
         self.update_frame(self.worker.current_frame)
+        self.setStyleSheet(StyleManager.TOOLTIP_STYLE)
+
+        sc_exit = QShortcut(QKeySequence("Esc"), self)
+        sc_exit.activated.connect(lambda: self.closeEvent(QCloseEvent()))
 
     def update_crop_labels(self):
         # Cek apakah flip horizontal atau vertical aktif
@@ -743,9 +982,117 @@ class CameraSettingsForm(QDialog):
         # Ini berjalan setiap kali fungsi dipanggil untuk memastikan label selalu benar
         self.crop_left_label.setText("Crop Right:" if self.is_h_flipped else "Crop Left:")
         self.crop_right_label.setText("Crop Left:" if self.is_h_flipped else "Crop Right:")
+        self.crop_left_label.setToolTip(        "Crop Right (Remove from Right Edge)\n\n"
+                                                "• Removes pixels from the right side of the image\n"
+                                                "• Range: 0 to 99%\n"
+                                                "• 0%: No cropping from right\n"
+                                                "• 50%: Remove half of image width from right\n"
+                                                "• Label changes to 'Crop Left' when horizontal flip is active\n"
+                                                "• Total horizontal crop (left + right) cannot exceed 99%" if self.is_h_flipped 
+                                                else 
+                                                "Crop Left (Remove from Left Edge)\n\n"
+                                                "• Removes pixels from the left side of the image\n"
+                                                "• Range: 0 to 99%\n"
+                                                "• 0%: No cropping from left\n"
+                                                "• 50%: Remove half of image width from left\n"
+                                                "• Label changes to 'Crop Right' when horizontal flip is active")
+        self.crop_right_label.setToolTip(       "Crop Left (Remove from Left Edge)\n\n"
+                                                "• Removes pixels from the left side of the image\n"
+                                                "• Range: 0 to 99%\n"
+                                                "• 0%: No cropping from left\n"
+                                                "• 50%: Remove half of image width from left\n"
+                                                "• Label changes to 'Crop Right' when horizontal flip is active" if self.is_h_flipped 
+                                                else     
+                                                "Crop Right (Remove from Right Edge)\n\n"
+                                                "• Removes pixels from the right side of the image\n"
+                                                "• Range: 0 to 99%\n"
+                                                "• 0%: No cropping from right\n"
+                                                "• 50%: Remove half of image width from right\n"
+                                                "• Label changes to 'Crop Left' when horizontal flip is active\n"
+                                                "• Total horizontal crop (left + right) cannot exceed 99%")
+        self.crop_left_input.setToolTip(    "Crop Right (Remove from Right Edge)\n\n"
+                                                "• Removes pixels from the right side of the image\n"
+                                                "• Range: 0 to 99%\n"
+                                                "• 0%: No cropping from right\n"
+                                                "• 50%: Remove half of image width from right\n"
+                                                "• Label changes to 'Crop Left' when horizontal flip is active\n"
+                                                "• Total horizontal crop (left + right) cannot exceed 99%" if self.is_h_flipped 
+                                                else 
+                                                "Crop Left (Remove from Left Edge)\n\n"
+                                                "• Removes pixels from the left side of the image\n"
+                                                "• Range: 0 to 99%\n"
+                                                "• 0%: No cropping from left\n"
+                                                "• 50%: Remove half of image width from left\n"
+                                                "• Label changes to 'Crop Right' when horizontal flip is active")
+        self.crop_right_input.setToolTip(    "Crop Left (Remove from Left Edge)\n\n"
+                                                "• Removes pixels from the left side of the image\n"
+                                                "• Range: 0 to 99%\n"
+                                                "• 0%: No cropping from left\n"
+                                                "• 50%: Remove half of image width from left\n"
+                                                "• Label changes to 'Crop Right' when horizontal flip is active" if self.is_h_flipped 
+                                                else     
+                                                "Crop Right (Remove from Right Edge)\n\n"
+                                                "• Removes pixels from the right side of the image\n"
+                                                "• Range: 0 to 99%\n"
+                                                "• 0%: No cropping from right\n"
+                                                "• 50%: Remove half of image width from right\n"
+                                                "• Label changes to 'Crop Left' when horizontal flip is active\n"
+                                                "• Total horizontal crop (left + right) cannot exceed 99%")
 
         self.crop_top_label.setText("Crop Bottom:" if self.is_v_flipped else "Crop Top:")
         self.crop_bottom_label.setText("Crop Top:" if self.is_v_flipped else "Crop Bottom:")
+        self.crop_top_label.setToolTip(    "Crop Bottom (Remove from Bottom Edge)\n\n"
+                                            "• Removes pixels from the bottom of the image\n"
+                                            "• Range: 0 to 99%\n"
+                                            "• 0%: No cropping from bottom\n"
+                                            "• 50%: Remove half of image height from bottom\n"
+                                            "• Total vertical crop (top + bottom) cannot exceed 99%" if self.is_v_flipped 
+                                            else 
+                                            "Crop Top (Remove from Top Edge)\n\n"
+                                            "• Removes pixels from the top of the image\n"
+                                            "• Range: 0 to 99%\n"
+                                            "• 0%: No cropping from top\n"
+                                            "• 50%: Remove half of image height from top\n"
+                                            "• Useful for removing unwanted areas or borders")
+        self.crop_bottom_label.setToolTip(  "Crop Top (Remove from Top Edge)\n\n"
+                                            "• Removes pixels from the top of the image\n"
+                                            "• Range: 0 to 99%\n"
+                                            "• 0%: No cropping from top\n"
+                                            "• 50%: Remove half of image height from top\n"
+                                            "• Useful for removing unwanted areas or borders" if self.is_v_flipped 
+                                            else 
+                                            "Crop Bottom (Remove from Bottom Edge)\n\n"
+                                            "• Removes pixels from the bottom of the image\n"
+                                            "• Range: 0 to 99%\n"
+                                            "• 0%: No cropping from bottom\n"
+                                            "• 50%: Remove half of image height from bottom\n"
+                                            "• Total vertical crop (top + bottom) cannot exceed 99%")
+        self.crop_top_input.setToolTip(     "Crop Bottom (Remove from Bottom Edge)\n\n"
+                                            "• Removes pixels from the bottom of the image\n"
+                                            "• Range: 0 to 99%\n"
+                                            "• 0%: No cropping from bottom\n"
+                                            "• 50%: Remove half of image height from bottom\n"
+                                            "• Total vertical crop (top + bottom) cannot exceed 99%" if self.is_v_flipped 
+                                            else 
+                                            "Crop Top (Remove from Top Edge)\n\n"
+                                            "• Removes pixels from the top of the image\n"
+                                            "• Range: 0 to 99%\n"
+                                            "• 0%: No cropping from top\n"
+                                            "• 50%: Remove half of image height from top\n"
+                                            "• Useful for removing unwanted areas or borders")
+        self.crop_bottom_input.setToolTip("Crop Top (Remove from Top Edge)\n\n"
+                                            "• Removes pixels from the top of the image\n"
+                                            "• Range: 0 to 99%\n"
+                                            "• 0%: No cropping from top\n"
+                                            "• 50%: Remove half of image height from top\n"
+                                            "• Useful for removing unwanted areas or borders" if self.is_v_flipped 
+                                            else 
+                                            "Crop Bottom (Remove from Bottom Edge)\n\n"
+                                            "• Removes pixels from the bottom of the image\n"
+                                            "• Range: 0 to 99%\n"
+                                            "• 0%: No cropping from bottom\n"
+                                            "• 50%: Remove half of image height from bottom\n"
+                                            "• Total vertical crop (top + bottom) cannot exceed 99%")
 
     def update_play_button(self):
         """
@@ -788,35 +1135,6 @@ class CameraSettingsForm(QDialog):
         self.worker.update_json_pause_resume_view(index_view, status)
         self.views_config = self.worker.views_config
 
-    def toggle_lock(self):
-        checked = self.views_config[self.index]["lock_ai_tracking"]
-        if not checked:
-            self.lock_ai_button.setIcon(get_icon("lock_close_dark"))
-            self.lock_ai_button.setIconSize(QSize(16, 16))
-            self.lock_ai_button.setText("Unlock AI")
-            self.lock_ai_button.setStyleSheet(self.button_style_danger + StyleManager.TOOLTIP_STYLE)
-            self.worker.update_json_lock_ai(self.index, True)
-            self.views_config = self.worker.views_config
-        else:
-            self.lock_ai_button.setIcon(get_icon("lock_open_dark"))
-            self.lock_ai_button.setIconSize(QSize(16, 16))
-            self.lock_ai_button.setText("Lock AI")
-            self.lock_ai_button.setStyleSheet(self.button_style_primary + StyleManager.TOOLTIP_STYLE)
-            self.worker.update_json_lock_ai(self.index, False)
-            self.views_config = self.worker.views_config
-
-    def check_toggle_lock(self):
-        checked = self.views_config[self.index]["lock_ai_tracking"]
-        if checked:
-            self.lock_ai_button.setIcon(get_icon("lock_close_dark"))
-            self.lock_ai_button.setIconSize(QSize(16, 16))
-            self.lock_ai_button.setText("Unlock AI")
-            self.lock_ai_button.setStyleSheet(self.button_style_danger + StyleManager.TOOLTIP_STYLE)
-        else:
-            self.lock_ai_button.setIcon(get_icon("lock_open_dark"))
-            self.lock_ai_button.setIconSize(QSize(16, 16))
-            self.lock_ai_button.setText("Lock AI")
-            self.lock_ai_button.setStyleSheet(self.button_style_primary + StyleManager.TOOLTIP_STYLE)
 
     def flip_horizontal(self):
         self.worker.update_json_flip(self.index, horizontal_flip=True)
@@ -854,7 +1172,7 @@ class CameraSettingsForm(QDialog):
         view = self.worker.views_config[self.index]
         alpha, beta, zoom = view["args"]
         rotation_angle = view["rotation_angle"]
-        zoom -= 1
+        zoom = max(2, zoom - 1)
         self.worker.update_json_and_generate_map(self.index, alpha, beta, zoom, rotation_angle)
         self.update_maps_anypoint()
         self.is_dragging = True
@@ -1030,6 +1348,8 @@ class CameraSettingsForm(QDialog):
 
     def load_initial_values(self):
         try:
+
+            self.not_update_maps_directly = True
             self.views_config = self.worker.views_config
             if 0 <= self.index < len(self.views_config):
                 # Ambil nilai alpha dan beta dari JSON
@@ -1058,6 +1378,9 @@ class CameraSettingsForm(QDialog):
                 elif self.anypoint_mode == 2:
                     self.alpha_input.setRange(-self.alpha_limit, self.alpha_limit)
 
+                if x == 0 or y == 0:
+                    x, y = self.moildev.get_coordinate_from_alpha_beta(alpha, beta, self.anypoint_mode)
+
                 # Perbarui input fields
                 self.x_input.setValue(x)
                 self.y_input.setValue(y)
@@ -1071,6 +1394,7 @@ class CameraSettingsForm(QDialog):
                 self.crop_left_input.setValue(left)
 
                 self.rotate_input.setValue(rotation_angle)
+                self.not_update_maps_directly = False
                 self.rotate_anypoint_input.setValue(rotate_anypoint)
                 self.rotation_frame_exc = True
 
@@ -1098,7 +1422,10 @@ class CameraSettingsForm(QDialog):
             return
         if self.is_dragging:
             return
-
+        if self.selected_resolution:
+            return
+        if self.not_update_maps_directly:
+            return
         alpha = self.alpha_input.value()
         beta = self.beta_input.value()
         x = self.x_input.value()
@@ -1106,7 +1433,7 @@ class CameraSettingsForm(QDialog):
 
         if sender in (self.alpha_input, self.beta_input):
             x, y = self.moildev.get_coordinate_from_alpha_beta(alpha, beta, self.anypoint_mode)
-            if x is None or y is None or x > self.x_limit or y > self.y_limit:
+            if x is None or y is None or x > self.x_limit or y > self.y_limit or alpha > self.alpha_limit:
                 msg = QMessageBox(self)
                 msg.setWindowTitle("Invalid Coordinate")
                 msg.setText("Your coordinate is out of range area.")
@@ -1282,7 +1609,6 @@ class CameraSettingsForm(QDialog):
         result = 2 if method == "Moildev.maps_anypoint_mode2" else 1
         alpha, beta = self.moildev.get_alpha_beta(real_x, real_y, result)
         logger.info(f"Klik pada QLabel: Alpha={alpha}, Beta={beta}")
-        # print(f"Klik pada QLabel: Alpha={alpha}, Beta={beta}")
         if alpha is not None and beta is not None and alpha <= self.alpha_limit and beta <= 359:
             self.is_handling_click = True
             self.x_input.setValue(real_x)
@@ -1400,25 +1726,63 @@ class CameraSettingsForm(QDialog):
                                                                                                 self.index],
                                                                                             self.maps,
                                                                                             saved_original_pause_view)
-        original_height, original_width = processed_frame.shape[:2]
+        # original_height, original_width = processed_frame.shape[:2]
+        label_size = self.anypoint_video.size()
+        target_width = label_size.width()
+        target_height = label_size.height()
+        # new_width, new_height = self.calculate_new_size(original_width, original_height, target_width, target_height)
 
-        new_width, new_height = self.calculate_new_size(original_width, original_height, target_width, target_height)
+        resized_frame = ProcessFrameModel.place_with_aspect_ratio(processed_frame, target_width, target_height)
+        if selected_point_transformation:
+            original_aspect_ratio = anypoint_frame_original.shape[1] / anypoint_frame_original.shape[0]
+            mini_map_width = target_width // 4  # You can adjust this to your preference
+            mini_map_height = int(mini_map_width / original_aspect_ratio)  # Adjust this to fit the mini-map
+            if mini_map_height > target_height // 4:
+                mini_map_height = target_height // 4
+                mini_map_width = int(mini_map_height * original_aspect_ratio)
+            # Resize the current frame to fit the mini-map size
+            mini_map = cv2.resize(anypoint_frame_original, (mini_map_width, mini_map_height))
 
-        resized_frame = ProcessFrameModel.place_with_aspect_ratio(processed_frame, new_width, new_height)
-        resized_frame = ProcessFrameModel.add_mini_map(resized_frame, anypoint_frame_original,
-                                                       selected_point_transformation, new_width, new_height)
+            # Place the mini-map in the top-right corner of the fitted image
+            resized_frame[0:mini_map_height, target_width - mini_map_width:target_width] = mini_map
+
         if pause_view:
             resized_frame = ProcessFrameModel.put_icon_pause(resized_frame)
 
         rgb_frame = cv2.cvtColor(resized_frame, cv2.COLOR_BGR2RGB)
-        bytes_per_line = 3 * new_width
-        qimage = QImage(rgb_frame.data, new_width, new_height, bytes_per_line, QImage.Format_RGB888)
+        h, w, ch = rgb_frame.shape
+        bytes_per_line = ch * w
+        qimage = QImage(rgb_frame.data, w, h, bytes_per_line, QImage.Format_RGB888)
         pixmap = QPixmap.fromImage(qimage)
 
-        # Set fixed size sekali saja, bisa pindahkan ke init kalau mau
-        self.anypoint_video.setFixedSize(target_width, target_height)
-        scaled_pixmap = pixmap.scaled(target_width, target_height, Qt.KeepAspectRatio, Qt.SmoothTransformation)
-        self.anypoint_video.setPixmap(scaled_pixmap)
+        self.anypoint_video.setPixmap(pixmap)
+        
+    def show_transformed_image(self, image):
+        label_size = self.label_transformed.size()
+        target_width = label_size.width()
+        target_height = label_size.height()
+
+        # Gunakan place_with_aspect_ratio untuk fitting image numpy ke ukuran label
+        fitted_image = self.worker.place_with_aspect_ratio(image, target_width, target_height)
+
+        # Define the size for the mini-map (let's say a quarter of the original size)
+        mini_map_width = target_width // 4  # You can adjust this to your preference
+        mini_map_height = target_height // 4  # Adjust this to fit the mini-map
+
+        # Resize the current frame to fit the mini-map size
+        mini_map = cv2.resize(self.current_frame, (mini_map_width, mini_map_height))
+
+        # Place the mini-map in the top-right corner of the fitted image
+        fitted_image[0:mini_map_height, target_width - mini_map_width:target_width] = mini_map
+
+        # Konversi fitted_image (BGR) ke RGB dan ke QPixmap
+        rgb_image = cv2.cvtColor(fitted_image, cv2.COLOR_BGR2RGB)
+        h, w, ch = rgb_image.shape
+        bytes_per_line = ch * w
+        qimage = QImage(rgb_image.data, w, h, bytes_per_line, QImage.Format_RGB888)
+        pixmap = QPixmap.fromImage(qimage)
+
+        self.label_transformed.setPixmap(pixmap)    
 
     def update_frame(self, frame):
         """Menampilkan frame di QLabel dengan ukuran tetap 320x240 sesuai desain."""
@@ -1491,8 +1855,8 @@ class CameraSettingsForm(QDialog):
             button_name = sender_button.objectName()  # Dapatkan nama objek
             alpha, beta = self.get_alpha_beta_for_radio_mode(button_name)  # Ambil nilai alpha & beta
             rotation_angle = self.rotate_input.value()
-            self.worker.update_json_and_generate_map(self.index, alpha, beta, zoom,
-                                                     rotation_angle)  # Perbarui JSON dan generate ulang map hanya untuk indeks tersebut
+            x, y = self.moildev.get_coordinate_from_alpha_beta(alpha, beta, self.anypoint_mode)
+            self.worker.update_json_and_generate_map(self.index, alpha, beta, zoom, rotation_angle, x_input=x, y_input=y)
             self.update_maps_anypoint()
             self.update_view_config()
             self.update_input_fields_from_controller()
@@ -1507,11 +1871,13 @@ class CameraSettingsForm(QDialog):
         beta = self.views_config[self.index]["args"][1]
         zoom = self.views_config[self.index]["args"][2]
         rotation_angle = self.views_config[self.index]["rotation_angle"]
-
+        self.not_update_maps_directly = True
         self.alpha_input.setValue(alpha)
         self.beta_input.setValue(beta)
         self.zoom_input.setValue(zoom)
         self.rotate_input.setValue(rotation_angle)
+        self.not_update_maps_directly = False
+        self.load_initial_values()
 
     def get_alpha_beta_for_radio_mode(self, button_name):
         """
@@ -1528,24 +1894,24 @@ class CameraSettingsForm(QDialog):
         alpha, beta = 0, 0
         if self.method == "Moildev.maps_anypoint_mode1":
             if button_name == "up_button":
-                alpha = 90
+                alpha = 70
             elif button_name == "down_button":
-                alpha = 90
+                alpha = 70
                 beta = 180
             elif button_name == "center_button":
                 alpha, beta = 0, 0
             elif button_name == "left_button":
-                alpha = 90
+                alpha = 70
                 beta = -90
             elif button_name == "right_button":
-                alpha = 90
+                alpha = 70
                 beta = 90
         elif self.method == "Moildev.maps_anypoint_mode2":
             if button_name == "up_button":
-                alpha = 90
+                alpha = 70
                 beta = 0
             elif button_name == "down_button":
-                alpha = -90
+                alpha = -70
                 beta = 0
             elif button_name == "center_button":
                 alpha, beta = 0, 0
@@ -1705,13 +2071,41 @@ class CameraSettingsForm(QDialog):
 
     def set_mode_m1(self, first_start=False):
         """Set mode ke M1"""
+        self.selected_resolution = True
         self.m1_button.setStyleSheet(self.toggle_button_style_active)
         self.m2_button.setStyleSheet(self.toggle_button_style_inactive)
         self.alpha_label.setText("alpha:")
+        self.alpha_label.setToolTip(    "Alpha Angle (Field of View Direction)\n\n"
+                                        "• Controls the vertical viewing direction in Mode 1\n"
+                                        "• Range: 0° to 110° from the optical center\n"
+                                        "• 0°: Looking straight forward\n"
+                                        "• 90°: Looking directly upward/downward\n"
+                                        "• Higher values provide more extreme viewing angles")
+        self.alpha_input.setToolTip(    "Alpha Angle (Field of View Direction)\n\n"
+                                        "• Controls the vertical viewing direction in Mode 1\n"
+                                        "• Range: 0° to 110° from the optical center\n"
+                                        "• 0°: Looking straight forward\n"
+                                        "• 90°: Looking directly upward/downward\n"
+                                        "• Higher values provide more extreme viewing angles")
         self.beta_label.setText("beta:")
+        self.beta_label.setToolTip(    "Beta Angle (Panoramic Rotation)\n\n"
+                                        "• Controls the horizontal rotation around the optical center\n"
+                                        "• Range: -359° to +359° (full circle)\n"
+                                        "• 0°: Forward direction\n"
+                                        "• 90°: Right side\n"
+                                        "• 180°: Backward direction\n"
+                                        "• -90°: Left side")
+        self.beta_input.setToolTip(    "Beta Angle (Panoramic Rotation)\n\n"
+                                        "• Controls the horizontal rotation around the optical center\n"
+                                        "• Range: -359° to +359° (full circle)\n"
+                                        "• 0°: Forward direction\n"
+                                        "• 90°: Right side\n"
+                                        "• 180°: Backward direction\n"
+                                        "• -90°: Left side")
         self.anypoint_mode = 1
         self.beta_input.setRange(-359, 359)
         self.alpha_input.setRange(0, self.alpha_limit)
+        self.selected_resolution = False
         if not first_start:
             view = self.worker.views_config[self.index]
             alpha, beta, zoom = view["args"]
@@ -1733,7 +2127,31 @@ class CameraSettingsForm(QDialog):
         self.m1_button.setStyleSheet(self.toggle_button_style_inactive)
         self.m2_button.setStyleSheet(self.toggle_button_style_active)
         self.alpha_label.setText("pitch:")
+        self.alpha_label.setToolTip(    "Pitch Angle (Vertical Rotation)\n\n"
+                                        "• Controls the vertical rotation in Mode 2\n"
+                                        "• Range: -110° to +110°\n"
+                                        "• Positive values: Tilt upward\n"
+                                        "• Negative values: Tilt downward\n"
+                                        "• 0°: Level/horizontal view")
+        self.alpha_input.setToolTip(    "Pitch Angle (Vertical Rotation)\n\n"
+                                        "• Controls the vertical rotation in Mode 2\n"
+                                        "• Range: -110° to +110°\n"
+                                        "• Positive values: Tilt upward\n"
+                                        "• Negative values: Tilt downward\n"
+                                        "• 0°: Level/horizontal view")
         self.beta_label.setText("yaw:")
+        self.beta_label.setToolTip(    "Yaw Angle (Horizontal Rotation)\n\n"
+                                        "• Controls the horizontal rotation in Mode 2\n"
+                                        "• Range: -110° to +110°\n"
+                                        "• Positive values: Rotate to the right\n"
+                                        "• Negative values: Rotate to the left\n"
+                                        "• 0°: Straight ahead")
+        self.beta_input.setToolTip(     "Yaw Angle (Horizontal Rotation)\n\n"
+                                        "• Controls the horizontal rotation in Mode 2\n"
+                                        "• Range: -110° to +110°\n"
+                                        "• Positive values: Rotate to the right\n"
+                                        "• Negative values: Rotate to the left\n"
+                                        "• 0°: Straight ahead")
         self.anypoint_mode = 2
         self.beta_input.setRange(-self.alpha_limit, self.alpha_limit)
         self.alpha_input.setRange(-self.alpha_limit, self.alpha_limit)
@@ -1756,30 +2174,51 @@ class CameraSettingsForm(QDialog):
         logger.info("Mode M2 diaktifkan")
 
     def on_resolution_changed(self):
+        self.selected_resolution = True
         selected = self.resolution_dropdown.currentText()
-        self.selected_resolution = selected
         view = self.worker.views_config[self.index]
         alpha, beta, zoom = view["args"]
         rotation_angle = view["rotation_angle"]
         if selected == "4K":
             self.imageWidth, self.imageHeight = 4000, 3000
+            self.moildev = self.worker.moildev
+            self.x_limit = self.moildev.image_width
+            self.y_limit = self.moildev.image_height
+           
+            x, y = self.moildev.get_coordinate_from_alpha_beta(alpha, beta, self.anypoint_mode)
+            self.x_input.setValue(x)
+            self.y_input.setValue(y)
             if self.worker.generate8K[self.index]:
                 adj_zoom = zoom / 2
-                self.worker.update_json_and_generate_map(self.index, alpha, beta, adj_zoom, rotation_angle)
+                self.worker.update_json_and_generate_map(self.index, alpha, beta, adj_zoom, rotation_angle, x_input=x, y_input=y)
             self.worker.generate8K[self.index] = False
             self.pause_resume_specific_view(self.index, False)
-            self.moildev = self.worker.moildev
-            self.load_initial_values()
+            self.x_input.setRange(0.0, self.x_limit)
+            self.y_input.setRange(0.0, self.y_limit)
+            
         elif selected == "8K":
             self.imageWidth, self.imageHeight = 8000, 6000
             self.worker.generate8K[self.index] = True
             self.worker.save_delete_image(self.index, False)
             self.pause_resume_specific_view(self.index, True)
             adj_zoom = zoom * 2
-            self.worker.update_json_and_generate_map(self.index, alpha, beta, adj_zoom, rotation_angle)
             self.moildev = self.worker.moildev_tmp
-            self.load_initial_values()
-
+            x, y = self.moildev.get_coordinate_from_alpha_beta(alpha, beta, self.anypoint_mode)
+            self.x_input.setValue(x)
+            self.y_input.setValue(y)
+            self.worker.update_json_and_generate_map(self.index, alpha, beta, adj_zoom, rotation_angle, x_input=x, y_input=y)
+            
+            
+            self.x_limit = self.moildev.image_width
+            self.y_limit = self.moildev.image_height
+            
+            self.x_input.setRange(0.0, self.x_limit)
+            self.y_input.setRange(0.0, self.y_limit)
+            
+        
+        self.selected_resolution = False
+        self.update_maps_anypoint()
+        self.load_initial_values()
         # QTimer.singleShot(0, self.accept)
 
     def _setup_idle_finish(self, spin: QAbstractSpinBox):
@@ -1809,29 +2248,4 @@ class CameraSettingsForm(QDialog):
         self.deleteLater()
         event.accept()
 
-    # === Fungsi drag window ===
-    def mousePressEvent(self, event: QMouseEvent):
-        if event.button() == Qt.LeftButton and self.title_label.geometry().contains(event.pos()):
-            window = self.windowHandle()
-            # Coba serahkan ke OS (Windows akan return True di sini)
-            if window and window.startSystemMove():
-                self._using_sys_move = True
-                self._drag_pos = None
-                event.accept()
-                return
-            # Fallback: drag manual (Linux, atau kalau startSystemMove gagal)
-            self._using_sys_move = False
-            self._drag_pos = event.globalPos() - self.frameGeometry().topLeft()
-            event.accept()
 
-    def mouseMoveEvent(self, event: QMouseEvent):
-        if (event.buttons() & Qt.LeftButton) and not self._using_sys_move and self._drag_pos is not None:
-            self.move(event.globalPos() - self._drag_pos)
-            event.accept()
-
-    def mouseReleaseEvent(self, event: QMouseEvent):
-        # Reset state saat mouse dilepas
-        if event.button() == Qt.LeftButton:
-            self._using_sys_move = False
-            self._drag_pos = None
-        super().mouseReleaseEvent(event)

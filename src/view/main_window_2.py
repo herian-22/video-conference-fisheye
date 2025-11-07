@@ -174,7 +174,7 @@ class UiMainWindow(QMainWindow):
         self.video_list_button.setIconSize(QSize(16, 16))
         self.video_list_button.setMinimumHeight(33)
 
-        self.video_list_button.setToolTip("Swap Panorama to Anypoint")
+        self.video_list_button.setToolTip("Open Recorded Videos List")
         buttons_layout.addWidget(self.video_list_button)
 
         self.swapable_button = QPushButton(" Swap Panorama to Anypoint")
@@ -331,17 +331,19 @@ class UiMainWindow(QMainWindow):
 
         # Horizontal slider
         self.horizontal_slider = QSlider(Qt.Horizontal)
+        self.horizontal_slider.setToolTip("Adjust Video Size")
         self.horizontal_slider.setRange(1, 99)
         self.horizontal_slider.setFixedWidth(1280)
-        self.horizontal_slider.setStyleSheet(StyleManager.HORIZONTAL_SLIDER_STYLE)
+        self.horizontal_slider.setStyleSheet(StyleManager.HORIZONTAL_SLIDER_STYLE + StyleManager.TOOLTIP_STYLE)
         self.horizontal_slider.hide()
 
         # Vertical slider
         self.vertical_slider = QSlider(Qt.Vertical)
+        self.vertical_slider.setToolTip("Adjust Panorama Size")
         self.vertical_slider.setRange(1, 99)
         self.vertical_slider.setFixedHeight(720)
         self.vertical_slider.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Minimum)
-        self.vertical_slider.setStyleSheet(StyleManager.VERTICAL_SLIDER_STYLE)
+        self.vertical_slider.setStyleSheet(StyleManager.VERTICAL_SLIDER_STYLE + StyleManager.TOOLTIP_STYLE)
         self.vertical_slider.hide()
 
         # playback layout
@@ -535,16 +537,6 @@ class UiMainWindow(QMainWindow):
         self.config_button.setToolTip("Open configuration settings")
         bottom_bar_layout.addWidget(self.config_button)
         self.config_button.hide()
-
-        # AI Tracking button
-        self.ai_tracking = QPushButton("AI Tracking (OFF)")
-        self.ai_tracking.setIcon(get_icon("ai"))
-        self.ai_tracking.setIconSize(QSize(20,20))
-        self.ai_tracking.setStyleSheet(StyleManager.OFF_BUTTON_STYLE)
-        self.ai_tracking.setToolTip("Toggle AI tracking feature")
-        self.ai_tracking.hide()
-        bottom_bar_layout.addWidget(self.ai_tracking)
-
 
         main_layout.addWidget(self.bottom_bar)
 

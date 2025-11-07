@@ -11,7 +11,7 @@ from src.models.cache_model import get_cache_dir
 from src.models.dialog_media_model import DialogMediaModel
 from src.models.GenerateMapsThread import GenerateMapsThread
 from src.models.cache_model import CacheModel
-
+from src.controller.shortcut import setup_shortcuts
 from src.controller.device_list_widget import DeviceListWidget
 from src.controller.virtual_camera_controller import VirtualCameraWorker
 from src.controller.dialog_media_controller import MediaDialogController
@@ -94,6 +94,8 @@ class MainController(QMainWindow):
         self.overlay = None
         self.finish_show = None
 
+        self.shortcuts = setup_shortcuts(self)
+
     def connect_event(self):
         self.ui.identify_camera_button.clicked.connect(self.toggle_identify_camera)
         self.ui.camera_information_button.clicked.connect(self.show_camera_information)
@@ -122,7 +124,6 @@ class MainController(QMainWindow):
         self.ui.remove_panorama_button.clicked.connect(self.set_panorama_show)
         self.ui.limit_dropdown.currentTextChanged.connect(self.set_limit_anypoint_view)
         self.ui.config_button.clicked.connect(self.toggle_device_list)
-        self.ui.ai_tracking.clicked.connect(self.set_status_ai_tracking)
         self.ui.sc_fullscreen.activated.connect(self._toggle_label_fullscreen)
         self.ui.sc_escape.activated.connect(self._exit_label_fullscreen)
 
@@ -774,7 +775,7 @@ class MainController(QMainWindow):
             dialog = PanoramaConfiguration(self, self.worker)
             self.worker.virtual_status = False
         else:
-            dialog = CameraSettingsForm(self, index + 1, self.worker)
+            dialog = CameraSettingsForm(index + 1, self.worker)
             self.worker.virtual_status = False
 
         if dialog.exec():
@@ -890,8 +891,9 @@ class MainController(QMainWindow):
         self.worker.update_json_flip(index_view + 1, reset_flip=True)
 
     def on_double_click(self, x, y):
-        if not hasattr(self, 'worker') or not self.worker.isRunning():
-            return
+        worker = getattr(self, 'worker', None)
+        if worker is None or not hasattr(worker, 'isRunning') or not worker.isRunning():
+            return None
 
         view_mode = self.worker.view_mode
         if view_mode == "discussion_mode":
@@ -918,8 +920,9 @@ class MainController(QMainWindow):
             return None
 
     def on_scroll_up(self, x, y):
-        if not hasattr(self, 'worker') or not self.worker.isRunning():
-            return
+        worker = getattr(self, 'worker', None)
+        if worker is None or not hasattr(worker, 'isRunning') or not worker.isRunning():
+            return None
 
         view_mode = self.worker.view_mode
         if view_mode == "discussion_mode":
@@ -942,8 +945,9 @@ class MainController(QMainWindow):
         self.worker.update_json_and_generate_map(index_view, alpha, beta, zoom, rotation_angle)
 
     def on_scroll_down(self, x, y):
-        if not hasattr(self, 'worker') or not self.worker.isRunning():
-            return
+        worker = getattr(self, 'worker', None)
+        if worker is None or not hasattr(worker, 'isRunning') or not worker.isRunning():
+            return None
 
         view_mode = self.worker.view_mode
         if view_mode == "discussion_mode":
@@ -963,19 +967,21 @@ class MainController(QMainWindow):
         view = self.worker.views_config[index_view]
         alpha, beta, zoom = view["args"]
         rotation_angle = view["rotation_angle"]
-        zoom -= 1
+        zoom = max(2, zoom - 1)
         self.worker.update_json_and_generate_map(index_view, alpha, beta, zoom, rotation_angle)
 
     def on_drag_drop(self, x_press, y_press, x_release, y_release):
-        if not hasattr(self, 'worker') or not self.worker.isRunning():
-            return
+        worker = getattr(self, 'worker', None)
+        if worker is None or not hasattr(worker, 'isRunning') or not worker.isRunning():
+            return None
+
         width = self.ui.video_label.width()
         height = self.ui.video_label.height()
 
         if (x_press < 0 or x_press > width or y_press < 0 or y_press > height or
                 x_release < 0 or x_release > width or y_release < 0 or y_release > height):
             logger.info("on Drag and Drop - x y out of content.")
-            return
+            return None
 
         view_mode = self.worker.view_mode
         if view_mode == "discussion_mode":
@@ -1011,14 +1017,18 @@ class MainController(QMainWindow):
 
         if view_mode == "discussion_mode":
             # Return none if you get index panorama
+            
             if self.worker.anypoint_on_top:
                 limit = self.worker.limit_anypoint_show
-                if index_drag > limit or index_drop >= limit:
+                if index_drag >= limit or index_drop >= limit:
+                    return None
+                elif index_drag >= limit and index_drop == 0:
                     return None
                 elif index_drag >= limit and index_drop == 0:
                     return None
             else:
-                if index_drag < 0 or index_drop < 0 or index_drop >= self.worker.limit_anypoint_show:
+                
+                if index_drag < 0 or index_drop < 0 or index_drop >= self.worker.limit_anypoint_show or index_drag >= self.worker.limit_anypoint_show:
                     return None
             # Logic for drag and drop same index for update alpha beda
             if index_drag == index_drop:
@@ -1039,6 +1049,7 @@ class MainController(QMainWindow):
                     self.worker.swap_cache_and_files_images(index_drag + 1, index_drop + 1)
                     self.device_list_widget.update_json_order(index_drag + 1, index_drop + 1)
                     self.worker.reload_views_config()
+                    self.worker.check_pause_8K_first()
 
             self.device_list_widget.update_device_list(self.worker.limit_anypoint_show)
 
@@ -1076,10 +1087,10 @@ class MainController(QMainWindow):
         check = self.worker.get_identify_show_value()
         if check:
             self.ui.identify_camera_button.setText("View Numbers Show")
-            self.ui.identify_camera_button.setStyleSheet(StyleManager.SUCCES_BUTTON_STYLE)
+            self.ui.identify_camera_button.setStyleSheet(StyleManager.SUCCES_BUTTON_STYLE + StyleManager.TOOLTIP_STYLE)
         else:
             self.ui.identify_camera_button.setText("View Numbers Hide")
-            self.ui.identify_camera_button.setStyleSheet(StyleManager.DANGER_BUTTON_STYLE)
+            self.ui.identify_camera_button.setStyleSheet(StyleManager.DANGER_BUTTON_STYLE + StyleManager.TOOLTIP_STYLE)
 
     def toggle_identify_camera(self):
         if not hasattr(self, 'worker') or not self.worker.isRunning():
@@ -1097,8 +1108,9 @@ class MainController(QMainWindow):
             self.worker.change_identify_show(True)
 
     def default_toggle_buttons_placement(self, generate=False):
-        if not hasattr(self, 'worker') or not self.worker.isRunning():
-            return
+        worker = getattr(self, 'worker', None)
+        if worker is None or not hasattr(worker, 'isRunning') or not worker.isRunning():
+            return None
         cache_dir = self.worker.get_cache_dir_for_frame()
         cache_path = os.path.join(cache_dir, "views_config.json")
         try:
@@ -1205,7 +1217,7 @@ class MainController(QMainWindow):
         dialog = ResolutionConfigDialog(self, self.worker)
         if dialog.exec() == QDialog.Accepted:
             selected_res = dialog.get_selected_resolution()
-            self._first_load = True
+            self._first_load = False
             self.process_generate_maps_thread()
             if selected_res:
                 logger.info(f"Selected resolution: {selected_res}")
@@ -1256,26 +1268,6 @@ class MainController(QMainWindow):
             self.original_view_window.close()  # Memicu closeEvent
             self.original_view_window.deleteLater()  # Lepaskan dari memori Qt
             self.original_view_window = None  # Reset referensi
-
-    def set_status_ai_tracking(self):
-        """Set the view mode dynamically."""
-        if not hasattr(self, 'worker') or not self.worker.isRunning():
-            logger.info("Worker is not running. Start the worker before changing the mode.")
-            return
-
-        check = self.worker.get_status_face_tracker()
-        if check:
-            self.ui.ai_tracking.setText("AI Tracking (OFF)")
-            self.worker.index_stopped.disconnect()
-            self.worker.index_moving.disconnect()
-            self.ui.ai_tracking.setStyleSheet(StyleManager.OFF_BUTTON_STYLE)
-            self.worker.switch_status_face_tracker(False)
-        else:
-            self.ui.ai_tracking.setText("AI Tracking (ON)")
-            self.ui.ai_tracking.setStyleSheet(StyleManager.ON_BUTTON_STYLE)
-            self.worker.switch_status_face_tracker(True)
-            self.worker.index_moving.connect(self.on_index_moving)
-            self.worker.index_stopped.connect(self.on_index_stopped)
 
     def auto_set_view_mode(self):
         """Dipanggil secara otomatis setelah 5 detik jika tidak ada index_stopped."""
@@ -1406,9 +1398,7 @@ class MainController(QMainWindow):
 
         latest_source = self.controller.model.latest_source
         msg_box = QMessageBox(self)
-        check_file_camera_parameters = self.controller.model.check_and_create_file_camera_parameters_json()
-
-        if latest_source is not None and check_file_camera_parameters:
+        if latest_source is not None:
             msg_box.setWindowTitle("Use Last Resource?")
             msg_box.setWindowFlags(self.windowFlags() | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint)
             msg_box.setText(f"Do you want to use the last used resource from {latest_source}?")
@@ -1522,7 +1512,7 @@ class MainController(QMainWindow):
                 # lanjut ke blok else (buka dialog manual)
 
         # kalau reply == No ATAU ok == False
-        dialog = MediaSourceDialog2(self.controller, self)
+        dialog = MediaSourceDialogPrototype(self.controller, self)
         if dialog.exec():
             selected_values = dialog.get_selected_values()
             selected_name = dialog.get_selected_name()
@@ -1646,7 +1636,7 @@ class MainController(QMainWindow):
         self.default_value_slider()
         limit_value = self.worker.limit_anypoint_show
         self.ui.limit_dropdown.setCurrentText(str(limit_value))
-
+        self.worker.check_pause_8K_first()
         if not hasattr(self, 'worker') or not self.worker.isRunning():
             self.worker.error_signal.connect(self.handle_error)
             self.worker.start()
@@ -1692,7 +1682,6 @@ class MainController(QMainWindow):
                 self.device_list_widget.show()
                 self.ui.limit_label.show()
                 self.ui.limit_dropdown.show()
-                self.ui.ai_tracking.show()
                 self.set_limit_anypoint_view()
                 self.cek_panorama_show()
                 self.ui.reset_label_button.show()
@@ -1769,7 +1758,6 @@ class MainController(QMainWindow):
             self.device_list_widget.hide()
             self.ui.limit_label.hide()
             self.ui.limit_dropdown.hide()
-            self.ui.ai_tracking.hide()
             self.ui.reset_label_button.hide()
             self.ui.swapable_button.hide()
         elif view_mode == "presentation_mode":
@@ -1782,7 +1770,6 @@ class MainController(QMainWindow):
             self.device_list_widget.show()
             self.ui.limit_label.hide()
             self.ui.limit_dropdown.hide()
-            self.ui.ai_tracking.show()
             self.device_list_widget.update_device_list(9, set_viewcard=self.worker.get_default_view_presentation())
             self.ui.reset_label_button.hide()
             self.ui.swapable_button.hide()
@@ -1796,7 +1783,6 @@ class MainController(QMainWindow):
             self.device_list_widget.show()
             self.ui.limit_label.show()
             self.ui.limit_dropdown.show()
-            self.ui.ai_tracking.show()
             self.set_limit_anypoint_view()
             self.cek_panorama_show()
             self.ui.reset_label_button.show()
@@ -1811,7 +1797,6 @@ class MainController(QMainWindow):
             self.device_list_widget.show()
             self.ui.limit_label.hide()
             self.ui.limit_dropdown.hide()
-            self.ui.ai_tracking.hide()
             self.device_list_widget.update_device_list(1)
             self.ui.reset_label_button.hide()
             self.ui.swapable_button.hide()
@@ -1825,7 +1810,6 @@ class MainController(QMainWindow):
             self.device_list_widget.hide()
             self.ui.limit_label.hide()
             self.ui.limit_dropdown.hide()
-            self.ui.ai_tracking.hide()
             self.ui.reset_label_button.hide()
             self.ui.swapable_button.hide()
 

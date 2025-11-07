@@ -11,6 +11,7 @@ from PySide6.QtCore import Qt, QPoint, QRect
 from src.models.util.moilutils import MoilUtils
 from src.models.styles import StyleManager
 from src.models.config import get_icon
+from src.models.process_frame_model import ProcessFrameModel
 import logging
 logger = logging.getLogger(__name__)
 
@@ -251,6 +252,7 @@ class DialogTransformation(QDialog):
         view_config = self.worker.views_config[self.index + 1]
         pause_view = view_config["pause_view"]
         rotation_angle = view_config["rotation_angle"]
+        horizontal_flip,  vertical_flip = view_config["horizontal_flip"], view_config["vertical_flip"]
 
         if pause_view:
             frame = self.worker.get_saved_original_pause_view(self.index + 1)
@@ -276,12 +278,25 @@ class DialogTransformation(QDialog):
         pixmap = QPixmap.fromImage(qimage)
 
         self.label_frame.setPixmap(pixmap)
-        self.label_frame.set_points(self.temp_points)  # Panggil setelah setPixmap
+        temp_points = self.temp_points  # list of tuples
+        # Ubah ke numpy array agar bisa dimanipulasi
+        temp_points_np = np.array(temp_points, dtype=np.float32)
 
+        if horizontal_flip:
+            # Refleksi horizontal
+            temp_points_np[:, 0] = 640 - temp_points_np[:, 0]
+
+        if vertical_flip:
+            # Refleksi vertikal
+            temp_points_np[:, 1] = 480 - temp_points_np[:, 1]
+
+        # Kembalikan ke list of tuples
+        temp_points = [tuple(pt) for pt in temp_points_np.tolist()]
         # Update ulang garis bantu jika ada
-        self.label_frame.set_points(self.temp_points)
+        self.label_frame.set_points(temp_points)
         if len(self.temp_points) == 4:
-            self.perform_perspective_transform()
+            warped = ProcessFrameModel.perspective_transform(self.temp_points, self.current_frame, horizontal_flip, vertical_flip)
+            self.show_transformed_image(warped)
         else:
             self.label_transformed.setPixmap(get_icon("moil").pixmap(200, 200))
 
@@ -384,8 +399,24 @@ class DialogTransformation(QDialog):
                 data = json.load(file)
 
             placement_camera = data["placement_camera"]
+
+            horizontal_flip, vertical_flip = data[placement_camera]["views_config"][self.index + 1]["horizontal_flip"], data[placement_camera]["views_config"][self.index + 1]["vertical_flip"]
+            # Saat akan menyimpan
+            temp_points = self.temp_points  # list of tuples hasil setelah flip
+            temp_points_np = np.array(temp_points, dtype=np.float32)
+
+            # ==== Reverse flip (kembalikan ke posisi asli sebelum dibalik) ====
+            if horizontal_flip:
+                temp_points_np[:, 0] = 640 - temp_points_np[:, 0]
+
+            if vertical_flip:
+                temp_points_np[:, 1] = 480 - temp_points_np[:, 1]
+            # ================================================================
+            # Kembalikan ke list of tuples sebelum disimpan
+            reversed_points = [tuple(pt) for pt in temp_points_np.tolist()]
+
             # Update resolution_maps
-            data[placement_camera]["views_config"][self.index + 1]["selected_point_transformation"] = self.temp_points
+            data[placement_camera]["views_config"][self.index + 1]["selected_point_transformation"] = reversed_points
 
             # Save the updated resolution_maps back to the cache file
             with open(self.cache_path, 'w') as file:
@@ -486,7 +517,10 @@ class DialogTransformation(QDialog):
     def on_points_changed(self, new_points):
         self.temp_points = new_points.copy()
         if len(self.temp_points) == 4:
-            self.perform_perspective_transform()
+            view_config = self.worker.views_config[self.index + 1]
+            horizontal_flip, vertical_flip = view_config["horizontal_flip"], view_config["vertical_flip"]
+            warped = ProcessFrameModel.perspective_transform(self.temp_points, self.current_frame,horizontal_flip, vertical_flip, flip_point=False)
+            self.show_transformed_image(warped)
 
     def load_initial_values(self):
         config = self.worker.views_config[self.index + 1]

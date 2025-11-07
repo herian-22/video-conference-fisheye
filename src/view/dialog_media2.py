@@ -23,7 +23,7 @@ class MediaSourceDialog2(QDialog):
         self.selected_device_index = None
         self.selected_camera_name = None
         self.selected_camera_parameter = None
-        self.out_path = resource_path("models/util/camera_parameters.json")
+        self.out_path = resource_path("models/util/camera_parameters_prototype.json")
         self.data = None
         self.controller = controller
         self.setWindowTitle("Select Media Source")
