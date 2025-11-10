@@ -322,8 +322,11 @@ class VideoPlayerDialog(QDialog):
 
     def closeEvent(self, event):
         """Pastikan video berhenti saat dialog player ditutup."""
+        self.media_player.stop()
         try:
-            self.media_player.stop()
+            self.media_player.deleteLater()
+            self.video_widget.deleteLater()
+            self.audio_output.deleteLater()
         except Exception:
             pass
         event.accept()
@@ -558,7 +561,7 @@ class VideoListDialog(QDialog):
         if hasattr(self, "player_dialog") and self.player_dialog is not None:
             try:
                 self.player_dialog.media_player.stop()
-                self.player_dialog.hide()  # cukup disembunyikan, jangan delete
+                del self.player_dialog
             except Exception:
                 pass
 
