@@ -1982,6 +1982,7 @@ class MainController(QMainWindow):
                 QMessageBox.warning(self, "Error", f"Failed to import configuration: {str(e)}")
 
     def process_generate_maps_thread(self, worker_run=True):
+        self._first_load = False
         self.hide_show_qslider(None)
         if worker_run:
             self.worker.frame_processed.disconnect()
