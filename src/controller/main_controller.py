@@ -50,6 +50,7 @@ class MainController(QMainWindow):
         self.ui = ui_main_window
         self.check_monitor_resolution()
         self.check_anypoint_on_top()
+        self._closing_in_progress = False
 
     def trigger_to_run(self):
         self.ui.setupUi(self)
@@ -1922,39 +1923,47 @@ class MainController(QMainWindow):
         cache_path = os.path.join(cache_dir, "views_config.json")
         cache_choosen_path = self.worker.choose_path_frame
 
-        # Get the current date and time to format the filename
-        current_time = datetime.datetime.now()
-        formatted_time = current_time.strftime("%Y-%m-%d_%H-%M")  # Format: YYYY-MM-DD_HH-MM
+        # === Ambil folder Downloads OS ===
+        home = os.path.expanduser("~")
+        downloads_folder = os.path.join(home, "Downloads")
 
-        # Define the destination filename with the timestamp
-        destination_filename = f"view_config_{cache_choosen_path}_{formatted_time}.json"
+        # Timestamp filename
+        current_time = datetime.datetime.now().strftime("%Y-%m-%d_%H-%M")
+        destination_filename = f"view_config_{cache_choosen_path}_{current_time}.json"
 
-        # Open a file dialog to select the destination path
+        # Full default path = ~/Downloads/nama_file.json
+        default_full_path = os.path.join(downloads_folder, destination_filename)
+
+        # === File dialog dengan default folder Downloads ===
         destination_path, _ = QFileDialog.getSaveFileName(
             self,
             "Save Configuration",
-            destination_filename,  # Set the default filename
+            default_full_path,
             "JSON Files (*.json);;All Files (*)"
         )
 
-        # If a destination was selected, copy the file
         if destination_path:
             try:
                 shutil.copy(cache_path, destination_path)
                 QMessageBox.information(self, "Success", "Configuration exported successfully!")
+                return True
             except Exception as e:
                 QMessageBox.warning(self, "Error", f"Failed to export configuration: {str(e)}")
+                return False
+        else:
+            return False
 
     def import_settings(self):
         # Get the path to the current config file (views_config.json)
         cache_dir = self.worker.get_cache_dir_for_frame()
         cache_path = os.path.join(cache_dir, "views_config.json")
-
+        home = os.path.expanduser("~")
+        downloads_folder = os.path.join(home, "Downloads")
         # Open a file dialog to select the configuration file to import
         import_path, _ = QFileDialog.getOpenFileName(
             self,
             "Open Configuration",
-            "",
+            downloads_folder,
             "JSON Files (*.json);;All Files (*)"
         )
         # If a file was selected
@@ -2068,3 +2077,71 @@ class MainController(QMainWindow):
             self.ui.swapable_button.setText("Swap Anypoint to Panorama")
             self.worker.change_anypoint_on_top(True)
             self.check_anypoint_on_top()
+
+    def closeEvent(self, event):
+        """Custom close dialog with 3 buttons"""
+
+        # Cegah dialog muncul dua kali
+        if getattr(self, "_closing_in_progress", False):
+            event.accept()
+            return
+
+        confirm = QMessageBox(self)
+        confirm.setWindowTitle("Confirmation")
+        confirm.setText("Are you sure want to close the application?")
+        confirm.setWindowFlags(confirm.windowFlags() | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint)
+        confirm.setStyleSheet(StyleManager.ALERT_STYLE)
+
+        # Hapus default button
+        confirm.setStandardButtons(QMessageBox.NoButton)
+
+        # Tambahkan tombol
+        btn_auto = confirm.addButton("Yes\n(Auto Saved Cache)", QMessageBox.YesRole)
+        btn_export = confirm.addButton("Yes\n(Export Cache As)", QMessageBox.YesRole)
+        btn_no = confirm.addButton("NO", QMessageBox.NoRole)
+
+        btn_no.setStyleSheet(StyleManager.CANCEL_BUTTON_STYLE)
+        # Samakan ukuran tombol
+        for b in (btn_auto, btn_export, btn_no):
+            b.setFixedSize(150, 70)
+
+        # Ambil button yang di-klik
+        clicked = confirm.exec()
+        # Tombol NO
+        if clicked == 2:
+            logger.info("Close App")
+
+        # Tombol EXPORT AS
+        elif clicked == 3:
+            try:
+                success = self.export_settings()  # fungsi export Anda
+                if not success:
+                    event.ignore()
+                    return
+            except:
+                pass
+
+        else:
+            event.ignore()
+            return
+
+        self._closing_in_progress = True
+        try:
+            worker = getattr(self, "worker", None)
+            if worker and worker.isRunning():
+                if getattr(worker, "record_status", None) is not None:
+                    worker.stop_recording()
+                worker.stop()
+                worker.wait()
+                worker.deleteLater()
+                self.worker = None
+
+            if hasattr(self, "destroy_window_original_view"):
+                self.destroy_window_original_view()
+            if hasattr(self, "hide_playback_layout"):
+                self.hide_playback_layout()
+        except Exception as e:
+            logger.exception("Cleanup error on close: %s", e)
+
+        # Lanjutkan penutupan
+        event.accept()
