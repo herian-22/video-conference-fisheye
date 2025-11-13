@@ -304,6 +304,16 @@ class VirtualCameraWorker(QThread):
                     self.put_icon_by_view(processed_frame)
                     self.last_frame = processed_frame
 
+                    self.frame_count += 1
+                    elapsed_time = time.time() - self.start_time
+                    if elapsed_time >= 1.0:  # Once per second
+                        fps = self.frame_count / elapsed_time
+                        self.fps = fps
+                        self.fps_updated.emit(fps)  # Emit the FPS value to the main window
+                        self.start_time = time.time()  # Reset the start time
+                        self.frame_count = 0  # Reset the frame count
+                        self.start_time = time.time()
+
                     if self.record_status == "record":
                         # Pastikan writer sudah diinisialisasi sebelum menulis
                         if self.writer_original is not None:
@@ -336,21 +346,6 @@ class VirtualCameraWorker(QThread):
 
                     # Emit the processed frame to the main thread
                     self.frame_processed.emit(pixmap)
-
-                    self.frame_count += 1
-                    elapsed_time = time.time() - self.start_time
-                    if elapsed_time >= 1.0:  # Once per second
-                        fps = self.frame_count / elapsed_time
-                        self.fps_updated.emit(fps)  # Emit the FPS value to the main window
-                        self.start_time = time.time()  # Reset the start time
-                        self.frame_count = 0  # Reset the frame count
-                        self.start_time = time.time()
-
-                    # Print FPS and processing time for the current frame
-                    # frame_processing_time = time.time() - frame_start_time
-                    # print(f"Frame Processing Time: {frame_processing_time:.3f} seconds")
-
-                # end of worker
                 self.emit_moil_icon()
         except Exception as e:
             self.error_signal.emit(str(e))
@@ -413,11 +408,11 @@ class VirtualCameraWorker(QThread):
     def start_recording(self):
         if self.record_status == "record":
             return
-
+        fps = self.fps/1.275
         if self.writer_original is None and self.writer_preview is None:
             self.writer_original, self.writer_preview, self.outfile, self.folder_recorded = config_save_record(
                 width_original=self.moildev.image_width, height_original=self.moildev.image_height,
-                width_preview=self.canvas_width, height_preview=self.canvas_height, fps=self.fps)
+                width_preview=self.canvas_width, height_preview=self.canvas_height, fps=fps)
             self.record_status = "record"
             logger.info("▶ Rekaman dimulai")
         else:

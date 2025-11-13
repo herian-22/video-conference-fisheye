@@ -67,12 +67,12 @@ def config_save_record(width_original: int, height_original: int, width_preview:
     # Gunakan fps_int di sini
     original_writer = cv2.VideoWriter(original_path, fourcc, fps_int, (width_original, height_original))
     if not original_writer.isOpened():
-        raise RuntimeError("Tidak bisa membuka VideoWriter (original)")
+        raise RuntimeError("Unable to open VideoWriter (original)")
 
     # Dan gunakan fps_int di sini juga
     preview_writer = cv2.VideoWriter(preview_path, fourcc, fps_int, (width_preview, height_preview))
     if not preview_writer.isOpened():
-        raise RuntimeError("Tidak bisa membuka VideoWriter (preview)")
+        raise RuntimeError("Unable to open VideoWriter (preview)")
 
     writer = {"main": original_writer, "preview": preview_writer}
     outfile = {"main": original_path, "preview": preview_path}
