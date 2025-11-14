@@ -1324,14 +1324,18 @@ class MainController(QMainWindow):
         QTimer.singleShot(duration, self.toast_finished)
 
     def toast_finished(self):
-        if hasattr(self, "worker"):
-            try:
-                self.worker.record_time_updated.connect(self.update_record_timer)
-            except Exception as e:
-                logger.error("Error connect:", e)
+        if self.worker.record_status != "record":
+            self.ui.toast_container.hide()
+        else:
+            if hasattr(self, "worker"):
+                try:
+                    self.worker.record_time_updated.connect(self.update_record_timer)
+                except Exception as e:
+                    logger.error("Error connect:", e)
 
     def update_record_timer(self, time_str):
-        # UI target label — buat yang mana saja
+        if self.worker.record_status != "record":
+           return
         self.ui.toast_label.setText(f"Recording {time_str}")
         self.ui.toast_container.show()
 
@@ -1362,8 +1366,8 @@ class MainController(QMainWindow):
                                 message = '<font color="red">■</font>  Recording Finished. \n The recording has been saved to ' + self.worker.outfile.get(
                                     'preview')
                                 self.worker.stop_recording()
-                                self.show_toast(message, 7000)
                                 self.worker.record_time_updated.disconnect(self.update_record_timer)
+                                self.show_toast(message, 7000)
                             break
                     else:
                         break
