@@ -1320,11 +1320,20 @@ class MainController(QMainWindow):
         """Menampilkan pesan toast di bagian atas layar."""
         self.ui.toast_label.setText(message)
         self.ui.toast_label.adjustSize()
-        # self.ui.toast_label.show()
         self.ui.toast_container.show()
+        QTimer.singleShot(duration, self.toast_finished)
 
-        # Timer untuk menghilangkan toast setelah durasi tertentu
-        QTimer.singleShot(duration, self.ui.toast_container.hide)
+    def toast_finished(self):
+        if hasattr(self, "worker"):
+            try:
+                self.worker.record_time_updated.connect(self.update_record_timer)
+            except Exception as e:
+                logger.error("Error connect:", e)
+
+    def update_record_timer(self, time_str):
+        # UI target label — buat yang mana saja
+        self.ui.toast_label.setText(f"Recording {time_str}")
+        self.ui.toast_container.show()
 
     def record_video(self):
         try:
@@ -1354,6 +1363,7 @@ class MainController(QMainWindow):
                                     'preview')
                                 self.worker.stop_recording()
                                 self.show_toast(message, 7000)
+                                self.worker.record_time_updated.disconnect(self.update_record_timer)
                             break
                     else:
                         break

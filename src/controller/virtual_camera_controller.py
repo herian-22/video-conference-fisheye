@@ -36,7 +36,7 @@ class VirtualCameraWorker(QThread):
     position_updated = Signal(int, int)
     index_moving = Signal(str)
     index_stopped = Signal(str)
-
+    record_time_updated = Signal(str)
 
     def __init__(self, source, camera_parameter, device, view, parent=None):
         super().__init__(parent)
@@ -146,6 +146,8 @@ class VirtualCameraWorker(QThread):
         self.start_time = time.time()
 
         self.anypoint_on_top = None
+        self.record_start_time = None
+        self.record_time = None
 
     def cleanup(self):
         try:
@@ -313,14 +315,18 @@ class VirtualCameraWorker(QThread):
                         self.start_time = time.time()  # Reset the start time
                         self.frame_count = 0  # Reset the frame count
                         self.start_time = time.time()
-
                     if self.record_status == "record":
-                        # Pastikan writer sudah diinisialisasi sebelum menulis
                         if self.writer_original is not None:
                             self.writer_original.write(frame)
                         if self.writer_preview is not None:
                             self.writer_preview.write(processed_frame)
-
+                        if hasattr(self, "record_start_time"):
+                            elapsed = time.time() - self.record_start_time
+                            mm = int(elapsed // 60)
+                            ss = int(elapsed % 60)
+                            time_str = f"{mm:02d}:{ss:02d}"
+                            self.record_time_updated.emit(time_str)
+                            self.record_time = time_str
                     elif self.record_status == "stop":
                         # Hanya panggil .release() jika writer ada
                         if self.writer_original is not None:
@@ -329,9 +335,10 @@ class VirtualCameraWorker(QThread):
                         if self.writer_preview is not None:
                             self.writer_preview.release()
                             self.writer_preview = None
-
-                        # Ubah status rekaman menjadi None
+                        self.writer_original = None
+                        self.writer_preview = None
                         self.record_status = None
+                        self.record_start_time = None
 
                     send_frame_virtual = cv2.resize(processed_frame, (1280, 720))
                     cam.send(send_frame_virtual)
@@ -406,19 +413,20 @@ class VirtualCameraWorker(QThread):
             return False
 
     def start_recording(self):
+        # Jika sudah record, jangan ulang
         if self.record_status == "record":
             return
-        fps = self.fps/1.275
-        if self.writer_original is None and self.writer_preview is None:
-            self.writer_original, self.writer_preview, self.outfile, self.folder_recorded = config_save_record(
-                width_original=self.moildev.image_width, height_original=self.moildev.image_height,
-                width_preview=self.canvas_width, height_preview=self.canvas_height, fps=fps)
-            self.record_status = "record"
-            logger.info("▶ Rekaman dimulai")
-        else:
-            logger.info("▶ Rekaman dilanjutkan")
+        fps = self.fps / 1.275
+
+        self.writer_original, self.writer_preview, self.outfile, self.folder_recorded = config_save_record(
+            width_original=self.moildev.image_width, height_original=self.moildev.image_height,
+            width_preview=self.canvas_width, height_preview=self.canvas_height, fps=fps)
+
+        # START TIMER ULANG
+        self.record_start_time = time.time()
 
         self.record_status = "record"
+        logger.info("▶ Rekaman dimulai")
 
     def seek_to_frame(self, frame_number):
         self.mutex.lock()
