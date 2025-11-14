@@ -782,12 +782,14 @@ class VirtualCameraWorker(QThread):
             if os.path.exists(image_path):
                 os.remove(image_path)
                 if image_number != -1:
-                    del self.cached_images[image_number]
+                    self.cached_images.pop(image_number, None)
                 else:
                     self.pause_original_frame = None
                 logger.info(f"Image deleted: {image_path}")
             else:
                 logger.info(f"{image_path} does not exist.")
+                if image_number != -1:
+                    self.cached_images.pop(image_number, None)
 
     def update_json_pause_resume_view(self, index, status):
         """Update JSON data untuk index tertentu lalu regenerasi maps."""
