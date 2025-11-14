@@ -427,7 +427,7 @@ class VirtualCameraWorker(QThread):
         )
         self.record_start_time = time.time()
         self.record_status = "record"
-        logger.info("▶ Rekaman dimulai")
+        logger.info("▶ Recorded Start")
         self._init_views_config_monitoring()
         self._config_timer = QTimer()
         self._config_timer.timeout.connect(self._monitor_views_config_every_second)
@@ -435,22 +435,16 @@ class VirtualCameraWorker(QThread):
 
     def _init_views_config_monitoring(self):
         """
-        Siapkan semua yang dibutuhkan untuk memonitor views_config.json.
-        Dipanggil saat rekaman pertama kali dimulai.
+        Set up everything needed to monitor views_config.json.
+        Called when recording first starts.
         """
         cache_path = self._ensure_views_config_path()
         if not cache_path:
-            logger.warning("[CONFIG MON] Tidak bisa inisialisasi monitoring karena cache_path None.")
+            logger.warning("[CONFIG MON] Cannot initialize monitoring because cache_path is None.")
             return
-
-        # simpan lagi untuk yakin
         self.cache_file = cache_path
-
-        # file CSV log untuk perubahan config, simpan di folder rekaman
         base_dir = self.folder_recorded or os.path.dirname(cache_path)
         self.views_config_log_path = os.path.join(base_dir, "views_config_changes.csv")
-
-        # reset state monitoring
         self._last_views_config = None
         try:
             with open(self.views_config_log_path, "w", newline="", encoding="utf-8") as f:
@@ -458,9 +452,8 @@ class VirtualCameraWorker(QThread):
                 writer.writerow(
                     ["sec_from_start", "action", "path", "old", "new"]
                 )
-            logger.info(f"[CONFIG MON] Log perubahan config akan disimpan di: {self.views_config_log_path}")
         except Exception as e:
-            logger.error(f"Gagal membuat file log config: {e}")
+            logger.error(f"Failde to make config log: {e}")
 
         # muat snapshot awal kalau file ada
         if os.path.exists(cache_path):
@@ -469,27 +462,22 @@ class VirtualCameraWorker(QThread):
                     data = json.load(f)
                     self._last_views_config = copy.deepcopy(data)
                     self._initial_views_config = copy.deepcopy(data)
-                logger.info("[CONFIG MON] Snapshot awal views_config.json dimuat.")
             except Exception as e:
-                logger.error(f"Gagal membaca snapshot awal {cache_path}: {e}")
+                logger.error(f"Failed to read {cache_path}: {e}")
 
     def _monitor_views_config_every_second(self):
         """
-        Dipanggil sering (mis: tiap frame).
-        Cek isi views_config.json maksimal 1x per detik (berdasarkan waktu nyata),
-        lalu kirim detik ke-berapa sejak mulai record.
+        Called frequently (e.g., every frame).
+        Check the contents of views_config.json at most once per second (based on real-time),
+        then send the number of seconds since the recording started.
         """
         if self.record_status != "record":
             return
-
         if not getattr(self, "cache_file", None):
             return
-
         if not self.record_start_time:
             return
-
         sec_from_start = self.record_time
-
         self._check_views_config_change(sec_from_start)
 
     def _check_views_config_change(self, sec_from_start=0):
@@ -501,34 +489,23 @@ class VirtualCameraWorker(QThread):
         if not cache_file:
             logger.debug("[CONFIG MON] cache_file None, skip.")
             return
-
         if not os.path.exists(cache_file):
-            logger.debug(f"[CONFIG MON] views_config.json tidak ditemukan: {cache_file}")
+            logger.debug(f"[CONFIG MON] views_config.json not found: {cache_file}")
             return
-
-        # baca config sekarang
         try:
             with open(cache_file, "r", encoding="utf-8") as f:
                 current_data = json.load(f)
         except Exception as e:
-            logger.error(f"Gagal membaca {cache_file} untuk monitoring: {e}")
+            logger.error(f"Failed to read {cache_file} for monitoring: {e}")
             return
-
-        # kalau belum ada snapshot lama → simpan saja, jangan log perubahan
         if self._last_views_config is None:
             self._last_views_config = copy.deepcopy(current_data)
             return
-
-        # diff antara old & new
         changes = []
         self._diff_config("", self._last_views_config, current_data, changes)
-
         if not changes:
-            # tidak ada perubahan isi
             self._last_views_config = current_data
             return
-
-        # tulis ke CSV
         try:
             with open(self.views_config_log_path, "a", newline="", encoding="utf-8") as f:
                 writer = csv.writer(f)
@@ -540,8 +517,6 @@ class VirtualCameraWorker(QThread):
                         json.dumps(old, ensure_ascii=False),
                         json.dumps(new, ensure_ascii=False),
                     ])
-            logger.info(
-                f"[CONFIG MON] 🔁 {len(changes)} perubahan views_config.json tercatat pada detik {sec_from_start}.")
         except Exception as e:
             logger.error(f"Gagal menulis log perubahan config: {e}")
 
@@ -550,9 +525,9 @@ class VirtualCameraWorker(QThread):
 
     def _diff_config(self, prefix, old, new, out_list):
         """
-        Bandingkan old vs new (dict/list/value).
-        Hasil akan dimasukkan ke out_list sebagai:
-          (path, action, old_value, new_value)
+        Compare old vs. new (dict/list/value).
+        The result will be inserted into out_list as:
+        (path, action, old_value, new_value)
         action: "changed", "added", "removed"
         """
         # dict vs dict
@@ -582,9 +557,9 @@ class VirtualCameraWorker(QThread):
 
     def _ensure_views_config_path(self):
         """
-        Pastikan self.cache_file berisi path string ke views_config.json.
-        Kalau belum ada, hitung dari get_cache_dir_for_frame().
-        Return: path (str) atau None kalau gagal.
+        Make sure self.cache_file contains a string path to views_config.json.
+        If it doesn't exist, calculate it from get_cache_dir_for_frame().
+        Return: path (str) or None if it fails.
         """
         # Kalau sudah ada dan bukan None → langsung pakai
         if getattr(self, "cache_file", None):
@@ -598,23 +573,19 @@ class VirtualCameraWorker(QThread):
             logger.error("[CONFIG MON] cache_dir kosong, tidak bisa membuat path views_config.json")
             return None
         self.cache_file = os.path.join(cache_dir, "views_config.json")
-        logger.info(f"[CONFIG MON] cache_file diinisialisasi: {self.cache_file}")
         return self.cache_file
 
     def stop_recording(self):
         temp_record_status = self.record_status
         self.record_status = "stop"
         if temp_record_status in ("record", "pause"):
-            logger.info(f"■ Rekaman selesai \n rekaman disimpan pada {self.outfile.get('preview')}")
-            cache_dir = self.get_cache_dir_for_frame()
-            cache_file = os.path.join(cache_dir, "views_config.json")
+            logger.info(f"■ Recording completed \n recording saved to {self.outfile.get('preview')}")
             target_path = os.path.join(self.folder_recorded, "views_config.json")
             try:
                 with open(target_path, "w", encoding="utf-8") as f:
                     json.dump(self._initial_views_config, f, indent=2, ensure_ascii=False)
-                logger.info("Snapshot awal views_config.json berhasil disimpan ke folder rekaman.")
             except Exception as e:
-                logger.error(f"Gagal menyimpan snapshot awal JSON: {e}")
+                logger.error(f"Failed to save initial JSON snapshot: {e}")
 
         if hasattr(self, "_config_timer"):
             self._config_timer.stop()
