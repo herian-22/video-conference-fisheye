@@ -1,3 +1,5 @@
+import copy
+import csv
 import gc
 import math
 import os
@@ -6,7 +8,7 @@ import sys
 import time
 import json
 import numpy as np
-from PySide6.QtCore import QThread, Signal, QSize, QMutex
+from PySide6.QtCore import QThread, Signal, QSize, QMutex, QTimer
 import cv2
 import pyvirtualcam
 from PySide6.QtGui import QPixmap, QImage, QColor, QPainter
@@ -413,20 +415,211 @@ class VirtualCameraWorker(QThread):
             return False
 
     def start_recording(self):
-        # Jika sudah record, jangan ulang
         if self.record_status == "record":
             return
         fps = self.fps / 1.275
-
         self.writer_original, self.writer_preview, self.outfile, self.folder_recorded = config_save_record(
-            width_original=self.moildev.image_width, height_original=self.moildev.image_height,
-            width_preview=self.canvas_width, height_preview=self.canvas_height, fps=fps)
-
-        # START TIMER ULANG
+            width_original=self.moildev.image_width,
+            height_original=self.moildev.image_height,
+            width_preview=self.canvas_width,
+            height_preview=self.canvas_height,
+            fps=fps
+        )
         self.record_start_time = time.time()
-
         self.record_status = "record"
         logger.info("▶ Rekaman dimulai")
+        self._init_views_config_monitoring()
+        self._config_timer = QTimer()
+        self._config_timer.timeout.connect(self._monitor_views_config_every_second)
+        self._config_timer.start(250)
+
+    def _init_views_config_monitoring(self):
+        """
+        Siapkan semua yang dibutuhkan untuk memonitor views_config.json.
+        Dipanggil saat rekaman pertama kali dimulai.
+        """
+        cache_path = self._ensure_views_config_path()
+        if not cache_path:
+            logger.warning("[CONFIG MON] Tidak bisa inisialisasi monitoring karena cache_path None.")
+            return
+
+        # simpan lagi untuk yakin
+        self.cache_file = cache_path
+
+        # file CSV log untuk perubahan config, simpan di folder rekaman
+        base_dir = self.folder_recorded or os.path.dirname(cache_path)
+        self.views_config_log_path = os.path.join(base_dir, "views_config_changes.csv")
+
+        # reset state monitoring
+        self._last_views_config = None
+        try:
+            with open(self.views_config_log_path, "w", newline="", encoding="utf-8") as f:
+                writer = csv.writer(f)
+                writer.writerow(
+                    ["sec_from_start", "action", "path", "old", "new"]
+                )
+            logger.info(f"[CONFIG MON] Log perubahan config akan disimpan di: {self.views_config_log_path}")
+        except Exception as e:
+            logger.error(f"Gagal membuat file log config: {e}")
+
+        # muat snapshot awal kalau file ada
+        if os.path.exists(cache_path):
+            try:
+                with open(cache_path, "r", encoding="utf-8") as f:
+                    data = json.load(f)
+                    self._last_views_config = copy.deepcopy(data)
+                    self._initial_views_config = copy.deepcopy(data)
+                logger.info("[CONFIG MON] Snapshot awal views_config.json dimuat.")
+            except Exception as e:
+                logger.error(f"Gagal membaca snapshot awal {cache_path}: {e}")
+
+    def _monitor_views_config_every_second(self):
+        """
+        Dipanggil sering (mis: tiap frame).
+        Cek isi views_config.json maksimal 1x per detik (berdasarkan waktu nyata),
+        lalu kirim detik ke-berapa sejak mulai record.
+        """
+        if self.record_status != "record":
+            return
+
+        if not getattr(self, "cache_file", None):
+            return
+
+        if not self.record_start_time:
+            return
+
+        sec_from_start = self.record_time
+
+        self._check_views_config_change(sec_from_start)
+
+    def _check_views_config_change(self, sec_from_start=0):
+        """
+        Cek apakah isi views_config.json berubah dibanding snapshot terakhir.
+        Kalau berubah, log ke CSV dengan informasi detik ke-berapa (sec_from_start).
+        """
+        cache_file = getattr(self, "cache_file", None)
+        if not cache_file:
+            logger.debug("[CONFIG MON] cache_file None, skip.")
+            return
+
+        if not os.path.exists(cache_file):
+            logger.debug(f"[CONFIG MON] views_config.json tidak ditemukan: {cache_file}")
+            return
+
+        # baca config sekarang
+        try:
+            with open(cache_file, "r", encoding="utf-8") as f:
+                current_data = json.load(f)
+        except Exception as e:
+            logger.error(f"Gagal membaca {cache_file} untuk monitoring: {e}")
+            return
+
+        # kalau belum ada snapshot lama → simpan saja, jangan log perubahan
+        if self._last_views_config is None:
+            self._last_views_config = copy.deepcopy(current_data)
+            return
+
+        # diff antara old & new
+        changes = []
+        self._diff_config("", self._last_views_config, current_data, changes)
+
+        if not changes:
+            # tidak ada perubahan isi
+            self._last_views_config = current_data
+            return
+
+        # tulis ke CSV
+        try:
+            with open(self.views_config_log_path, "a", newline="", encoding="utf-8") as f:
+                writer = csv.writer(f)
+                for path, action, old, new in changes:
+                    writer.writerow([
+                        sec_from_start,  # 👈 fokus utama
+                        action,
+                        path,
+                        json.dumps(old, ensure_ascii=False),
+                        json.dumps(new, ensure_ascii=False),
+                    ])
+            logger.info(
+                f"[CONFIG MON] 🔁 {len(changes)} perubahan views_config.json tercatat pada detik {sec_from_start}.")
+        except Exception as e:
+            logger.error(f"Gagal menulis log perubahan config: {e}")
+
+        # update snapshot terakhir
+        self._last_views_config = current_data
+
+    def _diff_config(self, prefix, old, new, out_list):
+        """
+        Bandingkan old vs new (dict/list/value).
+        Hasil akan dimasukkan ke out_list sebagai:
+          (path, action, old_value, new_value)
+        action: "changed", "added", "removed"
+        """
+        # dict vs dict
+        if isinstance(old, dict) and isinstance(new, dict):
+            keys = set(old.keys()) | set(new.keys())
+            for k in keys:
+                path = f"{prefix}.{k}" if prefix else str(k)
+                if k not in old:
+                    out_list.append((path, "added", None, new[k]))
+                elif k not in new:
+                    out_list.append((path, "removed", old[k], None))
+                else:
+                    self._diff_config(path, old[k], new[k], out_list)
+        elif isinstance(old, list) and isinstance(new, list):
+            max_len = max(len(old), len(new))
+            for i in range(max_len):
+                path = f"{prefix}[{i}]"
+                if i >= len(old):
+                    out_list.append((path, "added", None, new[i]))
+                elif i >= len(new):
+                    out_list.append((path, "removed", old[i], None))
+                else:
+                    self._diff_config(path, old[i], new[i], out_list)
+        else:
+            if old != new:
+                out_list.append((prefix, "changed", old, new))
+
+    def _ensure_views_config_path(self):
+        """
+        Pastikan self.cache_file berisi path string ke views_config.json.
+        Kalau belum ada, hitung dari get_cache_dir_for_frame().
+        Return: path (str) atau None kalau gagal.
+        """
+        # Kalau sudah ada dan bukan None → langsung pakai
+        if getattr(self, "cache_file", None):
+            return self.cache_file
+        try:
+            cache_dir = self.get_cache_dir_for_frame()
+        except Exception as e:
+            logger.error(f"[CONFIG MON] Gagal mendapatkan cache_dir_for_frame: {e}")
+            return None
+        if not cache_dir:
+            logger.error("[CONFIG MON] cache_dir kosong, tidak bisa membuat path views_config.json")
+            return None
+        self.cache_file = os.path.join(cache_dir, "views_config.json")
+        logger.info(f"[CONFIG MON] cache_file diinisialisasi: {self.cache_file}")
+        return self.cache_file
+
+    def stop_recording(self):
+        temp_record_status = self.record_status
+        self.record_status = "stop"
+        if temp_record_status in ("record", "pause"):
+            logger.info(f"■ Rekaman selesai \n rekaman disimpan pada {self.outfile.get('preview')}")
+            cache_dir = self.get_cache_dir_for_frame()
+            cache_file = os.path.join(cache_dir, "views_config.json")
+            target_path = os.path.join(self.folder_recorded, "views_config.json")
+            try:
+                with open(target_path, "w", encoding="utf-8") as f:
+                    json.dump(self._initial_views_config, f, indent=2, ensure_ascii=False)
+                logger.info("Snapshot awal views_config.json berhasil disimpan ke folder rekaman.")
+            except Exception as e:
+                logger.error(f"Gagal menyimpan snapshot awal JSON: {e}")
+
+        if hasattr(self, "_config_timer"):
+            self._config_timer.stop()
+            del self._config_timer
+        self.outfile = None
 
     def seek_to_frame(self, frame_number):
         self.mutex.lock()
@@ -437,17 +630,6 @@ class VirtualCameraWorker(QThread):
         if self.record_status == "record":
             self.record_status = "pause"
             logger.info("⏸ Rekaman dijeda.")
-
-    def stop_recording(self):
-        temp_record_status = self.record_status
-        self.record_status = "stop"
-        if temp_record_status == "record" or temp_record_status == "pause":
-            logger.info(f"■ Rekaman selesai \n rekaman disimpan pada {self.outfile.get('preview')}")
-            cache_dir = self.get_cache_dir_for_frame()
-            cache_file = os.path.join(cache_dir, "views_config.json")
-            shutil.copy2(cache_file, self.folder_recorded)
-
-        self.outfile = None
 
     def svg_to_qpixmap(self, svg_path, size):
         """Load SVG and render it into QPixmap of given size (QSize or tuple)."""
