@@ -2103,9 +2103,13 @@ class CameraSettingsForm(QDialog):
     def set_default_mode(self):
         mode = str(self.views_config[self.index]["method"]).split()[2]
         if mode == "Moildev.maps_anypoint_mode2":
+            self.selected_resolution = True
             self.set_mode_m2(True)
+            self.selected_resolution = False
         else:
+            self.selected_resolution = True
             self.set_mode_m1(True)
+            self.selected_resolution = False
 
     def set_mode_m1(self, first_start=False):
         """Set mode ke M1"""
@@ -2143,7 +2147,6 @@ class CameraSettingsForm(QDialog):
         self.anypoint_mode = 1
         self.beta_input.setRange(-359, 359)
         self.alpha_input.setRange(0, self.alpha_limit)
-        self.selected_resolution = False
         if not first_start:
             view = self.worker.views_config[self.index]
             alpha, beta, zoom = view["args"]
@@ -2158,10 +2161,12 @@ class CameraSettingsForm(QDialog):
             self.update_maps_anypoint()
             self.load_initial_values()
         # Tambahkan logika untuk mode M1 di sini
+        self.selected_resolution = False
         logger.info("Mode M1 diaktifkan")
 
     def set_mode_m2(self, first_start=False):
         """Set mode ke M2"""
+        self.selected_resolution = True
         self.m1_button.setStyleSheet(self.toggle_button_style_inactive)
         self.m2_button.setStyleSheet(self.toggle_button_style_active)
         self.alpha_label.setText("pitch:")
@@ -2209,6 +2214,7 @@ class CameraSettingsForm(QDialog):
             self.update_maps_anypoint()
             self.load_initial_values()
         # Tambahkan logika untuk mode M2 di sini
+        self.selected_resolution = False
         logger.info("Mode M2 diaktifkan")
 
     def on_resolution_changed(self):
