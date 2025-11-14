@@ -355,7 +355,7 @@ class CameraSettingsForm(QDialog):
         # Alpha
         self.alpha_input = QDoubleSpinBox()  # Menyimpan referensi ke alpha_input
         self.alpha_input.setToolTip(    "Alpha Angle (Field of View Direction)\n\n"
-                                        "• Controls the vertical viewing direction in Mode 1\n"
+                                        "• Controls the vertical viewing direction in Tube Mode\n"
                                         "• Range: 0° to 110° from the optical center\n"
                                         "• 0°: Looking straight forward\n"
                                         "• 90°: Looking directly upward/downward\n"
@@ -364,7 +364,7 @@ class CameraSettingsForm(QDialog):
         alpha_layout.setSpacing(5)  # Kurangi jarak antar elemen
         self.alpha_label = QLabel("alpha:")
         self.alpha_label.setToolTip(    "Alpha Angle (Field of View Direction)\n\n"
-                                        "• Controls the vertical viewing direction in Mode 1\n"
+                                        "• Controls the vertical viewing direction in Tube Mode\n"
                                         "• Range: 0° to 110° from the optical center\n"
                                         "• 0°: Looking straight forward\n"
                                         "• 90°: Looking directly upward/downward\n"
@@ -758,10 +758,10 @@ class CameraSettingsForm(QDialog):
         button_mode_layout.setSpacing(10)
         button_mode_layout.addStretch()
 
-        self.m1_button = QPushButton("Mode 1")
-        self.m1_button.setToolTip("Set Anypoint Mode to Mode 1 where Alpha is 0 to 110 and Beta is -359 to 359")
-        self.m2_button = QPushButton("Mode 2")
-        self.m2_button.setToolTip("Set Anypoint Mode to Mode 2 where Pitch and Yaw are -110 to 110")
+        self.m1_button = QPushButton("Tube Mode")
+        self.m1_button.setToolTip("Set Anypoint Mode to Tube Mode where Alpha is 0 to 110 and Beta is -359 to 359")
+        self.m2_button = QPushButton("Car Mode")
+        self.m2_button.setToolTip("Set Anypoint Mode to Car Mode where Pitch and Yaw are -110 to 110")
 
         # Gaya tombol toggle
         self.toggle_button_style_active = """
@@ -785,8 +785,8 @@ class CameraSettingsForm(QDialog):
             }
         """
 
-        self.m1_button.setFixedSize(60, 30)
-        self.m2_button.setFixedSize(60, 30)
+        self.m1_button.setFixedSize(80, 30)
+        self.m2_button.setFixedSize(70, 30)
 
         self.m1_button.clicked.connect(self.set_mode_m1)
         self.m2_button.clicked.connect(self.set_mode_m2)
@@ -2118,13 +2118,13 @@ class CameraSettingsForm(QDialog):
         self.m2_button.setStyleSheet(self.toggle_button_style_inactive)
         self.alpha_label.setText("alpha:")
         self.alpha_label.setToolTip(    "Alpha Angle (Field of View Direction)\n\n"
-                                        "• Controls the vertical viewing direction in Mode 1\n"
+                                        "• Controls the vertical viewing direction in Tube Mode\n"
                                         "• Range: 0° to 110° from the optical center\n"
                                         "• 0°: Looking straight forward\n"
                                         "• 90°: Looking directly upward/downward\n"
                                         "• Higher values provide more extreme viewing angles")
         self.alpha_input.setToolTip(    "Alpha Angle (Field of View Direction)\n\n"
-                                        "• Controls the vertical viewing direction in Mode 1\n"
+                                        "• Controls the vertical viewing direction in Tube Mode\n"
                                         "• Range: 0° to 110° from the optical center\n"
                                         "• 0°: Looking straight forward\n"
                                         "• 90°: Looking directly upward/downward\n"
@@ -2171,26 +2171,26 @@ class CameraSettingsForm(QDialog):
         self.m2_button.setStyleSheet(self.toggle_button_style_active)
         self.alpha_label.setText("pitch:")
         self.alpha_label.setToolTip(    "Pitch Angle (Vertical Rotation)\n\n"
-                                        "• Controls the vertical rotation in Mode 2\n"
+                                        "• Controls the vertical rotation in Car Mode\n"
                                         "• Range: -110° to +110°\n"
                                         "• Positive values: Tilt upward\n"
                                         "• Negative values: Tilt downward\n"
                                         "• 0°: Level/horizontal view")
         self.alpha_input.setToolTip(    "Pitch Angle (Vertical Rotation)\n\n"
-                                        "• Controls the vertical rotation in Mode 2\n"
+                                        "• Controls the vertical rotation in Car Mode\n"
                                         "• Range: -110° to +110°\n"
                                         "• Positive values: Tilt upward\n"
                                         "• Negative values: Tilt downward\n"
                                         "• 0°: Level/horizontal view")
         self.beta_label.setText("yaw:")
         self.beta_label.setToolTip(    "Yaw Angle (Horizontal Rotation)\n\n"
-                                        "• Controls the horizontal rotation in Mode 2\n"
+                                        "• Controls the horizontal rotation in Car Mode\n"
                                         "• Range: -110° to +110°\n"
                                         "• Positive values: Rotate to the right\n"
                                         "• Negative values: Rotate to the left\n"
                                         "• 0°: Straight ahead")
         self.beta_input.setToolTip(     "Yaw Angle (Horizontal Rotation)\n\n"
-                                        "• Controls the horizontal rotation in Mode 2\n"
+                                        "• Controls the horizontal rotation in Car Mode\n"
                                         "• Range: -110° to +110°\n"
                                         "• Positive values: Rotate to the right\n"
                                         "• Negative values: Rotate to the left\n"
