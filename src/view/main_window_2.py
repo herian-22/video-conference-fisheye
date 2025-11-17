@@ -1,3 +1,6 @@
+import os
+import sys
+
 from PySide6.QtGui import QShortcut, QKeySequence
 from PySide6.QtCore import Qt, QSize
 from PySide6.QtWidgets import (QMessageBox, QStackedWidget, QComboBox, QScrollArea, QSlider,
@@ -14,19 +17,33 @@ from src.models.cache_model import CacheModel
 
 logger = logging.getLogger(__name__)
 
+def get_app_version():
+    try:
+        if getattr(sys, 'frozen', False):
+            # Berjalan sebagai bundled app (.exe)
+            base_path = sys._MEIPASS
+            version_file_path = os.path.join(base_path, 'version.txt')
+            with open(version_file_path, 'r') as f:
+                version = f.read().strip()
+                return version
+        else:
+            version = "You are in development mode"
+            return version
+    except FileNotFoundError:
+        return "Unknown"  # Versi default jika file tidak ditemukan
+    except Exception as e:
+        logger.error(f"Error reading version file: {e}")
+        return "error"
 
 class UiMainWindow(QMainWindow):
     def setupUi(self, MainWindow):
+        app_version = get_app_version()
         self.cache_model = CacheModel()
-
-        # Main window setup
-        # Simpan referensi ke window utama YANG BENAR
         self.window_primary = MainWindow
-
         MainWindow.setObjectName("MainWindow")
         MainWindow.resize(1920, 1080)
         MainWindow.setWindowIcon(get_icon("moil"))
-        MainWindow.setWindowTitle("Fisheye Video Conference System")
+        MainWindow.setWindowTitle(f"Fisheye Video Conference System - {app_version}")
         MainWindow.showMaximized()
 
         # Central Widget
