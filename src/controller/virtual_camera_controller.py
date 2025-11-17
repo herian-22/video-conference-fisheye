@@ -979,13 +979,14 @@ class VirtualCameraWorker(QThread):
                 logger.info(f"{image_path} does not exist.")
                 if image_number != -1:
                     self.cached_images.pop(image_number, None)
-            if self.generate8K[image_number]:
-                if image_number <= 0:
-                    adj_zoom = zoom
-                else:
-                    adj_zoom = zoom / 2
-                self.update_json_and_generate_map(image_number, alpha, beta, adj_zoom, rotation_angle)
-            self.generate8K[image_number] = False
+            if image_number != -1:
+                if self.generate8K[image_number]:
+                    if image_number <= 0:
+                        adj_zoom = zoom
+                    else:
+                        adj_zoom = zoom / 2
+                    self.update_json_and_generate_map(image_number, alpha, beta, adj_zoom, rotation_angle)
+                self.generate8K[image_number] = False
 
     def update_json_pause_resume_view(self, index, status):
         """Update JSON data untuk index tertentu lalu regenerasi maps."""
@@ -1881,11 +1882,11 @@ class VirtualCameraWorker(QThread):
             return 0
         return -1
 
-    def create_pixmap_from_map(self, view, resolution=None):
+    def create_pixmap_from_map(self, view, index_view, resolution=None):
         # Dapatkan map_x dan map_y
         map_x, map_y = view["method"](*view["args"])  # map_x, map_y biasanya numpy arrays
         is_panorama = view["type"] == "panorama"
-
+        pause_view = view["pause_view"]
         if self.placement_camera == "UP":
             if not is_panorama:
                 map_x = cv2.rotate(map_x, cv2.ROTATE_180)
@@ -1895,7 +1896,11 @@ class VirtualCameraWorker(QThread):
                 map_x = cv2.rotate(map_x, cv2.ROTATE_180)
                 map_y = cv2.rotate(map_y, cv2.ROTATE_180)
         # Lakukan remap dengan OpenCV
-        remapped = cv2.remap(self.current_frame, map_x, map_y, interpolation=cv2.INTER_LINEAR)
+        if pause_view:
+            frame = self.get_saved_original_pause_view(index_view)
+        else:
+            frame = self.current_frame
+        remapped = cv2.remap(frame, map_x, map_y, interpolation=cv2.INTER_LINEAR)
 
         if is_panorama:
             remapped = cv2.resize(remapped, (remapped.shape[1] * 2, remapped.shape[0]))

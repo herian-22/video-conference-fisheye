@@ -1,4 +1,5 @@
 import json
+import os
 import sys
 from datetime import datetime
 from functools import partial
@@ -1294,15 +1295,18 @@ class CameraSettingsForm(QDialog):
         # pixmap = self.anypoint_video.pixmap()
         anypoint_index = index_view
         view = self.views_config[anypoint_index]
-        pixmap = self.worker.create_pixmap_from_map(view, res)
+        pixmap = self.worker.create_pixmap_from_map(view,anypoint_index, res)
 
         if pixmap:
             # Generate filename with current date and time in the format YYYY-MM-DD hh-mm
             current_time = datetime.now().strftime("%Y-%m-%d %H-%M-%S")
             default_filename = f"image_{current_time}.png"  # Default filename with timestamp
 
+            home = os.path.expanduser("~")
+            downloads_folder = os.path.join(home, "Downloads")
+            default_full_path = os.path.join(downloads_folder, default_filename)
             # Open a file dialog to save the image
-            file_path, _ = QFileDialog.getSaveFileName(self, "Save Image As", default_filename,
+            file_path, _ = QFileDialog.getSaveFileName(self, "Save Image As", default_full_path,
                                                        "Images (*.png *.xpm *.jpg *.jpeg)")
 
             if file_path:
@@ -1355,10 +1359,13 @@ class CameraSettingsForm(QDialog):
         now = datetime.now()
         default_name = now.strftime(f"adjust_anypoint_{index}_%d_%m_%Y_%H_%M_%S.png")
 
+        home = os.path.expanduser("~")
+        downloads_folder = os.path.join(home, "Downloads")
+        default_full_path = os.path.join(downloads_folder, default_name)
         file_path, _ = QFileDialog.getSaveFileName(
             self,
             "Save Image As",
-            default_name,
+            default_full_path,
             "PNG (*.png);;JPEG (*.jpg *.jpeg);;BMP (*.bmp)"
         )
 
