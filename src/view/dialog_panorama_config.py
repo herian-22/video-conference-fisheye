@@ -437,7 +437,7 @@ class PanoramaConfiguration(QDialog):
         resized_frame = cv2.resize(processed_frame, (new_width, new_height), interpolation=cv2.INTER_LINEAR)
 
         if pause_view:
-            self.worker.put_icon_pause(resized_frame)
+            self.worker.put_icon_pause(resized_frame, text=self.worker.label_pause_resolution[0])
 
         # Konversi frame yang sudah di-resize ke format QImage (RGB)
         rgb_frame = cv2.cvtColor(resized_frame, cv2.COLOR_BGR2RGB)

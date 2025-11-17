@@ -460,9 +460,11 @@ class MainController(QMainWindow):
 
             now = datetime.datetime.now()
             default_name = now.strftime("moil_meeting_%d_%m_%Y_%H_%M_%S.png")
-
+            home = os.path.expanduser("~")
+            downloads_folder = os.path.join(home, "Downloads")
+            default_full_path = os.path.join(downloads_folder, default_name)
             # Ask user for the file path to save the resized image
-            file_path, _ = QFileDialog.getSaveFileName(self, "Save Image As", default_name,
+            file_path, _ = QFileDialog.getSaveFileName(self, "Save Image As", default_full_path,
                                                        "PNG (*.png);;JPEG (*.jpg *.jpeg);;BMP (*.bmp)")
 
             # If user selects a file path, save the image
@@ -484,10 +486,13 @@ class MainController(QMainWindow):
         now = datetime.datetime.now()
         default_name = now.strftime("original_fisheye_%d_%m_%Y_%H_%M_%S.png")
 
+        home = os.path.expanduser("~")
+        downloads_folder = os.path.join(home, "Downloads")
+        default_full_path = os.path.join(downloads_folder, default_name)
         fn, selected_filter = QFileDialog.getSaveFileName(
             self,
             "Save Original Fisheye as",
-            default_name,
+            default_full_path,
             "PNG (*.png);;JPEG (*.jpg *.jpeg);;BMP (*.bmp)"
         )
         if not fn:
@@ -522,10 +527,13 @@ class MainController(QMainWindow):
         now = datetime.datetime.now()
         default_name = now.strftime("adjust_panorama_%d_%m_%Y_%H_%M_%S.png")
 
+        home = os.path.expanduser("~")
+        downloads_folder = os.path.join(home, "Downloads")
+        default_full_path = os.path.join(downloads_folder, default_name)
         fn, selected_filter = QFileDialog.getSaveFileName(
             self,
             "Save Adjust Panorama As",
-            default_name,
+            default_full_path,
             "PNG (*.png);;JPEG (*.jpg *.jpeg);;BMP (*.bmp)"
         )
         if not fn:
@@ -560,10 +568,13 @@ class MainController(QMainWindow):
         now = datetime.datetime.now()
         default_name = now.strftime("original_panorama_%d_%m_%Y_%H_%M_%S.png")
 
+        home = os.path.expanduser("~")
+        downloads_folder = os.path.join(home, "Downloads")
+        default_full_path = os.path.join(downloads_folder, default_name)
         fn, selected_filter = QFileDialog.getSaveFileName(
             self,
             "Save Adjust Panorama As",
-            default_name,
+            default_full_path,
             "PNG (*.png);;JPEG (*.jpg *.jpeg);;BMP (*.bmp)"
         )
         if not fn:
@@ -634,10 +645,13 @@ class MainController(QMainWindow):
         ts = datetime.datetime.now().strftime("%d_%m_%Y_%H_%M_%S")
         default_name = f"adjust_anypoint_{index_1_based}_{ts}.png"
 
+        home = os.path.expanduser("~")
+        downloads_folder = os.path.join(home, "Downloads")
+        default_full_path = os.path.join(downloads_folder, default_name)
         fn, selected_filter = QFileDialog.getSaveFileName(
             self,
             "Simpan Anypoint View",
-            default_name,
+            default_full_path,
             "PNG (*.png);;JPEG (*.jpg *.jpeg);;BMP (*.bmp)"
         )
         if not fn:
@@ -683,10 +697,13 @@ class MainController(QMainWindow):
         ts = datetime.datetime.now().strftime("%d_%m_%Y_%H_%M_%S")
         default_name = f"adjust_patrol_anypoint_{index_1_based}_{ts}.png"
 
+        home = os.path.expanduser("~")
+        downloads_folder = os.path.join(home, "Downloads")
+        default_full_path = os.path.join(downloads_folder, default_name)
         fn, selected_filter = QFileDialog.getSaveFileName(
             self,
             "Simpan Patrol Anypoint View",
-            default_name,
+            default_full_path,
             "PNG (*.png);;JPEG (*.jpg *.jpeg);;BMP (*.bmp)"
         )
         if not fn:
@@ -852,13 +869,13 @@ class MainController(QMainWindow):
             filename = "Original_Fisheye_"
         elif view_mode == "discussion_mode":
             view = self.worker.views_config[index_view]
-            pixmap = self.worker.create_pixmap_from_map(view, res)
+            pixmap = self.worker.create_pixmap_from_map(view, index_view, res)
         elif view_mode == "patrol_mode":
             view = self.worker.views_config[index_view]
-            pixmap = self.worker.create_pixmap_from_map(view, res)
+            pixmap = self.worker.create_pixmap_from_map(view, index_view, res)
         elif view_mode == "presentation_mode":
             view = self.worker.views_config[self.worker.default_view_presentation + 1]
-            pixmap = self.worker.create_pixmap_from_map(view, res)
+            pixmap = self.worker.create_pixmap_from_map(view, self.worker.default_view_presentation + 1, res)
             filename = str(view_mode) + "_view_"
         else:
             pixmap = self.ui.video_label.pixmap()
@@ -870,7 +887,11 @@ class MainController(QMainWindow):
             default_filename = f"_{current_time}.png"  # Default filename with timestamp
             final_filename = filename + default_filename
             # Open a file dialog to save the image
-            file_path, _ = QFileDialog.getSaveFileName(self, "Save Image As", final_filename,
+
+            home = os.path.expanduser("~")
+            downloads_folder = os.path.join(home, "Downloads")
+            default_full_path = os.path.join(downloads_folder, final_filename)
+            file_path, _ = QFileDialog.getSaveFileName(self, "Save Image As", default_full_path,
                                                        "Images (*.png *.xpm *.jpg *.jpeg)")
 
             try:
