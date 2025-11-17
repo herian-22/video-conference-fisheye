@@ -53,7 +53,7 @@ class MoilUtils:
         return segs
 
     @staticmethod
-    def draw_polygon(image, mapX, mapY, is_fov=False):
+    def draw_polygon(image, mapX, mapY, is_fov=False, center_x=None, center_y=None):
         hi, wi = image.shape[:2]
 
         # Collect edge points (top, left, bottom, right)
@@ -104,6 +104,8 @@ class MoilUtils:
             for seg in segs:
                 cv2.polylines(image, [seg], False, color, line, lineType=cv2.LINE_AA)
 
+        if center_x is not None and center_y is not None:
+            image = MoilUtils.draw_center_point(image, x=center_x, y=center_y)
         return image
 
     @staticmethod
@@ -120,7 +122,7 @@ class MoilUtils:
         size = int(min(w, h) * 0.03)
 
         # Line thickness: 0.3% of the smaller dimension (minimum thickness = 1)
-        thickness = max(int(min(w, h) * 0.003), 1)
+        thickness = max(int(min(w, h) * 0.003), 2)
 
         # Horizontal line
         cv2.line(image, (x - size, y), (x + size, y), color, thickness)

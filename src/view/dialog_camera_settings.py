@@ -1,4 +1,5 @@
 import json
+import os
 import sys
 from datetime import datetime
 from functools import partial
@@ -1292,15 +1293,18 @@ class CameraSettingsForm(QDialog):
         # pixmap = self.anypoint_video.pixmap()
         anypoint_index = index_view
         view = self.views_config[anypoint_index]
-        pixmap = self.worker.create_pixmap_from_map(view, res)
+        pixmap = self.worker.create_pixmap_from_map(view,anypoint_index, res)
 
         if pixmap:
             # Generate filename with current date and time in the format YYYY-MM-DD hh-mm
             current_time = datetime.now().strftime("%Y-%m-%d %H-%M-%S")
             default_filename = f"image_{current_time}.png"  # Default filename with timestamp
 
+            home = os.path.expanduser("~")
+            downloads_folder = os.path.join(home, "Downloads")
+            default_full_path = os.path.join(downloads_folder, default_filename)
             # Open a file dialog to save the image
-            file_path, _ = QFileDialog.getSaveFileName(self, "Save Image As", default_filename,
+            file_path, _ = QFileDialog.getSaveFileName(self, "Save Image As", default_full_path,
                                                        "Images (*.png *.xpm *.jpg *.jpeg)")
 
             if file_path:
@@ -1353,10 +1357,13 @@ class CameraSettingsForm(QDialog):
         now = datetime.now()
         default_name = now.strftime(f"adjust_anypoint_{index}_%d_%m_%Y_%H_%M_%S.png")
 
+        home = os.path.expanduser("~")
+        downloads_folder = os.path.join(home, "Downloads")
+        default_full_path = os.path.join(downloads_folder, default_name)
         file_path, _ = QFileDialog.getSaveFileName(
             self,
             "Save Image As",
-            default_name,
+            default_full_path,
             "PNG (*.png);;JPEG (*.jpg *.jpeg);;BMP (*.bmp)"
         )
 
@@ -1850,8 +1857,10 @@ class CameraSettingsForm(QDialog):
             logger.warning("Maps belum tersedia atau index di luar batas")
             return
         self.update_rotation_frame(frame, rotation_angle)
-        frame_with_polygon = MoilUtils.draw_polygon(self.frame_rotation, map_x_data, map_y_data, is_fov=False)
-        frame_with_polygon = MoilUtils.draw_center_point(frame_with_polygon, self.moildev.icx, self.moildev.icy)
+
+        alpha, beta, zoom = self.views_config[self.index]["args"]
+        x, y = self.moildev.get_coordinate_from_alpha_beta(alpha, beta, self.anypoint_mode)
+        frame_with_polygon = MoilUtils.draw_polygon(self.frame_rotation, map_x_data, map_y_data, is_fov=False, center_x=x, center_y=y)
         self.original_frame_width = frame_with_polygon.shape[1]
         self.original_frame_height = frame_with_polygon.shape[0]
 
