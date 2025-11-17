@@ -1884,7 +1884,10 @@ class VirtualCameraWorker(QThread):
 
     def create_pixmap_from_map(self, view, index_view, resolution=None):
         # Dapatkan map_x dan map_y
-        map_x, map_y = view["method"](*view["args"])  # map_x, map_y biasanya numpy arrays
+        if self.generate8K[index_view]:
+            map_x, map_y = view["method_temp"](*view["args"])
+        else:
+            map_x, map_y = view["method"](*view["args"])  # map_x, map_y biasanya numpy arrays
         is_panorama = view["type"] == "panorama"
         pause_view = view["pause_view"]
         if self.placement_camera == "UP":
