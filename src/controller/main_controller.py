@@ -2025,7 +2025,23 @@ class MainController(QMainWindow):
     def set_active_orientation_button(self, active_button, generate=True):
         """Set active orientation button and disable others (UI only)"""
         # Reset semua button ke state normal
-        normal_style = StyleManager.SIDEBAR_SMALL_BUTTON_STYLE + StyleManager.TOOLTIP_STYLE + "font-size: 14px"
+        normal_style ="""
+                        QPushButton {
+                            background-color: #28a745;
+                            color: white;
+                            font-size: 14px;
+                            border-radius: 8px;
+                            font-weight: bold;
+                            padding: 5px;
+                            min-width: 30px;
+                        }
+                        QPushButton:hover {
+                            background-color: #218838;
+                        }
+                        QPushButton:pressed {
+                            background-color: #1e7e34;
+                        }
+                    """  + StyleManager.TOOLTIP_STYLE + "font-size: 14px"
         active_style = StyleManager.ON_BUTTON_STYLE + StyleManager.TOOLTIP_STYLE + "font-size: 14px"
         disable_style = StyleManager.DISABLED_BUTTON_STYLE + StyleManager.TOOLTIP_STYLE + "font-size: 14px"
         if active_button is None:

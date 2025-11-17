@@ -570,35 +570,35 @@ class StyleManager:
 
     DISABLED_BUTTON_STYLE = """
         QPushButton {
-            background-color: #FFFFFF;  /* Light gray color when disabled */
+            background-color: #808080;  /* Light gray color when disabled */
             color: #000000;  /* Darker text color when disabled */
-            font-size: 18px;
+            font-size: 14px;
             border-radius: 8px;
             font-weight: 600;
             padding: 5px;
             min-width: 30px;
         }
         QPushButton:disabled {
-            background-color: #FFFFFF;
+            background-color: #424242;
             color: #000000;
         }
 
         QPushButton:hover {
-            background-color: #FFFFFF;
+            background-color: #4A4A4A;
             color: #000000;
         }
         
         QPushButton:pressed {
-            background-color: #FFFFFF;
+            background-color: #3A3A3A;
             color: #000000;
         }
         QPushButton:disabled:hover {
-            background-color: #FFFFFF;
+            background-color: #424242;
             color: #000000;
         }
         
         QPushButton:disabled:pressed {
-            background-color: #FFFFFF;
+            background-color: #424242;
             color: #000000;
         }
     """

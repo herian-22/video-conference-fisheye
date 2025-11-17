@@ -766,7 +766,7 @@ class CameraSettingsForm(QDialog):
         # Gaya tombol toggle
         self.toggle_button_style_active = """
             QPushButton {
-                background-color: #00473E;
+                background-color: #28a745;
                 color: white;
                 font-size: 12px;
                 padding: 8px;
@@ -777,8 +777,8 @@ class CameraSettingsForm(QDialog):
 
         self.toggle_button_style_inactive = """
             QPushButton {
-                background-color: #393E46;
-                color: #AAAAAA;
+                background-color: #808080;
+                color: #000000;
                 font-size: 12px;
                 padding: 8px;
                 border-radius: 6px;
