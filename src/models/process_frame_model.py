@@ -150,15 +150,15 @@ class ProcessFrameModel:
         return frame
 
     @staticmethod
-    def put_icon_pause(canvas, x_start=2, y_start=2):
+    def put_icon_pause(canvas, x_start=2, y_start=2, text=None, text_offset=5):
         # Mendapatkan path ikon (gunakan fungsi yang telah Anda buat untuk mengambil path)
         icon_image_path = get_icon("pause_png", "path")
-        five_percent = int(canvas.shape[0] * 0.05)
-        icon_height, icon_width = five_percent, five_percent
+        icon_height, icon_width = 25, 25
         # Muat gambar PNG/JPEG menggunakan OpenCV
         icon_image = cv2.imread(icon_image_path, cv2.IMREAD_UNCHANGED)
         resized_icon = cv2.resize(icon_image, (icon_height, icon_width), interpolation=cv2.INTER_AREA)
-
+        x_start += 5
+        y_start += 5
         # Add the icon to the canvas
         if resized_icon.shape[2] == 4:  # Check if the icon has an alpha channel
             alpha_channel = resized_icon[:, :, 3] / 255.0
@@ -171,6 +171,20 @@ class ProcessFrameModel:
         else:
             canvas[y_start:y_start + icon_height, x_start:x_start + icon_width] = resized_icon
 
+        if text is not None:
+            text_x = x_start + icon_width + text_offset
+            text_y = y_start + icon_height - 6  # biar sejajar secara visual
+
+            cv2.putText(
+                canvas,
+                text,
+                (text_x, text_y),
+                cv2.FONT_HERSHEY_SIMPLEX,
+                0.6,  # font scale
+                (255, 255, 255),  # text color (white)
+                2,  # thickness
+                cv2.LINE_AA
+            )
         return canvas
 
     @staticmethod

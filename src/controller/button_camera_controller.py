@@ -51,17 +51,12 @@ class CameraButtonController:
         confirm_dialog.setStyleSheet(StyleManager.ALERT_STYLE)
         confirm_dialog.setWindowTitle("Confirmation")
         confirm_dialog.setText("Are you sure you want to stop the camera?")
-        confirm_dialog.setWindowFlags(confirm_dialog.windowFlags() | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint)
+        confirm_dialog.setWindowFlags(Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.CustomizeWindowHint)
         confirm_dialog.setStandardButtons(QMessageBox.Yes | QMessageBox.No)
         confirm_dialog.setDefaultButton(QMessageBox.No)
 
         if confirm_dialog.exec() == QMessageBox.No:
             return
-
-        for index, value in self.parent.worker.generate8K.items():
-            if value:
-                self.parent.worker.update_json_pause_resume_view(index, False)
-                self.parent.worker.generate8K[index] = False
 
         worker = getattr(self.parent, "worker", None)
         if worker and worker.isRunning():

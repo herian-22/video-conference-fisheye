@@ -513,7 +513,7 @@ class UiMainWindow(QMainWindow):
 
         # Person limit control
         limit_layout = QHBoxLayout()
-        self.limit_label = QLabel("Limit Person:")
+        self.limit_label = QLabel("Limit View:")
         self.limit_label.setStyleSheet("color: white; font-size: 12px;")
         self.limit_label.hide()
         bottom_bar_layout.addWidget(self.limit_label)

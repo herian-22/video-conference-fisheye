@@ -1,4 +1,5 @@
 import json
+import os
 import sys
 from datetime import datetime
 from functools import partial
@@ -175,7 +176,7 @@ class CameraSettingsForm(QDialog):
         self.x_limit = self.moildev.image_width
         self.y_limit = self.moildev.image_height
 
-        self.setWindowFlags(self.windowFlags() | Qt.WindowStaysOnTopHint| Qt.FramelessWindowHint)
+        self.setWindowFlags(Qt.WindowStaysOnTopHint| Qt.FramelessWindowHint | Qt.CustomizeWindowHint)
 
         # Layout utama
         main_layout = QVBoxLayout(self)
@@ -473,21 +474,23 @@ class CameraSettingsForm(QDialog):
         resolution_layout.addWidget(self.resolution_dropdown)
         control_left_layout.addLayout(resolution_layout)
         # Set default selected resolution based on worker state
-        if getattr(self.worker, "generate8K", None) and self.worker.generate8K[self.index]:
-            idx = self.resolution_dropdown.findText("8K")
-            if idx != -1:
-                self.resolution_dropdown.setCurrentIndex(idx)
-        else:
-            idx = self.resolution_dropdown.findText("4K")
-            if idx != -1:
-                self.resolution_dropdown.setCurrentIndex(idx)
-        # Show/hide resolution selector based on eightKResolution flag
-        if getattr(self.worker, "eightKResolution", False):
-            self.resolution_label.show()
-            self.resolution_dropdown.show()
-        else:
-            self.resolution_label.hide()
-            self.resolution_dropdown.hide()
+        self.resolution_label.hide()
+        self.resolution_dropdown.hide()
+        # if getattr(self.worker, "generate8K", None) and self.worker.generate8K[self.index]:
+        #     idx = self.resolution_dropdown.findText("8K")
+        #     if idx != -1:
+        #         self.resolution_dropdown.setCurrentIndex(idx)
+        # else:
+        #     idx = self.resolution_dropdown.findText("4K")
+        #     if idx != -1:
+        #         self.resolution_dropdown.setCurrentIndex(idx)
+        # # Show/hide resolution selector based on eightKResolution flag
+        # if getattr(self.worker, "eightKResolution", False):
+        #     self.resolution_label.show()
+        #     self.resolution_dropdown.show()
+        # else:
+        #     self.resolution_label.hide()
+        #     self.resolution_dropdown.hide()
 
 
         # Crop Top
@@ -766,7 +769,7 @@ class CameraSettingsForm(QDialog):
         # Gaya tombol toggle
         self.toggle_button_style_active = """
             QPushButton {
-                background-color: #00473E;
+                background-color: #28a745;
                 color: white;
                 font-size: 12px;
                 padding: 8px;
@@ -777,8 +780,8 @@ class CameraSettingsForm(QDialog):
 
         self.toggle_button_style_inactive = """
             QPushButton {
-                background-color: #393E46;
-                color: #AAAAAA;
+                background-color: #808080;
+                color: #000000;
                 font-size: 12px;
                 padding: 8px;
                 border-radius: 6px;
@@ -1292,15 +1295,18 @@ class CameraSettingsForm(QDialog):
         # pixmap = self.anypoint_video.pixmap()
         anypoint_index = index_view
         view = self.views_config[anypoint_index]
-        pixmap = self.worker.create_pixmap_from_map(view, res)
+        pixmap = self.worker.create_pixmap_from_map(view,anypoint_index, res)
 
         if pixmap:
             # Generate filename with current date and time in the format YYYY-MM-DD hh-mm
             current_time = datetime.now().strftime("%Y-%m-%d %H-%M-%S")
             default_filename = f"image_{current_time}.png"  # Default filename with timestamp
 
+            home = os.path.expanduser("~")
+            downloads_folder = os.path.join(home, "Downloads")
+            default_full_path = os.path.join(downloads_folder, default_filename)
             # Open a file dialog to save the image
-            file_path, _ = QFileDialog.getSaveFileName(self, "Save Image As", default_filename,
+            file_path, _ = QFileDialog.getSaveFileName(self, "Save Image As", default_full_path,
                                                        "Images (*.png *.xpm *.jpg *.jpeg)")
 
             if file_path:
@@ -1353,10 +1359,13 @@ class CameraSettingsForm(QDialog):
         now = datetime.now()
         default_name = now.strftime(f"adjust_anypoint_{index}_%d_%m_%Y_%H_%M_%S.png")
 
+        home = os.path.expanduser("~")
+        downloads_folder = os.path.join(home, "Downloads")
+        default_full_path = os.path.join(downloads_folder, default_name)
         file_path, _ = QFileDialog.getSaveFileName(
             self,
             "Save Image As",
-            default_name,
+            default_full_path,
             "PNG (*.png);;JPEG (*.jpg *.jpeg);;BMP (*.bmp)"
         )
 
@@ -1785,7 +1794,7 @@ class CameraSettingsForm(QDialog):
             resized_frame[0:mini_map_height, target_width - mini_map_width:target_width] = mini_map
 
         if pause_view:
-            resized_frame = ProcessFrameModel.put_icon_pause(resized_frame)
+            resized_frame = ProcessFrameModel.put_icon_pause(resized_frame, text=self.worker.label_pause_resolution[self.index])
 
         rgb_frame = cv2.cvtColor(resized_frame, cv2.COLOR_BGR2RGB)
         h, w, ch = rgb_frame.shape
@@ -1850,8 +1859,10 @@ class CameraSettingsForm(QDialog):
             logger.warning("Maps belum tersedia atau index di luar batas")
             return
         self.update_rotation_frame(frame, rotation_angle)
-        frame_with_polygon = MoilUtils.draw_polygon(self.frame_rotation, map_x_data, map_y_data, is_fov=False)
 
+        alpha, beta, zoom = self.views_config[self.index]["args"]
+        x, y = self.moildev.get_coordinate_from_alpha_beta(alpha, beta, self.anypoint_mode)
+        frame_with_polygon = MoilUtils.draw_polygon(self.frame_rotation, map_x_data, map_y_data, is_fov=False, center_x=x, center_y=y)
         self.original_frame_width = frame_with_polygon.shape[1]
         self.original_frame_height = frame_with_polygon.shape[0]
 

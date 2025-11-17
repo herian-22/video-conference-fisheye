@@ -460,9 +460,11 @@ class MainController(QMainWindow):
 
             now = datetime.datetime.now()
             default_name = now.strftime("moil_meeting_%d_%m_%Y_%H_%M_%S.png")
-
+            home = os.path.expanduser("~")
+            downloads_folder = os.path.join(home, "Downloads")
+            default_full_path = os.path.join(downloads_folder, default_name)
             # Ask user for the file path to save the resized image
-            file_path, _ = QFileDialog.getSaveFileName(self, "Save Image As", default_name,
+            file_path, _ = QFileDialog.getSaveFileName(self, "Save Image As", default_full_path,
                                                        "PNG (*.png);;JPEG (*.jpg *.jpeg);;BMP (*.bmp)")
 
             # If user selects a file path, save the image
@@ -484,10 +486,13 @@ class MainController(QMainWindow):
         now = datetime.datetime.now()
         default_name = now.strftime("original_fisheye_%d_%m_%Y_%H_%M_%S.png")
 
+        home = os.path.expanduser("~")
+        downloads_folder = os.path.join(home, "Downloads")
+        default_full_path = os.path.join(downloads_folder, default_name)
         fn, selected_filter = QFileDialog.getSaveFileName(
             self,
             "Save Original Fisheye as",
-            default_name,
+            default_full_path,
             "PNG (*.png);;JPEG (*.jpg *.jpeg);;BMP (*.bmp)"
         )
         if not fn:
@@ -522,10 +527,13 @@ class MainController(QMainWindow):
         now = datetime.datetime.now()
         default_name = now.strftime("adjust_panorama_%d_%m_%Y_%H_%M_%S.png")
 
+        home = os.path.expanduser("~")
+        downloads_folder = os.path.join(home, "Downloads")
+        default_full_path = os.path.join(downloads_folder, default_name)
         fn, selected_filter = QFileDialog.getSaveFileName(
             self,
             "Save Adjust Panorama As",
-            default_name,
+            default_full_path,
             "PNG (*.png);;JPEG (*.jpg *.jpeg);;BMP (*.bmp)"
         )
         if not fn:
@@ -560,10 +568,13 @@ class MainController(QMainWindow):
         now = datetime.datetime.now()
         default_name = now.strftime("original_panorama_%d_%m_%Y_%H_%M_%S.png")
 
+        home = os.path.expanduser("~")
+        downloads_folder = os.path.join(home, "Downloads")
+        default_full_path = os.path.join(downloads_folder, default_name)
         fn, selected_filter = QFileDialog.getSaveFileName(
             self,
             "Save Adjust Panorama As",
-            default_name,
+            default_full_path,
             "PNG (*.png);;JPEG (*.jpg *.jpeg);;BMP (*.bmp)"
         )
         if not fn:
@@ -634,10 +645,13 @@ class MainController(QMainWindow):
         ts = datetime.datetime.now().strftime("%d_%m_%Y_%H_%M_%S")
         default_name = f"adjust_anypoint_{index_1_based}_{ts}.png"
 
+        home = os.path.expanduser("~")
+        downloads_folder = os.path.join(home, "Downloads")
+        default_full_path = os.path.join(downloads_folder, default_name)
         fn, selected_filter = QFileDialog.getSaveFileName(
             self,
             "Simpan Anypoint View",
-            default_name,
+            default_full_path,
             "PNG (*.png);;JPEG (*.jpg *.jpeg);;BMP (*.bmp)"
         )
         if not fn:
@@ -683,10 +697,13 @@ class MainController(QMainWindow):
         ts = datetime.datetime.now().strftime("%d_%m_%Y_%H_%M_%S")
         default_name = f"adjust_patrol_anypoint_{index_1_based}_{ts}.png"
 
+        home = os.path.expanduser("~")
+        downloads_folder = os.path.join(home, "Downloads")
+        default_full_path = os.path.join(downloads_folder, default_name)
         fn, selected_filter = QFileDialog.getSaveFileName(
             self,
             "Simpan Patrol Anypoint View",
-            default_name,
+            default_full_path,
             "PNG (*.png);;JPEG (*.jpg *.jpeg);;BMP (*.bmp)"
         )
         if not fn:
@@ -852,13 +869,13 @@ class MainController(QMainWindow):
             filename = "Original_Fisheye_"
         elif view_mode == "discussion_mode":
             view = self.worker.views_config[index_view]
-            pixmap = self.worker.create_pixmap_from_map(view, res)
+            pixmap = self.worker.create_pixmap_from_map(view, index_view, res)
         elif view_mode == "patrol_mode":
             view = self.worker.views_config[index_view]
-            pixmap = self.worker.create_pixmap_from_map(view, res)
+            pixmap = self.worker.create_pixmap_from_map(view, index_view, res)
         elif view_mode == "presentation_mode":
             view = self.worker.views_config[self.worker.default_view_presentation + 1]
-            pixmap = self.worker.create_pixmap_from_map(view, res)
+            pixmap = self.worker.create_pixmap_from_map(view, self.worker.default_view_presentation + 1, res)
             filename = str(view_mode) + "_view_"
         else:
             pixmap = self.ui.video_label.pixmap()
@@ -870,7 +887,11 @@ class MainController(QMainWindow):
             default_filename = f"_{current_time}.png"  # Default filename with timestamp
             final_filename = filename + default_filename
             # Open a file dialog to save the image
-            file_path, _ = QFileDialog.getSaveFileName(self, "Save Image As", final_filename,
+
+            home = os.path.expanduser("~")
+            downloads_folder = os.path.join(home, "Downloads")
+            default_full_path = os.path.join(downloads_folder, final_filename)
+            file_path, _ = QFileDialog.getSaveFileName(self, "Save Image As", default_full_path,
                                                        "Images (*.png *.xpm *.jpg *.jpeg)")
 
             try:
@@ -1438,7 +1459,7 @@ class MainController(QMainWindow):
 
         if latest_source is not None and check_file_camera_parameters:
             msg_box.setWindowTitle("Use Last Resource?")
-            msg_box.setWindowFlags(self.windowFlags() | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint)
+            msg_box.setWindowFlags(Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.CustomizeWindowHint)
             msg_box.setText(f"Do you want to use the last used resource from {latest_source}?")
             msg_box.setStandardButtons(QMessageBox.Yes | QMessageBox.No)
             msg_box.setDefaultButton(QMessageBox.No)
@@ -1641,7 +1662,7 @@ class MainController(QMainWindow):
         msg_box_rst_conf = QMessageBox(self)
         msg_box_rst_conf.setWindowTitle("Confirm Reset")
         msg_box_rst_conf.setText("Are you sure you want to reset all configuration?")
-        msg_box_rst_conf.setWindowFlags(msg_box_rst_conf.windowFlags() | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint)
+        msg_box_rst_conf.setWindowFlags( Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.CustomizeWindowHint  )
         msg_box_rst_conf.setStyleSheet(StyleManager.ALERT_STYLE)
         msg_box_rst_conf.setWindowIcon(get_icon("moil"))
         msg_box_rst_conf.setStandardButtons(QMessageBox.Yes | QMessageBox.No)
@@ -1919,7 +1940,7 @@ class MainController(QMainWindow):
         msg_box_rst_lbl = QMessageBox(self)
         msg_box_rst_lbl.setWindowTitle("Confirm Reset")
         msg_box_rst_lbl.setText("Are you sure you want to reset all label?")
-        msg_box_rst_lbl.setWindowFlags(msg_box_rst_lbl.windowFlags() | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint)
+        msg_box_rst_lbl.setWindowFlags( Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.CustomizeWindowHint)
         msg_box_rst_lbl.setStyleSheet(StyleManager.ALERT_STYLE)
         msg_box_rst_lbl.setWindowIcon(get_icon("moil"))
         msg_box_rst_lbl.setStandardButtons(QMessageBox.Yes | QMessageBox.No)
@@ -2025,7 +2046,23 @@ class MainController(QMainWindow):
     def set_active_orientation_button(self, active_button, generate=True):
         """Set active orientation button and disable others (UI only)"""
         # Reset semua button ke state normal
-        normal_style = StyleManager.SIDEBAR_SMALL_BUTTON_STYLE + StyleManager.TOOLTIP_STYLE + "font-size: 14px"
+        normal_style ="""
+                        QPushButton {
+                            background-color: #28a745;
+                            color: white;
+                            font-size: 14px;
+                            border-radius: 8px;
+                            font-weight: bold;
+                            padding: 5px;
+                            min-width: 30px;
+                        }
+                        QPushButton:hover {
+                            background-color: #218838;
+                        }
+                        QPushButton:pressed {
+                            background-color: #1e7e34;
+                        }
+                    """  + StyleManager.TOOLTIP_STYLE + "font-size: 14px"
         active_style = StyleManager.ON_BUTTON_STYLE + StyleManager.TOOLTIP_STYLE + "font-size: 14px"
         disable_style = StyleManager.DISABLED_BUTTON_STYLE + StyleManager.TOOLTIP_STYLE + "font-size: 14px"
         if active_button is None:
@@ -2039,6 +2076,11 @@ class MainController(QMainWindow):
             self.ui.upside_button.setEnabled(False)
             self.ui.front_button.setEnabled(True)
             self.ui.downside_button.setEnabled(True)
+
+            self.ui.upside_button.setIcon(get_icon("up"))  
+            self.ui.front_button.setIcon(get_icon("center_dark"))    
+            self.ui.downside_button.setIcon(get_icon("down_dark"))
+
             if generate:
                 self.generate_maps_switch_camera_driection("UP")
 
@@ -2050,6 +2092,11 @@ class MainController(QMainWindow):
             self.ui.upside_button.setEnabled(True)
             self.ui.front_button.setEnabled(False)
             self.ui.downside_button.setEnabled(True)
+
+            self.ui.upside_button.setIcon(get_icon("up_dark"))  
+            self.ui.front_button.setIcon(get_icon("center"))    
+            self.ui.downside_button.setIcon(get_icon("down_dark"))
+
             if generate:
                 self.generate_maps_switch_camera_driection("FRONT")
 
@@ -2061,6 +2108,11 @@ class MainController(QMainWindow):
             self.ui.upside_button.setEnabled(True)
             self.ui.front_button.setEnabled(True)
             self.ui.downside_button.setEnabled(False)
+
+            self.ui.upside_button.setIcon(get_icon("up_dark"))  
+            self.ui.front_button.setIcon(get_icon("center_dark"))    
+            self.ui.downside_button.setIcon(get_icon("down"))
+
             if generate:
                 self.generate_maps_switch_camera_driection("DOWN")
         self.check_anypoint_on_top()
@@ -2093,69 +2145,112 @@ class MainController(QMainWindow):
             self.check_anypoint_on_top()
 
     def closeEvent(self, event):
-        """Custom close dialog with 3 buttons"""
+        """Custom close dialog with 3 buttons - Simple version"""
 
-        # Cegah dialog muncul dua kali
         if getattr(self, "_closing_in_progress", False):
             event.accept()
             return
 
         confirm = QMessageBox(self)
-        confirm.setWindowTitle("Confirmation")
-        confirm.setText("Are you sure want to close the application?")
-        confirm.setWindowFlags(confirm.windowFlags() | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint)
+        confirm.setWindowTitle("Application Exit Confirmation")
+        confirm.setText("Are you sure you want to close the application?")
+        confirm.setWindowFlags(
+                                    Qt.WindowType.FramelessWindowHint |
+                                    Qt.WindowType.WindowStaysOnTopHint |
+                                    Qt.WindowType.CustomizeWindowHint
+                                )
         confirm.setStyleSheet(StyleManager.ALERT_STYLE)
+        
+        # Perkecil ukuran dialog
+        confirm.setFixedSize(400, 200)
 
-        # Hapus default button
-        confirm.setStandardButtons(QMessageBox.NoButton)
+        confirm.setStandardButtons(QMessageBox.StandardButton.NoButton)
 
-        # Tambahkan tombol
-        btn_auto = confirm.addButton("Yes\n(Auto Saved Cache)", QMessageBox.YesRole)
-        btn_export = confirm.addButton("Yes\n(Export Cache As)", QMessageBox.YesRole)
-        btn_no = confirm.addButton("NO", QMessageBox.NoRole)
+        btn_auto = confirm.addButton("Exit", QMessageBox.ButtonRole.YesRole)
+        btn_export = confirm.addButton("Export Before Exit", QMessageBox.ButtonRole.YesRole)
+        btn_no = confirm.addButton("Cancel", QMessageBox.ButtonRole.NoRole)
 
-        btn_no.setStyleSheet(StyleManager.CANCEL_BUTTON_STYLE)
-        # Samakan ukuran tombol
-        for b in (btn_auto, btn_export, btn_no):
-            b.setFixedSize(150, 70)
+        btn_auto.setStyleSheet(StyleManager.TOOLTIP_STYLE)
+        btn_export.setStyleSheet(StyleManager.TOOLTIP_STYLE)
+        btn_no.setStyleSheet("""
+        QPushButton {
+            background-color: #8A0000;
+        }
+        QPushButton:hover {
+            background-color: #FF4C4C;
+        }
+        QPushButton:pressed {
+            background-color: #CC0000;
+        }
+        """ + StyleManager.TOOLTIP_STYLE)
 
-        # Ambil button yang di-klik
-        clicked = confirm.exec()
-        # Tombol NO
-        if clicked == 2:
-            logger.info("Close App")
+        btn_auto.setToolTip("""
+        <b>Auto Save and Exit</b>
+        <ul style="margin: 5px; padding-left: 15px;">
+        <li>Automatically save cache to default location</li>
+        <li>All current settings will be preserved</li>
+        <li>Quick exit without additional prompts</li>
+        <li>Data will be available on next startup</li>
+        </ul>
+        """)
 
-        # Tombol EXPORT AS
-        elif clicked == 3:
-            try:
-                success = self.export_settings()  # fungsi export Anda
-                if not success:
-                    event.ignore()
-                    return
-            except:
-                pass
+        btn_export.setToolTip("""
+        <b>Export Cache and Exit</b>
+        <ul style="margin: 5px; padding-left: 15px;">
+        <li>Choose custom location to save your cache data</li>
+        <li>Select file format and naming convention</li>
+        <li>Backup your work to specific folder</li>
+        <li>Ideal for sharing or archiving</li>
+        </ul>
+        """)
 
-        else:
+        btn_no.setToolTip("""Return to application""")
+
+        for button in (btn_auto, btn_export, btn_no):
+            button.setCursor(Qt.CursorShape.PointingHandCursor)
+
+        # Cara sederhana: atur alignment text di tengah dan biarkan layout default
+        confirm.layout().setSpacing(10)
+        confirm.layout().setContentsMargins(20, 20, 20, 20)
+
+        # Pusatkan dialog di layar
+        screen_geometry = self.screen().availableGeometry()
+        dialog_size = confirm.size()
+        x = (screen_geometry.width() - dialog_size.width()) // 2
+        y = (screen_geometry.height() - dialog_size.height()) // 2
+        confirm.move(x, y)
+
+        clicked_button = confirm.exec()
+
+        if confirm.clickedButton() == btn_no:
+            logger.info("Close operation cancelled by user")
             event.ignore()
             return
 
+        elif confirm.clickedButton() == btn_export:
+            logger.info("User selected Export option")
+            try:
+                success = self.export_settings()
+                if not success:
+                    logger.warning("Export failed - preventing application close")
+                    event.ignore()
+                    return
+                logger.info("Export completed successfully")
+            except Exception as export_error:
+                logger.error("Export error: %s", export_error)
+                QMessageBox.warning(self, "Export Error", 
+                                "Failed to export settings. Please try again.")
+                event.ignore()
+                return
+
+        elif confirm.clickedButton() == btn_auto:
+            logger.info("User selected Auto Save option")
+            try:
+                self.auto_save_settings()
+                logger.info("Auto save completed successfully")
+            except Exception as auto_save_error:
+                logger.error("Auto save error: %s", auto_save_error)
+
         self._closing_in_progress = True
-        try:
-            worker = getattr(self, "worker", None)
-            if worker and worker.isRunning():
-                if getattr(worker, "record_status", None) is not None:
-                    worker.stop_recording()
-                worker.stop()
-                worker.wait()
-                worker.deleteLater()
-                self.worker = None
-
-            if hasattr(self, "destroy_window_original_view"):
-                self.destroy_window_original_view()
-            if hasattr(self, "hide_playback_layout"):
-                self.hide_playback_layout()
-        except Exception as e:
-            logger.exception("Cleanup error on close: %s", e)
-
-        # Lanjutkan penutupan
+        
         event.accept()

@@ -570,9 +570,9 @@ class StyleManager:
 
     DISABLED_BUTTON_STYLE = """
         QPushButton {
-            background-color: #424242;  /* Light gray color when disabled */
-            color: #FFFFFF;  /* Darker text color when disabled */
-            font-size: 18px;
+            background-color: #808080;  /* Light gray color when disabled */
+            color: #000000;  /* Darker text color when disabled */
+            font-size: 14px;
             border-radius: 8px;
             font-weight: 600;
             padding: 5px;
@@ -580,26 +580,26 @@ class StyleManager:
         }
         QPushButton:disabled {
             background-color: #424242;
-            color: #FFFFFF;
+            color: #000000;
         }
 
         QPushButton:hover {
             background-color: #4A4A4A;
-            color: #FFFFFF;
+            color: #000000;
         }
         
         QPushButton:pressed {
             background-color: #3A3A3A;
-            color: #F0F0F0;
+            color: #000000;
         }
         QPushButton:disabled:hover {
             background-color: #424242;
-            color: #B0B0B0;
+            color: #000000;
         }
         
         QPushButton:disabled:pressed {
             background-color: #424242;
-            color: #B0B0B0;
+            color: #000000;
         }
     """
 
@@ -645,6 +645,8 @@ class StyleManager:
                 font-family: Arial;
                 min-width: 900px;
                 min-height: 900px;
+                border-radius: 12px;
+                border: 2px solid #444;
             }
             
             QMessageBox QLabel#qt_msgbox_label,
