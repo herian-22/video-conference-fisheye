@@ -214,7 +214,7 @@ class StyleManager:
             background-color: #00473E;
             color: white;
             padding: 5px 9px;            
-            border-radius: 8px;
+            border-radius: 12px;
             font-family: Arial, sans-serif;
             font-size: 14px;
             border: none;

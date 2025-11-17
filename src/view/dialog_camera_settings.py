@@ -118,6 +118,14 @@ class DraggableLabel(QLabel):
 class CameraSettingsForm(QDialog):
     def __init__(self, index=None, worker=None, ):
         super().__init__()
+        self.setWindowFlags(Qt.WindowStaysOnTopHint| Qt.FramelessWindowHint | Qt.CustomizeWindowHint)
+        self.setStyleSheet("""
+            QDialog {
+                background-color: #222831;
+                border: 2px solid #444;
+                border-radius: 12px;
+            }""" + StyleManager.TOOLTIP_STYLE)
+
         self.selected_resolution = False
         self.not_update_maps_directly = False
         self._drag_pos = None
@@ -140,14 +148,6 @@ class CameraSettingsForm(QDialog):
         else:
             self.moildev = self.worker.moildev
         self.anypoint_mode = 1
-        self.setObjectName("mainWindowFrame")
-        self.setStyleSheet("""
-            #mainWindowFrame {
-                background-color: #222831;
-                border: 2px solid #393E46;
-                border-radius: 8px;
-            }
-        """)
 
         self.cache_model = CacheModel()
         self.view_config = self.worker.views_config[index]
@@ -175,8 +175,6 @@ class CameraSettingsForm(QDialog):
         self.x_limit = self.moildev.image_width
         self.y_limit = self.moildev.image_height
 
-        self.setWindowFlags(Qt.WindowStaysOnTopHint| Qt.FramelessWindowHint | Qt.CustomizeWindowHint)
-
         # Layout utama
         main_layout = QVBoxLayout(self)
         main_layout.setContentsMargins(20, 0, 20, 20)
@@ -186,11 +184,12 @@ class CameraSettingsForm(QDialog):
         self.title_label = DraggableLabel(f"View {index} Settings", parent=self, target=self)     # <— target yang akan dipindah: DIALOG ini, bukan main window)
         self.title_label.setStyleSheet("""
             QLabel {
+                background-color: transparent;
                 color: white;
                 font-size: 18px;
                 font-weight: bold;
                 text-align: center;
-                border-top: 2px solid #393E46;
+                border-radius: 12px;
             }
         """)
         self.title_label.setFixedHeight(70)
@@ -966,7 +965,6 @@ class CameraSettingsForm(QDialog):
         self.set_default_mode()
         self.update_maps_anypoint()
         self.update_frame(self.worker.current_frame)
-        self.setStyleSheet(StyleManager.TOOLTIP_STYLE)
 
         sc_exit = QShortcut(QKeySequence("Esc"), self)
         sc_exit.activated.connect(lambda: self.closeEvent(QCloseEvent()))
