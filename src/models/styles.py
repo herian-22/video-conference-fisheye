@@ -645,6 +645,8 @@ class StyleManager:
                 font-family: Arial;
                 min-width: 900px;
                 min-height: 900px;
+                border-radius: 12px;
+                border: 2px solid #444;
             }
             
             QMessageBox QLabel#qt_msgbox_label,

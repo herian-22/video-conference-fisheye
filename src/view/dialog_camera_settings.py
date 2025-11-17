@@ -175,7 +175,7 @@ class CameraSettingsForm(QDialog):
         self.x_limit = self.moildev.image_width
         self.y_limit = self.moildev.image_height
 
-        self.setWindowFlags(self.windowFlags() | Qt.WindowStaysOnTopHint| Qt.FramelessWindowHint)
+        self.setWindowFlags(Qt.WindowStaysOnTopHint| Qt.FramelessWindowHint | Qt.CustomizeWindowHint)
 
         # Layout utama
         main_layout = QVBoxLayout(self)

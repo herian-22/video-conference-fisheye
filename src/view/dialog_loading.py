@@ -9,7 +9,7 @@ class LoadingDialog(QDialog):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setWindowTitle("Loading, please wait...")
-        self.setWindowFlags(self.windowFlags() | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint)
+        self.setWindowFlags( Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.CustomizeWindowHint )
         self.setFixedSize(350, 130)
         self.setModal(True)
         self.setStyleSheet(StyleManager.LOADER_STYLE)
