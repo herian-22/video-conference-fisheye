@@ -89,6 +89,18 @@ class VirtualCameraWorker(QThread):
             8: False,
             9: False
         }
+        self.label_pause_resolution = {
+            0: "",
+            1: "",
+            2: "",
+            3: "",
+            4: "",
+            5: "",
+            6: "",
+            7: "",
+            8: "",
+            9: ""
+        }
 
         if (imageWidth, imageHeight) < (4000, 3000):
             self.eightKResolution = False
@@ -368,12 +380,19 @@ class VirtualCameraWorker(QThread):
             if pause:
                 saved_original_pause_view = self.get_saved_original_pause_view(index)
                 imageWidth, imageHeight = saved_original_pause_view.shape[:2]
-                if imageWidth > 4000 and imageHeight > 3000:
+                if imageHeight >= 8000:
                     self.generate8K[index] = True
-                    self.generate_specific_map(index)
+                    self.label_pause_resolution[index] = "8K"
+                    # self.generate_specific_map(index)
+                elif imageHeight >= 4000:
+                    self.generate8K[index] = False
+                    self.label_pause_resolution[index] = "4K"
                 else:
                     self.generate8K[index] = False
+                    self.label_pause_resolution[index] = "2K"
+                self.generate_specific_map(index)
             else:
+                self.label_pause_resolution[index] = ""
                 self.generate8K[index] = False
 
     def validate_resolution_maps(self):
@@ -919,11 +938,20 @@ class VirtualCameraWorker(QThread):
         # Menentukan path file gambar berdasarkan nomor yang diberikan
         image_path = os.path.join(cache_dir, f"original_view_{image_number}.png")
 
+        parameter = self.views_config[image_number]["args"]
+        rotation_angle = self.views_config[image_number]["rotation_angle"]
+        alpha, beta, zoom = parameter[0], parameter[1], parameter[2]
         # Jika status True, simpan gambar
         if status:
             # Pastikan current_frame adalah array NumPy (biasanya diambil dari video atau kamera)
             if isinstance(self.current_frame, np.ndarray):
-                if image_number != -1 and self.generate8K[image_number]:
+                if image_number != -1 and self.eightKResolution:
+                    self.generate8K[image_number] = True
+                    if image_number <= 0:
+                        adj_zoom = zoom
+                    else:
+                        adj_zoom = zoom * 2
+                    self.update_json_and_generate_map(image_number, alpha, beta, adj_zoom, rotation_angle)
                     imageW, imageH = (self.moildev.image_width / self.resolution_ratio,
                                       self.moildev.image_height / self.resolution_ratio)
                     resized_image = cv2.resize(self.current_frame, (int(imageW), int(imageH)))
@@ -951,6 +979,13 @@ class VirtualCameraWorker(QThread):
                 logger.info(f"{image_path} does not exist.")
                 if image_number != -1:
                     self.cached_images.pop(image_number, None)
+            if self.generate8K[image_number]:
+                if image_number <= 0:
+                    adj_zoom = zoom
+                else:
+                    adj_zoom = zoom / 2
+                self.update_json_and_generate_map(image_number, alpha, beta, adj_zoom, rotation_angle)
+            self.generate8K[image_number] = False
 
     def update_json_pause_resume_view(self, index, status):
         """Update JSON data untuk index tertentu lalu regenerasi maps."""
@@ -980,20 +1015,8 @@ class VirtualCameraWorker(QThread):
             self.view_state_changed.emit(index, status)
             self.reload_views_config()
             self.save_delete_image(index, status)
-            view = self.views_config[index]
-            pause = view["pause_view"]
-            if pause and self.generate8K[index]:
-                if getattr(self, "generate_maps_specific_thread", None):
-                    if self.generate_maps_specific_thread.isRunning():
-                        self.generate_maps_specific_thread.quit()
-                        self.generate_maps_specific_thread.wait()
-
-                self.generate_maps_specific_thread = GenerateSpecificMapThread(controller=self, index=index)
-                self.generate_maps_specific_thread.finished.connect(self.on_generate_finished)
-                self.generate_maps_specific_thread.error.connect(self.on_generate_error)
-                self.generate_maps_specific_thread.start()
-            else:
-                self.generate_specific_map(index)
+            self.generate_specific_map(index)
+            self.check_pause_8K_first()
 
         except json.JSONDecodeError:
             logger.error("Error: File views_config.json tidak valid.")
@@ -1675,6 +1698,7 @@ class VirtualCameraWorker(QThread):
                 canvas[mini_map_y:mini_map_y + mini_map_height, mini_map_x:mini_map_x + mini_map_width] = mini_map
 
         for idx, view in enumerate(views):
+            index_anypoint = idx + 1
             mouth_open_detected = False
             row = idx // cols
             col = idx % cols
@@ -1693,7 +1717,7 @@ class VirtualCameraWorker(QThread):
                 if self.set_identify_show:
                     self.put_text(idx, canvas, x_start, y_start, each_width, each_height)
                 if pause_view:
-                    self.put_icon_pause(canvas, x_start, y_start)
+                    self.put_icon_pause(canvas, x_start, y_start, text=self.label_pause_resolution[index_anypoint])
                 continue  # Skip detection if under the 3-second threshold
 
             frame_height, frame_width = view.shape[:2]
@@ -1731,7 +1755,7 @@ class VirtualCameraWorker(QThread):
                 if self.set_identify_show:
                     self.put_text(idx, canvas, x_start, y_start, each_width, each_height)
                 if pause_view:
-                    self.put_icon_pause(canvas, x_start, y_start)
+                    self.put_icon_pause(canvas, x_start, y_start, text=self.label_pause_resolution[index_anypoint])
 
             else:
                 self.place_view_on_canvas(canvas, view, x_start, y_start, each_width, each_height, transformation=selected_point_transformation)  # Default padding
@@ -1740,16 +1764,17 @@ class VirtualCameraWorker(QThread):
                 if self.set_identify_show:
                     self.put_text(idx, canvas, x_start, y_start, each_width, each_height)
                 if pause_view:
-                    self.put_icon_pause(canvas, x_start, y_start)
+                    self.put_icon_pause(canvas, x_start, y_start, text=self.label_pause_resolution[index_anypoint])
 
-    def put_icon_pause(self, canvas, x_start=0, y_start=0):
+    def put_icon_pause(self, canvas, x_start=0, y_start=0, text=None, text_offset=5):
         # Mendapatkan path ikon (gunakan fungsi yang telah Anda buat untuk mengambil path)
         icon_image_path = get_icon("pause_png", "path")
         icon_height, icon_width = 25, 25
         # Muat gambar PNG/JPEG menggunakan OpenCV
         icon_image = cv2.imread(icon_image_path, cv2.IMREAD_UNCHANGED)
         resized_icon = cv2.resize(icon_image, (icon_height, icon_width), interpolation=cv2.INTER_AREA)
-
+        x_start += 5
+        y_start += 5
         # Add the icon to the canvas
         if resized_icon.shape[2] == 4:  # Check if the icon has an alpha channel
             alpha_channel = resized_icon[:, :, 3] / 255.0
@@ -1761,6 +1786,21 @@ class VirtualCameraWorker(QThread):
                 )
         else:
             canvas[y_start:y_start + icon_height, x_start:x_start + icon_width] = resized_icon
+
+        if text is not None:
+            text_x = x_start + icon_width + text_offset
+            text_y = y_start + icon_height - 6  # biar sejajar secara visual
+
+            cv2.putText(
+                canvas,
+                text,
+                (text_x, text_y),
+                cv2.FONT_HERSHEY_SIMPLEX,
+                0.6,  # font scale
+                (255, 255, 255),  # text color (white)
+                2,  # thickness
+                cv2.LINE_AA
+            )
 
     def add_icon_to_canvas(self, canvas, icon_path, x_offset=20, y_offset=20, icon_width=25, icon_height=25):
         """
@@ -1941,7 +1981,7 @@ class VirtualCameraWorker(QThread):
                                           temp_frame_height)
 
                 if pause_view:
-                    self.put_icon_pause(canvas)
+                    self.put_icon_pause(canvas, text=self.label_pause_resolution[0] )
 
                 # Ensure that the `canvas` now contains the images placed properly
                 processed_frame = canvas  # Final processed frame
@@ -1993,7 +2033,7 @@ class VirtualCameraWorker(QThread):
                                                  panorama_start_y:panorama_start_y + panorama_height_px,
                                                  0:temp_canvas_width].copy()
                     if pause_view:
-                        self.put_icon_pause(canvas)
+                        self.put_icon_pause(canvas, text=self.label_pause_resolution[0])
                     # --- Anypoint views ---
                     if len(self.maps) > 0:
                         remapped_views, anypoint_views = self.anypoint_process_show(self.maps, frame)
@@ -2092,7 +2132,7 @@ class VirtualCameraWorker(QThread):
                 self.anypoint_image = canvas
 
                 if pause_view:
-                    self.put_icon_pause(canvas)
+                    self.put_icon_pause(canvas, text=self.label_pause_resolution[1])
 
                 # Bagian 75% untuk panorama
                 map_x, map_y = self.maps_pano[0]
@@ -2145,7 +2185,7 @@ class VirtualCameraWorker(QThread):
                     custom_y_offset=custom_y_offset,
                 )
                 if pause_view:
-                    self.put_icon_pause(canvas, x_start=int(temp_canvas_width * ratio_anypoint_width))
+                    self.put_icon_pause(canvas, x_start=int(temp_canvas_width * ratio_anypoint_width), text=self.label_pause_resolution[0])
 
                 # Tampilkan canvas
                 processed_frame = canvas
@@ -2217,7 +2257,7 @@ class VirtualCameraWorker(QThread):
                 self.anypoint_image = canvas
 
                 if pause_view:
-                    self.put_icon_pause(canvas)
+                    self.put_icon_pause(canvas, text=self.label_pause_resolution[self.default_view_presentation + 1])
                 # Tampilkan canvas
                 processed_frame = canvas
                 return processed_frame
