@@ -570,7 +570,7 @@ class StyleManager:
 
     DISABLED_BUTTON_STYLE = """
         QPushButton {
-            background-color: #424242;  /* Light gray color when disabled */
+            background-color: #808080;  /* Light gray color when disabled */
             color: #FFFFFF;  /* Darker text color when disabled */
             font-size: 18px;
             border-radius: 8px;
