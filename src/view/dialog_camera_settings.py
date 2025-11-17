@@ -1851,7 +1851,7 @@ class CameraSettingsForm(QDialog):
             return
         self.update_rotation_frame(frame, rotation_angle)
         frame_with_polygon = MoilUtils.draw_polygon(self.frame_rotation, map_x_data, map_y_data, is_fov=False)
-
+        frame_with_polygon = MoilUtils.draw_center_point(frame_with_polygon, self.moildev.icx, self.moildev.icy)
         self.original_frame_width = frame_with_polygon.shape[1]
         self.original_frame_height = frame_with_polygon.shape[0]
 

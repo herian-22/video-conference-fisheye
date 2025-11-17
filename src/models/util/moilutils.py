@@ -107,6 +107,30 @@ class MoilUtils:
         return image
 
     @staticmethod
+    def draw_center_point(image, x, y, color=(0, 0, 255)):
+        """
+        Draws a plus sign (+) at position (x, y).
+        The size and thickness adjust dynamically based on the image dimensions.
+
+        color : line color in (B, G, R)
+        """
+        h, w = image.shape[:2]
+
+        # Plus sign size: 3% of the smaller image dimension
+        size = int(min(w, h) * 0.03)
+
+        # Line thickness: 0.3% of the smaller dimension (minimum thickness = 1)
+        thickness = max(int(min(w, h) * 0.003), 1)
+
+        # Horizontal line
+        cv2.line(image, (x - size, y), (x + size, y), color, thickness)
+
+        # Vertical line
+        cv2.line(image, (x, y - size), (x, y + size), color, thickness)
+
+        return image
+
+    @staticmethod
     def rotate_image(src, angle, center=None, scale=1.0):
         """
         Return an image after rotation and scaling(not resizing).
