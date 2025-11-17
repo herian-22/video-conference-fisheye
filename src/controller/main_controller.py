@@ -2093,69 +2093,108 @@ class MainController(QMainWindow):
             self.check_anypoint_on_top()
 
     def closeEvent(self, event):
-        """Custom close dialog with 3 buttons"""
+        """Custom close dialog with 3 buttons - Simple version"""
 
-        # Cegah dialog muncul dua kali
         if getattr(self, "_closing_in_progress", False):
             event.accept()
             return
 
         confirm = QMessageBox(self)
-        confirm.setWindowTitle("Confirmation")
-        confirm.setText("Are you sure want to close the application?")
-        confirm.setWindowFlags(confirm.windowFlags() | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint)
+        confirm.setWindowTitle("Application Exit Confirmation")
+        confirm.setText("Are you sure you want to close the application?")
+        confirm.setWindowFlags(confirm.windowFlags() | Qt.WindowType.FramelessWindowHint | Qt.WindowType.WindowStaysOnTopHint)
         confirm.setStyleSheet(StyleManager.ALERT_STYLE)
+        
+        # Perkecil ukuran dialog
+        confirm.setFixedSize(400, 200)
 
-        # Hapus default button
-        confirm.setStandardButtons(QMessageBox.NoButton)
+        confirm.setStandardButtons(QMessageBox.StandardButton.NoButton)
 
-        # Tambahkan tombol
-        btn_auto = confirm.addButton("Yes\n(Auto Saved Cache)", QMessageBox.YesRole)
-        btn_export = confirm.addButton("Yes\n(Export Cache As)", QMessageBox.YesRole)
-        btn_no = confirm.addButton("NO", QMessageBox.NoRole)
+        btn_auto = confirm.addButton("Exit", QMessageBox.ButtonRole.YesRole)
+        btn_export = confirm.addButton("Export Before Exit", QMessageBox.ButtonRole.YesRole)
+        btn_no = confirm.addButton("Cancel", QMessageBox.ButtonRole.NoRole)
 
-        btn_no.setStyleSheet(StyleManager.CANCEL_BUTTON_STYLE)
-        # Samakan ukuran tombol
-        for b in (btn_auto, btn_export, btn_no):
-            b.setFixedSize(150, 70)
+        btn_auto.setStyleSheet(StyleManager.TOOLTIP_STYLE)
+        btn_export.setStyleSheet(StyleManager.TOOLTIP_STYLE)
+        btn_no.setStyleSheet("""
+        QPushButton {
+            background-color: #8A0000;
+        }
+        QPushButton:hover {
+            background-color: #FF4C4C;
+        }
+        QPushButton:pressed {
+            background-color: #CC0000;
+        }
+        """ + StyleManager.TOOLTIP_STYLE)
 
-        # Ambil button yang di-klik
-        clicked = confirm.exec()
-        # Tombol NO
-        if clicked == 2:
-            logger.info("Close App")
+        btn_auto.setToolTip("""
+        <b>Auto Save and Exit</b>
+        <ul style="margin: 5px; padding-left: 15px;">
+        <li>Automatically save cache to default location</li>
+        <li>All current settings will be preserved</li>
+        <li>Quick exit without additional prompts</li>
+        <li>Data will be available on next startup</li>
+        </ul>
+        """)
 
-        # Tombol EXPORT AS
-        elif clicked == 3:
-            try:
-                success = self.export_settings()  # fungsi export Anda
-                if not success:
-                    event.ignore()
-                    return
-            except:
-                pass
+        btn_export.setToolTip("""
+        <b>Export Cache and Exit</b>
+        <ul style="margin: 5px; padding-left: 15px;">
+        <li>Choose custom location to save your cache data</li>
+        <li>Select file format and naming convention</li>
+        <li>Backup your work to specific folder</li>
+        <li>Ideal for sharing or archiving</li>
+        </ul>
+        """)
 
-        else:
+        btn_no.setToolTip("""Return to application""")
+
+        for button in (btn_auto, btn_export, btn_no):
+            button.setCursor(Qt.CursorShape.PointingHandCursor)
+
+        # Cara sederhana: atur alignment text di tengah dan biarkan layout default
+        confirm.layout().setSpacing(10)
+        confirm.layout().setContentsMargins(20, 20, 20, 20)
+
+        # Pusatkan dialog di layar
+        screen_geometry = self.screen().availableGeometry()
+        dialog_size = confirm.size()
+        x = (screen_geometry.width() - dialog_size.width()) // 2
+        y = (screen_geometry.height() - dialog_size.height()) // 2
+        confirm.move(x, y)
+
+        clicked_button = confirm.exec()
+
+        if confirm.clickedButton() == btn_no:
+            logger.info("Close operation cancelled by user")
             event.ignore()
             return
 
+        elif confirm.clickedButton() == btn_export:
+            logger.info("User selected Export option")
+            try:
+                success = self.export_settings()
+                if not success:
+                    logger.warning("Export failed - preventing application close")
+                    event.ignore()
+                    return
+                logger.info("Export completed successfully")
+            except Exception as export_error:
+                logger.error("Export error: %s", export_error)
+                QMessageBox.warning(self, "Export Error", 
+                                "Failed to export settings. Please try again.")
+                event.ignore()
+                return
+
+        elif confirm.clickedButton() == btn_auto:
+            logger.info("User selected Auto Save option")
+            try:
+                self.auto_save_settings()
+                logger.info("Auto save completed successfully")
+            except Exception as auto_save_error:
+                logger.error("Auto save error: %s", auto_save_error)
+
         self._closing_in_progress = True
-        try:
-            worker = getattr(self, "worker", None)
-            if worker and worker.isRunning():
-                if getattr(worker, "record_status", None) is not None:
-                    worker.stop_recording()
-                worker.stop()
-                worker.wait()
-                worker.deleteLater()
-                self.worker = None
-
-            if hasattr(self, "destroy_window_original_view"):
-                self.destroy_window_original_view()
-            if hasattr(self, "hide_playback_layout"):
-                self.hide_playback_layout()
-        except Exception as e:
-            logger.exception("Cleanup error on close: %s", e)
-
-        # Lanjutkan penutupan
+        
         event.accept()
