@@ -58,11 +58,6 @@ class CameraButtonController:
         if confirm_dialog.exec() == QMessageBox.No:
             return
 
-        for index, value in self.parent.worker.generate8K.items():
-            if value:
-                self.parent.worker.update_json_pause_resume_view(index, False)
-                self.parent.worker.generate8K[index] = False
-
         worker = getattr(self.parent, "worker", None)
         if worker and worker.isRunning():
             if worker.record_status is not None:

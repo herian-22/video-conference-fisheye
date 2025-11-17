@@ -473,21 +473,23 @@ class CameraSettingsForm(QDialog):
         resolution_layout.addWidget(self.resolution_dropdown)
         control_left_layout.addLayout(resolution_layout)
         # Set default selected resolution based on worker state
-        if getattr(self.worker, "generate8K", None) and self.worker.generate8K[self.index]:
-            idx = self.resolution_dropdown.findText("8K")
-            if idx != -1:
-                self.resolution_dropdown.setCurrentIndex(idx)
-        else:
-            idx = self.resolution_dropdown.findText("4K")
-            if idx != -1:
-                self.resolution_dropdown.setCurrentIndex(idx)
-        # Show/hide resolution selector based on eightKResolution flag
-        if getattr(self.worker, "eightKResolution", False):
-            self.resolution_label.show()
-            self.resolution_dropdown.show()
-        else:
-            self.resolution_label.hide()
-            self.resolution_dropdown.hide()
+        self.resolution_label.hide()
+        self.resolution_dropdown.hide()
+        # if getattr(self.worker, "generate8K", None) and self.worker.generate8K[self.index]:
+        #     idx = self.resolution_dropdown.findText("8K")
+        #     if idx != -1:
+        #         self.resolution_dropdown.setCurrentIndex(idx)
+        # else:
+        #     idx = self.resolution_dropdown.findText("4K")
+        #     if idx != -1:
+        #         self.resolution_dropdown.setCurrentIndex(idx)
+        # # Show/hide resolution selector based on eightKResolution flag
+        # if getattr(self.worker, "eightKResolution", False):
+        #     self.resolution_label.show()
+        #     self.resolution_dropdown.show()
+        # else:
+        #     self.resolution_label.hide()
+        #     self.resolution_dropdown.hide()
 
 
         # Crop Top
@@ -1785,7 +1787,7 @@ class CameraSettingsForm(QDialog):
             resized_frame[0:mini_map_height, target_width - mini_map_width:target_width] = mini_map
 
         if pause_view:
-            resized_frame = ProcessFrameModel.put_icon_pause(resized_frame)
+            resized_frame = ProcessFrameModel.put_icon_pause(resized_frame, text=self.worker.label_pause_resolution[self.index])
 
         rgb_frame = cv2.cvtColor(resized_frame, cv2.COLOR_BGR2RGB)
         h, w, ch = rgb_frame.shape
