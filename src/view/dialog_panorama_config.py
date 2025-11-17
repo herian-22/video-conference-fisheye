@@ -103,7 +103,7 @@ class PanoramaConfiguration(QDialog):
         self.beta_spin.setSingleStep(0.5)
 
         for spin in [self.crop_top_spin, self.crop_btm_spin, self.crop_left_spin, self.crop_right_spin]:
-            spin.setRange(0.0, 99.0)
+            spin.setRange(0.0, 70.0)
             spin.setSingleStep(1.0)
 
         # Create widgets and add tooltips
@@ -368,17 +368,17 @@ class PanoramaConfiguration(QDialog):
         if total_value_vertical < 0.0:
             self.crop_top_spin.setValue(0.0)
             top = 0.0
-        elif total_value_vertical > 99.0:
-            max_allowed_crop_btm = 99.0 - top
+        elif total_value_vertical > 70.0:
+            max_allowed_crop_btm = 70.0 - top
             self.crop_btm_spin.setValue(max_allowed_crop_btm)
             btm = max_allowed_crop_btm
 
         if total_value_horizontal < 0.0:
-            self.crop_right_value.setValue(0.0)
+            self.crop_right_spin.setValue(0.0)
             right = 0.0
-        elif total_value_horizontal > 99.0:
-            max_allowed_crop_left = 99.0 - right
-            self.crop_left_value.setValue(max_allowed_crop_left)
+        elif total_value_horizontal > 70.0:
+            max_allowed_crop_left = 70.0 - right
+            self.crop_left_spin.setValue(max_allowed_crop_left)
             left = max_allowed_crop_left
 
         # Memanggil fungsi untuk memperbarui JSON dan generate map
