@@ -2039,6 +2039,11 @@ class MainController(QMainWindow):
             self.ui.upside_button.setEnabled(False)
             self.ui.front_button.setEnabled(True)
             self.ui.downside_button.setEnabled(True)
+
+            self.ui.upside_button.setIcon(get_icon("up"))  
+            self.ui.front_button.setIcon(get_icon("center_dark"))    
+            self.ui.downside_button.setIcon(get_icon("down_dark"))
+
             if generate:
                 self.generate_maps_switch_camera_driection("UP")
 
@@ -2050,6 +2055,11 @@ class MainController(QMainWindow):
             self.ui.upside_button.setEnabled(True)
             self.ui.front_button.setEnabled(False)
             self.ui.downside_button.setEnabled(True)
+
+            self.ui.upside_button.setIcon(get_icon("up_dark"))  
+            self.ui.front_button.setIcon(get_icon("center"))    
+            self.ui.downside_button.setIcon(get_icon("down_dark"))
+
             if generate:
                 self.generate_maps_switch_camera_driection("FRONT")
 
@@ -2061,6 +2071,11 @@ class MainController(QMainWindow):
             self.ui.upside_button.setEnabled(True)
             self.ui.front_button.setEnabled(True)
             self.ui.downside_button.setEnabled(False)
+
+            self.ui.upside_button.setIcon(get_icon("up_dark"))  
+            self.ui.front_button.setIcon(get_icon("center_dark"))    
+            self.ui.downside_button.setIcon(get_icon("down"))
+
             if generate:
                 self.generate_maps_switch_camera_driection("DOWN")
         self.check_anypoint_on_top()

@@ -96,6 +96,7 @@ ICONS = {
     "right": os.path.join(ICON_DIR, "arrow_right.svg"),
     "left": os.path.join(ICON_DIR, "arrow_left.svg"),
     "center": os.path.join(ICON_DIR, "center.svg"),
+    "center_dark": os.path.join(ICON_DIR, "center_dark.svg"),
 
     # dark icon
     "up_dark": os.path.join(ICON_DIR, "arrow_drop_up.svg"),
