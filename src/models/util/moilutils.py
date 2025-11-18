@@ -133,6 +133,26 @@ class MoilUtils:
         return image
 
     @staticmethod
+    def draw_center_point_original(image, x, y, color=(0, 0, 255)):
+        """
+        Draws a small dot at the specified (x, y) coordinates.
+
+        Parameters:
+            image : The image on which the dot will be drawn.
+            x, y  : Coordinates of the point to mark.
+            color : Dot color in (B, G, R) format. Default is red.
+        """
+        h, w = image.shape[:2]
+
+        # Line thickness: 0.3% of the smaller dimension (minimum thickness = 1)
+        thickness = max(int(min(w, h) * 0.009), 1)
+
+        # Dot
+        cv2.circle(image, (x, y), radius=2, color=color, thickness=thickness)
+
+        return image
+
+    @staticmethod
     def rotate_image(src, angle, center=None, scale=1.0):
         """
         Return an image after rotation and scaling(not resizing).
