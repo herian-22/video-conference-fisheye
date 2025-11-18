@@ -21,6 +21,8 @@ from src.view.InteractiveVideoLabel import InteractiveVideoLabel
 from src.view.dialog_transformation import DialogTransformation
 from src.view.dialog_camera_label import DialogCameraLabel
 from src.controller.mouse_dialog_setting_controller import ClickableLabel
+from src.models.config import get_icon, resource_path
+from src.models.util.moildev import Moildev
 
 logger = logging.getLogger(__name__)
 LEFT_BUTTON = Qt.MouseButton.LeftButton 
@@ -813,6 +815,7 @@ class CameraSettingsForm(QDialog):
         # Tambahkan layout bawah ke layout utama
         original_layout.addLayout(bottom_layout)
         self.load_initial_values()
+        self.check_pause()
         self.update_crop_labels()
         self.update_input_fields_from_controller()
         self.x_input.setKeyboardTracking(False)
@@ -969,6 +972,22 @@ class CameraSettingsForm(QDialog):
 
         sc_exit = QShortcut(QKeySequence("Esc"), self)
         sc_exit.activated.connect(lambda: self.closeEvent(QCloseEvent()))
+
+    def check_pause(self):
+        pause_view = self.views_config[self.index]["pause_view"]
+        if pause_view:
+            self.moildev = Moildev.Moildev((resource_path('models/util/camera_parameters.json')), self.views_config[self.index]["name_parameter_pause"])
+        else:
+            if self.worker.generate8K[self.index]:
+                self.moildev = self.worker.moildev_tmp
+            else:
+                self.moildev = self.worker.moildev
+
+        self.x_limit = self.moildev.image_width
+        self.y_limit = self.moildev.image_height
+
+        self.x_input.setRange(0.0, self.x_limit)
+        self.y_input.setRange(0.0, self.y_limit)
 
     def update_crop_labels(self):
         # Cek apakah flip horizontal atau vertical aktif

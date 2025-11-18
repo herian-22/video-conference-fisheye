@@ -988,7 +988,7 @@ class VirtualCameraWorker(QThread):
                     self.update_json_and_generate_map(image_number, alpha, beta, adj_zoom, rotation_angle)
                 self.generate8K[image_number] = False
 
-    def update_json_pause_resume_view(self, index, status):
+    def update_json_pause_resume_view(self, index, status, name_parameter=None):
         """Update JSON data untuk index tertentu lalu regenerasi maps."""
         cache_dir = self.get_cache_dir_for_frame()
         cache_file = os.path.join(cache_dir, "views_config.json")
@@ -1009,6 +1009,7 @@ class VirtualCameraWorker(QThread):
             # Toggle vertical_flip (True becomes False, False becomes True)
             if status is not None:
                 config_data[self.placement_camera]["views_config"][index]["pause_view"] = status  # Toggle the value
+                config_data[self.placement_camera]["views_config"][index]["name_parameter_pause"] = self.camera_parameter
 
             # Simpan perubahan kembali ke file JSON
             with open(cache_file, "w") as file:
@@ -1369,6 +1370,7 @@ class VirtualCameraWorker(QThread):
         self.views_config = [
             {
                 "type": view["type"],
+                "base_method": view["method"],
                 "method": method_mapping[view["method"]],
                 "method_temp": method_mapping_temp[view["method"]],
                 "args": tuple(view["args"]),
@@ -1379,6 +1381,7 @@ class VirtualCameraWorker(QThread):
                 "vertical_flip": view["vertical_flip"],
                 "horizontal_flip": view["horizontal_flip"],
                 "pause_view": view["pause_view"],
+                "name_parameter_pause": view["name_parameter_pause"],
                 "lock_ai_tracking": view["lock_ai_tracking"],
                 "show_original_fisheye": view["show_original_fisheye"],
                 "label": view["label"],
@@ -1466,10 +1469,20 @@ class VirtualCameraWorker(QThread):
             return
 
         view = self.views_config[index]
-        if self.generate8K[index]:
-            ori_map_x, ori_map_y = view["method_temp"](*view["args"])
+        if view["pause_view"]:
+            moildev = Moildev.Moildev((resource_path('models/util/camera_parameters.json')), view["name_parameter_pause"])
+            method_mapping = {
+                "maps_panorama_car": moildev.maps_panorama_car,
+                "maps_panorama_tube": moildev.maps_panorama_tube,
+                "maps_anypoint_mode1": moildev.maps_anypoint_mode1,
+                "maps_anypoint_mode2": moildev.maps_anypoint_mode2
+            }
+            ori_map_x, ori_map_y = method_mapping[view["base_method"]](*view["args"])
         else:
-            ori_map_x, ori_map_y = view["method"](*view["args"])
+            if self.generate8K[index]:
+                ori_map_x, ori_map_y = view["method_temp"](*view["args"])
+            else:
+                ori_map_x, ori_map_y = view["method"](*view["args"])
         is_panorama = view["type"] == "panorama"
         self.map_x, self.map_y = self.resize_maps(ori_map_x, ori_map_y, is_panorama)
 

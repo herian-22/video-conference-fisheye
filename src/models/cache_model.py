@@ -202,7 +202,7 @@ class CacheModel:
                 required_keys = (
                     "type", "method", "args", "crop_value", "rotation_angle",
                     "rotation_angle_result_anypoint", "selected_point_transformation",
-                    "vertical_flip", "horizontal_flip", "pause_view", "lock_ai_tracking",
+                    "vertical_flip", "horizontal_flip", "pause_view", "name_parameter_pause", "lock_ai_tracking",
                     "show_original_fisheye", "label", "pointer"
                 )
                 if not all(k in view for k in required_keys):
