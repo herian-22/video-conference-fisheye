@@ -37,7 +37,7 @@ class MediaSourceDialog2(QDialog):
         self.parameter = None
 
         # Main layout
-        self.setWindowFlags(self.windowFlags() | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint)
+        self.setWindowFlags(self.windowFlags() | Qt.FramelessWindowHint | Qt.WindowCloseButtonHint)
         self.main_layout = QVBoxLayout(self)
         self.main_layout.setContentsMargins(30, 25, 30, 25)
         self.main_layout.setSpacing(15)

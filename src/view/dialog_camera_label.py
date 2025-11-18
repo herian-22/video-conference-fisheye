@@ -14,7 +14,7 @@ class DialogCameraLabel(QDialog):
         self.setWindowTitle("Camera Label Settings")
         self.setWindowIcon(get_icon("label"))
         self.setMinimumWidth(300)
-        self.setWindowFlags(Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.CustomizeWindowHint)
+        self.setWindowFlags(Qt.FramelessWindowHint | Qt.WindowCloseButtonHint | Qt.CustomizeWindowHint)
 
         # Main layout
         main_layout = QVBoxLayout(self)

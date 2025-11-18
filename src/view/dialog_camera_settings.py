@@ -121,7 +121,7 @@ class DraggableLabel(QLabel):
 class CameraSettingsForm(QDialog):
     def __init__(self, index=None, worker=None, ):
         super().__init__()
-        self.setWindowFlags(Qt.WindowStaysOnTopHint| Qt.FramelessWindowHint | Qt.CustomizeWindowHint)
+        self.setWindowFlags(Qt.WindowCloseButtonHint| Qt.FramelessWindowHint | Qt.CustomizeWindowHint)
         self.setStyleSheet("""
             QDialog {
                 background-color: #222831;

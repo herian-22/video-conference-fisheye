@@ -51,7 +51,7 @@ class CameraButtonController:
         confirm_dialog.setStyleSheet(StyleManager.ALERT_STYLE)
         confirm_dialog.setWindowTitle("Confirmation")
         confirm_dialog.setText("Are you sure you want to stop the camera?")
-        confirm_dialog.setWindowFlags(Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.CustomizeWindowHint)
+        confirm_dialog.setWindowFlags(Qt.FramelessWindowHint | Qt.WindowCloseButtonHint | Qt.CustomizeWindowHint)
         confirm_dialog.setStandardButtons(QMessageBox.Yes | QMessageBox.No)
         confirm_dialog.setDefaultButton(QMessageBox.No)
 

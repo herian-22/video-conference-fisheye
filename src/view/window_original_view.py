@@ -12,13 +12,13 @@ class OriginalViewWindow(QMainWindow):
     def __init__(self, parent=None, worker=None):
         super().__init__(parent)
         self.setWindowTitle("Original View Window")
-        self.setWindowFlags(self.windowFlags() | Qt.WindowStaysOnTopHint)
+        self.setWindowFlags(self.windowFlags() | Qt.WindowCloseButtonHint)
 
         # Set initial size (smaller), but allow resizing
         self.resize(700, 600)
         
         # Allow resizing + stay on top
-        self.setWindowFlags(self.windowFlags() | Qt.WindowStaysOnTopHint)
+        self.setWindowFlags(self.windowFlags() | Qt.WindowCloseButtonHint)
         
         # Optional: Set minimum size if you don't want it too small
         self.setMinimumSize(400, 300)

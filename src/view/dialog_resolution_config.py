@@ -21,7 +21,7 @@ class ResolutionConfigDialog(QDialog):
     def setup_ui(self):
         layout = QVBoxLayout(self)  # Layout for the main content
         layout.setSizeConstraint(QLayout.SetFixedSize)
-        self.setWindowFlags(self.windowFlags() | Qt.WindowStaysOnTopHint| Qt.MSWindowsFixedSizeDialogHint)
+        self.setWindowFlags(self.windowFlags() | Qt.WindowCloseButtonHint| Qt.MSWindowsFixedSizeDialogHint)
         
         self.setToolTip("Choose an output resolution. This window will stay on top of other apps.")
         self.setStyleSheet(StyleManager.TOOLTIP_STYLE)

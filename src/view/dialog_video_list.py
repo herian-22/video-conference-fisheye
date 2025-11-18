@@ -174,7 +174,7 @@ class VideoPlayerDialog(QDialog):
         super().__init__(parent)
         self.setWindowTitle("Video Player")
         self.setMinimumSize(800, 600) 
-        self.setWindowFlags(self.windowFlags() | Qt.WindowStaysOnTopHint)
+        self.setWindowFlags(self.windowFlags() | Qt.WindowCloseButtonHint)
         
         self.total_duration = 0
 
@@ -343,7 +343,7 @@ class VideoListDialog(QDialog):
         self.worker = worker
         self.pinned_items = set()   # Set to track pinned items
         record_dir = cache_model.get_record_dir()
-        self.setWindowFlags(self.windowFlags() | Qt.WindowStaysOnTopHint | Qt.MSWindowsFixedSizeDialogHint)
+        self.setWindowFlags(self.windowFlags() | Qt.WindowCloseButtonHint | Qt.MSWindowsFixedSizeDialogHint)
         
         # Fallback jika record_dir masih None
         if not record_dir:

@@ -1193,19 +1193,13 @@ class MainController(QMainWindow):
                 self.camera_info_dialog = None
         
         self.camera_info_dialog = CameraInformationDialog(self.device_name, self.start_time, self.worker, self)
-        self.camera_info_dialog.setWindowFlags(
-            self.camera_info_dialog.windowFlags() | Qt.WindowStaysOnTopHint
-        )
         self.camera_info_dialog.setWindowModality(Qt.NonModal)
-        
         self.camera_info_dialog.destroyed.connect(self.on_camera_info_dialog_destroyed)
-        
         original_close_event = self.camera_info_dialog.closeEvent
         def custom_close_event(event):
             original_close_event(event)
             self.camera_info_dialog = None
         self.camera_info_dialog.closeEvent = custom_close_event
-        
         self.camera_info_dialog.show()
 
     def on_camera_info_dialog_destroyed(self):
@@ -1264,7 +1258,7 @@ class MainController(QMainWindow):
         self.original_view_window = show_window_original_view(self, self.worker)
         # Set it to stay on top
         self.original_view_window.setWindowFlags(
-            self.original_view_window.windowFlags() | Qt.WindowStaysOnTopHint
+            self.original_view_window.windowFlags() | Qt.WindowCloseButtonHint
         )
         
         self.original_view_window.destroyed.connect(self.on_original_view_window_destroyed)
@@ -1459,7 +1453,7 @@ class MainController(QMainWindow):
 
         if latest_source is not None and check_file_camera_parameters:
             msg_box.setWindowTitle("Use Last Resource?")
-            msg_box.setWindowFlags(Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.CustomizeWindowHint)
+            msg_box.setWindowFlags(Qt.FramelessWindowHint | Qt.WindowCloseButtonHint | Qt.CustomizeWindowHint)
             msg_box.setText(f"Do you want to use the last used resource from {latest_source}?")
             msg_box.setStandardButtons(QMessageBox.Yes | QMessageBox.No)
             msg_box.setDefaultButton(QMessageBox.No)
@@ -1662,7 +1656,7 @@ class MainController(QMainWindow):
         msg_box_rst_conf = QMessageBox(self)
         msg_box_rst_conf.setWindowTitle("Confirm Reset")
         msg_box_rst_conf.setText("Are you sure you want to reset all configuration?")
-        msg_box_rst_conf.setWindowFlags( Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.CustomizeWindowHint  )
+        msg_box_rst_conf.setWindowFlags( Qt.FramelessWindowHint | Qt.WindowCloseButtonHint | Qt.CustomizeWindowHint  )
         msg_box_rst_conf.setStyleSheet(StyleManager.ALERT_STYLE)
         msg_box_rst_conf.setWindowIcon(get_icon("moil"))
         msg_box_rst_conf.setStandardButtons(QMessageBox.Yes | QMessageBox.No)
@@ -1940,7 +1934,7 @@ class MainController(QMainWindow):
         msg_box_rst_lbl = QMessageBox(self)
         msg_box_rst_lbl.setWindowTitle("Confirm Reset")
         msg_box_rst_lbl.setText("Are you sure you want to reset all label?")
-        msg_box_rst_lbl.setWindowFlags( Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.CustomizeWindowHint)
+        msg_box_rst_lbl.setWindowFlags( Qt.FramelessWindowHint | Qt.WindowCloseButtonHint | Qt.CustomizeWindowHint)
         msg_box_rst_lbl.setStyleSheet(StyleManager.ALERT_STYLE)
         msg_box_rst_lbl.setWindowIcon(get_icon("moil"))
         msg_box_rst_lbl.setStandardButtons(QMessageBox.Yes | QMessageBox.No)

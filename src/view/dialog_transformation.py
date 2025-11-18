@@ -167,7 +167,7 @@ class DialogTransformation(QDialog):
         self.setWindowTitle(f"Dialog Perspective Transformation View {self.index + 1}")
         # self.setMinimumSize(700, 550)
         self.setFixedSize(self.sizeHint())
-        self.setWindowFlags(self.windowFlags() | Qt.WindowStaysOnTopHint | Qt.MSWindowsFixedSizeDialogHint)
+        self.setWindowFlags(self.windowFlags() | Qt.WindowCloseButtonHint | Qt.MSWindowsFixedSizeDialogHint)
     
 
         # Layout utama
@@ -305,7 +305,7 @@ class DialogTransformation(QDialog):
         # Buat message box terpisah agar bisa di-style
         msg_box = QMessageBox(self)
         msg_box.setWindowTitle("Confirm Reset")
-        msg_box.setWindowFlags(Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.CustomizeWindowHint)
+        msg_box.setWindowFlags(Qt.FramelessWindowHint | Qt.WindowCloseButtonHint | Qt.CustomizeWindowHint)
         msg_box.setText("Are you sure you want to reset the transformation points?\nThis action will be saved and the dialog will be closed.")
         msg_box.setStyleSheet(StyleManager.ALERT_STYLE)
         msg_box.setWindowIcon(get_icon("moil"))
@@ -432,7 +432,7 @@ class DialogTransformation(QDialog):
         msg_box = QMessageBox(self)
         msg_box.setWindowTitle("Confirm Save")
         msg_box.setText("Are you sure you want to save the transformation point?\nThis action will be saved and the dialog will be closed.")
-        msg_box.setWindowFlags(msg_box.windowFlags() | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint)
+        msg_box.setWindowFlags(msg_box.windowFlags() | Qt.FramelessWindowHint | Qt.WindowCloseButtonHint)
         msg_box.setStandardButtons(QMessageBox.Yes | QMessageBox.No)
         msg_box.setDefaultButton(QMessageBox.No)
         msg_box.setWindowIcon(get_icon('moil'))
