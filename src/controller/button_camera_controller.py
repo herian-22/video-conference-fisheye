@@ -47,32 +47,41 @@ class CameraButtonController:
         self._hide_non_essential_ui()
 
     def _stop_camera(self):
-        confirm_dialog = QMessageBox(self.parent)
-        confirm_dialog.setStyleSheet(StyleManager.ALERT_STYLE)
-        confirm_dialog.setWindowTitle("Confirmation")
-        confirm_dialog.setText("Are you sure you want to stop the camera?")
-        confirm_dialog.setWindowFlags(Qt.FramelessWindowHint | Qt.WindowCloseButtonHint | Qt.CustomizeWindowHint)
-        confirm_dialog.setStandardButtons(QMessageBox.Yes | QMessageBox.No)
-        confirm_dialog.setDefaultButton(QMessageBox.No)
-
-        if confirm_dialog.exec() == QMessageBox.No:
+        if getattr(self, '_is_stopping', False):
             return
 
-        worker = getattr(self.parent, "worker", None)
-        if worker and worker.isRunning():
-            if worker.record_status is not None:
-                worker.stop_recording()
-            worker.stop()
+        self._is_stopping = True
 
-            # Reset UI
-            self._reset_ui_after_stop()
+        try:
+            confirm_dialog = QMessageBox(self.parent)
+            confirm_dialog.setStyleSheet(StyleManager.ALERT_STYLE)
+            confirm_dialog.setWindowTitle("Confirmation")
+            confirm_dialog.setText("Are you sure you want to stop the camera?")
+            confirm_dialog.setWindowFlags(Qt.FramelessWindowHint | Qt.WindowCloseButtonHint | Qt.CustomizeWindowHint)
+            confirm_dialog.setStandardButtons(QMessageBox.Yes | QMessageBox.No)
+            confirm_dialog.setDefaultButton(QMessageBox.No)
 
-            worker.wait()
-            worker.deleteLater()
-            self.parent.worker = None
-            self.parent.destroy_window_original_view()
-            self.parent.hide_playback_layout()
-            self.parent._first_load = False
+            if confirm_dialog.exec() == QMessageBox.No:
+                return  
+
+            worker = getattr(self.parent, "worker", None)
+            if worker and worker.isRunning():
+                if worker.record_status is not None:
+                    worker.stop_recording()
+                worker.stop()
+
+                # Reset UI
+                self._reset_ui_after_stop()
+
+                worker.wait()
+                worker.deleteLater()
+                self.parent.worker = None
+                self.parent.destroy_window_original_view()
+                self.parent.hide_playback_layout()
+                self.parent._first_load = False
+
+        finally:
+            self._is_stopping = False
 
     def _pause_camera(self, worker):
         worker.virtual_status = False
