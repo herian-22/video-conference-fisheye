@@ -172,15 +172,6 @@ class QtDownloader(QObject):
                 shutil.copyfile(self._tmp_path, self._file_path)
                 os.remove(self._tmp_path)
 
-            # verify size
-            if self._total > 0:
-                final_size = os.path.getsize(self._file_path)
-                if final_size != self._total:
-                    self.failed.emit(
-                        f"File size mismatch. Expected {self._total} B, got {final_size} B"
-                    )
-                    return
-
             self.progress.emit(100)
             self.status.emit("Finished.")
             self.finished.emit(self._file_path)
