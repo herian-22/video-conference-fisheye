@@ -377,19 +377,26 @@ class VirtualCameraWorker(QThread):
     def check_pause_8K_first(self):
         for index, view in enumerate(self.views_config):
             pause = view["pause_view"]
+            name_parameter_pause = view["name_parameter_pause"]
             if pause:
-                saved_original_pause_view = self.get_saved_original_pause_view(index)
-                imageWidth, imageHeight = saved_original_pause_view.shape[:2]
-                if imageHeight >= 8000:
-                    self.generate8K[index] = True
-                    self.label_pause_resolution[index] = "8K"
-                    # self.generate_specific_map(index)
-                elif imageHeight >= 4000:
-                    self.generate8K[index] = False
-                    self.label_pause_resolution[index] = "4K"
+                if name_parameter_pause == self.camera_parameter:
+
+                    saved_original_pause_view = self.get_saved_original_pause_view(index)
+                    imageWidth, imageHeight = saved_original_pause_view.shape[:2]
+                    if imageHeight >= 8000:
+                        self.generate8K[index] = True
+                        self.label_pause_resolution[index] = "8K"
+                    elif imageHeight >= 4000:
+                        self.generate8K[index] = False
+                        self.label_pause_resolution[index] = "4K"
+                    else:
+                        self.generate8K[index] = False
+                        self.label_pause_resolution[index] = "2K"
                 else:
+                    self.update_json_pause_resume_view(index, False)
                     self.generate8K[index] = False
-                    self.label_pause_resolution[index] = "2K"
+                    self.label_pause_resolution[index] = ""
+
                 self.generate_specific_map(index)
             else:
                 self.label_pause_resolution[index] = ""
@@ -1009,7 +1016,11 @@ class VirtualCameraWorker(QThread):
             # Toggle vertical_flip (True becomes False, False becomes True)
             if status is not None:
                 config_data[self.placement_camera]["views_config"][index]["pause_view"] = status  # Toggle the value
-                config_data[self.placement_camera]["views_config"][index]["name_parameter_pause"] = self.camera_parameter
+                if status:
+                    config_data[self.placement_camera]["views_config"][index]["name_parameter_pause"] = self.camera_parameter
+                else:
+                    config_data[self.placement_camera]["views_config"][index][
+                        "name_parameter_pause"] = None
 
             # Simpan perubahan kembali ke file JSON
             with open(cache_file, "w") as file:
@@ -1370,7 +1381,6 @@ class VirtualCameraWorker(QThread):
         self.views_config = [
             {
                 "type": view["type"],
-                "base_method": view["method"],
                 "method": method_mapping[view["method"]],
                 "method_temp": method_mapping_temp[view["method"]],
                 "args": tuple(view["args"]),
@@ -1469,20 +1479,10 @@ class VirtualCameraWorker(QThread):
             return
 
         view = self.views_config[index]
-        if view["pause_view"]:
-            moildev = Moildev.Moildev((resource_path('models/util/camera_parameters.json')), view["name_parameter_pause"])
-            method_mapping = {
-                "maps_panorama_car": moildev.maps_panorama_car,
-                "maps_panorama_tube": moildev.maps_panorama_tube,
-                "maps_anypoint_mode1": moildev.maps_anypoint_mode1,
-                "maps_anypoint_mode2": moildev.maps_anypoint_mode2
-            }
-            ori_map_x, ori_map_y = method_mapping[view["base_method"]](*view["args"])
+        if self.generate8K[index]:
+            ori_map_x, ori_map_y = view["method_temp"](*view["args"])
         else:
-            if self.generate8K[index]:
-                ori_map_x, ori_map_y = view["method_temp"](*view["args"])
-            else:
-                ori_map_x, ori_map_y = view["method"](*view["args"])
+            ori_map_x, ori_map_y = view["method"](*view["args"])
         is_panorama = view["type"] == "panorama"
         self.map_x, self.map_y = self.resize_maps(ori_map_x, ori_map_y, is_panorama)
 
