@@ -121,14 +121,13 @@ class DraggableLabel(QLabel):
 class CameraSettingsForm(QDialog):
     def __init__(self, index=None, worker=None, ):
         super().__init__()
-        self.setWindowFlags(Qt.FramelessWindowHint | Qt.CustomizeWindowHint)
+        self.setWindowFlags(Qt.FramelessWindowHint | Qt.CustomizeWindowHint | Qt.MSWindowsFixedSizeDialogHint)
         self.setStyleSheet("""
             QDialog {
                 background-color: #222831;
                 border: 2px solid #444;
                 border-radius: 12px;
             }""" + StyleManager.TOOLTIP_STYLE)
-
         self.selected_resolution = False
         self.not_update_maps_directly = False
         self._drag_pos = None
@@ -178,12 +177,15 @@ class CameraSettingsForm(QDialog):
         self.x_limit = self.moildev.image_width
         self.y_limit = self.moildev.image_height
 
+        self.setWindowIcon(get_icon("moil"))
+
         # Layout utama
         main_layout = QVBoxLayout(self)
         main_layout.setContentsMargins(20, 0, 20, 20)
         main_layout.setSpacing(10)
 
         # Judul
+        self.setWindowTitle(f"Camera Settings View {index}")
         self.title_label = DraggableLabel(f"View {index} Settings", parent=self, target=self)     # <— target yang akan dipindah: DIALOG ini, bukan main window)
         self.title_label.setStyleSheet("""
             QLabel {
