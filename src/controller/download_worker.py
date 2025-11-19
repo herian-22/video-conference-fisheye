@@ -67,10 +67,9 @@ class QtDownloader(QObject):
             except Exception:
                 pass
 
-            self._reply.close()  # <--- Use close() instead of abort()
+            self._reply.close()
+            self._cleanup_temp()
             self.status.emit("Canceling...")
-
-    # ---------------- Private Slots ---------------- #
 
     def _on_progress(self, received: int, total: int):
         if self._cancelled or not self._reply or self._reply.isFinished():
