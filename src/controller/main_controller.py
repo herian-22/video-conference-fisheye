@@ -2203,6 +2203,14 @@ class MainController(QMainWindow):
         for button in (btn_auto, btn_export, btn_no):
             button.setCursor(Qt.CursorShape.PointingHandCursor)
 
+        has_media = (
+        hasattr(self, 'worker') and
+        self.worker is not None and
+        getattr(self.worker, 'choose_path_frame', None) is not None and
+        self.worker.choose_path_frame != ""
+        )
+        if not has_media:
+            btn_export.hide()
         # Cara sederhana: atur alignment text di tengah dan biarkan layout default
         confirm.layout().setSpacing(10)
         confirm.layout().setContentsMargins(20, 20, 20, 20)
