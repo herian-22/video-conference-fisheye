@@ -175,7 +175,6 @@ class MainController(QMainWindow):
 
         self.change_scale_factor(new_scale)
 
-
     def change_scale_factor(self, new_scale):
         """Toggle zoom UI dengan mengubah scale factor"""
 
@@ -213,7 +212,6 @@ class MainController(QMainWindow):
         else:
             logger.info("Scale factor is already at the desired value.")
             self.trigger_to_run()
-
 
     def restart_application(self):
         """Restart aplikasi menggunakan QProcess"""
@@ -734,35 +732,6 @@ class MainController(QMainWindow):
     def get_current_scale_factor(self):
         """Mendapatkan scale factor saat ini dari environment"""
         return float(os.environ.get("QT_SCALE_FACTOR", "1"))
-
-    # def toggle_zoom_ui(self):
-    #     """Toggle zoom UI dengan mengubah scale factor"""
-    #     try:
-    #         current_scale = self.get_current_scale_factor()
-    #
-    #         # Toggle antara 1x dan 2x scale
-    #         new_scale = 2.0 if current_scale == 1.0 else 1.0
-    #
-    #         # Set environment variable untuk restart
-    #         os.environ["QT_SCALE_FACTOR"] = str(new_scale)
-    #
-    #         # Tampilkan konfirmasi
-    #         reply = QMessageBox.question(
-    #             self,
-    #             "Restart Required",
-    #             f"UI scale will be changed to {new_scale}x. Restart now?",
-    #             QMessageBox.Yes | QMessageBox.No,
-    #             QMessageBox.Yes
-    #         )
-    #
-    #         if reply == QMessageBox.Yes:
-    #             self.restart_application()
-    #         else:
-    #             # Kembalikan ke nilai semula jika user memilih No
-    #             os.environ["QT_SCALE_FACTOR"] = str(current_scale)
-    #
-    #     except Exception as e:
-    #         QMessageBox.critical(self, "Error", f"Failed to toggle zoom: {str(e)}")
 
     def show_video_list(self):
         """
@@ -1434,7 +1403,6 @@ class MainController(QMainWindow):
         msg.setWindowTitle("Root Access Required")
         msg.setStyleSheet(StyleManager.ALERT_STYLE)
         msg.exec()
-
 
     def show_add_device_dialog(self):
         if not self.media_dialog_controller:
@@ -2122,6 +2090,54 @@ class MainController(QMainWindow):
             self.ui.swapable_button.setText("Swap Anypoint to Panorama")
             self.worker.change_anypoint_on_top(True)
             self.check_anypoint_on_top()
+
+    def rotate_original(self, index_view, rotate_degree, reset=False):
+        worker = getattr(self, 'worker', None)
+        if worker is None or not hasattr(worker, 'isRunning') or not worker.isRunning():
+            return None
+        if index_view <= 0:
+            return None
+        view = self.worker.views_config[index_view]
+        alpha, beta, zoom = view["args"]
+        rotation_angle = view.get("rotation_angle", 0)
+        if reset:
+            rotation_angle = 0
+        else:
+            rotation_angle += rotate_degree
+        self.worker.update_json_and_generate_map(index_view, alpha, beta, zoom, rotation_angle)
+
+    def rotate_anypoint(self, index_view, rotate_degree, reset=False):
+        worker = getattr(self, 'worker', None)
+        if worker is None or not hasattr(worker, 'isRunning') or not worker.isRunning():
+            return None
+        if index_view <= 0:
+            return None
+        view = self.worker.views_config[index_view]
+        alpha, beta, zoom = view["args"]
+        rotation_angle = view.get("rotation_angle", 0)
+        rotation_anypoint = view.get("rotation_angle_result_anypoint", 0)
+        if reset:
+            rotation_anypoint = 0
+        else:
+            rotation_anypoint += rotate_degree
+        self.worker.update_json_and_generate_map(index_view, alpha, beta, zoom, rotation_angle, rotation_anypoint=rotation_anypoint)
+
+    def zoom_action(self, index_view, zoom_value, reset=False):
+        worker = getattr(self, 'worker', None)
+        if worker is None or not hasattr(worker, 'isRunning') or not worker.isRunning():
+            return None
+        if index_view <= 0:
+            return None
+        view = self.worker.views_config[index_view]
+        alpha, beta, zoom = view["args"]
+        rotation_angle = view.get("rotation_angle", 0)
+        if reset:
+            zoom = 8
+        else:
+            zoom += zoom_value
+        if zoom < 1:
+            zoom = 1
+        self.worker.update_json_and_generate_map(index_view, alpha, beta, zoom, rotation_angle)
 
     def closeEvent(self, event):
         """Custom close dialog with 3 buttons - Simple version"""
