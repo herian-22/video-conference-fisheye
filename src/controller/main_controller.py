@@ -1725,21 +1725,6 @@ class MainController(QMainWindow):
                 self.ui.btn_discussion_mode.show()
                 self.ui.btn_global_mode.show()
                 self.ui.btn_patrol_mode.show()
-
-                # discussion view mode
-                self.ui.identify_camera_button.show()
-                self.ui.remove_panorama_button.show()
-                self.show_camera_direction()
-                self.ui.panorama_button.show()
-                self.ui.view_list_label.show()
-                self.device_list_widget.show()
-                self.ui.limit_label.show()
-                self.ui.limit_dropdown.show()
-                self.ui.ai_tracking.show()
-                # self.set_limit_anypoint_view()
-                self.cek_panorama_show()
-                self.ui.reset_label_button.show()
-                self.ui.swapable_button.show()
                 if self.worker.anypoint_on_top:
                     self.ui.swapable_button.setText("Swap Anypoint to Panorama")
                 else:
