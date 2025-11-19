@@ -2048,7 +2048,7 @@ class CameraSettingsForm(QDialog):
             "position": self.views_config[self.index]["label"][2]
         }
 
-        dialog = DialogCameraLabel(self, initial_values)
+        dialog = DialogCameraLabel(initial_values=initial_values)
         if dialog.exec():
             new_values = dialog.get_values()
             # Update the configuration

@@ -9,8 +9,8 @@ from src.models.styles import StyleManager
 
 
 class DialogCameraLabel(QDialog):
-    def __init__(self, parent=None, initial_values=None):
-        super().__init__(parent)
+    def __init__(self, initial_values=None):
+        super().__init__()
         self.setWindowTitle("Camera Label Settings")
         self.setWindowIcon(get_icon("label"))
         self.setMinimumWidth(300)
