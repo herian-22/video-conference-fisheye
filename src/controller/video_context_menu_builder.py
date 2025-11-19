@@ -1,4 +1,6 @@
 from PySide6.QtWidgets import QMenu, QMessageBox
+from sympy.utilities.iterables import rotate_right
+
 from src.models.config import get_icon
 from src.models.styles import StyleManager
 
@@ -32,6 +34,9 @@ class VideoContextMenuBuilder:
         self._add_save_actions(context_menu, view_mode, index_view)
         self._add_view_options(context_menu, view_mode, index_view)
         self._add_transform_options(context_menu, index_view)
+        self._add_zoom_options(context_menu, view_mode, index_view)
+        self._add_rotate_original_options(context_menu, view_mode, index_view)
+        self._add_rotate_anypoint_options(context_menu, view_mode, index_view)
         self._add_flip_options(context_menu, view_mode, index_view)
 
         return context_menu
@@ -182,3 +187,79 @@ class VideoContextMenuBuilder:
         if flip_cfg["horizontal_flip"] or flip_cfg["vertical_flip"]:
             act = menu.addAction(get_icon("refresh"), "Reset Image Orientation")
             act.triggered.connect(lambda _, idx=index_view: self.parent.reset_flip(idx))
+
+    def _add_zoom_options(self, menu, view_mode, index_view):
+        if view_mode is not None and view_mode != "global_mode" and index_view >= 0:
+            zoom = StickyMenu(menu)
+            zoom.setTitle("Zoom View")
+            zoom.setIcon(get_icon("zoom_out"))
+            menu.addMenu(zoom)
+            zoom_in = zoom.addAction(get_icon("zoom_in"), " Zoom In")
+            zoom_in.triggered.connect(
+                lambda checked=False, idx=index_view+1: self.parent.zoom_action(idx, 1, False)
+            )
+            zoom_out = zoom.addAction(get_icon("zoom_out"), " Zoom Out")
+            zoom_out.triggered.connect(
+                lambda checked=False, idx=index_view+1: self.parent.zoom_action(idx, -1, False)
+            )
+            reset_zoom = zoom.addAction(get_icon("reset_all"), " Reset Zoom")
+            reset_zoom.triggered.connect(
+                lambda checked=False, idx=index_view+1: self.parent.zoom_action(idx, 0, True)
+            )
+
+    def _add_rotate_original_options(self, menu, view_mode, index_view):
+        if view_mode is not None and view_mode != "global_mode" and index_view >= 0:
+            rotate_original = StickyMenu(menu)
+            rotate_original.setTitle("Rotate Original")
+            rotate_original.setIcon(get_icon("rotate_ori"))
+            menu.addMenu(rotate_original)
+            rotate_left = rotate_original.addAction(get_icon("rotate_left"), " Rotate Left")
+            rotate_left.triggered.connect(
+                lambda checked=False, idx=index_view+1: self.parent.rotate_original(idx, 10, False)
+            )
+            rotate_to_right = rotate_original.addAction(get_icon("rotate_right"), " Rotate Right")
+            rotate_to_right.triggered.connect(
+                lambda checked=False, idx=index_view+1: self.parent.rotate_original(idx, -10, False)
+            )
+            reset_rotate = rotate_original.addAction(get_icon("reset_all"), " Reset Rotate")
+            reset_rotate.triggered.connect(
+                lambda checked=False, idx=index_view+1: self.parent.rotate_original(idx, 0, True)
+            )
+
+    def _add_rotate_anypoint_options(self, menu, view_mode, index_view):
+        if view_mode is not None and view_mode != "global_mode" and index_view >= 0:
+            rotate_original = StickyMenu(menu)
+            rotate_original.setTitle("Rotate Anypoint")
+            rotate_original.setIcon(get_icon("rotate_anypoint"))
+            menu.addMenu(rotate_original)
+            rotate_left = rotate_original.addAction(get_icon("rotate_left"), " Rotate Left")
+            rotate_left.triggered.connect(
+                lambda checked=False, idx=index_view+1: self.parent.rotate_anypoint(idx, 10, False)
+            )
+            rotate_to_right = rotate_original.addAction(get_icon("rotate_right"), " Rotate Right")
+            rotate_to_right.triggered.connect(
+                lambda checked=False, idx=index_view+1: self.parent.rotate_anypoint(idx, -10, False)
+            )
+            reset_rotate = rotate_original.addAction(get_icon("reset_all"), " Reset Rotate")
+            reset_rotate.triggered.connect(
+                lambda checked=False, idx=index_view+1: self.parent.rotate_anypoint(idx, 0, True)
+            )
+        else:
+            return
+
+
+class StickyMenu(QMenu):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+    def mouseReleaseEvent(self, event):
+        action = self.actionAt(event.pos())
+        if action:
+            action.trigger()
+            return
+        super().mouseReleaseEvent(event)
+
+    def leaveEvent(self, event):
+        # Ketika mouse keluar area menu, close
+        self.close()
+        super().leaveEvent(event)

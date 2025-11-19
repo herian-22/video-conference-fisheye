@@ -126,6 +126,16 @@ ICONS = {
     # dialog icon
     "delete": os.path.join(ICON_DIR, "delete.svg"),
     "pin": os.path.join(ICON_DIR, "pin.svg"),
+
+    #rotate
+    "rotate_left": os.path.join(ICON_DIR, "rotate_left.svg"),
+    "rotate_right": os.path.join(ICON_DIR, "rotate_right.svg"),
+    "rotate_anypoint": os.path.join(ICON_DIR, "rotate_anypoint.svg"),
+    "rotate_ori": os.path.join(ICON_DIR, "rotate_ori.svg"),
+
+    # Zoom
+    "zoom_in": os.path.join(ICON_DIR, "zoom_in.svg"),
+    "zoom_out": os.path.join(ICON_DIR, "zoom_out.svg"),
 }
 
 def get_icon(name, select="icon"):
