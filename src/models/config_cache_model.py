@@ -86,9 +86,7 @@ class ConfigCacheModel:
         return None
 
     def get_mode_view(self):
-        if self.mode_view is not None:
-            return self.mode_view
-        return None
+        return self.mode_view
 
     def get_side_bar_show(self):
         if self.side_bar_show is not None:
@@ -124,12 +122,11 @@ class ConfigCacheModel:
         if anypoint_on_top is not None:
             self.anypoint_on_top = anypoint_on_top
             placement_data["anypoint_on_top"] = self.anypoint_on_top
-        if mode_view is not None:
-            self.mode_view = mode_view
-            placement_data["mode_view"] = self.mode_view
         if side_bar_show is not None:
             self.side_bar_show = side_bar_show
             placement_data["side_bar_show"] = self.side_bar_show
+        self.mode_view = mode_view
+        placement_data["mode_view"] = self.mode_view
 
         # Save the updated resolution to the cache file
         try:
