@@ -443,7 +443,7 @@ class VirtualCameraWorker(QThread):
     def start_recording(self):
         if self.record_status == "record":
             return
-        fps = self.fps / 1.275
+        fps = self.fps / 1.28
         self.writer_original, self.writer_preview, self.outfile, self.folder_recorded = config_save_record(
             width_original=self.moildev.image_width,
             height_original=self.moildev.image_height,
