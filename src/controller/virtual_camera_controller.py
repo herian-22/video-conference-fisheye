@@ -738,6 +738,7 @@ class VirtualCameraWorker(QThread):
             json.dump(data, file, indent=4)
 
         self.placement_camera = status
+        self.device_list_visible = ConfigCacheModel(self.cache_file).get_side_bar_show()
 
     def get_status_face_tracker(self):
         """Update the view Panorama dynamically and mark parameters for refresh."""

@@ -1276,7 +1276,6 @@ class MainController(QMainWindow):
 
     def auto_set_view_mode(self):
         """Dipanggil secara otomatis setelah 5 detik jika tidak ada index_stopped."""
-        # print("No index_stopped received, auto setting view mode to presentation_mode.")
         self.set_view_mode("discussion_mode")
 
     def on_index_moving(self, index):
@@ -1358,7 +1357,6 @@ class MainController(QMainWindow):
                         break
         except AttributeError as e:
             logger.error(f"Error in record_video: {e}")
-            # Debugging: print available attributes
             logger.info("Available buttons:", [attr for attr in dir(self) if attr.startswith('btn_')])
 
     def check_root(self):
@@ -1694,14 +1692,6 @@ class MainController(QMainWindow):
                 self.ui.btn_discussion_mode.show()
                 self.ui.btn_global_mode.show()
                 self.ui.btn_patrol_mode.show()
-                if self.worker.device_list_visible:
-                    self.ui.device_list_pages.show()
-                else:
-                    self.ui.device_list_pages.hide()
-                if self.worker.anypoint_on_top:
-                    self.ui.swapable_button.setText("Swap Anypoint to Panorama")
-                else:
-                    self.ui.swapable_button.setText("Swap Panorama to Anypoint")
                 if self.worker.choose_path_frame == "media":
                     file_extension = os.path.splitext(self.worker.device)[1].lower()
                     if file_extension in ['.mp4', '.avi', '.mov', '.mkv']:
@@ -1743,7 +1733,7 @@ class MainController(QMainWindow):
                     worker.wait()  # ensure it finishes
                 self._first_load = False
             except Exception as e:
-                print(f"[WARN] Error stopping worker during close: {e}")
+                logger.warning(f"[WARN] Error stopping worker during close: {e}")
 
         event.accept()
 
@@ -1994,6 +1984,14 @@ class MainController(QMainWindow):
         self.generate_maps_thread.finished.connect(self.on_generate_finished)
         self.loading_dialog.show()
         self.generate_maps_thread.start()
+        if self.worker.device_list_visible:
+            self.ui.device_list_pages.show()
+        else:
+            self.ui.device_list_pages.hide()
+        if self.worker.anypoint_on_top:
+            self.ui.swapable_button.setText("Swap Anypoint to Panorama")
+        else:
+            self.ui.swapable_button.setText("Swap Panorama to Anypoint")
 
     def set_active_orientation_button(self, active_button, generate=True):
         """Set active orientation button and disable others (UI only)"""
