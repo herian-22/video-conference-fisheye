@@ -40,7 +40,7 @@ class VirtualCameraWorker(QThread):
     index_stopped = Signal(str)
     record_time_updated = Signal(str)
 
-    def __init__(self, source, camera_parameter, device, view, parent=None):
+    def __init__(self, source, camera_parameter, device, parent=None):
         super().__init__(parent)
         self.last_index_movement = None
         self.folder_recorded = None
@@ -67,7 +67,7 @@ class VirtualCameraWorker(QThread):
         self.current_frame = None
         self.grid_info = None
         self.running = True
-        self.view_mode = view
+        self.view_mode = ConfigCacheModel(self.cache_file).get_mode_view()
         # Initialize view parameters
         self.map_x, self.map_y = None, None
         self.canvas_width, self.canvas_height = ResolutionModel(self.cache_file).get_resolution()
@@ -125,7 +125,6 @@ class VirtualCameraWorker(QThread):
         self.set_panorama_show = ConfigCacheModel(self.cache_file).get_show_panorama_discussion_mode()
 
         self.limit_anypoint_show = ConfigCacheModel(self.cache_file).get_limit_view()
-        self.mode_view = ConfigCacheModel(self.cache_file).get_mode_view()
         # View configurations
         self.views_config = None
 
@@ -779,7 +778,7 @@ class VirtualCameraWorker(QThread):
 
     def change_mode_view(self, value):
         """Update the view Panorama dynamically and mark parameters for refresh."""
-        self.mode_view = value
+        self.view_mode = value
         ConfigCacheModel(self.cache_file).update_data_config(mode_view=value)
         self.view_parameters_dirty = True
 

@@ -1646,7 +1646,7 @@ class MainController(QMainWindow):
     def start_virtual_camera(self, source, parameters, device):
         """Start the virtual camera worker."""
         self.worker = None
-        self.worker = VirtualCameraWorker(source, parameters, device, view="discussion_mode")
+        self.worker = VirtualCameraWorker(source, parameters, device)
         self.process_generate_maps_thread(False)
 
     def on_generate_finished(self):
