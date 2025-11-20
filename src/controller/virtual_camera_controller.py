@@ -125,6 +125,7 @@ class VirtualCameraWorker(QThread):
         self.set_panorama_show = ConfigCacheModel(self.cache_file).get_show_panorama_discussion_mode()
 
         self.limit_anypoint_show = ConfigCacheModel(self.cache_file).get_limit_view()
+        self.mode_view = ConfigCacheModel(self.cache_file).get_mode_view()
         # View configurations
         self.views_config = None
 
@@ -428,14 +429,14 @@ class VirtualCameraWorker(QThread):
             if width <= 0 or height <= 0:
                 logger.warning(f"Invalid resolution: {width}x{height}")
                 return False
-                
+
             self.canvas_width, self.canvas_height = width, height
             self.frame_width = width
             self.frame_height = height // 2  # Untuk panorama
-            
+
             logger.info(f"Canvas resolution changed to: {width}x{height}")
             return True
-            
+
         except Exception as e:
             logger.error(f"Error changing canvas resolution: {e}")
             return False
@@ -775,6 +776,12 @@ class VirtualCameraWorker(QThread):
         ConfigCacheModel(self.cache_file).update_data_config(limit_view=value)
         self.view_parameters_dirty = True  # Mark parameters for refresh
         logger.info(f"Anypoint Show set to limit: {self.limit_anypoint_show}")
+
+    def change_mode_view(self, value):
+        """Update the view Panorama dynamically and mark parameters for refresh."""
+        self.mode_view = value
+        ConfigCacheModel(self.cache_file).update_data_config(mode_view=value)
+        self.view_parameters_dirty = True
 
     def get_panorama_show_value(self):
         """Update the view Panorama dynamically and mark parameters for refresh."""
