@@ -754,6 +754,7 @@ class VirtualCameraWorker(QThread):
     def set_view_mode(self, view_mode):
         """Update the view mode dynamically and mark parameters for refresh."""
         self.view_mode = view_mode
+        ConfigCacheModel(self.cache_file).update_data_config(mode_view=view_mode)
         self.view_parameters_dirty = True  # Mark parameters for refresh
         logger.info(f"View mode set to: {self.view_mode}")
 
@@ -776,12 +777,6 @@ class VirtualCameraWorker(QThread):
         ConfigCacheModel(self.cache_file).update_data_config(limit_view=value)
         self.view_parameters_dirty = True  # Mark parameters for refresh
         logger.info(f"Anypoint Show set to limit: {self.limit_anypoint_show}")
-
-    def change_mode_view(self, value):
-        """Update the view Panorama dynamically and mark parameters for refresh."""
-        self.view_mode = value
-        ConfigCacheModel(self.cache_file).update_data_config(mode_view=value)
-        self.view_parameters_dirty = True
 
     def change_side_bar_visible(self, value):
         """Update the view Panorama dynamically and mark parameters for refresh."""

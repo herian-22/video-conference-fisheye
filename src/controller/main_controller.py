@@ -1752,7 +1752,7 @@ class MainController(QMainWindow):
         if not hasattr(self, 'worker') or self.worker is None or not self.worker.isRunning():
             logger.info("Worker is not running. Start the worker before changing the view mode.")
             return self.show_add_device_dialog()
-        self.worker.change_mode_view(view_mode)
+
         self.hide_show_qslider(view_mode)
         self.complete_mode_change(view_mode)
 
