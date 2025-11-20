@@ -2067,10 +2067,6 @@ class MainController(QMainWindow):
 
             if generate:
                 self.generate_maps_switch_camera_driection("DOWN")
-        if self.worker.device_list_visible:
-            self.ui.device_list_pages.show()
-        else:
-            self.ui.device_list_pages.hide()
         self.check_anypoint_on_top()
 
     def check_anypoint_on_top(self):
