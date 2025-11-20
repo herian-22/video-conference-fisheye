@@ -1798,7 +1798,7 @@ class MainController(QMainWindow):
             self.ui.limit_label.show()
             self.ui.limit_dropdown.show()
             self.ui.ai_tracking.show()
-            # self.set_limit_anypoint_view()
+            self.set_limit_anypoint_view()
             self.cek_panorama_show()
             self.ui.reset_label_button.show()
             self.ui.swapable_button.show()
