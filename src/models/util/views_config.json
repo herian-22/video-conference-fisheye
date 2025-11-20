@@ -347,7 +347,8 @@
         "limit_view": 2,
         "rotation_angle_original_frame": 0,
         "anypoint_on_top": false,
-        "mode_view": "discussion_mode"
+        "mode_view": "discussion_mode",
+        "side_bar_show": false
     },
     "DOWN": {
         "views_config": [
@@ -697,7 +698,8 @@
         "limit_view": 2,
         "rotation_angle_original_frame": 0,
         "anypoint_on_top": false,
-        "mode_view": "discussion_mode"
+        "mode_view": "discussion_mode",
+        "side_bar_show": false
     },
     "FRONT": {
         "views_config": [
@@ -1047,7 +1049,8 @@
         "limit_view": 2,
         "rotation_angle_original_frame": 0,
         "anypoint_on_top": false,
-        "mode_view": "discussion_mode"
+        "mode_view": "discussion_mode",
+        "side_bar_show": false
     },
     "scale_environment": "1.0",
     "placement_camera": "UP",

@@ -56,7 +56,6 @@ class MainController(QMainWindow):
         self.ui.setupUi(self)
         self.camera_controller = CameraButtonController(self)
         self.device_list_widget = DeviceListWidget()
-        self.device_list_widget.hide()
 
         self.cache_model = CacheModel()
         self.cache_model.load_views_config()
@@ -1294,11 +1293,13 @@ class MainController(QMainWindow):
         self.ui.device_list_pages.setCurrentIndex(index)
 
     def toggle_device_list(self):
-        if self.ui.device_list_pages.isVisible():
+        if self.worker.device_list_visible:
             self.ui.device_list_pages.hide()
+            self.worker.change_side_bar_visible(False)
         else:
             self.ui.device_list_pages.show()
             self.default_toggle_buttons_placement()
+            self.worker.change_side_bar_visible(True)
 
     def show_toast(self, message, duration=5000):
         """Menampilkan pesan toast di bagian atas layar."""
@@ -1693,6 +1694,10 @@ class MainController(QMainWindow):
                 self.ui.btn_discussion_mode.show()
                 self.ui.btn_global_mode.show()
                 self.ui.btn_patrol_mode.show()
+                if self.worker.device_list_visible:
+                    self.ui.device_list_pages.show()
+                else:
+                    self.ui.device_list_pages.hide()
                 if self.worker.anypoint_on_top:
                     self.ui.swapable_button.setText("Swap Anypoint to Panorama")
                 else:

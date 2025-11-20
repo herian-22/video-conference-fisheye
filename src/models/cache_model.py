@@ -233,7 +233,7 @@ class CacheModel:
             # Cek other variables
             for var in ["vertical_slider", "horizontal_slider", "show_panorama_discussion_mode",
                         "index_default_view_presentation_mode", "limit_view", "rotation_angle_original_frame",
-                        "anypoint_on_top", "mode_view"]:
+                        "anypoint_on_top", "mode_view", "side_bar_show"]:
                 if var not in data_temp:
                     return invalid_and_delete(f"⚠️ Variabel {var} di {direction} tidak ditemukan.")
 

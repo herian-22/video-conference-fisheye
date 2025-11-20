@@ -7,6 +7,7 @@ logger = logging.getLogger(__name__)
 
 class ConfigCacheModel:
     def __init__(self, cache_path=os.path.join(get_cache_dir(), "cache/views_config.json")):
+        self.side_bar_show = None
         self.scale_environment = None
         self.placement_camera = None
         self.rotation_angle_original_frame = None
@@ -35,6 +36,7 @@ class ConfigCacheModel:
                 self.rotation_angle_original_frame = data[self.placement_camera]["rotation_angle_original_frame"]
                 self.anypoint_on_top = data[self.placement_camera]["anypoint_on_top"]
                 self.mode_view = data[self.placement_camera]["mode_view"]
+                self.side_bar_show = data[self.placement_camera]["side_bar_show"]
         except (FileNotFoundError, json.JSONDecodeError, ValueError) as e:
             logger.error(f"Error loading config data: {e}")
 
@@ -88,8 +90,13 @@ class ConfigCacheModel:
             return self.mode_view
         return None
 
+    def get_side_bar_show(self):
+        if self.side_bar_show is not None:
+            return self.side_bar_show
+        return None
+
     def update_data_config(self, vertical_slider=None, horizontal_slider=None, show_panorama_discussion_mode=None,
-                           index_default_view_presentation_mode=None, limit_view=None, anypoint_on_top=None, mode_view=None):
+                           index_default_view_presentation_mode=None, limit_view=None, anypoint_on_top=None, mode_view=None, side_bar_show=None):
         """Update the config and save it to the cache file."""
         try:
             with open(self.cache_path, 'r') as file:
@@ -120,6 +127,9 @@ class ConfigCacheModel:
         if mode_view is not None:
             self.mode_view = mode_view
             placement_data["mode_view"] = self.mode_view
+        if side_bar_show is not None:
+            self.side_bar_show = side_bar_show
+            placement_data["side_bar_show"] = self.side_bar_show
 
         # Save the updated resolution to the cache file
         try:

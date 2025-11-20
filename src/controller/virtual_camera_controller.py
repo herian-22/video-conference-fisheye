@@ -125,6 +125,7 @@ class VirtualCameraWorker(QThread):
         self.set_panorama_show = ConfigCacheModel(self.cache_file).get_show_panorama_discussion_mode()
 
         self.limit_anypoint_show = ConfigCacheModel(self.cache_file).get_limit_view()
+        self.device_list_visible = ConfigCacheModel(self.cache_file).get_side_bar_show()
         # View configurations
         self.views_config = None
 
@@ -780,6 +781,12 @@ class VirtualCameraWorker(QThread):
         """Update the view Panorama dynamically and mark parameters for refresh."""
         self.view_mode = value
         ConfigCacheModel(self.cache_file).update_data_config(mode_view=value)
+        self.view_parameters_dirty = True
+
+    def change_side_bar_visible(self, value):
+        """Update the view Panorama dynamically and mark parameters for refresh."""
+        self.device_list_visible = value
+        ConfigCacheModel(self.cache_file).update_data_config(side_bar_show=value)
         self.view_parameters_dirty = True
 
     def get_panorama_show_value(self):
