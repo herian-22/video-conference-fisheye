@@ -750,6 +750,7 @@ class VirtualCameraWorker(QThread):
             self.map_x, self.map_y = None, None
 
         logger.info(f"Refreshed to {self.view_mode} view parameters.")
+        ConfigCacheModel(self.cache_file).update_data_config(mode_view=self.view_mode)
         self.view_parameters_dirty = False  # Reset the flag
 
     def set_view_mode(self, view_mode):
