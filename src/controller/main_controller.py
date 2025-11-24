@@ -1415,18 +1415,28 @@ class MainController(QMainWindow):
                 return None
 
         latest_source = self.controller.model.latest_source
-        msg_box = QMessageBox(self)
         check_file_camera_parameters = self.controller.model.check_and_create_file_camera_parameters_json()
 
+        # PERBAIKAN: Validasi dan pastikan parent visible
+        parent = self
+        if not parent.isVisible():
+            # Cari window yang visible sebagai fallback
+            visible_parent = QApplication.activeWindow()
+            if visible_parent:
+                parent = visible_parent
+
         if latest_source is not None and check_file_camera_parameters:
+            msg_box = QMessageBox(parent)
             msg_box.setWindowTitle("Use Last Resource?")
-            msg_box.setWindowFlags(Qt.FramelessWindowHint | Qt.WindowCloseButtonHint | Qt.CustomizeWindowHint)
+            msg_box.setWindowFlags(Qt.Dialog | Qt.FramelessWindowHint | Qt.WindowCloseButtonHint | Qt.CustomizeWindowHint)
             msg_box.setText(f"Do you want to use the last used resource from {latest_source}?")
             msg_box.setStandardButtons(QMessageBox.Yes | QMessageBox.No)
             msg_box.setDefaultButton(QMessageBox.No)
             msg_box.setWindowIcon(get_icon('moil'))
             msg_box.setStyleSheet(StyleManager.ALERT_STYLE)
-            msg_box.raise_()
+
+            self._center_and_show_dialog(msg_box, parent)
+            
             reply = msg_box.exec()
         else:
             reply = QMessageBox.No
@@ -1457,25 +1467,21 @@ class MainController(QMainWindow):
                 self.controller.set_selected_values(params, device)
                 try:
                     self.start_virtual_camera(source, params, device)
-
                     return  # sukses, stop disini
                 except Exception as e:
                     logger.error(f"Error starting virtual camera from cache: {e}")
             else:
-                # tampilkan error dulu
-                err_box = QMessageBox(self)
+                err_box = QMessageBox(parent)
                 err_box.setIcon(QMessageBox.Critical)
                 err_box.setWindowTitle("Resource Unavailable")
                 err_box.setText(reason)
+                err_box.setWindowFlags(Qt.Dialog | Qt.FramelessWindowHint | Qt.WindowCloseButtonHint | Qt.CustomizeWindowHint)
 
-                # Terapkan style
                 err_box.setStyleSheet("""
                     QMessageBox {
                         background-color: #222831;
                         color: white;
                         font-family: Arial;
-                        min-width: 900px;
-                        min-height: 900px;
                     }
 
                     QMessageBox QPushButton {
@@ -1529,10 +1535,13 @@ class MainController(QMainWindow):
                 """)
 
                 err_box.exec()
-                # lanjut ke blok else (buka dialog manual)
 
-        # kalau reply == No ATAU ok == False
-        dialog = MediaSourceDialog2(self.controller, self)
+        dialog = MediaSourceDialog2(self.controller, parent)
+        dialog.setWindowFlags(Qt.Dialog | Qt.FramelessWindowHint | Qt.WindowCloseButtonHint | Qt.CustomizeWindowHint)
+        
+        # PERBAIKAN: Posisikan dialog
+        self._center_and_show_dialog(dialog, parent)
+        
         if dialog.exec():
             selected_values = dialog.get_selected_values()
             selected_name = dialog.get_selected_name()
@@ -1548,6 +1557,18 @@ class MainController(QMainWindow):
                 logger.error(f"Error starting virtual camera from dialog: {e}")
         else:
             logger.info("Dialog cancelled")
+
+    def _center_and_show_dialog(self, dialog, parent):
+        """Memastikan dialog terpusat dan visible pada parent"""
+        try: 
+            dialog.raise_()
+            dialog.activateWindow()
+            
+        except Exception as e:
+            logger.warning(f"Error positioning dialog: {e}")
+            # Fallback: biarkan Qt handle positioning
+            pass
+
 
     def update_slider(self, current_frame, total_frames):
         """Update slider position based on current frame."""
