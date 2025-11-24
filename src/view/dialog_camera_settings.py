@@ -4,6 +4,9 @@ import sys
 from datetime import datetime
 from functools import partial
 
+from PySide6.QtGui import QGuiApplication, QScreen
+from PySide6.QtCore import QRect
+
 import cv2
 from PySide6.QtWidgets import (
     QVBoxLayout, QHBoxLayout, QDoubleSpinBox, QPushButton, QGridLayout, QSpacerItem, QSizePolicy, QDialog, QMenu,
@@ -121,7 +124,7 @@ class DraggableLabel(QLabel):
 class CameraSettingsForm(QDialog):
     def __init__(self, index=None, worker=None, ):
         super().__init__()
-        self.setWindowFlags(Qt.FramelessWindowHint | Qt.CustomizeWindowHint | Qt.MSWindowsFixedSizeDialogHint)
+        self.setWindowFlags(Qt.FramelessWindowHint | Qt.CustomizeWindowHint)
         self.setStyleSheet("""
             QDialog {
                 background-color: #222831;
@@ -2305,5 +2308,3 @@ class CameraSettingsForm(QDialog):
         # Terima event close agar dialog benar-benar tertutup
         self.deleteLater()
         event.accept()
-
-

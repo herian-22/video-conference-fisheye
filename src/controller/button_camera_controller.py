@@ -43,7 +43,10 @@ class CameraButtonController:
     # ----------------------
 
     def _start_camera(self):
-        self.parent.show_add_device_dialog()
+        parent = getattr(self, 'parent', None)
+        if parent is None:
+            return
+        parent.show_add_device_dialog()
         self._hide_non_essential_ui()
 
     def _stop_camera(self):
@@ -53,33 +56,48 @@ class CameraButtonController:
         self._is_stopping = True
 
         try:
-            confirm_dialog = QMessageBox(self.parent)
+            parent = self.parent
+            if parent is None:
+                return
+
+            confirm_dialog = QMessageBox()
             confirm_dialog.setStyleSheet(StyleManager.ALERT_STYLE)
             confirm_dialog.setWindowTitle("Confirmation")
             confirm_dialog.setText("Are you sure you want to stop the camera?")
-            confirm_dialog.setWindowFlags(Qt.FramelessWindowHint | Qt.WindowCloseButtonHint | Qt.CustomizeWindowHint)
+            confirm_dialog.setWindowFlags(Qt.FramelessWindowHint | Qt.Dialog)
             confirm_dialog.setStandardButtons(QMessageBox.Yes | QMessageBox.No)
             confirm_dialog.setDefaultButton(QMessageBox.No)
 
             if confirm_dialog.exec() == QMessageBox.No:
-                return  
+                return
 
-            worker = getattr(self.parent, "worker", None)
+            worker = getattr(parent, "worker", None)
             if worker and worker.isRunning():
-                if worker.record_status is not None:
+                # Hentikan perekaman jika aktif
+                if getattr(worker, 'record_status', None) is not None:
                     worker.stop_recording()
+
+                # Hentikan worker dengan signal (lebih aman untuk thread)
                 worker.stop()
 
-                # Reset UI
+                # Tunggu worker selesai
+                worker.wait()
+
+                # Reset UI setelah worker benar-benar berhenti
                 self._reset_ui_after_stop()
 
-                worker.wait()
+                # Bersihkan referensi worker
                 worker.deleteLater()
-                self.parent.worker = None
-                self.parent.destroy_window_original_view()
-                self.parent.hide_playback_layout()
-                self.parent._first_load = False
+                parent.worker = None
 
+                # Bersihkan UI terkait
+                parent.destroy_window_original_view()
+                parent.hide_playback_layout()
+                parent._first_load = False
+
+        except Exception as e:
+            # Opsional: log error
+            print(f"Error during camera stop: {e}")
         finally:
             self._is_stopping = False
 
