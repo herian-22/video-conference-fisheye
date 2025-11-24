@@ -2239,15 +2239,7 @@ class MainController(QMainWindow):
         # Cara sederhana: atur alignment text di tengah dan biarkan layout default
         confirm.layout().setSpacing(10)
         confirm.layout().setContentsMargins(20, 20, 20, 20)
-
-        # Pusatkan dialog di layar
-        screen_geometry = self.screen().availableGeometry()
-        dialog_size = confirm.size()
-        x = (screen_geometry.width() - dialog_size.width()) // 2
-        y = (screen_geometry.height() - dialog_size.height()) // 2
-        confirm.move(x, y)
-
-        clicked_button = confirm.exec()
+        confirm.exec()
 
         if confirm.clickedButton() == btn_no:
             logger.info("Close operation cancelled by user")
