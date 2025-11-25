@@ -194,62 +194,65 @@ class VideoContextMenuBuilder:
 
     def _add_zoom_options(self, menu, view_mode, index_view):
         if view_mode is not None and view_mode != "global_mode" and index_view >= 0:
-            zoom = StickyMenu(menu)
-            zoom.setTitle("Zoom View")
-            zoom.setIcon(get_icon("zoom_out"))
-            menu.addMenu(zoom)
-            zoom_in = zoom.addAction(get_icon("zoom_in"), " Zoom In")
-            zoom_in.triggered.connect(
-                lambda checked=False, idx=index_view+1: self.parent.zoom_action(idx, 1, False)
-            )
-            zoom_out = zoom.addAction(get_icon("zoom_out"), " Zoom Out")
-            zoom_out.triggered.connect(
-                lambda checked=False, idx=index_view+1: self.parent.zoom_action(idx, -1, False)
-            )
-            reset_zoom = zoom.addAction(get_icon("reset_all"), " Reset Zoom")
-            reset_zoom.triggered.connect(
-                lambda checked=False, idx=index_view+1: self.parent.zoom_action(idx, 0, True)
-            )
+            if 0 <= index_view < self.worker.limit_anypoint_show:
+                zoom = StickyMenu(menu)
+                zoom.setTitle("Zoom View")
+                zoom.setIcon(get_icon("zoom_out"))
+                menu.addMenu(zoom)
+                zoom_in = zoom.addAction(get_icon("zoom_in"), " Zoom In")
+                zoom_in.triggered.connect(
+                    lambda checked=False, idx=index_view+1: self.parent.zoom_action(idx, 1, False)
+                )
+                zoom_out = zoom.addAction(get_icon("zoom_out"), " Zoom Out")
+                zoom_out.triggered.connect(
+                    lambda checked=False, idx=index_view+1: self.parent.zoom_action(idx, -1, False)
+                )
+                reset_zoom = zoom.addAction(get_icon("reset_all"), " Reset Zoom")
+                reset_zoom.triggered.connect(
+                    lambda checked=False, idx=index_view+1: self.parent.zoom_action(idx, 0, True)
+                )
 
     def _add_rotate_original_options(self, menu, view_mode, index_view):
         if view_mode is not None and view_mode != "global_mode" and index_view >= 0:
-            rotate_original = StickyMenu(menu)
-            rotate_original.setTitle("Rotate Original")
-            rotate_original.setIcon(get_icon("rotate_ori"))
-            menu.addMenu(rotate_original)
-            rotate_left = rotate_original.addAction(get_icon("rotate_left"), " Rotate Left")
-            rotate_left.triggered.connect(
-                lambda checked=False, idx=index_view+1: self.parent.rotate_original(idx, 10, False)
-            )
-            rotate_to_right = rotate_original.addAction(get_icon("rotate_right"), " Rotate Right")
-            rotate_to_right.triggered.connect(
-                lambda checked=False, idx=index_view+1: self.parent.rotate_original(idx, -10, False)
-            )
-            reset_rotate = rotate_original.addAction(get_icon("reset_all"), " Reset Rotate")
-            reset_rotate.triggered.connect(
-                lambda checked=False, idx=index_view+1: self.parent.rotate_original(idx, 0, True)
-            )
+            if 0 <= index_view < self.worker.limit_anypoint_show:
+                rotate_original = StickyMenu(menu)
+                rotate_original.setTitle("Rotate Original")
+                rotate_original.setIcon(get_icon("rotate_ori"))
+                menu.addMenu(rotate_original)
+                rotate_left = rotate_original.addAction(get_icon("rotate_left"), " Rotate Left")
+                rotate_left.triggered.connect(
+                    lambda checked=False, idx=index_view+1: self.parent.rotate_original(idx, 10, False)
+                )
+                rotate_to_right = rotate_original.addAction(get_icon("rotate_right"), " Rotate Right")
+                rotate_to_right.triggered.connect(
+                    lambda checked=False, idx=index_view+1: self.parent.rotate_original(idx, -10, False)
+                )
+                reset_rotate = rotate_original.addAction(get_icon("reset_all"), " Reset Rotate")
+                reset_rotate.triggered.connect(
+                    lambda checked=False, idx=index_view+1: self.parent.rotate_original(idx, 0, True)
+                )
 
     def _add_rotate_anypoint_options(self, menu, view_mode, index_view):
         if view_mode is not None and view_mode != "global_mode" and index_view >= 0:
-            rotate_original = StickyMenu(menu)
-            rotate_original.setTitle("Rotate Anypoint")
-            rotate_original.setIcon(get_icon("rotate_anypoint"))
-            menu.addMenu(rotate_original)
-            rotate_left = rotate_original.addAction(get_icon("rotate_left"), " Rotate Left")
-            rotate_left.triggered.connect(
-                lambda checked=False, idx=index_view+1: self.parent.rotate_anypoint(idx, 10, False)
-            )
-            rotate_to_right = rotate_original.addAction(get_icon("rotate_right"), " Rotate Right")
-            rotate_to_right.triggered.connect(
-                lambda checked=False, idx=index_view+1: self.parent.rotate_anypoint(idx, -10, False)
-            )
-            reset_rotate = rotate_original.addAction(get_icon("reset_all"), " Reset Rotate")
-            reset_rotate.triggered.connect(
-                lambda checked=False, idx=index_view+1: self.parent.rotate_anypoint(idx, 0, True)
-            )
-        else:
-            return
+            if 0 <= index_view < self.worker.limit_anypoint_show:
+                rotate_original = StickyMenu(menu)
+                rotate_original.setTitle("Rotate Anypoint")
+                rotate_original.setIcon(get_icon("rotate_anypoint"))
+                menu.addMenu(rotate_original)
+                rotate_left = rotate_original.addAction(get_icon("rotate_left"), " Rotate Left")
+                rotate_left.triggered.connect(
+                    lambda checked=False, idx=index_view+1: self.parent.rotate_anypoint(idx, 10, False)
+                )
+                rotate_to_right = rotate_original.addAction(get_icon("rotate_right"), " Rotate Right")
+                rotate_to_right.triggered.connect(
+                    lambda checked=False, idx=index_view+1: self.parent.rotate_anypoint(idx, -10, False)
+                )
+                reset_rotate = rotate_original.addAction(get_icon("reset_all"), " Reset Rotate")
+                reset_rotate.triggered.connect(
+                    lambda checked=False, idx=index_view+1: self.parent.rotate_anypoint(idx, 0, True)
+                )
+            else:
+                return
 
 
 class StickyMenu(QMenu):
