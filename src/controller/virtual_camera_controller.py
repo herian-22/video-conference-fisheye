@@ -328,9 +328,11 @@ class VirtualCameraWorker(QThread):
             # ======================
             fail_count = 0
             blank_count = 0
+            frame_idx = 0
 
             MAX_FAIL = 3  # read gagal berturut2 -> stop
-            MAX_BLANK = 10  # blank frame berturut2 -> stop
+            MAX_BLANK = 2  # blank frame berturut2 -> stop
+            CHECK_BLANK_EVERY = 3
             BLANK_MEAN_THR = 5.0  # gelap sekali
             BLANK_STD_THR = 5.0  # variansi kecil = benar2 blank
 
@@ -387,27 +389,36 @@ class VirtualCameraWorker(QThread):
 
                             # ---- B) deteksi blank/black frame untuk camera/camUrl ----
                             if self.choose_path_frame in ["camera", "camUrl"]:
-                                mean_val = float(np.mean(frame))
-                                std_val = float(np.std(frame))
+                                frame_idx += 1
 
-                                is_blank = (mean_val < BLANK_MEAN_THR) and (std_val < BLANK_STD_THR)
+                                if frame_idx % CHECK_BLANK_EVERY == 0:
+                                    # kecilkan dulu biar ringan
+                                    small = cv2.resize(frame, (160, 90), interpolation=cv2.INTER_AREA)
+                                    gray = cv2.cvtColor(small, cv2.COLOR_BGR2GRAY)
 
-                                if is_blank:
-                                    blank_count += 1
-                                    if blank_count >= MAX_BLANK:
-                                        msg = "Camera unplugged (blank frames). Thread stopping."
-                                        logger.error(msg)
-                                        self.error_signal.emit(msg)
-                                        try:
-                                            self.stop()
-                                        except Exception:
-                                            pass
-                                        self.cleanup()
-                                        self.running = False
-                                        break
-                                    continue
-                                else:
-                                    blank_count = 0
+                                    # OpenCV mean/std di C++ (lebih cepat dari numpy)
+                                    mean_val, std_val = cv2.meanStdDev(gray)
+                                    mean_val = float(mean_val[0][0])
+                                    std_val = float(std_val[0][0])
+
+                                    is_blank = (mean_val < BLANK_MEAN_THR) and (std_val < BLANK_STD_THR)
+
+                                    if is_blank:
+                                        blank_count += 1
+                                        if blank_count >= MAX_BLANK:
+                                            msg = "Camera unplugged (blank frames). Thread stopping."
+                                            logger.error(msg)
+                                            self.error_signal.emit(msg)
+                                            try:
+                                                self.stop()
+                                            except Exception:
+                                                pass
+                                            self.cleanup()
+                                            self.running = False
+                                            break
+                                        continue
+                                    else:
+                                        blank_count = 0
 
                             # ---- C) Linux: /dev/videoX hilang ----
                             if sys.platform.startswith("linux") and self.choose_path_frame == "camera":
