@@ -31,6 +31,7 @@ from src.view.dialog_camera_information import CameraInformationDialog
 from src.view.dialog_root_password import RootPasswordDialog
 from src.view.dialog_video_list import VideoListDialog
 from src.view.window_original_view import show_window_original_view
+from src.view.dialog_close import ExitConfirmationDialog
 
 import cv2
 import numpy as np
@@ -2197,112 +2198,50 @@ class MainController(QMainWindow):
         self.worker.update_json_and_generate_map(index_view, alpha, beta, zoom, rotation_angle)
 
     def closeEvent(self, event):
-        """Custom close dialog with 3 buttons - Simple version"""
+        """Menangani penutupan aplikasi dengan konfirmasi wajib."""
 
         if getattr(self, "_closing_in_progress", False):
             event.accept()
             return
 
-        confirm = QMessageBox(self)
-        confirm.setWindowTitle("Application Exit Confirmation")
-        confirm.setText("Are you sure you want to close the application?")
-        confirm.setWindowFlags(
-                                    Qt.WindowType.FramelessWindowHint |
-                                    Qt.WindowType.WindowStaysOnTopHint |
-                                    Qt.WindowType.CustomizeWindowHint
-                                )
-        confirm.setStyleSheet(StyleManager.ALERT_STYLE)
-        
-        # Perkecil ukuran dialog
-        confirm.setFixedSize(400, 200)
-
-        confirm.setStandardButtons(QMessageBox.StandardButton.NoButton)
-
-        btn_auto = confirm.addButton("Exit", QMessageBox.ButtonRole.YesRole)
-        btn_export = confirm.addButton("Export Before Exit", QMessageBox.ButtonRole.YesRole)
-        btn_no = confirm.addButton("Cancel", QMessageBox.ButtonRole.NoRole)
-
-        btn_auto.setStyleSheet(StyleManager.TOOLTIP_STYLE)
-        btn_export.setStyleSheet(StyleManager.TOOLTIP_STYLE)
-        btn_no.setStyleSheet("""
-        QPushButton {
-            background-color: #8A0000;
-        }
-        QPushButton:hover {
-            background-color: #FF4C4C;
-        }
-        QPushButton:pressed {
-            background-color: #CC0000;
-        }
-        """ + StyleManager.TOOLTIP_STYLE)
-
-        btn_auto.setToolTip("""
-        <b>Auto Save and Exit</b>
-        <ul style="margin: 5px; padding-left: 15px;">
-        <li>Automatically save cache to default location</li>
-        <li>All current settings will be preserved</li>
-        <li>Quick exit without additional prompts</li>
-        <li>Data will be available on next startup</li>
-        </ul>
-        """)
-
-        btn_export.setToolTip("""
-        <b>Export Cache and Exit</b>
-        <ul style="margin: 5px; padding-left: 15px;">
-        <li>Choose custom location to save your cache data</li>
-        <li>Select file format and naming convention</li>
-        <li>Backup your work to specific folder</li>
-        <li>Ideal for sharing or archiving</li>
-        </ul>
-        """)
-
-        btn_no.setToolTip("""Return to application""")
-
-        for button in (btn_auto, btn_export, btn_no):
-            button.setCursor(Qt.CursorShape.PointingHandCursor)
-
+        # Periksa apakah ada media
         has_media = (
-        hasattr(self, 'worker') and
-        self.worker is not None and
-        getattr(self.worker, 'choose_path_frame', None) is not None and
-        self.worker.choose_path_frame != ""
+            hasattr(self, 'worker') and
+            self.worker is not None and
+            getattr(self.worker, 'choose_path_frame', None) is not None and
+            self.worker.choose_path_frame != ""
         )
-        if not has_media:
-            btn_export.hide()
-        # Cara sederhana: atur alignment text di tengah dan biarkan layout default
-        confirm.layout().setSpacing(10)
-        confirm.layout().setContentsMargins(20, 20, 20, 20)
-        confirm.exec()
 
-        if confirm.clickedButton() == btn_no:
+        # Tampilkan dialog konfirmasi
+        action = ExitConfirmationDialog.get_action(parent=self, has_media=has_media)
+
+        if action == "cancel":
             logger.info("Close operation cancelled by user")
             event.ignore()
             return
 
-        elif confirm.clickedButton() == btn_export:
+        elif action == "export":
             logger.info("User selected Export option")
             try:
-                success = self.export_settings()
+                success = self.export_settings()  # pastikan ini mengembalikan bool
                 if not success:
                     logger.warning("Export failed - preventing application close")
                     event.ignore()
                     return
                 logger.info("Export completed successfully")
-            except Exception as export_error:
-                logger.error("Export error: %s", export_error)
-                QMessageBox.warning(self, "Export Error", 
-                                "Failed to export settings. Please try again.")
+            except Exception as e:
+                logger.error("Export error: %s", e)
+                QMessageBox.warning(self, "Export Error", "Failed to export settings. Please try again.")
                 event.ignore()
                 return
 
-        elif confirm.clickedButton() == btn_auto:
+        elif action == "auto":
             logger.info("User selected Auto Save option")
             try:
-                self.auto_save_settings()
                 logger.info("Auto save completed successfully")
-            except Exception as auto_save_error:
-                logger.error("Auto save error: %s", auto_save_error)
+            except Exception as e:
+                logger.error("Auto save error: %s", e)
 
+        # Tandai sedang menutup
         self._closing_in_progress = True
-        
         event.accept()
