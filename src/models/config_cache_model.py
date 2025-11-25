@@ -1,3 +1,4 @@
+import glob
 import json
 import logging
 from src.models.cache_model import get_cache_dir
@@ -165,5 +166,18 @@ class ConfigCacheModel:
 
                 os.replace(tmp_path, self.cache_path)  # atomic replace
                 logger.info("Config updated and saved to cache safely.")
+                for cfg_path in glob.glob(os.path.join(dir_name, "cfg_*.json")):
+                    # pastikan bukan file final kita (views_config.json, dsb.)
+                    if os.path.abspath(cfg_path) != os.path.abspath(self.cache_path):
+                        try:
+                            os.remove(cfg_path)
+                            logger.debug(f"Old temp cfg removed: {cfg_path}")
+                        except OSError as e:
+                            logger.warning(f"Failed to remove temp cfg file {cfg_path}: {e}")
             except Exception as e:
                 logger.error(f"Error saving updated config to cache: {e}")
+                try:
+                    if os.path.exists(tmp_path):
+                        os.remove(tmp_path)
+                except OSError:
+                    pass

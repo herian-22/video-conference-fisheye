@@ -1130,7 +1130,7 @@ class MainController(QMainWindow):
             file_extension = os.path.splitext(self.worker.device)[1].lower()
             if file_extension in ['.mp4', '.avi', '.mov', '.mkv']:
                 self.hide_playback_layout()
-
+        self.ui.device_list_pages.hide()
         self.worker.switch_status_placement_camera(direction)
         self._first_load = False
         self.process_generate_maps_thread()
@@ -1678,7 +1678,6 @@ class MainController(QMainWindow):
         limit_value = self.worker.limit_anypoint_show
         self.ui.limit_dropdown.setCurrentText(str(limit_value))
         self.worker.check_pause_8K_first()
-        print(self.worker.view_mode)
         if not hasattr(self, 'worker') or not self.worker.isRunning():
             self.worker.error_signal.connect(self.handle_error)
             self.worker.start()
@@ -1722,6 +1721,14 @@ class MainController(QMainWindow):
                         self.ui.slider.setEnabled(True)
                 self.complete_mode_change(self.worker.view_mode)
                 self.hide_show_qslider(self.worker.view_mode)
+                if self.worker.device_list_visible:
+                    self.ui.device_list_pages.show()
+                else:
+                    self.ui.device_list_pages.hide()
+                if self.worker.anypoint_on_top:
+                    self.ui.swapable_button.setText("Swap Anypoint to Panorama")
+                else:
+                    self.ui.swapable_button.setText("Swap Panorama to Anypoint")
                 self._first_load = True
 
     def handle_error(self, error_message):
@@ -2039,14 +2046,6 @@ class MainController(QMainWindow):
         self.generate_maps_thread.finished.connect(self.on_generate_finished)
         self.loading_dialog.show()
         self.generate_maps_thread.start()
-        if self.worker.device_list_visible:
-            self.ui.device_list_pages.show()
-        else:
-            self.ui.device_list_pages.hide()
-        if self.worker.anypoint_on_top:
-            self.ui.swapable_button.setText("Swap Anypoint to Panorama")
-        else:
-            self.ui.swapable_button.setText("Swap Panorama to Anypoint")
 
     def set_active_orientation_button(self, active_button, generate=True):
         """Set active orientation button and disable others (UI only)"""
