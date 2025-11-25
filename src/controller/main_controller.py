@@ -1724,15 +1724,48 @@ class MainController(QMainWindow):
                 self._first_load = True
 
     def handle_error(self, error_message):
-        """Handle errors emitted from the worker."""
+        """Handle errors emitted from the worker (e.g., camera unplug)."""
+
+        logger.error(f"Error from worker: {error_message}")
+
+        worker = getattr(self, "worker", None)
+
+        # Stop worker safely if still running
+        if worker is not None:
+            try:
+                # Supaya tidak terjadi double-stop dari tombol
+                if hasattr(self, "camera_controller"):
+                    self.camera_controller._is_stopping = True
+
+                if worker.isRunning():
+                    # stop() harusnya set running False di worker kamu
+                    worker.stop()
+
+                    # Tunggu sampai thread benar-benar selesai
+                    worker.wait()
+
+            except Exception as e:
+                logger.error(f"Error while stopping worker in handle_error: {e}")
+
+            finally:
+                try:
+                    worker.deleteLater()
+                except Exception:
+                    pass
+                self.worker = None
+
+                if hasattr(self, "camera_controller"):
+                    self.camera_controller._is_stopping = False
+
+        # Reset UI state (tanpa confirm)
         self.hide_show_qslider(None)
-        self.ui.btn_start_camera.setText("START CAMERA")
-        self.ui.btn_start_camera.setStyleSheet(StyleManager.BOTTOM_MENU_BUTTON_STYLE)
-        self.ui.btn_start_camera.setIcon(get_icon('start'))
-        self.ui.config_button.hide()
-        self.worker.deleteLater()  # minta Qt hapus
-        self._first_load = False
-        logger.error(f"Error: {error_message}")
+        self._first_load = True
+
+        if hasattr(self, "camera_controller"):
+            self.camera_controller._reset_ui_after_stop()
+
+        self.hide_playback_layout()
+        self.destroy_window_original_view()
 
     def closeEvent(self, event):
         """Ensure the worker thread stops safely when the application closes."""
