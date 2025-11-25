@@ -172,7 +172,10 @@ class VideoContextMenuBuilder:
             view_cfg = self.worker.views_config[index_view + 1]
         if view_cfg["show_original_fisheye"]:
             return
-        flip_menu = menu.addMenu(get_icon("flip_h"), "Flip Image")
+        flip_menu = StickyMenu(menu)
+        flip_menu.setTitle("Flip Image")
+        flip_menu.setIcon(get_icon("flip_h"))
+        menu.addMenu(flip_menu)
         flip_menu.addAction(get_icon("flip_h"), "Flip Horizontally").triggered.connect(
             lambda _, idx=index_view: self.parent.flip_horizontal(idx)
         )
@@ -180,14 +183,14 @@ class VideoContextMenuBuilder:
             lambda _, idx=index_view: self.parent.flip_vertical(idx)
         )
 
-        if self.worker.anypoint_on_top and index_view >= self.worker.limit_anypoint_show:
-            index_view = -1
-        elif index_view < 0:
-            index_view = -1
-        flip_cfg = self.worker.views_config[index_view + 1]
-        if flip_cfg["horizontal_flip"] or flip_cfg["vertical_flip"]:
-            act = flip_menu.addAction(get_icon("refresh"), "Reset Image Orientation")
-            act.triggered.connect(lambda _, idx=index_view: self.parent.reset_flip(idx))
+        # if self.worker.anypoint_on_top and index_view >= self.worker.limit_anypoint_show:
+        #     index_view = -1
+        # elif index_view < 0:
+        #     index_view = -1
+        # flip_cfg = self.worker.views_config[index_view + 1]
+        # if flip_cfg["horizontal_flip"] or flip_cfg["vertical_flip"]:
+        act = flip_menu.addAction(get_icon("refresh"), "Reset Image Orientation")
+        act.triggered.connect(lambda _, idx=index_view: self.parent.reset_flip(idx))
 
     def _add_zoom_options(self, menu, view_mode, index_view):
         if view_mode is not None and view_mode != "global_mode" and index_view >= 0:
