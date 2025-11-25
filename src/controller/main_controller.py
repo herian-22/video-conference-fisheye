@@ -1670,7 +1670,6 @@ class MainController(QMainWindow):
         self.process_generate_maps_thread(False)
 
     def on_generate_finished(self):
-        view_mode = self.worker.view_mode
         self.device_list_widget.set_worker(self.worker)
         self.worker.frame_processed.connect(self.update_video_label)
         self.worker.fps_updated.connect(self.update_fps_label)
@@ -1678,6 +1677,7 @@ class MainController(QMainWindow):
         limit_value = self.worker.limit_anypoint_show
         self.ui.limit_dropdown.setCurrentText(str(limit_value))
         self.worker.check_pause_8K_first()
+        print(self.worker.view_mode)
         if not hasattr(self, 'worker') or not self.worker.isRunning():
             self.worker.error_signal.connect(self.handle_error)
             self.worker.start()

@@ -153,9 +153,8 @@ class ConfigCacheModel:
                 self.side_bar_show = side_bar_show
                 placement_data["side_bar_show"] = side_bar_show
 
-            if mode_view is not None:
-                self.mode_view = mode_view
-                placement_data["mode_view"] = mode_view
+            self.mode_view = mode_view
+            placement_data["mode_view"] = mode_view
 
             # -------- ATOMIC SAVE --------
             try:
