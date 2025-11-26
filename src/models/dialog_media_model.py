@@ -207,7 +207,7 @@ class DialogMediaModel:
         self.latest_source = config_data["latest_source"]
         self.password_linux = config_data["password_linux"]
 
-    def update_camera_parameters_cache_from_json(self, media, params):
+    def update_camera_parameters_cache_from_json(self, device, params):
         try:
             with open(self.cache_path, "r") as file:
                 data = json.load(file)  # Load data JSON
@@ -217,12 +217,14 @@ class DialogMediaModel:
         except json.JSONDecodeError:
             logger.error("File cache memiliki format JSON yang tidak valid!")
             return
-        data["camera_parameters"] = [media, params]
-        # data["camera_parameters"] = params
-        # Simpan kembali file JSON yang sudah diperbarui
+        data["camera_parameters"] = [device, params]
         with open(self.cache_path, "w") as file:
             json.dump(data, file, indent=4)
-        self.current_camera_parameters = [media, params]
+        self.current_camera_parameters = [device, params]
+
+        cache_dir = os.path.join(get_cache_dir(), "cache/camera/views_config.json")
+        with open(cache_dir, "w") as file:
+            json.dump(data, file, indent=4)
 
     def update_media_parameters_cache_from_json(self, params, media):
         try:
