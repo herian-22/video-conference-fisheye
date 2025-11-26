@@ -221,8 +221,16 @@ class DialogMediaModel:
         with open(self.cache_path, "w") as file:
             json.dump(data, file, indent=4)
         self.current_camera_parameters = [device, params]
+        self.save_camera_params(device, params)
 
+    def save_camera_params(self, device, params):
         cache_dir = os.path.join(get_cache_dir(), "cache/camera/views_config.json")
+        try:
+            with open(cache_dir, "r") as file:
+                data = json.load(file)
+        except FileNotFoundError:
+            data = {}
+        data["camera_parameters"] = [device, params]
         with open(cache_dir, "w") as file:
             json.dump(data, file, indent=4)
 
