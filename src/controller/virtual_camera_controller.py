@@ -874,12 +874,12 @@ class VirtualCameraWorker(QThread):
     def change_value_slider_vertical(self, value):
         value = value / 100.0
         self.slider_vertical = value
-        ConfigCacheModel(self.cache_file).update_data_config(vertical_slider=value)
+        ConfigCacheModel(self.cache_file).update_data_config(mode_view=self.view_mode,vertical_slider=value)
 
     def change_value_horizontal_vertical(self, value):
         value = value / 100.0
         self.slider_horizontal = value
-        ConfigCacheModel(self.cache_file).update_data_config(horizontal_slider=value)
+        ConfigCacheModel(self.cache_file).update_data_config(mode_view=self.view_mode, horizontal_slider=value)
 
     def switch_status_face_tracker(self, status):
         self.status_face_tracker = status
