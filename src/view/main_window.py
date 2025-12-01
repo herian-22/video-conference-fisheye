@@ -9,7 +9,7 @@ from models.styles import StyleManager
 
 from PySide6.QtWidgets import (
     QMainWindow, QWidget, QHBoxLayout, QVBoxLayout,
-    QPushButton, QLabel, QSpacerItem, QSizePolicy
+    QPushButton, QLabel, QSpacerItem, QSizePolicy, QFrame, QGroupBox, QGridLayout, QComboBox
 )
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtGui import QIcon, QMouseEvent, QPainter, QColor, QPen
@@ -170,14 +170,18 @@ class MainWindow(QMainWindow):
                 padding: 0 3px;
             }
         """)
-        media_source_layout = QVBoxLayout(media_source)
+        media_source_layout = QGridLayout(media_source)
+        media_source_layout.setHorizontalSpacing(15)  # Atur spacing horizontal
+        media_source_layout.setVerticalSpacing(10)    # Atur spacing vertikal
+        media_source_layout.setColumnStretch(0, 1)    # Kolom 0 (label) stretch factor 1
+        media_source_layout.setColumnStretch(1, 2)    # Kolom 1 (input) stretch factor 2
 
-        media_source_name = QHBoxLayout()
+        media_source_label = QLabel("Media Source :")
+        device_label = QLabel("Device :")
+        camera_param_label = QLabel("Camera Parameter :")
+
         media_source_combo = QComboBox()
-        media_source_combo.addItems(["Camera 1", "Camera 2", "Camera 3"])
-        media_source_name.addWidget(QLabel("Media Source Name"))
-        media_source_name.addWidget(media_source_combo)
-        
+        media_source_combo.addItems(["Camera", "Video File", "RTSP Stream"])
         device_layout = QHBoxLayout()
         device_combo = QComboBox()
         device_combo.addItems(["Device 1", "Device 2", "Device 3"])
@@ -195,19 +199,21 @@ class MainWindow(QMainWindow):
                 background-color: #5A9BD5;
             }
         """)
-        device_layout.addWidget(QLabel("Device"))
         device_layout.addWidget(device_combo)
         device_layout.addWidget(device_refresh_btn)
+        camera_param_combo = QComboBox()
+        camera_param_combo.addItems(["Default", "High Quality", "Low Latency"])
 
-        camera_parameter_layout = QHBoxLayout()
-        camera_parameter_combo = QComboBox()
-        camera_parameter_combo.addItems(["Parameter 1", "Parameter 2", "Parameter 3"])
-        camera_parameter_layout.addWidget(QLabel("Camera Parameter"))
-        camera_parameter_layout.addWidget(camera_parameter_combo)
+        # Tambahkan ke grid
+        media_source_layout.addWidget(media_source_label, 0, 0)
+        media_source_layout.addWidget(media_source_combo, 0, 1)
+        media_source_layout.addWidget(device_label, 1, 0)
+        media_source_layout.addLayout(device_layout, 1, 1)
+        media_source_layout.addWidget(camera_param_label, 2, 0)
+        media_source_layout.addWidget(camera_param_combo, 2, 1)
 
-        media_source_layout.addLayout( media_source_name)
-        media_source_layout.addLayout( device_layout)
-        media_source_layout.addLayout( camera_parameter_layout)
+        # Atur alignment untuk kolom input
+        media_source_layout.setColumnMinimumWidth(1, 200)
 
         start_camera_btn = QPushButton("Start Camera")
         start_camera_btn.setStyleSheet("""
