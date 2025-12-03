@@ -3,7 +3,7 @@ import os
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from PySide6.QtGui import QFontDatabase, QFont
 from PySide6.QtWidgets import QApplication
-from models.icons.icon_models import resource_path
+from src.models.icons.icon_models import resource_path
 from src.view.main_window import MainWindow
 
 
