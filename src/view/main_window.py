@@ -183,9 +183,9 @@ class MainWindow(QMainWindow):
         ]
 
         for title, subtitle in items:
-            w = HistoryItemLayoutView(title, subtitle)
-            w.clicked.connect(lambda t=title: print("Clicked history:", t))
-            history_box_layout.addWidget(w)
+            history_list = HistoryItemLayoutView(title, subtitle)
+            history_list.clicked.connect(lambda t=title: print("Clicked history:", t))
+            history_box_layout.addWidget(history_list)
 
         # kalau mau ada spacer di bawah supaya rapi
         history_box_layout.addStretch()
