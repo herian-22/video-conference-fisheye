@@ -43,9 +43,9 @@ class StartMenuView(QWidget):
         device_label = QLabel("Device:")
         camera_param_label = QLabel("Camera Parameter:")
 
-        media_source_combo = QComboBox()
-        media_source_combo.setStyleSheet(StyleManager.COMBO_BOX_STYLE)
-        media_source_combo.addItems(["Camera", "Video File", "RTSP Stream"])
+        self.media_source_combo = QComboBox()
+        self.media_source_combo.setStyleSheet(StyleManager.COMBO_BOX_STYLE)
+        self.media_source_combo.addItems(["Camera", "Video File", "RTSP Stream"])
 
         device_layout = QHBoxLayout()
         self.device_combo = QComboBox()
@@ -57,11 +57,11 @@ class StartMenuView(QWidget):
         device_refresh_btn.setFixedSize(50, 28)
         device_refresh_btn.setStyleSheet(
             StyleManager.DEVICE_REFRESH_BUTTON_STYLE)
-        device_layout.addWidget(device_combo)
+        device_layout.addWidget(self.device_combo)
         device_layout.addWidget(device_refresh_btn)
 
-        camera_param_combo = QComboBox()
-        camera_param_combo.addItems(["Default", "High Quality", "Low Latency"])
+        self.camera_param_combo = QComboBox()
+        self.camera_param_combo.addItems(["Default", "High Quality", "Low Latency"])
 
         # Add widgets to grid layout
         media_source_layout.addWidget(media_source_label, 0, 0)
@@ -74,9 +74,9 @@ class StartMenuView(QWidget):
         # Set minimum width for input column
         media_source_layout.setColumnMinimumWidth(1, 200)
 
-        start_camera_btn = QPushButton("Start Camera")
-        start_camera_btn.setStyleSheet(StyleManager.START_CAMERA_BUTTON_STYLE)
-
+        self.start_camera_btn = QPushButton("Start Camera")
+        self.start_camera_btn.setStyleSheet(StyleManager.START_CAMERA_BUTTON_STYLE)
+        self.start_camera_btn.clicked.connect(self._on_start_camera_clicked)
         # Add to camera layout
         camera_layout.addWidget(camera_label)
         camera_layout.addWidget(media_source)
