@@ -4,8 +4,26 @@ sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from PySide6.QtGui import QFontDatabase, QFont
 from PySide6.QtWidgets import QApplication
 from src.models.icons.icon_models import resource_path
-from src.view.main_window import MainWindow
+from src.view.main_window import UiMainWindow
+from src.controller.main_controller import MainController
 
+class MainWindow:
+    """
+      Represents the main window of the application.
+
+      Initializes the application by creating an instance of the Model class,
+      an instance of the Ui_MainWindow class, and an instance of the Controller
+      class with the Ui_MainWindow and Model instances. The window is then shown.
+      """
+    def __init__(self):
+        """
+        Initializes the application by creating an instance of the Model class,
+        an instance of the Ui_MainWindow class, and an instance of the Controller
+        class with the Ui_MainWindow and Model instances. The window is then shown.
+        """
+        ui_main_window = UiMainWindow()
+        self.win = MainController(ui_main_window)
+        self.win.show()
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
@@ -28,5 +46,4 @@ if __name__ == "__main__":
     else:
         print("Failed to load Poppins, fallback to system font.")
     window = MainWindow()
-    window.show()
     sys.exit(app.exec())
