@@ -2,8 +2,8 @@ import sys
 import os
 from PySide6.QtGui import QFontDatabase, QFont
 from PySide6.QtWidgets import QApplication
-from models.icons.icon_models import resource_path
-from view.main_window import MainWindow
+from src.models.icons.icon_models import resource_path
+from src.view.main_window import MainWindow
 
 
 if __name__ == "__main__":
