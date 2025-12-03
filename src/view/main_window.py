@@ -322,7 +322,6 @@ class MainWindow(QMainWindow):
 
 
 
-# Jika ingin menambahkan fungsi build_sidebar (opsional)
 def build_sidebar(right: bool = False) -> QWidget:
     """Sidebar kiri/kanan dengan beberapa tombol ikon."""
     sidebar = QWidget()

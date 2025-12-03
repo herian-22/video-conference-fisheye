@@ -1,9 +1,10 @@
 import sys
 import os
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from PySide6.QtGui import QFontDatabase, QFont
 from PySide6.QtWidgets import QApplication
 from models.icons.icon_models import resource_path
-from view.main_window import MainWindow
+from src.view.main_window import MainWindow
 
 
 if __name__ == "__main__":
