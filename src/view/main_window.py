@@ -8,8 +8,8 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout,
 from PySide6.QtCore import Qt, QSize
 from PySide6.QtGui import QFont, QIcon, QPixmap, QPainter, QColor, QLinearGradient, QFontDatabase
 
-from models.icons.icon_models import resource_path
-from models.styles import StyleManager
+from src.models.icons.icon_models import resource_path
+from src.models.styles import StyleManager
 
 from PySide6.QtWidgets import (
     QMainWindow, QWidget, QHBoxLayout, QVBoxLayout,
@@ -18,9 +18,9 @@ from PySide6.QtWidgets import (
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtGui import QIcon, QMouseEvent, QPainter, QColor, QPen
 
-from view.history_item_layout_view import HistoryItemLayoutView
-from view.topbar.tittle_bar_view import CustomTitleBar
-from controller.icons.icon_controller import get_icon
+from src.view.components.history_item_layout_view import HistoryItemLayoutView
+from src.view.topbar.tittle_bar_view import CustomTitleBar
+from src.controller.icons.icon_controller import get_icon
 
 def create_sidebar_button(text: str) -> QPushButton:
     """Buat tombol kecil untuk sidebar kiri."""
