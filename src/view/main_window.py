@@ -1,9 +1,9 @@
 import random
 import sys
 import os
-from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, 
-                               QHBoxLayout, QLabel, QPushButton, QComboBox, 
-                               QGroupBox, QScrollArea, QFrame, QSpacerItem, 
+from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout,
+                               QHBoxLayout, QLabel, QPushButton, QComboBox,
+                               QGroupBox, QScrollArea, QFrame, QSpacerItem,
                                QSizePolicy, QMessageBox)
 from PySide6.QtCore import Qt, QSize
 from PySide6.QtGui import QFont, QIcon, QPixmap, QPainter, QColor, QLinearGradient, QFontDatabase
@@ -24,6 +24,8 @@ from src.controller.icons.icon_controller import get_icon
 from src.view.leftbar.left_menu_bar_view import LeftMenuBar
 from src.view.rightbar.right_menu_bar_view import RightMenuBar
 from src.view.components.start_menu_view import StartMenuView
+from src.view.components.style_view import StyleManager
+
 
 class MainWindow(QMainWindow):
     def __init__(self):
@@ -39,8 +41,8 @@ class MainWindow(QMainWindow):
         # Main container
         main_widget = QWidget()
         main_layout = QVBoxLayout(main_widget)
-        main_layout.setContentsMargins(0, 0, 0, 0)  
-        main_layout.setSpacing(0)  
+        main_layout.setContentsMargins(0, 0, 0, 0)
+        main_layout.setSpacing(0)
 
         # Tambahkan title bar
         main_layout.addWidget(self.title_bar)
@@ -48,8 +50,8 @@ class MainWindow(QMainWindow):
         # Content area
         content_widget = QWidget()
         content_layout = QHBoxLayout(content_widget)
-        content_layout.setContentsMargins(0, 0, 0, 0)  
-        content_layout.setSpacing(0)  
+        content_layout.setContentsMargins(0, 0, 0, 0)
+        content_layout.setSpacing(0)
 
         # Left sidebar
         left_bar = LeftMenuBar()
@@ -60,19 +62,14 @@ class MainWindow(QMainWindow):
 
         # left panel
         left_panel = QWidget()
-        left_layout = QVBoxLayout(left_panel) 
+        left_layout = QVBoxLayout(left_panel)
         left_layout.setContentsMargins(42, 42, 42, 42)
-        left_layout.setSpacing(20)  
-        left_panel.setStyleSheet("""
-            background-color: #4B4B4B;
-            margin: 0px;
-            padding: 0px;
-        """)
+        left_layout.setSpacing(20)
+        left_panel.setStyleSheet(StyleManager.LEFT_LAYOUT_START_APP_STYLE)
 
         start_menu = StartMenuView()
         left_layout.addWidget(start_menu)
 
-        
         # center/main panel
         center_panel = QWidget()
         center_layout = QVBoxLayout(center_panel)
@@ -94,7 +91,8 @@ class MainWindow(QMainWindow):
         icon_label.setAlignment(Qt.AlignCenter)
 
         font_db = QFontDatabase()
-        rampart_id = font_db.addApplicationFont(resource_path("assets/fonts/RampartOne-Regular.ttf"))
+        rampart_id = font_db.addApplicationFont(
+            resource_path("assets/fonts/RampartOne-Regular.ttf"))
         if rampart_id != -1:
             rampart_family = font_db.applicationFontFamilies(rampart_id)[0]
         else:
@@ -102,7 +100,7 @@ class MainWindow(QMainWindow):
 
         title_label = QLabel("MOIL MEET")
         title_label.setAlignment(Qt.AlignCenter)
-        title_font = QFont(rampart_family, 58) 
+        title_font = QFont(rampart_family, 58)
         title_label.setFont(title_font)
         title_label.setStyleSheet("color: rgba(255, 255, 255, 0.4);")
 
@@ -139,6 +137,5 @@ class MainWindow(QMainWindow):
 
         main_layout.addWidget(content_widget)
 
-        
         self.setCentralWidget(main_widget)
         self.resize(1000, 600)

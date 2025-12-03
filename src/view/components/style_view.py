@@ -10,7 +10,9 @@ def resource_path(relative_path):
         base_path = os.path.abspath("..")
     return os.path.join(base_path, relative_path)
 
+
 ICON_DIR = resource_path("assets/icons")
+
 
 def get_icon(name):
     icons = {
@@ -18,6 +20,7 @@ def get_icon(name):
         "down_dark": ":/icons/assets/icons/arrow_drop_down_dark.svg",
     }
     return icons.get(name, "")
+
 
 def apply_theme(app):
     """Menerapkan tema dark mode ke seluruh aplikasi."""
@@ -28,7 +31,7 @@ def apply_theme(app):
             icon-size: 24px;
         }}
     """)
-    
+
     # Menggunakan QPalette untuk mengatur warna tema
     palette = QPalette()
     palette.setColor(QPalette.Window, QColor(46, 59, 78))
@@ -248,6 +251,32 @@ class StyleManager:
     }
     """
 
+    START_CAMERA_BUTTON_STYLE = """
+    QPushButton {
+        background-color: #0069A8;
+        color: white;
+        font-size: 16px;
+        padding: 8px;
+        border: none;
+        border-radius: 8px;
+    }
+    QPushButton:hover {
+        background-color: #5A9BD5;
+    }
+    """
+    DEVICE_REFRESH_BUTTON_STYLE = """
+    QPushButton {
+        background-color: #0069A8;
+        color: white;
+        font-size: 14px;
+        padding: 6px;
+        border: none;
+        border-radius: 6px;
+    }
+    QPushButton:hover {
+        background-color: #5A9BD5;
+    }
+    """
     CAMERA_OPTION_BUTTON_STYLE = """
     QPushButton {
         text-align: left;
@@ -267,7 +296,199 @@ class StyleManager:
         color: #ffffff;
     }
     """
+    LEFT_LAYOUT_START_APP_STYLE = """
+    background-color: #4B4B4B;
+    margin: 0px;
+    padding: 0px;    
+    """
+    HISTORY_BOX_STYLE = """
+    QGroupBox {
+        color: white;
+        font-size: 14px;
+        font-weight: bold;
+        border: 1px solid white;
+        border-radius: 5px;
+    }
+    """
+    SOURCE_MEDIA_BOX_STYLE = """
+    QGroupBox {
+        color: white;
+        font-size: 16px;
+        font-weight: bold;
+        border: 1px solid white;
+        border-radius: 8px;
+    }
+    QGroupBox::title {
+        subcontrol-origin: margin;
+        subcontrol-position: top center;
+        padding: 0 3px;
+    }
+    """
+    TEXT_LABEL_BOLD_STYLE = """
+    color : white;
+    font-size: 16px;
+    font-weight: bold;
+    margin-bottom: 0px;
+    padding-bottom: 0px;
+    """
 
-    @staticmethod
-    def get_style(style_name):
-        return getattr(StyleManager, style_name, "")
+    COMBO_BOX_STYLE = """
+    QComboBox {
+        background-color: #6E6E6E;
+        color: white;
+        font-size: 14px;
+        padding: 4px;
+        border: none;
+        border-radius: 6px;
+    }
+    QComboBox:hover {
+        background-color: #7F7F7F;
+    }
+    """
+    COMBO_LARGE_SIDEBAR_STYLE = """
+    QComboBox {
+        min-width: 196px;
+        max-width: 196px;
+        min-height: 28px;
+        max-height: 28px;
+        border-radius: 4px;
+        padding: 4px 28px 4px 8px;
+        font-size: 12px;
+    }
+    QComboBox::drop-down {
+        border: none;
+        width: 20px;
+    }
+    QComboBox::down-arrow {
+        image: none;
+    }
+    """
+
+    COMBO_VARIANT_DEFAULT_STYLE = """
+    QComboBox {
+        background-color: #3F4348;
+        border: 1px solid #2F3336;
+        color: #F0F0F0;
+    }
+    QComboBox:hover {
+        background-color: #4A4F55;
+    }
+    QComboBox:disabled {
+        background-color: #2C2F33;
+        color: #777777;
+    }
+    """
+    COMBO_VARIANT_PRIMARY_STYLE = """
+    QComboBox {
+        background-color: #007ACC;
+        border: none;
+        color: #FFFFFF;
+    }
+    QComboBox:hover {
+        background-color: #0064A8;
+    }
+    """
+    COMBO_VARIANT_PURPLE_STYLE = """
+    QComboBox {
+        background-color: #6C5CE7;
+        border: none;
+        color: #FFFFFF;
+    }
+    QComboBox:hover {
+        background-color: #5B4BD0;
+    }
+    """
+    BUTTON_BASE_LARGE_STYLE = """
+    QPushButton {
+        min-width: 226px;
+        max-width: 226px;
+        min-height: 32px;
+        max-height: 32px;
+        padding: 6px 16px;
+        border-radius: 6px;
+        font-size: 13px;
+        font-weight: 600;
+    }
+    QPushButton:disabled {
+        opacity: 0.6;
+    }
+    """
+    BUTTON_BASE_NORMAL_STYLE = """
+    QPushButton {
+        min-width: 120px;
+        max-width: 120px;
+        min-height: 37px;
+        max-height: 37px;
+        padding: 6px 14px;
+        border-radius: 6px;
+        font-size: 13px;
+        font-weight: 500;
+    }
+    QPushButton:disabled {
+        opacity: 0.6;
+    }
+    """
+
+    BUTTON_BASE_SMALL_STYLE = """
+    QPushButton {
+        min-width: 65px;
+        max-width: 65px;
+        min-height: 30px;
+        max-height: 30px;
+        padding: 4px 10px;
+        border-radius: 4px;
+        font-size: 12px;
+        font-weight: 500;
+    }
+    QPushButton:disabled {
+        opacity: 0.6;
+    }
+    """
+
+    # ---- variant warna ----
+    BUTTON_VARIANT_DEFAULT_STYLE = """
+    QPushButton {
+        background-color: #F5F5F5;
+        color: #444444;
+        border: 1px solid #C0C0C0;
+    }
+    QPushButton:hover {
+        background-color: #FFFFFF;
+    }
+    QPushButton:pressed {
+        background-color: #E5E5E5;
+    }
+    """
+
+    BUTTON_VARIANT_PRIMARY_STYLE = """
+    QPushButton {
+        background-color: #007ACC;
+        color: #FFFFFF;
+        border: none;
+    }
+    QPushButton:hover {
+        background-color: #0064A8;
+    }
+    QPushButton:pressed {
+        background-color: #004F82;
+    }
+    """
+
+    BUTTON_VARIANT_DANGER_STYLE = """
+    QPushButton {
+        background-color: #E74C3C;
+        color: #FFFFFF;
+        border: none;
+    }
+    QPushButton:hover {
+        background-color: #CF3E2F;
+    }
+    QPushButton:pressed {
+        background-color: #B23124;
+    }
+    """
+
+
+@staticmethod
+def get_style(style_name):
+    return getattr(StyleManager, style_name, "")
