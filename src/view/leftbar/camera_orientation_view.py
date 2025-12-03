@@ -2,7 +2,7 @@
 
 from PySide6.QtWidgets import QWidget, QVBoxLayout, QLabel, QPushButton
 
-from view.style_view import CAMERA_PANEL_TITLE_STYLE, CAMERA_OPTION_BUTTON_STYLE
+from src.view.components.style_view import CAMERA_PANEL_TITLE_STYLE, CAMERA_OPTION_BUTTON_STYLE
 
 
 class CameraOrientationPanel(QWidget):

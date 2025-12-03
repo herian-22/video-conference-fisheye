@@ -21,45 +21,9 @@ from PySide6.QtGui import QIcon, QMouseEvent, QPainter, QColor, QPen
 from src.view.components.history_item_layout_view import HistoryItemLayoutView
 from src.view.topbar.tittle_bar_view import CustomTitleBar
 from src.controller.icons.icon_controller import get_icon
-
-def create_sidebar_button(text: str) -> QPushButton:
-    """Buat tombol kecil untuk sidebar kiri."""
-    btn = QPushButton(text)
-    btn.setFixedSize(24, 24)
-    # btn.setStyleSheet(SIDEBAR_BUTTON_STYLE)
-    return btn
-
-class LeftModesBar(QWidget):
-    """
-    Sidebar ikon kecil di kiri.
-    Expose:
-        self.btn_camera  -> dipakai controller untuk toggle Camera Orientation.
-    """
-
-    def __init__(self, parent=None):
-        super().__init__(parent)
-
-        layout = QVBoxLayout(self)
-        layout.setContentsMargins(5, 10, 5, 10)
-        layout.setSpacing(10)
-
-        # ikon utama – yang penting ada ikon kamera
-        self.btn_camera = create_sidebar_button("📷")
-        self.btn_camera.setCheckable(True)  # bisa punya state aktif
-
-        btn_grid = create_sidebar_button("▦")
-        btn_file = create_sidebar_button("📁")
-        btn_sync = create_sidebar_button("🔁")
-        btn_info = create_sidebar_button("ⓘ")
-
-        layout.addWidget(self.btn_camera)
-        layout.addWidget(btn_grid)
-        layout.addWidget(btn_file)
-        layout.addWidget(btn_sync)
-        layout.addStretch()
-        layout.addWidget(btn_info)
-
-        self.setFixedWidth(30)
+from src.view.leftbar.left_menu_bar_view import LeftMenuBar
+from src.view.rightbar.right_menu_bar_view import RightMenuBar
+from src.view.components.start_menu_view import StartMenuView
 
 class MainWindow(QMainWindow):
     def __init__(self):
@@ -88,15 +52,13 @@ class MainWindow(QMainWindow):
         content_layout.setSpacing(0)  
 
         # Left sidebar
-        left_bar = LeftModesBar()
-        self.btn_camera = left_bar.btn_camera    # expose ke controller
+        left_bar = LeftMenuBar()
         content_layout.addWidget(left_bar)
 
         # Right sidebar
-        right_bar = build_sidebar(right=True)
+        right_bar = RightMenuBar()
 
-
-        # Left panel - Camera and History
+        # left panel
         left_panel = QWidget()
         left_layout = QVBoxLayout(left_panel) 
         left_layout.setContentsMargins(42, 42, 42, 42)
@@ -107,167 +69,17 @@ class MainWindow(QMainWindow):
             padding: 0px;
         """)
 
-        # Camera section
-        camera_layout = QVBoxLayout()
-        camera_layout.setSpacing(5)
-        camera_label = QLabel("Camera")
-        camera_label.setStyleSheet("color : white; font-size: 16px; font-weight: bold; margin-bottom: 0px; padding-bottom: 0px;")
+        start_menu = StartMenuView()
+        left_layout.addWidget(start_menu)
 
-        media_source = QGroupBox()
-        media_source.setStyleSheet("""
-            QGroupBox {
-                color: white;
-                font-size: 16px;
-                font-weight: bold;
-                border: 1px solid white;
-                border-radius: 8px;
-            }
-            QGroupBox::title {
-                subcontrol-origin: margin;
-                subcontrol-position: top center;
-                padding: 0 3px;
-            }
-        """)
-        media_source_layout = QGridLayout(media_source)
-        media_source_layout.setHorizontalSpacing(15)
-        media_source_layout.setVerticalSpacing(10)
-        media_source_layout.setColumnStretch(0, 1)
-        media_source_layout.setColumnStretch(1, 2)
-
-        media_source_label = QLabel("Media Source :")
-        device_label = QLabel("Device :")
-        camera_param_label = QLabel("Camera Parameter :")
-
-        media_source_combo = QComboBox()
-        media_source_combo.setStyleSheet("""
-            QComboBox {
-                background-color: #6E6E6E;
-                color: white;
-                font-size: 14px;
-                padding: 4px;
-                border: none;
-                border-radius: 6px;
-            }
-            QComboBox:hover {
-                background-color: #7F7F7F;
-            }
-        """)
-        media_source_combo.addItems(["Camera", "Video File", "RTSP Stream"])
         
-        device_layout = QHBoxLayout()
-        device_combo = QComboBox()
-        device_combo.addItems(["Device 1", "Device 2", "Device 3"])
-        device_refresh_btn = QPushButton()
-        device_refresh_btn.setIcon(get_icon("refresh"))
-        device_refresh_btn.setIconSize(QSize(18, 18))
-        device_refresh_btn.setFixedSize(50, 28)
-        device_refresh_btn.setStyleSheet("""
-            QPushButton {
-                background-color: #0069A8;
-                color: white;
-                font-size: 14px;
-                padding: 6px;
-                border: none;
-                border-radius: 6px;
-            }
-            QPushButton:hover {
-                background-color: #5A9BD5;
-            }
-        """)
-        device_layout.addWidget(device_combo)
-        device_layout.addWidget(device_refresh_btn)
-        
-        camera_param_combo = QComboBox()
-        camera_param_combo.addItems(["Default", "High Quality", "Low Latency"])
-
-        # Tambahkan ke grid
-        media_source_layout.addWidget(media_source_label, 0, 0)
-        media_source_layout.addWidget(media_source_combo, 0, 1)
-        media_source_layout.addWidget(device_label, 1, 0)
-        media_source_layout.addLayout(device_layout, 1, 1)
-        media_source_layout.addWidget(camera_param_label, 2, 0)
-        media_source_layout.addWidget(camera_param_combo, 2, 1)
-
-        # Atur alignment untuk kolom input
-        media_source_layout.setColumnMinimumWidth(1, 200)
-
-        start_camera_btn = QPushButton("Start Camera")
-        start_camera_btn.setStyleSheet("""
-            QPushButton {
-                background-color: #0069A8;
-                color: white;
-                font-size: 16px;
-                padding: 8px;
-                border: none;
-                border-radius: 8px;
-            }
-            QPushButton:hover {
-                background-color: #5A9BD5;
-            }
-        """)
-
-        camera_layout.addWidget(camera_label)
-        camera_layout.addWidget(media_source)
-        camera_layout.addWidget(start_camera_btn)
-
-        history_layout = QVBoxLayout()
-        history_layout.setSpacing(5)
-
-        history_label = QLabel("History")
-        history_label.setStyleSheet("""
-            color : white;
-            font-size: 16px;
-            font-weight: bold;
-            margin-bottom: 0px;
-            padding-bottom: 0px;
-        """)
-
-        history_box = QGroupBox()
-        history_box.setStyleSheet("""
-                    QGroupBox {
-                        color: white;
-                        font-size: 14px;
-                        font-weight: bold;
-                        border: 1px solid white;
-                        border-radius: 5px;
-                    }
-                    """)
-
-        history_box_layout = QVBoxLayout(history_box)
-        history_box_layout.setContentsMargins(8, 8, 8, 8)
-        history_box_layout.setSpacing(6)
-
-        # ===== CONTOH DATA HISTORY =====
-        items = [
-            ("Conference Room 1", "Camera: LRCP_ABCD_1"),
-            ("Conference Room 2", "Camera: LRCP_ABCD_2"),
-            ("Conference Room 3", "Camera: LRCP_ABCD_3"),
-            ("Conference Room 4", "Camera: LRCP_ABCD_4"),
-        ]
-
-        for title, subtitle in items:
-            history_list = HistoryItemLayoutView(title, subtitle)
-            history_list.clicked.connect(lambda t=title: print("Clicked history:", t))
-            history_box_layout.addWidget(history_list)
-
-        # kalau mau ada spacer di bawah supaya rapi
-        history_box_layout.addStretch()
-
-        history_layout.addWidget(history_label)
-        history_layout.addWidget(history_box)
-
-        left_layout.addStretch()
-        left_layout.addLayout(camera_layout)
-        left_layout.addLayout(history_layout)
-        left_layout.addStretch()
-
-        # RIGHT PANEL
-        right_panel = QWidget()
-        right_layout = QVBoxLayout(right_panel)
-        right_layout.setContentsMargins(0, 0, 0, 0)
-        right_layout.setSpacing(0)
-        right_panel.setStyleSheet("""
-            background-color: #2B2B2B;
+        # center/main panel
+        center_panel = QWidget()
+        center_layout = QVBoxLayout(center_panel)
+        center_layout.setContentsMargins(0, 0, 0, 0)
+        center_layout.setSpacing(0)
+        center_panel.setStyleSheet("""
+            background-color: #333333;
             margin: 0px;
             padding: 0px;
         """)
@@ -290,7 +102,7 @@ class MainWindow(QMainWindow):
 
         title_label = QLabel("MOIL MEET")
         title_label.setAlignment(Qt.AlignCenter)
-        title_font = QFont(rampart_family, 58)  # ubah size sesuai selera
+        title_font = QFont(rampart_family, 58) 
         title_label.setFont(title_font)
         title_label.setStyleSheet("color: rgba(255, 255, 255, 0.4);")
 
@@ -301,17 +113,28 @@ class MainWindow(QMainWindow):
         subtitle_label.setFont(font)
         subtitle_label.setStyleSheet("color: rgba(255, 255, 255, 0.4);")
 
-        # ===== SUSUN DI LAYOUT (TENGAH VERTIKAL) =====
-        right_layout.addStretch()
-        right_layout.addWidget(icon_label, alignment=Qt.AlignCenter)
-        right_layout.addWidget(title_label, alignment=Qt.AlignCenter)
-        right_layout.addWidget(subtitle_label, alignment=Qt.AlignCenter)
-        right_layout.addStretch()
+        center_layout.addStretch()
+        center_layout.addWidget(icon_label, alignment=Qt.AlignCenter)
+        center_layout.addWidget(title_label, alignment=Qt.AlignCenter)
+        center_layout.addWidget(subtitle_label, alignment=Qt.AlignCenter)
+        center_layout.addStretch()
 
-        # Tambahkan panel ke content layout dengan stretch factor yang sama
-        content_layout.addWidget(left_panel, 1)
-        content_layout.addWidget(right_panel, 1)
+        #  right panel
+        right_panel = QWidget()
+        right_layout = QVBoxLayout(right_panel)
+        right_layout.setContentsMargins(0, 0, 0, 0)
+        right_layout.setSpacing(0)
+        right_panel.setStyleSheet("""
+            background-color: #2B2B2B;
+            margin: 0px;
+            padding: 0px;
+        """)
 
+        # add panels to content layout
+        content_layout.addWidget(left_bar)
+        content_layout.addWidget(left_panel)
+        content_layout.addWidget(center_panel, 1)
+        content_layout.addWidget(right_panel)
         content_layout.addWidget(right_bar)
 
         main_layout.addWidget(content_widget)
@@ -319,24 +142,3 @@ class MainWindow(QMainWindow):
         
         self.setCentralWidget(main_widget)
         self.resize(1000, 600)
-
-
-
-def build_sidebar(right: bool = False) -> QWidget:
-    """Sidebar kiri/kanan dengan beberapa tombol ikon."""
-    sidebar = QWidget()
-    sidebar_layout = QVBoxLayout(sidebar)
-    sidebar_layout.setContentsMargins(5, 20, 5, 20)
-    sidebar_layout.setSpacing(10)
-
-    if not right:
-        buttons = ["☰", "■", "⟳", "📁", "💾"]
-    else:
-        buttons = ["⚙", "👤", "📷", "🔇"]
-
-    for text in buttons:
-        sidebar_layout.addWidget(create_sidebar_button(text))
-
-    sidebar_layout.addStretch()
-    sidebar.setFixedWidth(60)
-    return sidebar
