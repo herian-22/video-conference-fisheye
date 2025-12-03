@@ -1,5 +1,6 @@
 import random
 import sys
+import os
 from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, 
                                QHBoxLayout, QLabel, QPushButton, QComboBox, 
                                QGroupBox, QScrollArea, QFrame, QSpacerItem, 
@@ -7,8 +8,8 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout,
 from PySide6.QtCore import Qt, QSize
 from PySide6.QtGui import QFont, QIcon, QPixmap, QPainter, QColor, QLinearGradient, QFontDatabase
 
-from src.models.icons.icon_models import resource_path
-from src.models.styles import StyleManager
+from models.icons.icon_models import resource_path
+from models.styles import StyleManager
 
 from PySide6.QtWidgets import (
     QMainWindow, QWidget, QHBoxLayout, QVBoxLayout,
@@ -17,10 +18,48 @@ from PySide6.QtWidgets import (
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtGui import QIcon, QMouseEvent, QPainter, QColor, QPen
 
-from src.view.history_item_layout_view import HistoryItemLayoutView
-from src.view.topbar.custom_tittle_bar import CustomTitleBar
-from src.controller.icons.icon_controller import get_icon
+from view.history_item_layout_view import HistoryItemLayoutView
+from view.topbar.tittle_bar_view import CustomTitleBar
+from controller.icons.icon_controller import get_icon
 
+def create_sidebar_button(text: str) -> QPushButton:
+    """Buat tombol kecil untuk sidebar kiri."""
+    btn = QPushButton(text)
+    btn.setFixedSize(24, 24)
+    # btn.setStyleSheet(SIDEBAR_BUTTON_STYLE)
+    return btn
+
+class LeftModesBar(QWidget):
+    """
+    Sidebar ikon kecil di kiri.
+    Expose:
+        self.btn_camera  -> dipakai controller untuk toggle Camera Orientation.
+    """
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(5, 10, 5, 10)
+        layout.setSpacing(10)
+
+        # ikon utama – yang penting ada ikon kamera
+        self.btn_camera = create_sidebar_button("📷")
+        self.btn_camera.setCheckable(True)  # bisa punya state aktif
+
+        btn_grid = create_sidebar_button("▦")
+        btn_file = create_sidebar_button("📁")
+        btn_sync = create_sidebar_button("🔁")
+        btn_info = create_sidebar_button("ⓘ")
+
+        layout.addWidget(self.btn_camera)
+        layout.addWidget(btn_grid)
+        layout.addWidget(btn_file)
+        layout.addWidget(btn_sync)
+        layout.addStretch()
+        layout.addWidget(btn_info)
+
+        self.setFixedWidth(30)
 
 class MainWindow(QMainWindow):
     def __init__(self):
@@ -36,8 +75,8 @@ class MainWindow(QMainWindow):
         # Main container
         main_widget = QWidget()
         main_layout = QVBoxLayout(main_widget)
-        main_layout.setContentsMargins(0, 0, 0, 0)  # HAPUS margin utama
-        main_layout.setSpacing(0)  # HAPUS spacing utama
+        main_layout.setContentsMargins(0, 0, 0, 0)  
+        main_layout.setSpacing(0)  
 
         # Tambahkan title bar
         main_layout.addWidget(self.title_bar)
@@ -45,14 +84,22 @@ class MainWindow(QMainWindow):
         # Content area
         content_widget = QWidget()
         content_layout = QHBoxLayout(content_widget)
-        content_layout.setContentsMargins(0, 0, 0, 0)  # HAPUS margin content
-        content_layout.setSpacing(0)  # HAPUS spacing content
+        content_layout.setContentsMargins(0, 0, 0, 0)  
+        content_layout.setSpacing(0)  
+
+        # Left sidebar
+        left_bar = LeftModesBar()
+        self.btn_camera = left_bar.btn_camera    # expose ke controller
+        content_layout.addWidget(left_bar)
+
+        # Right sidebar
+        right_bar = build_sidebar(right=True)
+
 
         # Left panel - Camera and History
         left_panel = QWidget()
-        left_layout = QVBoxLayout(left_panel)
-        left_layout.setContentsMargins(0, 0, 0, 0)  
-        left_layout.setContentsMargins(20,20,20,20)
+        left_layout = QVBoxLayout(left_panel) 
+        left_layout.setContentsMargins(42, 42, 42, 42)
         left_layout.setSpacing(20)  
         left_panel.setStyleSheet("""
             background-color: #4B4B4B;
@@ -60,10 +107,11 @@ class MainWindow(QMainWindow):
             padding: 0px;
         """)
 
+        # Camera section
         camera_layout = QVBoxLayout()
         camera_layout.setSpacing(5)
         camera_label = QLabel("Camera")
-        camera_label.setStyleSheet("color : white;""font-size: 16px; font-weight: bold; margin-bottom: 0px; padding-bottom: 0px;")
+        camera_label.setStyleSheet("color : white; font-size: 16px; font-weight: bold; margin-bottom: 0px; padding-bottom: 0px;")
 
         media_source = QGroupBox()
         media_source.setStyleSheet("""
@@ -91,7 +139,21 @@ class MainWindow(QMainWindow):
         camera_param_label = QLabel("Camera Parameter :")
 
         media_source_combo = QComboBox()
+        media_source_combo.setStyleSheet("""
+            QComboBox {
+                background-color: #6E6E6E;
+                color: white;
+                font-size: 14px;
+                padding: 4px;
+                border: none;
+                border-radius: 6px;
+            }
+            QComboBox:hover {
+                background-color: #7F7F7F;
+            }
+        """)
         media_source_combo.addItems(["Camera", "Video File", "RTSP Stream"])
+        
         device_layout = QHBoxLayout()
         device_combo = QComboBox()
         device_combo.addItems(["Device 1", "Device 2", "Device 3"])
@@ -114,6 +176,7 @@ class MainWindow(QMainWindow):
         """)
         device_layout.addWidget(device_combo)
         device_layout.addWidget(device_refresh_btn)
+        
         camera_param_combo = QComboBox()
         camera_param_combo.addItems(["Default", "High Quality", "Low Latency"])
 
@@ -249,17 +312,32 @@ class MainWindow(QMainWindow):
         content_layout.addWidget(left_panel, 1)
         content_layout.addWidget(right_panel, 1)
 
+        content_layout.addWidget(right_bar)
+
         main_layout.addWidget(content_widget)
+
+        
         self.setCentralWidget(main_widget)
         self.resize(1000, 600)
 
-    def mousePressEvent(self, event: QMouseEvent):
-        if event.button() == Qt.LeftButton and not self.title_bar.underMouse():
-            self.drag_position = event.globalPosition().toPoint() - self.frameGeometry().topLeft()
-            event.accept()
 
-    def mouseMoveEvent(self, event: QMouseEvent):
-        if event.buttons() & Qt.LeftButton and self.drag_position is not None:
-            self.move(event.globalPosition().toPoint() - self.drag_position)
-            event.accept()
 
+# Jika ingin menambahkan fungsi build_sidebar (opsional)
+def build_sidebar(right: bool = False) -> QWidget:
+    """Sidebar kiri/kanan dengan beberapa tombol ikon."""
+    sidebar = QWidget()
+    sidebar_layout = QVBoxLayout(sidebar)
+    sidebar_layout.setContentsMargins(5, 20, 5, 20)
+    sidebar_layout.setSpacing(10)
+
+    if not right:
+        buttons = ["☰", "■", "⟳", "📁", "💾"]
+    else:
+        buttons = ["⚙", "👤", "📷", "🔇"]
+
+    for text in buttons:
+        sidebar_layout.addWidget(create_sidebar_button(text))
+
+    sidebar_layout.addStretch()
+    sidebar.setFixedWidth(60)
+    return sidebar

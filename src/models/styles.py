@@ -47,6 +47,7 @@ def apply_theme(app):
 
     app.setPalette(palette)
     stylesheet = """
+        font-family: 'Poppins', Tahoma, Geneva, Verdana, sans-serif;
         QWidget {
             color: white;
             background-color: #222831

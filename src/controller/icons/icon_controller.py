@@ -2,7 +2,7 @@ import os
 from typing import Union
 from typing import Literal
 from PySide6.QtGui import QIcon
-from src.models.icons.icon_models import get_icon_path
+from models.icons.icon_models import get_icon_path
 
 
 SelectType = Literal["icon", "path"]
