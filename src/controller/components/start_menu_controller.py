@@ -1,0 +1,119 @@
+import os
+
+from PySide6.QtCore import QStandardPaths
+from PySide6.QtWidgets import QFileDialog
+
+from src.models.components.start_menu_model import StartMenuModel
+
+from src.view.components.confirmation_dialog_view import ConfirmationDialog
+
+import logging
+logger = logging.getLogger(__name__)
+
+class StartMenuController:
+    def __init__(self, view):
+        self.ui = view
+        self.model = StartMenuModel()
+        self.selected_camera_parameter = None
+        self.selected_device_index = None
+        self.selected_device_name = None
+        self.trigger_to_run()
+        self._connect_signals()
+
+    def trigger_to_run(self):
+        self.ui.setup_ui()
+        self.update_form()
+        self.update_camera_dropdown()
+        self.populate_camera_devices(refresh=True, first_time=True)
+
+    def _connect_signals(self):
+        """Hubungkan semua signal dari UI ke controller."""
+        # Connect start camera signal
+        self.ui.device_refresh_btn.clicked.connect(lambda: self.populate_camera_devices(refresh=True))
+        self.ui.media_source_combo.currentIndexChanged.connect(self.update_form)
+        self.ui.open_file_btn.clicked.connect(self.on_open_file_clicked)
+        # self.ui.start_menu.start_camera_btn.clicked.connect(self.on_start_camera_clicked)
+
+    def get_available_cameras(self):
+        """Get the list of available cameras from the model."""
+        self.model.detect_cameras()
+        return [(index, name) for index, name in self.model.available_cameras]
+
+    def get_camera_names(self):
+        """Get the list of camera names from the model."""
+        return self.model.get_camera_names()
+
+    def set_selected_values(self, camera_parameter, device_index):
+        """Set selected values from dialog."""
+        self.selected_camera_parameter = camera_parameter
+        self.selected_device_index = device_index
+
+    def populate_camera_devices(self, refresh=False, first_time=False):
+        if refresh:
+            try:
+                self.model.detect_cameras(force_refresh=True)
+            except Exception as e:
+                logger.exception("Detect cameras failed: %s", e)
+
+        cameras = self.get_available_cameras() or []
+        self.ui.device_combo.clear()
+        if cameras:
+            for index, name in cameras:
+                self.ui.device_combo.addItem(f"{name} (Index: {index})", index)
+            if not first_time:
+                ConfirmationDialog.success(self.ui,  "Successfully populated camera list.")
+        else:
+            self.ui.device_combo.addItem("No cameras detected", -1)
+
+    def update_camera_dropdown(self):
+        """Update the dropdown with camera names."""
+        camera_names = self.model.get_camera_names()
+        if not camera_names:
+            return
+        if camera_names:
+            self.ui.camera_param_combo.clear()  # Clear existing items
+            self.ui.camera_param_combo.addItems(camera_names)
+        else:
+            self.ui.camera_param_combo.addItem("No Parameters Found")
+
+        if self.ui.selected_source == "Load Media":
+            media_cache = self.model.cache_media_path
+            media_param_cache = self.model.current_media_parameters
+            self.ui.camera_param_combo.setCurrentText(media_param_cache)
+            if not os.path.exists(media_cache):
+                logger.warning(f"File media tidak ditemukan: {media_cache}, mengubah nilai menjadi ''.")
+                self.ui.media_path_input.setText("")
+                self.ui.controller.model.update_media_parameters_cache_from_json(params=media_param_cache,
+                                                                              media="")
+            else:
+                self.ui.media_path_input.setText(media_cache)
+        elif self.ui.selected_source == "Open Camera":
+            cache_params = self.model.current_camera_parameters[1]
+            self.ui.camera_param_combo.setCurrentText(cache_params)
+
+    def update_form(self):
+        self.ui.selected_source = self.ui.media_source_combo.currentText()
+        if self.ui.selected_source == "Open Camera":
+            self.ui.show_camera_form()
+        elif self.ui.selected_source == "Load Media":
+            self.ui.show_media_form()
+        elif self.ui.selected_source == "RTSP Stream":
+            self.ui.show_camera_url_form()
+        self.update_camera_dropdown()
+
+    def on_open_file_clicked(self):
+        # cari folder Downloads dari Qt
+        download_dir = QStandardPaths.writableLocation(QStandardPaths.DownloadLocation)
+
+        # fallback kalau Qt nggak bisa nemu (jarang, tapi jaga-jaga)
+        if not download_dir:
+            download_dir = os.path.join(os.path.expanduser("~"), "Downloads")
+
+        file_path, _ = QFileDialog.getOpenFileName(
+            self.ui,
+            "Select Media File",
+            download_dir,  # ← default folder di Downloads
+            "Images & Videos (*.png *.jpg *.jpeg *.bmp *.gif *.mp4 *.avi *.mov *.mkv *.webm);"
+        )
+        if file_path:
+            self.ui.media_path_input.setText(file_path)
