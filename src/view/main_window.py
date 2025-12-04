@@ -1,11 +1,14 @@
 from PySide6.QtWidgets import QMainWindow, QWidget, QVBoxLayout, QHBoxLayout
 from PySide6.QtCore import Qt
+
+from src.models.components.start_menu_model import StartMenuModel
 from src.view.topbar.tittle_bar_view import CustomTitleBar
 from src.view.leftbar.left_menu_bar_view import LeftMenuBar
 from src.view.rightbar.right_menu_bar_view import RightMenuBar
 from src.view.components.start_menu_view import StartMenuView
 from src.view.components.start_logo_view import WelcomeScreenView
 from src.controller.icons.icon_controller import get_icon
+from src.controller.components.start_menu_controller import StartMenuController
 
 
 class UiMainWindow(object):
@@ -60,7 +63,9 @@ class UiMainWindow(object):
         """)
 
         # Start menu view
-        self.start_menu = StartMenuView()
+        model = StartMenuModel()  # ← INSTANCE
+        controller = StartMenuController(model)  # ← kirim instance ke controller
+        self.start_menu = StartMenuView(controller)
         left_layout.addWidget(self.start_menu)
 
         # Center/main panel
