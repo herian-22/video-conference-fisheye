@@ -37,14 +37,23 @@ class UiMainWindow(object):
         main_layout.addWidget(self.title_bar)
 
         # Content area
+        
         content_widget = QWidget()
         self.content_layout = QHBoxLayout(content_widget)
         self.content_layout.setContentsMargins(0, 0, 0, 0)
         self.content_layout.setSpacing(0)
+        content_widget.setStyleSheet("background-color: #333333;")
+
 
         # Left sidebar
         self.left_bar = LeftMenuBar()
         self.left_bar.hide()
+        self.left_bar.setObjectName("LeftMenuBar")
+        self.left_bar.setStyleSheet("""
+            #LeftMenuBar {
+                background-color: #000000;
+            }
+        """)
 
         # Right sidebar
         self.right_bar = RightMenuBar()

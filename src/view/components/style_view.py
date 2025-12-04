@@ -493,8 +493,9 @@ class StyleManager:
         background-color: transparent;           
         border: 2px;
         border-radius: 24px;               
-        padding: 5px 8px;
+        padding: 5px;
         margin: 0px;
+        qproperty-iconSize: 20px 20px;
     }
     QPushButton:checked {
         background-color: #005A9E;           /* Biru lebih gelap saat aktif/terpilih */
