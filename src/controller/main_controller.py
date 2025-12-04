@@ -20,11 +20,36 @@ class MainController(QMainWindow):
         # Connect start camera signal
         self.ui.start_menu_view.start_camera_btn.clicked.connect(self.on_start_camera_clicked)
 
+    def get_selected_values(self):
+        selected_source = self.ui.start_menu_view.media_source_combo.currentData()
+        if selected_source == "camera":
+            return {
+                "parameter": self.ui.start_menu_view.camera_param_combo.currentText(),
+                "source": "camera",
+                "device": {
+                    self.ui.start_menu_view.device_combo.currentData(),
+                    self.ui.start_menu_view.device_combo.currentText()
+                }
+            }
+        elif selected_source == "media":
+            return {
+                "parameter": self.ui.start_menu_view.camera_param_combo.currentText(),
+                "source": "media",
+                "device": self.ui.start_menu_view.media_path_input.text(),
+            }
+        elif selected_source == "camUrl":
+            return {
+                "parameter": self.ui.start_menu_view.camera_param_combo.currentText(),
+                "source": "camUrl",
+                "device": self.ui.start_menu_view.camera_url_input.text(),
+            }
+        return None
+
     def on_start_camera_clicked(self):
         print("Start Camera button clicked")
 
         # Ambil langsung dari view
-        settings = self.ui.start_menu_view.get_selected_values()
+        settings = self.get_selected_values()
 
         source = settings.get("source")
         device = settings.get("device")

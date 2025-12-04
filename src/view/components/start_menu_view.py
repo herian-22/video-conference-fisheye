@@ -117,27 +117,6 @@ class StartMenuView(QWidget):
         self.main_layout.addLayout(history_layout)
         self.main_layout.addStretch()
 
-    def get_selected_values(self):
-        selected_source = self.media_source_combo.currentData()
-        if selected_source == "camera":
-            return {
-                "parameter": self.camera_param_combo.currentText(),
-                "source": "camera",
-                "device": self.device_combo.currentData()
-            }
-        elif selected_source == "media":
-            return {
-                "parameter": self.camera_param_combo.currentText(),
-                "source": "media",
-                "device": self.media_path_input.text(),
-            }
-        elif selected_source == "camUrl":
-            return {
-                "parameter": self.camera_param_combo.currentText(),
-                "source": "camUrl",
-                "device": self.camera_url_input.text(),
-            }
-
     def show_camera_form(self):
         for widget in self.camera_widgets:
             widget.setVisible(True)
@@ -167,7 +146,7 @@ class StartMenuView(QWidget):
         self.device_label = QLabel("Device:")
         device_layout = QHBoxLayout()
         self.device_combo = QComboBox()
-        self.device_combo.addItems(["Device 1", "Device 2", "Device 3"])
+        self.device_combo.addItems(["No Camera"])
 
         self.device_refresh_btn = QPushButton()
         self.device_refresh_btn.setIcon(get_icon("refresh"))

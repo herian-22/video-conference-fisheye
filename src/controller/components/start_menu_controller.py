@@ -59,7 +59,7 @@ class StartMenuController:
         self.ui.device_combo.clear()
         if cameras:
             for index, name in cameras:
-                self.ui.device_combo.addItem(f"{name} (Index: {index})", index)
+                self.ui.device_combo.addItem(f"{name}", index)
             if not first_time:
                 ConfirmationDialog.success(self.ui,  "Successfully populated camera list.")
         else:
