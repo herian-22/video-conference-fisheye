@@ -78,7 +78,6 @@ class StartMenuView(QWidget):
 
         self.start_camera_btn = QPushButton("Start Camera")
         self.start_camera_btn.setStyleSheet(StyleManager.START_CAMERA_BUTTON_STYLE)
-        self.start_camera_btn.clicked.connect(self._on_start_camera_clicked)
         # Add to camera layout
         camera_layout.addWidget(camera_label)
         camera_layout.addWidget(media_source)
@@ -125,14 +124,6 @@ class StartMenuView(QWidget):
         self.main_layout.addStretch()
         self.update_form()
         self.update_camera_dropdown()
-
-    def _on_start_camera_clicked(self):
-        """Handler untuk tombol Start Camera."""
-        # Collect settings from form
-        settings = self.get_selected_values()
-
-        # Emit signal dengan settings
-        self.start_camera_clicked.emit(settings)
 
     def get_selected_values(self):
         """Ambil nilai yang dipilih dari form."""

@@ -18,11 +18,23 @@ class MainController(QMainWindow):
     def _connect_signals(self):
         """Hubungkan semua signal dari UI ke controller."""
         # Connect start camera signal
-        self.ui.start_menu.start_camera_clicked.connect(self.on_start_camera_clicked)
+        self.ui.start_menu.start_camera_btn.clicked.connect(self.on_start_camera_clicked)
 
     def on_start_camera_clicked(self):
         print("Start Camera button clicked")
+
+        # Ambil langsung dari view
+        settings = self.ui.start_menu.get_selected_values()
+
+        media_source = settings.get("media_source")
+        device = settings.get("device")
+        camera_param = settings.get("camera_param")
+
+        print("media_source:", media_source)
+        print("device:", device)
+        print("camera_param:", camera_param)
+
         self.ui.left_panel.hide()
         self.ui.left_bar.show()
         self.ui.right_bar.show()
-        pass
+
