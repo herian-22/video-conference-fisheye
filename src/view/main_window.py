@@ -42,7 +42,7 @@ class UiMainWindow(object):
         self.content_layout = QHBoxLayout(content_widget)
         self.content_layout.setContentsMargins(0, 0, 0, 0)
         self.content_layout.setSpacing(0)
-        content_widget.setStyleSheet("background-color: #333333;")
+        content_widget.setStyleSheet("background-color: #2B2B2B;")
 
 
         # Left sidebar
@@ -51,7 +51,7 @@ class UiMainWindow(object):
         self.left_bar.setObjectName("LeftMenuBar")
         self.left_bar.setStyleSheet("""
             #LeftMenuBar {
-                background-color: #000000;
+                background-color: #4B4B4B;
             }
         """)
 
@@ -94,13 +94,14 @@ class UiMainWindow(object):
         # Right panel
         self.right_panel = QWidget()
         self.right_layout = QVBoxLayout(self.right_panel)
-        self.right_layout.setContentsMargins(0, 0, 0, 0)
+        self.right_layout.setContentsMargins(50, 50, 50, 50)
         self.right_layout.setSpacing(0)
         self.right_panel.setStyleSheet("""
             background-color: #2B2B2B;
             margin: 0px;
             padding: 0px;
         """)
+        self.right_panel.hide()
 
         # Add panels to content layout
         self.content_layout.addWidget(self.left_bar)
