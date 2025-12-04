@@ -84,9 +84,9 @@ class UiMainWindow(object):
 
         # Right panel
         self.right_panel = QWidget()
-        right_layout = QVBoxLayout(self.right_panel)
-        right_layout.setContentsMargins(0, 0, 0, 0)
-        right_layout.setSpacing(0)
+        self.right_layout = QVBoxLayout(self.right_panel)
+        self.right_layout.setContentsMargins(0, 0, 0, 0)
+        self.right_layout.setSpacing(0)
         self.right_panel.setStyleSheet("""
             background-color: #2B2B2B;
             margin: 0px;

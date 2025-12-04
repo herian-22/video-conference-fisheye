@@ -46,6 +46,10 @@ ICONS: dict[str, str] = {
     "logo": os.path.join(ICON_DIR, "logo.png"),
     "open": os.path.join(ICON_DIR, "plus.svg"),
     "camera": os.path.join(ICON_DIR, "camera.png"),
+    "modes": os.path.join(ICON_DIR, "modes.png"),
+    "camera_orientation": os.path.join(ICON_DIR, "camera_orientation.png"),
+    "cache": os.path.join(ICON_DIR, "cache.png"),
+    "recorded": os.path.join(ICON_DIR, "recorded.png"),
     "settings": os.path.join(ICON_DIR, "settings.png"),
     "moil": os.path.join(ICON_DIR, "moil.svg"),
     "panorama": os.path.join(ICON_DIR, "panorama.svg"),
@@ -64,6 +68,12 @@ ICONS: dict[str, str] = {
     "recorded": os.path.join(ICON_DIR, "recorded.svg"),
     "expand": os.path.join(ICON_DIR, "expand.svg"),
     "swap": os.path.join(ICON_DIR, "swap.svg"),
+    "documentation": os.path.join(ICON_DIR, "documentation.png"),
+    #  right sidebar icon
+    "view_list": os.path.join(ICON_DIR, "view_list.png"),
+    "panorama_config": os.path.join(ICON_DIR, "panorama_config.png"),
+    "transformation": os.path.join(ICON_DIR, "transformation.png"),
+    "original_config": os.path.join(ICON_DIR, "original_config.png"),
 
     # bottom bar icon
     "discussion1": os.path.join(ICON_DIR, "discussion1.svg"),
