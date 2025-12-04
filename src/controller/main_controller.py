@@ -14,6 +14,7 @@ class MainController(QMainWindow):
 
     def trigger_to_run(self):
         self.ui.setup_ui(self)
+
     
     def _connect_signals(self):
         """Hubungkan semua signal dari UI ke controller."""
@@ -26,3 +27,21 @@ class MainController(QMainWindow):
         self.ui.left_bar.show()
         self.ui.right_bar.show()
         pass
+
+
+    def on_modes_clicked(self):
+        print("Start Modes button clicked")
+        self.ui.right_panel.show()
+        self.ui.left_bar.show()
+        self.ui.right_bar.show()
+        pass
+        
+    def on_view_clicked(self):
+        print("Start view button clicked")
+        self.ui.right_panel.show()
+        self.ui.left_bar.show()
+        self.ui.right_bar.show()
+
+        self.ui.right_layout.setContentsMargins(100, 100, 100, 100)
+        
+        
