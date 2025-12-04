@@ -1,13 +1,7 @@
 from PySide6.QtWidgets import QWidget, QVBoxLayout, QPushButton
-from PySide6.QtCore import Qt
-# Tambahkan import lain jika diperlukan
-
-# Fungsi global untuk membuat tombol sidebar
-def create_sidebar_button(text: str) -> QPushButton:
-    btn = QPushButton(text)
-    btn.setFixedSize(24, 24)
-    # btn.setStyleSheet(SIDEBAR_BUTTON_STYLE)
-    return btn
+from PySide6.QtCore import QSize
+from src.controller.icons.icon_controller import get_icon
+from src.view.components.style_view import StyleManager
 
 
 class LeftMenuBar(QWidget):
@@ -18,19 +12,36 @@ class LeftMenuBar(QWidget):
         layout.setContentsMargins(5, 10, 5, 10)
         layout.setSpacing(10)
 
-        self.btn_camera = create_sidebar_button("📷")
-        self.btn_camera.setCheckable(True) 
+        # Buat tombol dengan loop (opsional, untuk kode lebih rapi)
+        buttons = [
+            ("camera", "btn_camera"),
+            ("modes", "btn_modes"),
+            ("camera_orientation", "btn_camera_orientation"),
+            ("recorded", "btn_recorded"),
+            ("cache", "btn_cache"),
+            ("documentation", "btn_documentation"),
+            ("info", "btn_about"),
+        ]
 
-        btn_grid = create_sidebar_button("▦")
-        btn_file = create_sidebar_button("📁")
-        btn_sync = create_sidebar_button("🔁")
-        btn_info = create_sidebar_button("ⓘ")
+        for icon_name, attr_name in buttons[:-2]:  # Tombol atas
+            btn = QPushButton()
+            btn.setIcon(get_icon(icon_name))
+            btn.setIconSize(QSize(20, 20))
+            btn.setCheckable(True)
+            btn.setStyleSheet(StyleManager.BUTTON_ICON_STYLE)
+            layout.addWidget(btn)
+            setattr(self, attr_name, btn)
 
-        layout.addWidget(self.btn_camera)
-        layout.addWidget(btn_grid)
-        layout.addWidget(btn_file)
-        layout.addWidget(btn_sync)
         layout.addStretch()
-        layout.addWidget(btn_info)
 
-        self.setFixedWidth(30)
+        for icon_name, attr_name in buttons[-2:]:  # Tombol bawah
+            btn = QPushButton()
+            btn.setIcon(get_icon(icon_name))
+            btn.setIconSize(QSize(20, 20))
+            btn.setCheckable(True)
+            btn.setStyleSheet(StyleManager.BUTTON_ICON_STYLE)
+            layout.addWidget(btn)
+            setattr(self, attr_name, btn)
+
+        self.setFixedWidth(50)
+       

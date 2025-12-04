@@ -488,6 +488,25 @@ class StyleManager:
     }
     """
 
+    BUTTON_ICON_STYLE = """
+    QPushButton {
+        background-color: transparent;           
+        border: 2px;
+        border-radius: 24px;               
+        padding: 5px;
+        margin: 0px;
+        qproperty-iconSize: 20px 20px;
+    }
+    QPushButton:checked {
+        background-color: #005A9E;           /* Biru lebih gelap saat aktif/terpilih */
+    }
+    QPushButton:hover {
+        background-color: #0066B2;           /* Biru sedikit lebih terang saat hover */
+    }
+    QPushButton:pressed {
+        background-color: #004C8C;           /* Biru lebih gelap saat ditekan */
+    }
+    """
 
 @staticmethod
 def get_style(style_name):
