@@ -5,7 +5,6 @@ from PySide6.QtWidgets import (
 )
 from PySide6.QtCore import QSize, Signal
 from src.models.config import get_icon
-from src.view.components.confirmation_dialog_view import ConfirmationDialog
 from src.view.components.history_item_layout_view import HistoryItemLayoutView
 from src.view.components.style_view import StyleManager
 import logging
@@ -16,23 +15,17 @@ logger = logging.getLogger(__name__)
 class StartMenuView(QWidget):
     """Widget untuk start menu dengan form camera settings."""
 
-    # Signal untuk dikirim ke controller
-    start_camera_clicked = Signal(dict)
-
-    def __init__(self, controller, parent=None):
+    def __init__(self, parent=None):
         super().__init__(parent)
-        self.controller = controller
         self.selected_source = None
 
         # Widget storage for toggle visibility
         self.camera_widgets = []
         self.media_widgets = []
         self.camera_url_widgets = []
-
         self.main_layout = QVBoxLayout(self)
-        self._setup_ui()
 
-    def _setup_ui(self):
+    def setup_ui(self):
         """Setup user interface."""
         # Camera settings section
         camera_layout = QVBoxLayout()
@@ -56,8 +49,9 @@ class StartMenuView(QWidget):
 
         self.media_source_combo = QComboBox()
         self.media_source_combo.setStyleSheet(StyleManager.COMBO_BOX_STYLE)
-        self.media_source_combo.addItems(["Open Camera", "Load Media", "RTSP Stream"])
-        self.media_source_combo.currentIndexChanged.connect(self.update_form)
+        self.media_source_combo.addItem("Open Camera", "camera")
+        self.media_source_combo.addItem("Load Media", "media")
+        self.media_source_combo.addItem("RTSP Stream", "camUrl")
 
         # Create forms for each mode
         self._create_camera_form()
@@ -122,28 +116,29 @@ class StartMenuView(QWidget):
         self.main_layout.addSpacing(20)
         self.main_layout.addLayout(history_layout)
         self.main_layout.addStretch()
-        self.update_form()
-        self.update_camera_dropdown()
 
     def get_selected_values(self):
-        """Ambil nilai yang dipilih dari form."""
-        return {
-            'media_source': self.media_source_combo.currentText(),
-            'device': self.device_combo.currentText(),
-            'camera_param': self.camera_param_combo.currentText()
-        }
+        selected_source = self.media_source_combo.currentData()
+        if selected_source == "camera":
+            return {
+                "parameter": self.camera_param_combo.currentText(),
+                "source": "camera",
+                "device": self.device_combo.currentData()
+            }
+        elif selected_source == "media":
+            return {
+                "parameter": self.camera_param_combo.currentText(),
+                "source": "media",
+                "device": self.media_path_input.text(),
+            }
+        elif selected_source == "camUrl":
+            return {
+                "parameter": self.camera_param_combo.currentText(),
+                "source": "camUrl",
+                "device": self.camera_url_input.text(),
+            }
 
-    def update_form(self):
-        self.selected_source = self.media_source_combo.currentText()
-        if self.selected_source == "Open Camera":
-            self._show_camera_form()
-        elif self.selected_source == "Load Media":
-            self._show_media_form()
-        elif self.selected_source == "RTSP Stream":
-            self._show_camera_url_form()
-        self.update_camera_dropdown()
-
-    def _show_camera_form(self):
+    def show_camera_form(self):
         for widget in self.camera_widgets:
             widget.setVisible(True)
         for widget in self.media_widgets:
@@ -151,7 +146,7 @@ class StartMenuView(QWidget):
         for widget in self.camera_url_widgets:
             widget.setVisible(False)
 
-    def _show_media_form(self):
+    def show_media_form(self):
         for widget in self.media_widgets:
             widget.setVisible(True)
         for widget in self.camera_widgets:
@@ -159,7 +154,7 @@ class StartMenuView(QWidget):
         for widget in self.camera_url_widgets:
             widget.setVisible(False)
 
-    def _show_camera_url_form(self):
+    def show_camera_url_form(self):
         for widget in self.camera_url_widgets:
             widget.setVisible(True)
         for widget in self.camera_widgets:
@@ -186,8 +181,6 @@ class StartMenuView(QWidget):
         self.camera_widgets.extend([self.device_label, self.device_combo, self.device_refresh_btn])
         self.media_source_layout.addWidget(self.device_label, 1, 0)
         self.media_source_layout.addLayout(device_layout, 1, 1)
-        self.device_refresh_btn.clicked.connect(lambda: self.populate_camera_devices(refresh=True))
-        self.populate_camera_devices(refresh=True, first_time=True)
 
     def _create_media_form(self):
         """Form untuk mode 'Load Media'."""
@@ -201,7 +194,6 @@ class StartMenuView(QWidget):
         self.open_file_btn.setStyleSheet(
             StyleManager.DEVICE_REFRESH_BUTTON_STYLE
         )
-        self.open_file_btn.clicked.connect(self.on_open_file_clicked)
         media_layout.addWidget(self.media_path_input)
         media_layout.addWidget(self.open_file_btn)
         self.media_widgets.extend([self.media_label, self.media_path_input, self.open_file_btn])
@@ -219,55 +211,3 @@ class StartMenuView(QWidget):
         self.media_source_layout.addWidget(self.camera_url_label, 1, 0)
         self.media_source_layout.addLayout(url_layout, 1, 1)
 
-    def populate_camera_devices(self, refresh=False, first_time=False):
-        if refresh:
-            try:
-                self.controller.model.detect_cameras(force_refresh=True)
-            except Exception as e:
-                logger.exception("Detect cameras failed: %s", e)
-
-        cameras = self.controller.get_available_cameras() or []
-        self.device_combo.clear()
-        if cameras:
-            for index, name in cameras:
-                self.device_combo.addItem(f"{name} (Index: {index})", index)
-            if not first_time:
-                ConfirmationDialog.success(self,  "Successfully populated camera list.")
-        else:
-            self.device_combo.addItem("No cameras detected", -1)
-
-    def update_camera_dropdown(self):
-        """Update the dropdown with camera names."""
-        camera_names = self.controller.model.get_camera_names()
-        if not camera_names:
-            return
-        if camera_names:
-            self.camera_param_combo.clear()  # Clear existing items
-            self.camera_param_combo.addItems(camera_names)
-        else:
-            self.camera_param_combo.addItem("No Parameters Found")
-
-        if self.selected_source == "Load Media":
-            media_cache = self.controller.model.cache_media_path
-            media_param_cache = self.controller.model.current_media_parameters
-            self.camera_param_combo.setCurrentText(media_param_cache)
-            if not os.path.exists(media_cache):
-                logger.warning(f"File media tidak ditemukan: {media_cache}, mengubah nilai menjadi ''.")
-                self.media_path_input.setText("")
-                self.controller.model.update_media_parameters_cache_from_json(params=media_param_cache,
-                                                                              media="")
-            else:
-                self.media_path_input.setText(media_cache)
-        elif self.selected_source == "Open Camera":
-            cache_params = self.controller.model.current_camera_parameters[1]
-            self.camera_param_combo.setCurrentText(cache_params)
-
-    def on_open_file_clicked(self):
-        file_path, _ = QFileDialog.getOpenFileName(
-            self,
-            "Select Media File",
-            "",
-            "Images & Videos (*.png *.jpg *.jpeg *.bmp *.gif *.mp4 *.avi *.mov *.mkv *.webm);"
-        )
-        if file_path:
-            self.media_path_input.setText(file_path)
