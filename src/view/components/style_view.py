@@ -398,6 +398,24 @@ class StyleManager:
         background-color: #5B4BD0;
     }
     """
+    LINE_EDIT_STYLE = """
+    QLineEdit {
+        background-color: #6E6E6E;
+        color: white;
+        font-size: 14px;
+        padding: 4px;
+        border: none;
+        border-radius: 6px;
+    }
+    QLineEdit:focus {
+        border: 1px solid #007ACC;
+    }
+    QLineEdit:disabled {
+        background-color: #2C2F33;
+        color: #777777;
+    }
+    """
+
     BUTTON_BASE_LARGE_STYLE = """
     QPushButton {
         min-width: 226px;
