@@ -1,5 +1,6 @@
 from typing import Optional, Dict, Any
-from PySide6.QtCore import QObject, Signal, Slot
+from PySide6.QtCore import QObject, Signal, Slot, QUrl
+from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import QApplication, QMainWindow, QMessageBox
 # from src.view.main_window import MainWindow
 
@@ -65,6 +66,7 @@ class MainController(QMainWindow):
         """Hubungkan semua signal dari UI ke controller."""
         # Connect start camera signal
         self.ui.start_menu_view.start_camera_btn.clicked.connect(self.on_start_camera_clicked)
+        self.ui.left_bar.btn_documentation.clicked.connect(self.on_documentation_clicked)
 
         for name in self._left_menu_buttons:
             btn = getattr(self.ui.left_bar, name)
@@ -233,6 +235,10 @@ class MainController(QMainWindow):
         self.ui.right_bar.show()
 
         self.ui.right_layout.setContentsMargins(100, 100, 100, 100)
-        
+
+    @staticmethod
+    def on_documentation_clicked():
+        url = QUrl("https://perseverance-tech-tw.github.io/video-conference-app-release")
+        QDesktopServices.openUrl(url)
         
 
