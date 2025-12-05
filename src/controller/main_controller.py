@@ -9,18 +9,95 @@ class MainController(QMainWindow):
         QMainWindow.__init__(self, *args, **kwargs)
         self.ui = ui_main_window
         self.trigger_to_run()
-        self._connect_signals()
+        self.active_menu = None
+        self._menu_buttons = [
+            "btn_camera",
+            "btn_modes",
+            "btn_camera_orientation",
+            "btn_recorded",
+            "btn_cache",
+            "btn_documentation",
+            "btn_about",
+        ]
+        self._menu_map = {
+            "btn_camera": None,
+            "btn_modes": None,
+            "btn_camera_orientation": self.ui.camera_orientation_menu,
+            "btn_recorded": None,
+            "btn_cache": None,
+            "btn_documentation": None,
+            "btn_about": None,
+        }
 
+        # (opsional) pastikan semua menu disembunyikan dulu
+        for w in self._menu_map.values():
+            if w is not None:
+                w.hide()
+
+        self._connect_signals()
 
     def trigger_to_run(self):
         self.ui.setup_ui(self)
 
-    
     def _connect_signals(self):
         """Hubungkan semua signal dari UI ke controller."""
         # Connect start camera signal
         self.ui.start_menu_view.start_camera_btn.clicked.connect(self.on_start_camera_clicked)
 
+        for name in self._menu_buttons:
+            btn = getattr(self.ui.left_bar, name)
+            btn.clicked.connect(
+                lambda checked=False, n=name: self.on_menu_clicked(n)
+            )
+
+
+    def on_menu_clicked(self, btn_name: str):
+        print("Button diklik:", btn_name)
+
+        clicked_btn = getattr(self.ui.left_bar, btn_name)
+        menu_widget = self._menu_map.get(btn_name)
+
+        # Kalau tidak ada menu untuk tombol ini, langsung keluar saja
+        if menu_widget is None:
+            self._set_all_menu_buttons_checked(False)
+            self.active_menu = None
+            for w in self._menu_map.values():
+                if w is not None:
+                    w.hide()
+            return
+
+        # 1) Kalau tombol yg diklik adalah menu yang sedang aktif -> toggle off (hide)
+        if self.active_menu == btn_name:
+            # sembunyikan menunya
+            menu_widget.hide()
+            # uncheck tombolnya
+            clicked_btn.setChecked(False)
+            # tidak ada menu aktif lagi
+            self.active_menu = None
+            return
+
+        # 2) Kalau berbeda dengan menu aktif sebelumnya
+        #    - sembunyikan menu lama
+        #    - uncheck tombol lama
+        if self.active_menu is not None:
+            prev_menu_widget = self._menu_map.get(self.active_menu)
+            if prev_menu_widget is not None:
+                prev_menu_widget.hide()
+
+            prev_btn = getattr(self.ui.left_bar, self.active_menu, None)
+            if prev_btn is not None:
+                prev_btn.setChecked(False)
+
+        # 3) Tampilkan menu baru
+        menu_widget.show()
+        clicked_btn.setChecked(True)
+        self.active_menu = btn_name
+
+    def _set_all_menu_buttons_checked(self, checked: bool):
+        for name in self._menu_buttons:
+            btn = getattr(self.ui.left_bar, name, None)
+            if btn is not None:
+                btn.setChecked(checked)
     def get_selected_values(self):
         selected_source = self.ui.start_menu_view.media_source_combo.currentData()
         if selected_source == "camera":
@@ -64,7 +141,6 @@ class MainController(QMainWindow):
         self.ui.left_bar.show()
         self.ui.right_bar.show()
         self.ui.left_panel.show()
-        self.ui.camera_orientation_menu.show()
         pass
 
     def on_modes_clicked(self):
