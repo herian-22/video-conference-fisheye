@@ -2,11 +2,17 @@ from PySide6.QtWidgets import QMainWindow, QWidget, QVBoxLayout, QHBoxLayout
 from PySide6.QtCore import Qt
 
 from src.view.topbar.tittle_bar_view import CustomTitleBar
+
 from src.view.leftbar.left_menu_bar_view import LeftMenuBar
+from src.view.leftbar.camera_orientation_view import CameraOrientationPanel
+
 from src.view.rightbar.right_menu_bar_view import RightMenuBar
+from src.view.rightbar.view_list_view import ViewList
+
 from src.view.components.start_menu_view import StartMenuView
 from src.view.components.start_logo_view import WelcomeScreenView
-from src.view.leftbar.camera_orientation_view import CameraOrientationPanel
+from src.view.components.style_view import StyleManager
+
 from src.controller.icons.icon_controller import get_icon
 from src.controller.components.start_menu_controller import StartMenuController
 
@@ -70,8 +76,11 @@ class UiMainWindow(object):
             margin: 0px;
             padding: 0px;
         """)
+
+        # leftbar menus panel
         self.camera_orientation_menu = CameraOrientationPanel()
         left_layout.addWidget(self.camera_orientation_menu)
+
         self.camera_orientation_menu.hide()
 
         self.start_panel = QWidget()
@@ -88,9 +97,6 @@ class UiMainWindow(object):
         self.start_menu_controller = StartMenuController(self.start_menu_view)
         start_layout.addWidget(self.start_menu_view)
     
-        
-
-
         # Center/main panel
         self.center_panel = QWidget()
         center_layout = QVBoxLayout(self.center_panel)
@@ -109,14 +115,18 @@ class UiMainWindow(object):
         # Right panel
         self.right_panel = QWidget()
         self.right_layout = QVBoxLayout(self.right_panel)
-        self.right_layout.setContentsMargins(50, 50, 50, 50)
+        self.right_layout.setContentsMargins(0, 0, 0, 0)
         self.right_layout.setSpacing(0)
         self.right_panel.setStyleSheet("""
-            background-color: #2B2B2B;
+            background-color: #4B4B4B;
             margin: 0px;
             padding: 0px;
         """)
-        self.right_panel.hide()
+
+        # menus
+        self.view_list_menu = ViewList()
+        self.right_layout.addWidget(self.view_list_menu)
+        self.view_list_menu.hide()
 
         # Add panels to content layout
         self.content_layout.addWidget(self.left_bar)
