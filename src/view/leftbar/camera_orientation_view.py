@@ -2,7 +2,7 @@
 
 from PySide6.QtWidgets import QWidget, QVBoxLayout, QLabel, QPushButton
 
-from src.view.components.style_view import CAMERA_PANEL_TITLE_STYLE, CAMERA_OPTION_BUTTON_STYLE
+from src.view.components.style_view import StyleManager
 
 
 class CameraOrientationPanel(QWidget):
@@ -24,7 +24,7 @@ class CameraOrientationPanel(QWidget):
         layout.setSpacing(6)
 
         title = QLabel("Camera Orientation")
-        title.setStyleSheet(CAMERA_PANEL_TITLE_STYLE)
+        title.setStyleSheet(StyleManager.CAMERA_PANEL_TITLE_STYLE)
 
         # Tombol opsi (checkable agar hanya 1 aktif)
         self.btn_cam_upside = QPushButton("  ⤊  Camera Upside")
@@ -33,7 +33,7 @@ class CameraOrientationPanel(QWidget):
 
         for b in (self.btn_cam_upside, self.btn_cam_front, self.btn_cam_down):
             b.setCheckable(True)
-            b.setStyleSheet(CAMERA_OPTION_BUTTON_STYLE)
+            b.setStyleSheet(StyleManager.CAMERA_OPTION_BUTTON_STYLE)
 
         # default: Camera Upside aktif
         self.btn_cam_upside.setChecked(True)

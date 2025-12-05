@@ -60,9 +60,11 @@ class MainController(QMainWindow):
         print("device:", device)
         print("parameter:", parameter)
 
-        self.ui.left_panel.hide()
+        self.ui.start_panel.hide()
         self.ui.left_bar.show()
         self.ui.right_bar.show()
+        self.ui.left_panel.show()
+        self.ui.camera_orientation_menu.show()
         pass
 
     def on_modes_clicked(self):

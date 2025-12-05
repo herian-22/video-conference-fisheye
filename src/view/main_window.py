@@ -6,6 +6,7 @@ from src.view.leftbar.left_menu_bar_view import LeftMenuBar
 from src.view.rightbar.right_menu_bar_view import RightMenuBar
 from src.view.components.start_menu_view import StartMenuView
 from src.view.components.start_logo_view import WelcomeScreenView
+from src.view.leftbar.camera_orientation_view import CameraOrientationPanel
 from src.controller.icons.icon_controller import get_icon
 from src.controller.components.start_menu_controller import StartMenuController
 
@@ -62,19 +63,33 @@ class UiMainWindow(object):
         # Left panel (berisi start menu)
         self.left_panel = QWidget()
         left_layout = QVBoxLayout(self.left_panel)
-        left_layout.setContentsMargins(42, 42, 42, 42)
+        left_layout.setContentsMargins(0, 0, 0, 0)
         left_layout.setSpacing(20)
         self.left_panel.setStyleSheet("""
             background-color: #4B4B4B;
             margin: 0px;
             padding: 0px;
         """)
+        self.camera_orientation_menu = CameraOrientationPanel()
+        left_layout.addWidget(self.camera_orientation_menu)
+        self.camera_orientation_menu.hide()
 
+        self.start_panel = QWidget()
+        start_layout = QVBoxLayout(self.start_panel)
+        start_layout.setContentsMargins(42, 42, 42, 42)
+        start_layout.setSpacing(20)
+        self.start_panel.setStyleSheet("""
+            background-color: #4B4B4B;
+            margin: 0px;
+            padding: 0px;
+        """)
         # Start menu view
         self.start_menu_view = StartMenuView()
         self.start_menu_controller = StartMenuController(self.start_menu_view)
+        start_layout.addWidget(self.start_menu_view)
+    
+        
 
-        left_layout.addWidget(self.start_menu_view)
 
         # Center/main panel
         self.center_panel = QWidget()
@@ -106,6 +121,7 @@ class UiMainWindow(object):
         # Add panels to content layout
         self.content_layout.addWidget(self.left_bar)
         self.content_layout.addWidget(self.left_panel)
+        self.content_layout.addWidget(self.start_panel)
         self.content_layout.addWidget(self.center_panel, 1)  # Stretch factor 1
         self.content_layout.addWidget(self.right_panel)
         self.content_layout.addWidget(self.right_bar)
