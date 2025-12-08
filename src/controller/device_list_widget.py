@@ -310,12 +310,13 @@ class DeviceListWidget(QWidget):
         self.main_layout.addStretch()
 
     def set_worker(self, worker):
-        self.worker = worker
-        self.worker.view_state_changed.connect(self._on_view_state_changed)
-        for i, card in enumerate(self.cards):
-            if i < len(worker.maps):
-                card.set_associated_map(worker.maps[i])
-            card.set_worker_and_index(worker, i)
+        if worker is not None:
+            self.worker = worker
+            self.worker.view_state_changed.connect(self._on_view_state_changed)
+            for i, card in enumerate(self.cards):
+                if i < len(worker.maps):
+                    card.set_associated_map(worker.maps[i])
+                card.set_worker_and_index(worker, i)
 
     def reset_device_list(self):
         for card in self.cards:

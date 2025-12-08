@@ -48,6 +48,7 @@ logger = logging.getLogger(__name__)
 class MainController(QMainWindow):
     def __init__(self, ui_main_window, *args, **kwargs):
         QMainWindow.__init__(self, *args, **kwargs)
+        self.worker = None
         self.ui = ui_main_window
         self.check_monitor_resolution()
         self.check_anypoint_on_top()
@@ -1666,7 +1667,7 @@ class MainController(QMainWindow):
 
     def start_virtual_camera(self, source, parameters, device):
         """Start the virtual camera worker."""
-        self.worker = None
+
         self.worker = VirtualCameraWorker(source, parameters, device)
         self.process_generate_maps_thread(False)
 
