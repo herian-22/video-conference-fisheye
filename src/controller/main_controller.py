@@ -219,6 +219,8 @@ class MainController(QMainWindow):
         self.ui.left_bar.show()
         self.ui.right_bar.show()
         self.ui.left_panel.show()
+        self.ui.welcome_screen.hide()
+        self.ui.video_container.show()
         pass
 
     def on_modes_clicked(self):

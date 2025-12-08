@@ -1,5 +1,8 @@
-from PySide6.QtWidgets import QMainWindow, QWidget, QVBoxLayout, QHBoxLayout
+import sys
+import os
+from PySide6.QtWidgets import QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, QLabel
 from PySide6.QtCore import Qt
+from PySide6.QtGui import QPixmap
 
 from src.view.topbar.tittle_bar_view import CustomTitleBar
 
@@ -124,6 +127,31 @@ class UiMainWindow(object):
         # Welcome screen
         self.welcome_screen = WelcomeScreenView()
         center_layout.addWidget(self.welcome_screen, alignment=Qt.AlignCenter)
+        self.welcome_screen.show()
+
+        # Video container
+        self.video_container = QLabel()
+        current_dir = os.path.dirname(os.path.abspath(__file__))
+        image_path = os.path.join(current_dir, "test.png")
+        pixmap = QPixmap(image_path)
+
+        if not pixmap.isNull():
+            # Skala ke ukuran tertentu atau pertahankan aspek rasio
+            # Contoh: skala dengan lebar maksimum 800px, tinggi otomatis
+            pixmap = pixmap.scaled(1280, 720, Qt.KeepAspectRatio, Qt.SmoothTransformation)
+            self.video_container.setPixmap(pixmap)
+        else:
+            # Fallback text jika gambar tidak ditemukan
+            self.video_container.setText("Gambar tidak ditemukan")
+            self.video_container.setStyleSheet("""
+                color: white;
+                font-size: 16px;
+                font-family: Arial;
+            """)
+        
+        center_layout.addWidget(self.video_container, alignment=Qt.AlignCenter)
+        self.video_container.hide()
+
 
         # Right panel
         self.right_panel = QWidget()

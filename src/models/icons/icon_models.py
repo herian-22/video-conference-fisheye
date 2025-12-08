@@ -75,6 +75,17 @@ ICONS: dict[str, str] = {
     "transformation": os.path.join(ICON_DIR, "transformation.png"),
     "original_config": os.path.join(ICON_DIR, "original_config.png"),
 
+    # modes
+    "original": os.path.join(ICON_DIR, "original.png"),
+    "patrol_mode": os.path.join(ICON_DIR, "patrol_mode.png"),
+    "presentation_mode": os.path.join(ICON_DIR, "presentation_mode.png"),
+    "discussion_mode": os.path.join(ICON_DIR, "discussion_mode.png"),
+    "global_mode": os.path.join(ICON_DIR, "global_mode.png"),
+    # panorama mode
+    "visible": os.path.join(ICON_DIR, "visible.png"),
+    "swap": os.path.join(ICON_DIR, "swap.png"),
+    "reset": os.path.join(ICON_DIR, "reset.png"),
+
     # bottom bar icon
     "discussion1": os.path.join(ICON_DIR, "discussion1.svg"),
     "discussion2": os.path.join(ICON_DIR, "discussion2.svg"),
@@ -102,8 +113,10 @@ ICONS: dict[str, str] = {
     "fullscreen": os.path.join(ICON_DIR, "maximize.svg"),
 
     # navigation icon
-    "up": os.path.join(ICON_DIR, "arrow_up.svg"),
+    "up": os.path.join(ICON_DIR, "upside.png"),
     "down": os.path.join(ICON_DIR, "arrow_down.svg"),
+    "downside": os.path.join(ICON_DIR, "downside.png"),
+    "front": os.path.join(ICON_DIR, "front.png"),
     "right": os.path.join(ICON_DIR, "arrow_right.svg"),
     "left": os.path.join(ICON_DIR, "arrow_left.svg"),
     "center": os.path.join(ICON_DIR, "center.svg"),
@@ -147,6 +160,7 @@ ICONS: dict[str, str] = {
     "zoom_in": os.path.join(ICON_DIR, "zoom_in.svg"),
     "zoom_out": os.path.join(ICON_DIR, "zoom_out.svg"),
 }
+
 
 def get_icon_path(name: str) -> Optional[str]:
     """
