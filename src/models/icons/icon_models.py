@@ -75,6 +75,9 @@ ICONS: dict[str, str] = {
     "transformation": os.path.join(ICON_DIR, "transformation.png"),
     "original_config": os.path.join(ICON_DIR, "original_config.png"),
 
+    # recorded videos icon
+    "record": os.path.join(ICON_DIR, "record.png"),
+
     # bottom bar icon
     "discussion1": os.path.join(ICON_DIR, "discussion1.svg"),
     "discussion2": os.path.join(ICON_DIR, "discussion2.svg"),
@@ -147,6 +150,7 @@ ICONS: dict[str, str] = {
     "zoom_in": os.path.join(ICON_DIR, "zoom_in.svg"),
     "zoom_out": os.path.join(ICON_DIR, "zoom_out.svg"),
 }
+
 
 def get_icon_path(name: str) -> Optional[str]:
     """

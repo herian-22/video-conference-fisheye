@@ -225,10 +225,15 @@ class StyleManager:
             font-weight: 600;
         }
      """
-    
+
     BUTTON_CENTER_TEXT_STYLE = """
         QPushButton {
             text-align: center;
+            }   
+        """
+    BUTTON_LEFT_TEXT_STYLE = """
+        QPushButton {
+            text-align: left;
             }   
         """
 
@@ -402,14 +407,22 @@ class StyleManager:
     }
     """
     COMBO_VARIANT_PURPLE_STYLE = """
-    QComboBox {
-        background-color: #6C5CE7;
-        border: none;
-        color: #FFFFFF;
-    }
-    QComboBox:hover {
-        background-color: #5B4BD0;
-    }
+        QComboBox {
+            background-color: #6c5ce7;
+            color: white;
+            border: none;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+        QComboBox::drop-down {
+            border: none;
+        }
+        QComboBox::down-arrow {
+            image: url(:/icons/arrow_down.png); /* Ganti dengan path ikonmu */
+            width: 10px;
+            height: 10px;
+        }
     """
     LINE_EDIT_STYLE = """
     QLineEdit {
@@ -517,6 +530,13 @@ class StyleManager:
         background-color: #004F82;
     }
     """
+    BUTTON_PRIMARY_STYLE = """
+    QPushButton {
+        background-color: #007ACC;
+        color: #FFFFFF;
+        border: none;
+    }
+    """
 
     BUTTON_VARIANT_DANGER_STYLE = """
     QPushButton {
@@ -551,6 +571,7 @@ class StyleManager:
         background-color: #004C8C;           /* Biru lebih gelap saat ditekan */
     }
     """
+
 
 @staticmethod
 def get_style(style_name):
