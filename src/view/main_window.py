@@ -5,6 +5,8 @@ from src.view.topbar.tittle_bar_view import CustomTitleBar
 
 from src.view.leftbar.left_menu_bar_view import LeftMenuBar
 from src.view.leftbar.camera_orientation_view import CameraOrientationPanel
+from src.view.leftbar.camera_view import CameraViewPanel
+from src.view.leftbar.modes_view import ModesPanel
 
 from src.view.rightbar.right_menu_bar_view import RightMenuBar
 from src.view.rightbar.view_list_view import ViewList
@@ -78,10 +80,21 @@ class UiMainWindow(object):
         """)
 
         # leftbar menus panel
+        # Camera Orientation Menu
         self.camera_orientation_menu = CameraOrientationPanel()
         left_layout.addWidget(self.camera_orientation_menu)
-
         self.camera_orientation_menu.hide()
+
+        # Camera View Menu
+        self.camera_view_menu = CameraViewPanel()
+        left_layout.addWidget(self.camera_view_menu)
+        self.camera_view_menu.hide()
+
+        # Modes Menu
+        self.modes_view_menu = ModesPanel()
+        left_layout.addWidget(self.modes_view_menu)
+        self.modes_view_menu.hide()
+
 
         self.start_panel = QWidget()
         start_layout = QVBoxLayout(self.start_panel)

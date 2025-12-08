@@ -22,8 +22,8 @@ class MainController(QMainWindow):
             "btn_about",
         ]
         self._left_menu_map = {
-            "btn_camera": None,
-            "btn_modes": None,
+            "btn_camera": self.ui.camera_view_menu,
+            "btn_modes": self.ui.modes_view_menu,
             "btn_camera_orientation": self.ui.camera_orientation_menu,
             "btn_recorded": None,
             "btn_cache": None,

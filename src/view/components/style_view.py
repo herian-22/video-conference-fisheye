@@ -218,6 +218,19 @@ class StyleManager:
         border-radius: 2px;
     }
     """
+    LABEL_MENU_STYLE = """
+        QLabel {
+            color: #ffffff;
+            font-size: 14px;
+            font-weight: 600;
+        }
+     """
+    
+    BUTTON_CENTER_TEXT_STYLE = """
+        QPushButton {
+            text-align: center;
+            }   
+        """
 
     SIDEBAR_BUTTON_STYLE = """
     QPushButton {
@@ -475,6 +488,19 @@ class StyleManager:
     }
     QPushButton:pressed {
         background-color: #E5E5E5;
+    }
+    """
+    BUTTON_VARIANT_SUCCESS_STYLE = """
+    QPushButton {
+        background-color: #00A085;
+        color: #FFFFFF;
+        border: 1px solid #00A085;
+    }
+    QPushButton:hover {
+        background-color: #FFFFFF;
+    }
+    QPushButton:pressed {
+        background-color: #00A085;
     }
     """
 

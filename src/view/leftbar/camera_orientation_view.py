@@ -1,13 +1,12 @@
-# view/leftbar/camera_orientation_view.py
-
 from PySide6.QtWidgets import QWidget, QVBoxLayout, QLabel, QPushButton
-
+from PySide6.QtCore import QSize
+from src.controller.icons.icon_controller import get_icon
 from src.view.components.style_view import StyleManager
 
 
 class CameraOrientationPanel(QWidget):
     """
-    Panel yang berisi menu Camera Orientation.
+    Panel untuk Camera Orientation.
     Expose:
         self.btn_cam_upside
         self.btn_cam_front
@@ -21,23 +20,34 @@ class CameraOrientationPanel(QWidget):
 
         layout = QVBoxLayout(self)
         layout.setContentsMargins(16, 20, 16, 20)
-        layout.setSpacing(6)
+        layout.setSpacing(8)
 
+        # Title
         title = QLabel("Camera Orientation")
         title.setStyleSheet(StyleManager.CAMERA_PANEL_TITLE_STYLE)
 
-        # Tombol opsi (checkable agar hanya 1 aktif)
-        self.btn_cam_upside = QPushButton("  ⤊  Camera Upside")
-        self.btn_cam_front = QPushButton("  ●  Camera Front")
-        self.btn_cam_down = QPushButton("  ⤋  Camera Downside")
+        # Buttons (Ikon + Label)
+        self.btn_cam_upside = QPushButton("Upside")
+        self.btn_cam_front = QPushButton("Front")
+        self.btn_cam_down = QPushButton("Downside")
 
-        for b in (self.btn_cam_upside, self.btn_cam_front, self.btn_cam_down):
-            b.setCheckable(True)
-            b.setStyleSheet(StyleManager.CAMERA_OPTION_BUTTON_STYLE)
+        # Set icons + styles
+        button_info = [
+            (self.btn_cam_upside, "up"),
+            (self.btn_cam_front, "front"),
+            (self.btn_cam_down, "downside"),
+        ]
 
-        # default: Camera Upside aktif
+        for btn, icon_key in button_info:
+            btn.setIcon(get_icon(icon_key))
+            btn.setIconSize(QSize(16, 16))
+            btn.setCheckable(True)
+            btn.setStyleSheet(StyleManager.CAMERA_OPTION_BUTTON_STYLE)
+
+        # Default: active = upside
         self.btn_cam_upside.setChecked(True)
 
+        # Layout order
         layout.addWidget(title)
         layout.addSpacing(10)
         layout.addWidget(self.btn_cam_upside)
@@ -45,5 +55,5 @@ class CameraOrientationPanel(QWidget):
         layout.addWidget(self.btn_cam_down)
         layout.addStretch()
 
-        # Lebar panel kurang lebih seperti di screenshot
+        # width sesuai desain lama
         self.setFixedWidth(235)
