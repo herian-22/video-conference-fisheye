@@ -27,7 +27,7 @@ class ViewListPanel(QWidget):
         self.combo_limit = QComboBox()
         self.combo_limit.addItems(
             ["View Limit 9", "View Limit 6", "View Limit 4", "View Limit 2"])
-        self.combo_limit.setFixedWidth(220)
+        self.combo_limit.setFixedWidth(260)
         self.combo_limit.setStyleSheet(StyleManager.COMBO_VARIANT_PURPLE_STYLE)
         main_layout.addWidget(self.combo_limit)
         main_layout.addSpacing(8)
@@ -50,7 +50,7 @@ class ViewListPanel(QWidget):
             btn_view = QPushButton(view_name)
             btn_view.setStyleSheet(
                 StyleManager.BUTTON_PRIMARY_STYLE + StyleManager.BUTTON_LEFT_TEXT_STYLE)
-            btn_view.setFixedSize(220, 30)
+            btn_view.setFixedSize(260, 30)
             view_layout.addWidget(btn_view)
 
             # Tombol Pause (||)
@@ -60,8 +60,10 @@ class ViewListPanel(QWidget):
             view_layout.addWidget(btn_pause)
 
             # Tombol Up / Down Arrow
-            btn_up = QPushButton("▲")
-            btn_down = QPushButton("▼")
+            btn_up = QPushButton()
+            btn_up.setIcon(get_icon("up_"))
+            btn_down = QPushButton()
+            btn_down.setIcon(get_icon("down"))
             for btn in [btn_up, btn_down]:
                 btn.setFixedSize(20, 20)
                 btn.setStyleSheet(StyleManager.BUTTON_VARIANT_PRIMARY_STYLE)
@@ -83,4 +85,4 @@ class ViewListPanel(QWidget):
             main_layout.addWidget(view_item)
 
         main_layout.addStretch()
-        self.setFixedWidth(250)
+        self.setFixedWidth(300)

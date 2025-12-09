@@ -18,7 +18,7 @@ class AnypointSettingsPanel(QWidget):
         main_layout.setSpacing(12)
 
         # === Title: View Settings ===
-        title_view = QLabel(" View Settings")
+        title_view = QLabel(" Anypoint Settings")
         title_view.setStyleSheet(StyleManager.LABEL_MENU_STYLE)
         main_layout.addWidget(title_view)
 
@@ -30,10 +30,10 @@ class AnypointSettingsPanel(QWidget):
         self.combo_limit.setFixedWidth(300)
         self.combo_limit.setStyleSheet(StyleManager.COMBO_VARIANT_PURPLE_STYLE)
         main_layout.addWidget(self.combo_limit)
-        main_layout.addSpacing(12)
+        main_layout.addSpacing(8)
 
         # === AnyPoint Modes ===
-        title_anypoint_modes = QLabel(" Anypoint Modes v ")
+        title_anypoint_modes = QLabel(" Anypoint Modes")
         title_anypoint_modes.setStyleSheet(StyleManager.LABEL_MENU_STYLE)
         main_layout.addWidget(title_anypoint_modes)
 
@@ -78,16 +78,23 @@ class AnypointSettingsPanel(QWidget):
         param_setting_btn_layout = QHBoxLayout()
         param_setting_btn_layout.setSpacing(8)
 
-        btn_up = QPushButton("^")
-        btn_left = QPushButton("<")
-        btn_front = QPushButton("o")
-        btn_right = QPushButton(">")
-        btn_down = QPushButton("v")
+        btn_up = QPushButton()
+        btn_left = QPushButton()
+        btn_front = QPushButton()
+        btn_right = QPushButton()
+        btn_down = QPushButton()
 
-        for btn in [btn_up, btn_left, btn_front, btn_right, btn_down]:
-            btn.setStyleSheet(
-                StyleManager.BUTTON_BASE_SMALL_STYLE + StyleManager.BUTTON_VARIANT_PRIMARY_STYLE
-            )
+        directions = [
+            ("up_", btn_up),
+            ("left", btn_left),
+            ("front", btn_front),
+            ("right", btn_right),
+            ("down", btn_down)
+        ]
+
+        for name, btn in directions:
+            btn.setIcon(get_icon(name))
+            btn.setStyleSheet(StyleManager.BUTTON_BASE_SMALL_STYLE + StyleManager.BUTTON_VARIANT_PRIMARY_STYLE)
 
         btn_up.setChecked(True)
         param_setting_btn_layout.addWidget(btn_up)
@@ -149,7 +156,7 @@ class AnypointSettingsPanel(QWidget):
         name_layout = QHBoxLayout()
         name_layout.setSpacing(6)
         name_label = QLabel("Label Name:")
-        name_label.setStyleSheet("color: #aaa; font-size: 12px;")
+        name_label.setStyleSheet("color: #aaa; font-size: 14px;")
         name_layout.addWidget(name_label)
         name_input = QLineEdit()
         name_input.setStyleSheet("background-color: #333; color: white; border: 1px solid #555; padding: 2px;")
@@ -162,7 +169,7 @@ class AnypointSettingsPanel(QWidget):
 
         # --- Font Size Combo ---
         font_size_label = QLabel("font size :")
-        font_size_label.setStyleSheet("color: #aaa; font-size: 12px;")
+        font_size_label.setStyleSheet("color: #aaa; font-size: 14px;")
         font_pos_layout.addWidget(font_size_label)
 
         self.font_size_combo = QComboBox()
@@ -171,13 +178,13 @@ class AnypointSettingsPanel(QWidget):
         self.font_size_combo.setEditable(False)
         self.font_size_combo.setStyleSheet(
             StyleManager.BUTTON_VARIANT_PRIMARY_STYLE +
-            "padding: 2px 6px; font-size: 10px; min-width: 60px;"
+            "padding: 2px 6px; font-size: 14px; min-width: 60px;"
         )
         font_pos_layout.addWidget(self.font_size_combo)
 
         # --- Position Combo ---
         pos_label = QLabel("position :")
-        pos_label.setStyleSheet("color: #aaa; font-size: 12px;")
+        pos_label.setStyleSheet("color: #aaa; font-size: 14px;")
         font_pos_layout.addWidget(pos_label)
 
         self.position_combo = QComboBox()
@@ -186,7 +193,7 @@ class AnypointSettingsPanel(QWidget):
         self.position_combo.setEditable(False)
         self.position_combo.setStyleSheet(
             StyleManager.BUTTON_VARIANT_PRIMARY_STYLE +
-            "padding: 2px 6px; font-size: 10px; min-width: 60px;"
+            "padding: 2px 6px; font-size: 14px; min-width: 60px;"
         )
         font_pos_layout.addWidget(self.position_combo)
 
@@ -212,16 +219,16 @@ class AnypointSettingsPanel(QWidget):
 
         btn_flip_vertical = QPushButton("Vertical")
         btn_flip_vertical.setStyleSheet(
-            StyleManager.BUTTON_SMALL_NORMAL_STYLE + StyleManager.BUTTON_VARIANT_DEFAULT_STYLE
+            StyleManager.BUTTON_SMALL_NORMAL_STYLE + StyleManager.BUTTON_VARIANT_PRIMARY_STYLE
         )
         btn_reset = QPushButton("Reset")
         btn_reset.setStyleSheet(
-            StyleManager.BUTTON_SMALL_NORMAL_STYLE + StyleManager.BUTTON_VARIANT_DEFAULT_STYLE
+            StyleManager.BUTTON_SMALL_NORMAL_STYLE + StyleManager.BUTTON_VARIANT_DANGER_STYLE
         )
 
         mode_flip.addWidget(btn_flip_horizontal)
         mode_flip.addWidget(btn_flip_vertical)
-        mode_flip.addWidget(btn_reset)
+        mode_flip.addWidget(btn_reset) 
         mode_flip.addStretch()
         group_flip.setLayout(mode_flip)
         main_layout.addWidget(group_flip)

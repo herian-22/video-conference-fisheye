@@ -53,8 +53,8 @@ class MainController(QMainWindow):
             "btn_view": self.ui.view_list_menu,
             "btn_anypoint": self.ui.anypoint_view_menu,
             "btn_panorama_config": self.ui.panorama_setting_menu,
-            "btn_transformation": None,
-            "btn_original_config": None,
+            "btn_transformation": self.ui.transform_seting_menu,
+            "btn_original_config": self.ui.original_view_menu,
         }
 
         # (opsional) pastikan semua menu disembunyikan dulu

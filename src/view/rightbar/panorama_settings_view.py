@@ -1,6 +1,6 @@
 from PySide6.QtWidgets import (
-    QWidget, QVBoxLayout, QLabel, QPushButton, QHBoxLayout, QComboBox,
-    QFrame, QSpacerItem, QSizePolicy
+    QWidget, QVBoxLayout, QLabel, QPushButton, QHBoxLayout, 
+    QGroupBox, QLineEdit, QGridLayout
 )
 from PySide6.QtCore import Qt, QSize
 from src.controller.icons.icon_controller import get_icon
@@ -19,68 +19,106 @@ class ViewPanoramaSettingPanel(QWidget):
         main_layout.setSpacing(2)
  
         # === Title: Limit View ===
-        title_limit = QLabel("Limit View")
-        title_limit.setStyleSheet(StyleManager.CAMERA_OPTION_BUTTON_STYLE)
+        title_limit = QLabel("Panorama Setting")
+        title_limit.setStyleSheet(StyleManager.LABEL_MENU_STYLE )
         main_layout.addWidget(title_limit)
 
-        # === Dropdown "View Limit 9" berwarna ungu ===
-        self.combo_limit = QComboBox()
-        self.combo_limit.addItems(
-            ["View Limit 9", "View Limit 6", "View Limit 4", "View Limit 2"])
-        self.combo_limit.setFixedWidth(220)
-        self.combo_limit.setStyleSheet(StyleManager.COMBO_VARIANT_PURPLE_STYLE)
-        main_layout.addWidget(self.combo_limit)
-        main_layout.addSpacing(8)
 
-        # === Title: View List ===
-        title_list = QLabel("View List")
-        title_list.setStyleSheet(StyleManager.CAMERA_OPTION_BUTTON_STYLE)
-        main_layout.addWidget(title_list)
+        # =============== ITEM VIDEO STATIS ===============
+        # Container item
+        item_widget = QWidget()
+        item_layout = QHBoxLayout(item_widget)
+        item_layout.setContentsMargins(8, 8, 8, 8)
+        item_layout.setSpacing(12)
 
-        # === Daftar View (View 1 sampai View 9) ===
-        views = ["   View 1", "   View 2", "   View 3",
-                 "   View 4", "   View 6", "   View 8", "   View 9"]
+        # Thumbnail placeholder
+        thumbnail = QLabel()
+        thumbnail.setFixedSize(300, 200)
+        thumbnail.setStyleSheet(
+            "background-color: #333; border: 1px solid #555;")
+        thumbnail.setAlignment(Qt.AlignCenter)
+        thumbnail.setText("🖼️")
+        item_layout.addWidget(thumbnail)
 
-        for view_name in views:
-            # Container tiap view
-            view_item = QWidget()
-            view_layout = QHBoxLayout(view_item)
+        main_layout.addWidget(item_widget)
+        
+        # === Parameter Settings ===
+        title_param = QLabel(" Parameter Settings")
+        title_param.setStyleSheet(StyleManager.LABEL_MENU_STYLE)
+        main_layout.addWidget(title_param)
 
-            # Tombol utama (biru)
-            btn_view = QPushButton(view_name)
-            btn_view.setStyleSheet(
-                StyleManager.BUTTON_PRIMARY_STYLE + StyleManager.BUTTON_LEFT_TEXT_STYLE)
-            btn_view.setFixedSize(220, 30)
-            view_layout.addWidget(btn_view)
+        group_param = QGroupBox()
+        group_param.setStyleSheet(StyleManager.MEDIA_BOX_STYLE)
+        group_param.setFixedWidth(300)
 
-            # Tombol Pause (||)
-            btn_pause = QPushButton("||")
-            btn_pause.setFixedSize(20, 20)
-            btn_pause.setStyleSheet(StyleManager.BUTTON_VARIANT_PRIMARY_STYLE)
-            view_layout.addWidget(btn_pause)
+        # layout for group param
+        group_layout = QVBoxLayout()
+        group_layout.setSpacing(10)
+        group_layout.setContentsMargins(10, 10, 10, 10)
 
-            # Tombol Up / Down Arrow
-            btn_up = QPushButton("▲")
-            btn_down = QPushButton("▼")
-            for btn in [btn_up, btn_down]:
-                btn.setFixedSize(20, 20)
-                btn.setStyleSheet(StyleManager.BUTTON_VARIANT_PRIMARY_STYLE)
+        # ---  navigasi button 
+        param_setting_btn_layout = QHBoxLayout()
+        param_setting_btn_layout.setSpacing(8)
 
-            view_layout.addWidget(btn_up)
-            view_layout.addWidget(btn_down)
+        # --- Grid input (x, y, Alpha, Beta, Zoom) ---
+        grid_layout = QGridLayout()
+        grid_layout.setSpacing(8)
 
-            # Tombol Settings (gear)
-            btn_settings = QPushButton()
-            # Pastikan icon "settings" tersedia
-            btn_settings.setIcon(get_icon("settings"))
-            btn_settings.setIconSize(QSize(16, 16))
-            btn_settings.setFixedSize(20, 20)
-            btn_settings.setStyleSheet(
-                StyleManager.BUTTON_VARIANT_PRIMARY_STYLE)
-            view_layout.addWidget(btn_settings)
+        
+        rows = [
+            ("Alpha Max", "crop top"),
+            ("Alpha", "crop bottom"),
+            ("Beta", "crop left"),
+            ("Rotate Original", "crop right"),
+        ]
 
-            # Tambahkan ke layout utama
-            main_layout.addWidget(view_item)
+        for row_idx, (left_label, right_label) in enumerate(rows):
+            grid_layout.addWidget(QLabel(left_label), row_idx, 0)
+            grid_layout.addWidget(QLabel(":"), row_idx, 1)
+            grid_layout.addWidget(QLineEdit(), row_idx, 2)
+            grid_layout.addWidget(QLabel(right_label), row_idx, 3)
+            grid_layout.addWidget(QLabel(":"), row_idx, 4)
+            grid_layout.addWidget(QLineEdit(), row_idx, 5)
+
+        group_layout.addLayout(grid_layout)
+
+
+        # set layout ke group_param
+        group_param.setLayout(group_layout)
+        main_layout.addWidget(group_param)
+
+         # === Flip View
+        title_flip_view = QLabel(" Flip View ")
+        title_flip_view.setStyleSheet(StyleManager.LABEL_MENU_STYLE)   
+        main_layout.addWidget(title_flip_view)
+
+        group_flip = QGroupBox()
+        group_flip.setStyleSheet(StyleManager.SOURCE_MEDIA_BOX_STYLE)
+        group_flip.setFixedWidth(300)
+        mode_flip = QHBoxLayout()
+        mode_flip.setSpacing(8 )
+
+        btn_flip_horizontal = QPushButton("Horizontal")
+        btn_flip_horizontal.setStyleSheet(
+            StyleManager.BUTTON_SMALL_NORMAL_STYLE + StyleManager.BUTTON_VARIANT_PRIMARY_STYLE
+        )
+        btn_flip_horizontal.setChecked(True)
+
+        btn_flip_vertical = QPushButton("Vertical")
+        btn_flip_vertical.setStyleSheet(
+            StyleManager.BUTTON_SMALL_NORMAL_STYLE + StyleManager.BUTTON_VARIANT_PRIMARY_STYLE
+        )
+        btn_reset = QPushButton("Reset")
+        btn_reset.setStyleSheet(
+            StyleManager.BUTTON_SMALL_NORMAL_STYLE + StyleManager.BUTTON_VARIANT_DANGER_STYLE
+        )
+
+        mode_flip.addWidget(btn_flip_horizontal)
+        mode_flip.addWidget(btn_flip_vertical)
+        mode_flip.addWidget(btn_reset) 
+        mode_flip.addStretch()
+        group_flip.setLayout(mode_flip)
+        main_layout.addWidget(group_flip)
 
         main_layout.addStretch()
-        self.setFixedWidth(250)
+        self.setMinimumWidth(300)
