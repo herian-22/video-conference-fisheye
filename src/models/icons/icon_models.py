@@ -75,6 +75,8 @@ ICONS: dict[str, str] = {
     "transformation": os.path.join(ICON_DIR, "transformation.png"),
     "original_config": os.path.join(ICON_DIR, "original_config.png"),
 
+    # recorded videos icon
+    "record": os.path.join(ICON_DIR, "record.png"),
     # modes
     "original": os.path.join(ICON_DIR, "original.png"),
     "patrol_mode": os.path.join(ICON_DIR, "patrol_mode.png"),

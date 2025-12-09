@@ -1,0 +1,230 @@
+from PySide6.QtWidgets import (
+    QWidget, QVBoxLayout, QLabel, QPushButton, QHBoxLayout, QComboBox,
+    QGroupBox, QLineEdit, QGridLayout
+)
+from PySide6.QtCore import Qt
+from src.controller.icons.icon_controller import get_icon
+from src.view.components.style_view import StyleManager
+
+
+class AnypointSettingsPanel(QWidget):
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setObjectName("anypointPanel")
+
+        main_layout = QVBoxLayout(self)
+        main_layout.setContentsMargins(16, 20, 16, 20)
+        main_layout.setSpacing(12)
+
+        # === Title: View Settings ===
+        title_view = QLabel(" View Settings")
+        title_view.setStyleSheet(StyleManager.LABEL_MENU_STYLE)
+        main_layout.addWidget(title_view)
+
+        # === Dropdown "View Limit" ===
+        self.combo_limit = QComboBox()
+        self.combo_limit.addItems(
+            ["View Limit 9", "View Limit 6", "View Limit 4", "View Limit 2"]
+        )
+        self.combo_limit.setFixedWidth(300)
+        self.combo_limit.setStyleSheet(StyleManager.COMBO_VARIANT_PURPLE_STYLE)
+        main_layout.addWidget(self.combo_limit)
+        main_layout.addSpacing(12)
+
+        # === AnyPoint Modes ===
+        title_anypoint_modes = QLabel(" Anypoint Modes v ")
+        title_anypoint_modes.setStyleSheet(StyleManager.LABEL_MENU_STYLE)
+        main_layout.addWidget(title_anypoint_modes)
+
+        group_anypoint = QGroupBox()
+        group_anypoint.setStyleSheet(StyleManager.SOURCE_MEDIA_BOX_STYLE)
+        group_anypoint.setFixedWidth(300)
+        mode_layout = QHBoxLayout()
+        mode_layout.setSpacing(8)
+
+        btn_car = QPushButton("Car")
+        btn_car.setStyleSheet(
+            StyleManager.BUTTON_BASE_NORMAL_STYLE + StyleManager.BUTTON_VARIANT_PRIMARY_STYLE
+        )
+        btn_car.setChecked(True)
+
+        btn_tube = QPushButton("Tube")
+        btn_tube.setStyleSheet(
+            StyleManager.BUTTON_BASE_NORMAL_STYLE + StyleManager.BUTTON_VARIANT_DEFAULT_STYLE
+        )
+
+        mode_layout.addWidget(btn_car)
+        mode_layout.addWidget(btn_tube)
+        mode_layout.addStretch()
+        group_anypoint.setLayout(mode_layout)
+        main_layout.addWidget(group_anypoint)
+
+        # === Parameter Settings ===
+        title_param = QLabel(" Parameter Settings")
+        title_param.setStyleSheet(StyleManager.LABEL_MENU_STYLE)
+        main_layout.addWidget(title_param)
+
+        group_param = QGroupBox()
+        group_param.setStyleSheet(StyleManager.MEDIA_BOX_STYLE)
+        group_param.setFixedWidth(300)
+
+        # layout for group param
+        group_layout = QVBoxLayout()
+        group_layout.setSpacing(10)
+        group_layout.setContentsMargins(10, 10, 10, 10)
+
+        # ---  navigasi button 
+        param_setting_btn_layout = QHBoxLayout()
+        param_setting_btn_layout.setSpacing(8)
+
+        btn_up = QPushButton("^")
+        btn_left = QPushButton("<")
+        btn_front = QPushButton("o")
+        btn_right = QPushButton(">")
+        btn_down = QPushButton("v")
+
+        for btn in [btn_up, btn_left, btn_front, btn_right, btn_down]:
+            btn.setStyleSheet(
+                StyleManager.BUTTON_BASE_SMALL_STYLE + StyleManager.BUTTON_VARIANT_PRIMARY_STYLE
+            )
+
+        btn_up.setChecked(True)
+        param_setting_btn_layout.addWidget(btn_up)
+        param_setting_btn_layout.addWidget(btn_left)
+        param_setting_btn_layout.addWidget(btn_front)
+        param_setting_btn_layout.addWidget(btn_right)
+        param_setting_btn_layout.addWidget(btn_down)
+        param_setting_btn_layout.addStretch()
+
+        group_layout.addLayout(param_setting_btn_layout)
+
+        # --- Grid input (x, y, Alpha, Beta, Zoom) ---
+        grid_layout = QGridLayout()
+        grid_layout.setSpacing(8)
+
+        
+        rows = [
+            ("x", "crop top"),
+            ("y", "crop bottom"),
+            ("Alpha", "crop left"),
+            ("Beta", "crop right"),
+            ("Zoom", "rotate original"),
+        ]
+
+        for row_idx, (left_label, right_label) in enumerate(rows):
+            grid_layout.addWidget(QLabel(left_label), row_idx, 0)
+            grid_layout.addWidget(QLabel(":"), row_idx, 1)
+            grid_layout.addWidget(QLineEdit(), row_idx, 2)
+            grid_layout.addWidget(QLabel(right_label), row_idx, 3)
+            grid_layout.addWidget(QLabel(":"), row_idx, 4)
+            grid_layout.addWidget(QLineEdit(), row_idx, 5)
+
+        group_layout.addLayout(grid_layout)
+
+        # --- rotate anypoint 
+        bottom_layout = QHBoxLayout()
+        bottom_layout.setSpacing(5)
+        bottom_layout.addWidget(QLabel("rotate anypoint :"))
+        bottom_layout.addWidget(QLineEdit())
+        bottom_layout.addStretch()
+        group_layout.addLayout(bottom_layout)
+
+        # set layout ke group_param
+        group_param.setLayout(group_layout)
+        main_layout.addWidget(group_param)
+
+        # === Edit Label Group Box ===
+        title_edit_label = QLabel(" Edit Label ")
+        title_edit_label.setStyleSheet(StyleManager.LABEL_MENU_STYLE)
+        main_layout.addWidget(title_edit_label)
+        group_edit = QGroupBox()
+        group_edit.setStyleSheet(StyleManager.MEDIA_BOX_STYLE)
+        group_edit.setFixedWidth(300)
+
+        edit_layout = QVBoxLayout()
+        edit_layout.setSpacing(6)
+
+        # Label Name
+        name_layout = QHBoxLayout()
+        name_layout.setSpacing(6)
+        name_label = QLabel("Label Name:")
+        name_label.setStyleSheet("color: #aaa; font-size: 12px;")
+        name_layout.addWidget(name_label)
+        name_input = QLineEdit()
+        name_input.setStyleSheet("background-color: #333; color: white; border: 1px solid #555; padding: 2px;")
+        name_layout.addWidget(name_input)
+        edit_layout.addLayout(name_layout)
+
+       # Font Size & Position (dengan ComboBox)
+        font_pos_layout = QHBoxLayout()
+        font_pos_layout.setSpacing(6)
+
+        # --- Font Size Combo ---
+        font_size_label = QLabel("font size :")
+        font_size_label.setStyleSheet("color: #aaa; font-size: 12px;")
+        font_pos_layout.addWidget(font_size_label)
+
+        self.font_size_combo = QComboBox()
+        self.font_size_combo.addItems(["10px", "12px", "14px", "16px"])
+        self.font_size_combo.setCurrentText("12px")  # default
+        self.font_size_combo.setEditable(False)
+        self.font_size_combo.setStyleSheet(
+            StyleManager.BUTTON_VARIANT_PRIMARY_STYLE +
+            "padding: 2px 6px; font-size: 10px; min-width: 60px;"
+        )
+        font_pos_layout.addWidget(self.font_size_combo)
+
+        # --- Position Combo ---
+        pos_label = QLabel("position :")
+        pos_label.setStyleSheet("color: #aaa; font-size: 12px;")
+        font_pos_layout.addWidget(pos_label)
+
+        self.position_combo = QComboBox()
+        self.position_combo.addItems(["small", "medium", "large", "center"])
+        self.position_combo.setCurrentText("small")
+        self.position_combo.setEditable(False)
+        self.position_combo.setStyleSheet(
+            StyleManager.BUTTON_VARIANT_PRIMARY_STYLE +
+            "padding: 2px 6px; font-size: 10px; min-width: 60px;"
+        )
+        font_pos_layout.addWidget(self.position_combo)
+
+        edit_layout.addLayout(font_pos_layout)
+        group_edit.setLayout(edit_layout)
+        main_layout.addWidget(group_edit)
+         # === Flip View
+        title_flip_view = QLabel(" Flip View ")
+        title_flip_view.setStyleSheet(StyleManager.LABEL_MENU_STYLE)   
+        main_layout.addWidget(title_flip_view)
+
+        group_flip = QGroupBox()
+        group_flip.setStyleSheet(StyleManager.SOURCE_MEDIA_BOX_STYLE)
+        group_flip.setFixedWidth(300)
+        mode_flip = QHBoxLayout()
+        mode_flip.setSpacing(8)
+
+        btn_flip_horizontal = QPushButton("Horizontal")
+        btn_flip_horizontal.setStyleSheet(
+            StyleManager.BUTTON_SMALL_NORMAL_STYLE + StyleManager.BUTTON_VARIANT_PRIMARY_STYLE
+        )
+        btn_flip_horizontal.setChecked(True)
+
+        btn_flip_vertical = QPushButton("Vertical")
+        btn_flip_vertical.setStyleSheet(
+            StyleManager.BUTTON_SMALL_NORMAL_STYLE + StyleManager.BUTTON_VARIANT_DEFAULT_STYLE
+        )
+        btn_reset = QPushButton("Reset")
+        btn_reset.setStyleSheet(
+            StyleManager.BUTTON_SMALL_NORMAL_STYLE + StyleManager.BUTTON_VARIANT_DEFAULT_STYLE
+        )
+
+        mode_flip.addWidget(btn_flip_horizontal)
+        mode_flip.addWidget(btn_flip_vertical)
+        mode_flip.addWidget(btn_reset)
+        mode_flip.addStretch()
+        group_flip.setLayout(mode_flip)
+        main_layout.addWidget(group_flip)
+
+        main_layout.addStretch()
+        self.setMinimumWidth(300)

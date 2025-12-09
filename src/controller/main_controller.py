@@ -30,10 +30,10 @@ class MainController(QMainWindow):
             "btn_camera": self.ui.camera_view_menu,
             "btn_modes": self.ui.modes_view_menu,
             "btn_camera_orientation": self.ui.camera_orientation_menu,
-            "btn_recorded": None,
-            "btn_cache": None,
+            "btn_recorded": self.ui.record_view_menu,
+            "btn_cache": self.ui.cache_view_menu,
             "btn_documentation": None,
-            "btn_about": None,
+            "btn_about": self.ui.about_view_menu,
         }
 
         # (opsional) pastikan semua menu disembunyikan dulu
@@ -51,7 +51,7 @@ class MainController(QMainWindow):
         ]
         self._right_menu_map = {
             "btn_view": self.ui.view_list_menu,
-            "btn_anypoint": None,
+            "btn_anypoint": self.ui.anypoint_view_menu,
             "btn_panorama_config": None,
             "btn_transformation": None,
             "btn_original_config": None,
@@ -70,8 +70,10 @@ class MainController(QMainWindow):
     def _connect_signals(self):
         """Hubungkan semua signal dari UI ke controller."""
         # Connect start camera signal
-        self.ui.start_menu_view.start_camera_btn.clicked.connect(self.on_start_camera_clicked)
-        self.ui.left_bar.btn_documentation.clicked.connect(self.on_documentation_clicked)
+        self.ui.start_menu_view.start_camera_btn.clicked.connect(
+            self.on_start_camera_clicked)
+        self.ui.left_bar.btn_documentation.clicked.connect(
+            self.on_documentation_clicked)
 
         for name in self._left_menu_buttons:
             btn = getattr(self.ui.left_bar, name)
@@ -140,7 +142,7 @@ class MainController(QMainWindow):
             btn = getattr(self.ui.left_bar, name, None)
             if btn is not None:
                 btn.setChecked(checked)
-        
+
         for name in self._right_menu_buttons:
             btn = getattr(self.ui.right_bar, name, None)
             if btn is not None:
@@ -196,7 +198,7 @@ class MainController(QMainWindow):
         self.ui.left_bar.show()
         self.ui.right_bar.show()
         pass
-        
+
     def on_view_clicked(self):
         print("Start view button clicked")
         self.ui.right_panel.show()
@@ -207,7 +209,8 @@ class MainController(QMainWindow):
 
     @staticmethod
     def on_documentation_clicked():
-        url = QUrl("https://perseverance-tech-tw.github.io/video-conference-app-release")
+        url = QUrl(
+            "https://perseverance-tech-tw.github.io/video-conference-app-release")
         QDesktopServices.openUrl(url)
 
     def process_generate_maps_thread(self, worker_run=True):

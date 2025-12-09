@@ -8,8 +8,14 @@ from src.view.leftbar.left_menu_bar_view import LeftMenuBar
 from src.view.leftbar.camera_orientation_view import CameraOrientationPanel
 from src.view.leftbar.camera_view import CameraViewPanel
 from src.view.leftbar.modes_view import ModesPanel
+from src.view.leftbar.recorded_videos_view import RecordedVideosPanel
+from src.view.leftbar.cache_view import CachePanel
+from src.view.leftbar.about_view import AboutPanel
+
 from src.view.rightbar.right_menu_bar_view import RightMenuBar
-from src.view.rightbar.view_list_view import ViewList
+from src.view.rightbar.view_list_view import ViewListPanel
+from src.view.rightbar.anypoint_settings_view import AnypointSettingsPanel
+
 from src.view.components.start_menu_view import StartMenuView
 from src.view.components.start_logo_view import WelcomeScreenView
 from src.view.components.dialog_loading import LoadingDialog
@@ -27,7 +33,8 @@ class UiMainWindow(object):
         main_window.setObjectName("MainWindow")
         main_window.resize(1920, 1080)
         main_window.setWindowIcon(get_icon("moil"))
-        main_window.setWindowTitle("Fisheye Video Conference System - Moil Meet")
+        main_window.setWindowTitle(
+            "Fisheye Video Conference System - Moil Meet")
         main_window.showMaximized()
         main_window.setWindowFlags(Qt.FramelessWindowHint)
 
@@ -45,13 +52,12 @@ class UiMainWindow(object):
         main_layout.addWidget(self.title_bar)
 
         # Content area
-        
+
         content_widget = QWidget()
         self.content_layout = QHBoxLayout(content_widget)
         self.content_layout.setContentsMargins(0, 0, 0, 0)
         self.content_layout.setSpacing(0)
         content_widget.setStyleSheet("background-color: #2B2B2B;")
-
 
         # Left sidebar
         self.left_bar = LeftMenuBar()
@@ -95,6 +101,20 @@ class UiMainWindow(object):
         left_layout.addWidget(self.modes_view_menu)
         self.modes_view_menu.hide()
 
+        # Recorded Videos Menu
+        self.record_view_menu = RecordedVideosPanel()
+        left_layout.addWidget(self.record_view_menu)
+        self.record_view_menu.hide()
+
+        # Cache Menu
+        self.cache_view_menu = CachePanel()
+        left_layout.addWidget(self.cache_view_menu)
+        self.cache_view_menu.hide()
+
+        # About Layout
+        self.about_view_menu = AboutPanel()
+        left_layout.addWidget(self.about_view_menu)
+        self.about_view_menu.hide()
 
         self.start_panel = QWidget()
         start_layout = QVBoxLayout(self.start_panel)
@@ -109,7 +129,7 @@ class UiMainWindow(object):
         self.start_menu_view = StartMenuView()
         self.start_menu_controller = CameraController(self.start_menu_view)
         start_layout.addWidget(self.start_menu_view)
-    
+
         # Center/main panel
         self.center_panel = QWidget()
         center_layout = QVBoxLayout(self.center_panel)
@@ -163,10 +183,15 @@ class UiMainWindow(object):
             padding: 0px;
         """)
 
-        # menus
-        self.view_list_menu = ViewList()
+        # view
+        self.view_list_menu = ViewListPanel()
         self.right_layout.addWidget(self.view_list_menu)
         self.view_list_menu.hide()
+
+        # Anypoint Settings Panel
+        self.anypoint_view_menu = AnypointSettingsPanel()
+        self.right_layout.addWidget(self.anypoint_view_menu)
+        self.anypoint_view_menu.hide()
 
         # Add panels to content layout
         self.content_layout.addWidget(self.left_bar)
