@@ -193,6 +193,11 @@ class UiMainWindow(object):
         self.right_layout.addWidget(self.anypoint_view_menu)
         self.anypoint_view_menu.hide()
 
+        # Panorama Settings Panel
+        self.panorama_setting_menu = AnypointSettingsPanel()
+        self.right_layout.addWidget(self.panorama_setting_menu)
+        self.panorama_setting_menu.hide()
+
         # Add panels to content layout
         self.content_layout.addWidget(self.left_bar)
         self.content_layout.addWidget(self.left_panel)
