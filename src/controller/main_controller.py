@@ -126,10 +126,30 @@ class MainController(QMainWindow):
             if prev_btn is not None:
                 prev_btn.setChecked(False)
 
-        # 3) Tampilkan menu baru
+        # ==== 3A) Tampilkan menu baru di sisi yg diklik ====
         menu_widget.show()
         clicked_btn.setChecked(True)
         setattr(self, f'active_menu_{side}', btn_name)
+
+        # ==== 3B) Tutup menu di sisi lain ====
+        other_side = 'right' if side == 'left' else 'left'
+        other_menu_map = getattr(self, f'_{other_side}_menu_map')
+        other_active_menu = getattr(self, f'active_menu_{other_side}')
+        other_bar = getattr(self.ui, f'{other_side}_bar')
+
+        if other_active_menu is not None:
+            # sembunyikan widget menu di sisi lain
+            other_menu_widget = other_menu_map.get(other_active_menu)
+            if other_menu_widget is not None:
+                other_menu_widget.hide()
+
+            # uncheck tombol di sisi lain
+            other_btn = getattr(other_bar, other_active_menu, None)
+            if other_btn is not None:
+                other_btn.setChecked(False)
+
+            # reset active_menu sisi lain
+            setattr(self, f'active_menu_{other_side}', None)
 
     def on_left_menu_clicked(self, btn_name: str):
         self._on_menu_clicked(btn_name, 'left')
