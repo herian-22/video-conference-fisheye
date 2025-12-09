@@ -14,7 +14,8 @@ class MainController(QMainWindow):
         self.ui = ui_main_window
         self.model = None
         self.trigger_to_run()
-        self.active_menu = None
+        self.active_menu_left = None
+        self.active_menu_right = None
         # left menu
         self._left_menu_buttons = [
             "btn_camera",
@@ -84,90 +85,55 @@ class MainController(QMainWindow):
                 lambda checked=False, n=name: self.on_right_menu_clicked(n)
             )
 
+    def _on_menu_clicked(self, btn_name: str, side: str):
+        print(f"Button diklik: {btn_name}")
 
-    def on_left_menu_clicked(self, btn_name: str):
-        print("Button diklik:", btn_name)
+        # Pilih button dan menu berdasarkan sisi (left atau right)
+        bar = getattr(self.ui, f'{side}_bar')
+        menu_map = getattr(self, f'_{side}_menu_map')
+        active_menu = getattr(self, f'active_menu_{side}')
 
-        clicked_btn = getattr(self.ui.left_bar, btn_name)
-        menu_widget = self._left_menu_map.get(btn_name)
+        clicked_btn = getattr(bar, btn_name)
+        menu_widget = menu_map.get(btn_name)
 
         # Kalau tidak ada menu untuk tombol ini, langsung keluar saja
         if menu_widget is None:
             self._set_all_menu_buttons_checked(False)
-            self.active_menu = None
-            for w in self._left_menu_map.values():
+            setattr(self, f'active_menu_{side}', None)
+            for w in menu_map.values():
                 if w is not None:
                     w.hide()
             return
 
         # 1) Kalau tombol yg diklik adalah menu yang sedang aktif -> toggle off (hide)
-        if self.active_menu == btn_name:
-            # sembunyikan menunya
+        if active_menu == btn_name:
             menu_widget.hide()
-            # uncheck tombolnya
             clicked_btn.setChecked(False)
-            # tidak ada menu aktif lagi
-            self.active_menu = None
+            setattr(self, f'active_menu_{side}', None)
             return
 
         # 2) Kalau berbeda dengan menu aktif sebelumnya
         #    - sembunyikan menu lama
         #    - uncheck tombol lama
-        if self.active_menu is not None:
-            prev_menu_widget = self._left_menu_map.get(self.active_menu)
+        if active_menu is not None:
+            prev_menu_widget = menu_map.get(active_menu)
             if prev_menu_widget is not None:
                 prev_menu_widget.hide()
 
-            prev_btn = getattr(self.ui.left_bar, self.active_menu, None)
+            prev_btn = getattr(bar, active_menu, None)
             if prev_btn is not None:
                 prev_btn.setChecked(False)
 
         # 3) Tampilkan menu baru
         menu_widget.show()
         clicked_btn.setChecked(True)
-        self.active_menu = btn_name
+        setattr(self, f'active_menu_{side}', btn_name)
+
+    def on_left_menu_clicked(self, btn_name: str):
+        self._on_menu_clicked(btn_name, 'left')
 
     def on_right_menu_clicked(self, btn_name: str):
-        print("Button diklik:", btn_name)
-
-        clicked_btn = getattr(self.ui.right_bar, btn_name)
-        right_menu_widget = self._right_menu_map.get(btn_name)
-
-        # Kalau tidak ada menu untuk tombol ini, langsung keluar saja
-        if right_menu_widget is None:
-            self._set_all_menu_buttons_checked(False)
-            self.active_menu = None
-            for w in self._right_menu_map.values():
-                if w is not None:
-                    w.hide()
-            return
-
-        # 1) Kalau tombol yg diklik adalah menu yang sedang aktif -> toggle off (hide)
-        if self.active_menu == btn_name:
-            # sembunyikan menunya
-            right_menu_widget.hide()
-            # uncheck tombolnya
-            clicked_btn.setChecked(False)
-            # tidak ada menu aktif lagi
-            self.active_menu = None
-            return
-
-        # 2) Kalau berbeda dengan menu aktif sebelumnya
-        #    - sembunyikan menu lama
-        #    - uncheck tombol lama
-        if self.active_menu is not None:
-            prev_menu_widget = self._right_menu_map.get(self.active_menu)
-            if prev_menu_widget is not None:
-                prev_menu_widget.hide()
-
-            prev_btn = getattr(self.ui.right_bar, self.active_menu, None)
-            if prev_btn is not None:
-                prev_btn.setChecked(False)
-
-        # 3) Tampilkan menu baru
-        right_menu_widget.show()
-        clicked_btn.setChecked(True)
-        self.active_menu = btn_name
+        self._on_menu_clicked(btn_name, 'right')
 
     def _set_all_menu_buttons_checked(self, checked: bool):
         for name in self._left_menu_buttons:
