@@ -50,7 +50,7 @@ ICONS: dict[str, str] = {
     "camera_orientation": os.path.join(ICON_DIR, "camera_orientation.png"),
     "cache": os.path.join(ICON_DIR, "cache.png"),
     "recorded": os.path.join(ICON_DIR, "recorded.png"),
-    "settings": os.path.join(ICON_DIR, "settings.png"),
+    "settings": os.path.join(ICON_DIR, "set.png"),
     "moil": os.path.join(ICON_DIR, "moil.svg"),
     "panorama": os.path.join(ICON_DIR, "panorama.svg"),
     "resolution": os.path.join(ICON_DIR, "resolution.svg"),
@@ -116,6 +116,8 @@ ICONS: dict[str, str] = {
 
     # navigation icon
     "up": os.path.join(ICON_DIR, "upside.png"),
+    "up_": os.path.join(ICON_DIR, "arrow_up.svg"),
+    "set": os.path.join(ICON_DIR, "set.png"),
     "down": os.path.join(ICON_DIR, "arrow_down.svg"),
     "downside": os.path.join(ICON_DIR, "downside.png"),
     "front": os.path.join(ICON_DIR, "front.png"),
@@ -127,7 +129,7 @@ ICONS: dict[str, str] = {
     # dark icon
     "up_dark": os.path.join(ICON_DIR, "arrow_drop_up.svg"),
     "down_dark": os.path.join(ICON_DIR, "arrow_drop_down.svg"),
-    "right_dark": os.path.join(ICON_DIR, "arrow_right_dark.svg"),
+    "right_dark ": os.path.join(ICON_DIR, "arrow_right_dark.svg"),
     "left_dark": os.path.join(ICON_DIR, "arrow_left_dark.svg"),
     "configuration_dark": os.path.join(ICON_DIR, "configuration_dark.svg"),
     "play_dark": os.path.join(ICON_DIR, "play_dark.svg"),

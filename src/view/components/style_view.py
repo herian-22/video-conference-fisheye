@@ -499,7 +499,7 @@ class StyleManager:
         max-height: 20px;
         padding: 6px 14px;
         border-radius: 6px;
-        font-size: 13px;
+        font-size: 12px;
         font-weight: 500;
     }
     QPushButton:disabled {

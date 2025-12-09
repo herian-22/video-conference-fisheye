@@ -15,6 +15,9 @@ from src.view.leftbar.about_view import AboutPanel
 from src.view.rightbar.right_menu_bar_view import RightMenuBar
 from src.view.rightbar.view_list_view import ViewListPanel
 from src.view.rightbar.anypoint_settings_view import AnypointSettingsPanel
+from src.view.rightbar.panorama_settings_view import ViewPanoramaSettingPanel
+from src.view.rightbar.perspective_transformation_view import ViewTransformSettingPanel
+from src.view.rightbar.original_fisheye_view import ViewOriginalImagePanel
 
 from src.view.components.start_menu_view import StartMenuView
 from src.view.components.start_logo_view import WelcomeScreenView
@@ -192,6 +195,21 @@ class UiMainWindow(object):
         self.anypoint_view_menu = AnypointSettingsPanel()
         self.right_layout.addWidget(self.anypoint_view_menu)
         self.anypoint_view_menu.hide()
+
+        # Panorama Settings Panel
+        self.panorama_setting_menu = ViewPanoramaSettingPanel()
+        self.right_layout.addWidget(self.panorama_setting_menu)
+        self.panorama_setting_menu.hide()
+
+        # Transform Settings Panel
+        self.transform_seting_menu = ViewTransformSettingPanel()
+        self.right_layout.addWidget(self.transform_seting_menu)
+        self.transform_seting_menu.hide()
+        
+        # Transform Settings Panel
+        self.original_view_menu = ViewOriginalImagePanel()
+        self.right_layout.addWidget(self.original_view_menu)
+        self.original_view_menu.hide()
 
         # Add panels to content layout
         self.content_layout.addWidget(self.left_bar)
