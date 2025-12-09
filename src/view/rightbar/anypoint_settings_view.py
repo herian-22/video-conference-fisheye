@@ -32,6 +32,26 @@ class AnypointSettingsPanel(QWidget):
         main_layout.addWidget(self.combo_limit)
         main_layout.addSpacing(8)
 
+# =============== ITEM VIDEO STATIS  ===============
+        # Container item
+        item_image = QWidget()
+        item_layout_image = QHBoxLayout(item_image)
+        item_layout_image.setContentsMargins(8, 8, 8, 8)
+        item_layout_image.setSpacing(12)
+
+        # Thumbnail placeholder
+        image_result = QLabel()
+        image_result.setFixedSize(300, 200)
+        image_result.setStyleSheet(
+            "background-color: #333; border: 1px solid #555;")
+        image_result.setAlignment(Qt.AlignCenter)
+        image_result.setText("🖼️")
+        item_layout_image.addWidget(image_result)
+
+        main_layout.addWidget(item_image)
+
+        
+
         # === AnyPoint Modes ===
         title_anypoint_modes = QLabel(" Anypoint Modes")
         title_anypoint_modes.setStyleSheet(StyleManager.LABEL_MENU_STYLE)
