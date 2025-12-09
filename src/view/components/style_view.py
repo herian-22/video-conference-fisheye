@@ -342,6 +342,21 @@ class StyleManager:
         padding: 0 3px;
     }
     """
+    MEDIA_BOX_STYLE = """
+    QGroupBox {
+        color: white;
+        font-size: 16px;
+        font-weight: bold;
+        border: 1px solid white;
+        border-radius: 8px;
+        setMinimumWidth: 200px;
+    }
+    QGroupBox::title {
+        subcontrol-origin: margin;
+        subcontrol-position: top center;
+        padding: 0 3px;
+    }
+    """
     TEXT_LABEL_BOLD_STYLE = """
     color : white;
     font-size: 16px;
@@ -459,10 +474,25 @@ class StyleManager:
     """
     BUTTON_BASE_NORMAL_STYLE = """
     QPushButton {
-        min-width: 120px;
-        max-width: 120px;
-        min-height: 37px;
-        max-height: 37px;
+        min-width: 100px;
+        max-width: 100px;
+        min-height: 20px;
+        max-height: 20px;
+        padding: 6px 14px;
+        border-radius: 6px;
+        font-size: 13px;
+        font-weight: 500;
+    }
+    QPushButton:disabled {
+        opacity: 0.6;
+    }
+    """
+    BUTTON_SMALL_NORMAL_STYLE = """
+    QPushButton {
+        min-width: 60px;
+        max-width: 60px;
+        min-height: 20px;
+        max-height: 20px;
         padding: 6px 14px;
         border-radius: 6px;
         font-size: 13px;
@@ -475,10 +505,10 @@ class StyleManager:
 
     BUTTON_BASE_SMALL_STYLE = """
     QPushButton {
-        min-width: 65px;
-        max-width: 65px;
-        min-height: 30px;
-        max-height: 30px;
+        min-width: 30px;
+        max-width: 30px;
+        min-height: 20px;
+        max-height: 20px;
         padding: 4px 10px;
         border-radius: 4px;
         font-size: 12px;
