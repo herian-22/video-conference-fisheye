@@ -16,6 +16,7 @@ from src.view.rightbar.view_list_view import ViewList
 
 from src.view.components.start_menu_view import StartMenuView
 from src.view.components.start_logo_view import WelcomeScreenView
+from src.view.components.dialog_loading import LoadingDialog
 from src.view.components.style_view import StyleManager
 
 from src.controller.icons.icon_controller import get_icon
@@ -148,8 +149,10 @@ class UiMainWindow(object):
                 font-size: 16px;
                 font-family: Arial;
             """)
-        
+        self.dialog_loading = LoadingDialog()
+        center_layout.addWidget(self.dialog_loading, alignment=Qt.AlignCenter)
         center_layout.addWidget(self.video_container, alignment=Qt.AlignCenter)
+        self.dialog_loading.hide()
         self.video_container.hide()
 
 

@@ -1,14 +1,18 @@
+import os
 from typing import Optional, Dict, Any
 from PySide6.QtCore import QObject, Signal, Slot, QUrl
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import QApplication, QMainWindow, QMessageBox
-# from src.view.main_window import MainWindow
+from src.models.main_model import MainModel
+from src.models.generate_maps_thread_model import GenerateMapsThreadModel
 
 
 class MainController(QMainWindow):
     def __init__(self, ui_main_window, *args, **kwargs):
         QMainWindow.__init__(self, *args, **kwargs)
+        self._first_load = False
         self.ui = ui_main_window
+        self.model = None
         self.trigger_to_run()
         self.active_menu = None
         # left menu
@@ -203,25 +207,22 @@ class MainController(QMainWindow):
 
     def on_start_camera_clicked(self):
         print("Start Camera button clicked")
-
         # Ambil langsung dari view
         settings = self.get_selected_values()
 
         source = settings.get("source")
         device = settings.get("device")
-        parameter = settings.get("parameter")
+        parameters = settings.get("parameter")
+        print(f"source: {source}")
+        if source == "camera":
+            device_list = list(device)
+            device = device_list[0]
+        print(f"device: {device}")
+        print(f"parameters: {parameters}")
 
-        print("source:", source)
-        print("device:", device)
-        print("parameter:", parameter)
-
-        self.ui.start_panel.hide()
-        self.ui.left_bar.show()
-        self.ui.right_bar.show()
-        self.ui.left_panel.show()
+        self.model = MainModel(source, parameters, device)
         self.ui.welcome_screen.hide()
-        self.ui.video_container.show()
-        pass
+        self.process_generate_maps_thread(False)
 
     def on_modes_clicked(self):
         print("Start Modes button clicked")
@@ -242,5 +243,82 @@ class MainController(QMainWindow):
     def on_documentation_clicked():
         url = QUrl("https://perseverance-tech-tw.github.io/video-conference-app-release")
         QDesktopServices.openUrl(url)
-        
 
+    def process_generate_maps_thread(self, worker_run=True):
+        self._first_load = False
+        if worker_run:
+            self.model.frame_processed.disconnect()
+        self.model.validate_resolution_maps()
+        self.ui.video_container.hide()
+        self.ui.dialog_loading.progress_bar.setValue(0)
+        # if self.model.choose_path_frame == "media":
+        #     file_extension = os.path.splitext(self.model.device)[1].lower()
+        #     if file_extension in ['.mp4', '.avi', '.mov', '.mkv']:
+        #         self.hide_playback_layout()
+        self.generate_maps_thread = GenerateMapsThreadModel(self.model)
+        self.generate_maps_thread.progress.connect(self.ui.dialog_loading.update_progress)
+        self.generate_maps_thread.finished.connect(self.on_generate_finished)
+        self.ui.dialog_loading.show()
+        self.generate_maps_thread.start()
+
+    def on_generate_finished(self):
+        # self.device_list_widget.set_worker(self.worker)
+        self.model.frame_processed.connect(self.update_video_label)
+        # self.model.fps_updated.connect(self.update_fps_label)
+        # self.default_value_slider()
+        # limit_value = self.model.limit_anypoint_show
+        # self.ui.limit_dropdown.setCurrentText(str(limit_value))
+        self.model.check_pause_8K_first()
+        if not hasattr(self, 'model') or not self.model.isRunning():
+            # self.model.error_signal.connect(self.handle_error)
+            self.model.start()
+
+        # ── bersihkan thread ────────────────────────
+        if self.generate_maps_thread is not None:
+            self.generate_maps_thread.deleteLater()  # minta Qt hapus
+            self.generate_maps_thread = None  # putus referensi Python
+
+    def update_video_label(self, pixmap):
+        """Update the QLabel with the processed frame."""
+        self.ui.video_container.setPixmap(pixmap)
+        self.ui.dialog_loading.hide()
+        if not hasattr(self, "_first_load") or not self._first_load:
+            if self.model is not None:
+                self.ui.start_panel.hide()
+                self.ui.left_bar.show()
+                self.ui.right_bar.show()
+                self.ui.left_panel.show()
+                self.ui.welcome_screen.hide()
+                self.ui.video_container.show()
+                # self.default_toggle_buttons_placement()
+                # self.default_identify_camera()
+                # self.ui.btn_start_camera.setText("STOP CAMERA")
+                # self.ui.btn_start_camera.setStyleSheet(StyleManager.OFF_BUTTON_STYLE)
+                # self.ui.btn_start_camera.setIcon(get_icon('stop'))
+                # self.ui.config_button.show()
+                # self.ui.btn_pause_camera.show()
+                # self.ui.btn_pause_camera.setStyleSheet(StyleManager.SECONDARY_BUTTON_STYLE)
+                # self.ui.btn_start_record.show()
+                # self.ui.btn_presentation.show()
+                # self.ui.btn_presentation.show()
+                # self.ui.btn_original_mode.show()
+                # self.ui.btn_discussion_mode.show()
+                # self.ui.btn_global_mode.show()
+                # self.ui.btn_patrol_mode.show()
+                # if self.model.choose_path_frame == "media":
+                #     file_extension = os.path.splitext(self.worker.device)[1].lower()
+                #     if file_extension in ['.mp4', '.avi', '.mov', '.mkv']:
+                        # self.show_playback_layout()
+                        # self.model.position_updated.connect(self.update_slider)
+                        # self.ui.slider.setEnabled(True)
+                # self.complete_mode_change(self.worker.view_mode)
+                # self.hide_show_qslider(self.worker.view_mode)
+                # if self.worker.device_list_visible:
+                #     self.ui.device_list_pages.show()
+                # else:
+                #     self.ui.device_list_pages.hide()
+                # if self.worker.anypoint_on_top:
+                #     self.ui.swapable_button.setText("Swap Anypoint to Panorama")
+                # else:
+                #     self.ui.swapable_button.setText("Swap Panorama to Anypoint")
+                self._first_load = True

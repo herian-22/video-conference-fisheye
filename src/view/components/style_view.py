@@ -555,6 +555,39 @@ class StyleManager:
         background-color: #004C8C;           /* Biru lebih gelap saat ditekan */
     }
     """
+    LOADER_STYLE = """
+            QDialog {
+                border-radius: 12px;
+            }
+            QLabel#titleLabel {
+                font-size: 18px;
+                font-weight: bold;
+                qproperty-alignment: AlignCenter;
+            }
+            QProgressBar {
+                font-size: 18px;
+                height: 22px;
+                border: 1px solid #4c566a;
+                border-radius: 10px;
+                background-color: #3b4252;
+                text-align: center;
+                color: white;
+            }
+            QProgressBar::chunk {
+                background-color: #007ACC;
+                border-radius: 10px;
+            }
+            QPushButton {
+                background-color: #4c566a;
+                border: none;
+                border-radius: 8px;
+                color: #d8dee9;
+                padding: 6px 12px;
+            }
+            QPushButton:hover {
+                background-color: #81a1c1;
+            }
+            """
 
 @staticmethod
 def get_style(style_name):
