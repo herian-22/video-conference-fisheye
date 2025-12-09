@@ -3,24 +3,19 @@ import os
 from PySide6.QtWidgets import QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, QLabel
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QPixmap
-
 from src.view.topbar.tittle_bar_view import CustomTitleBar
-
 from src.view.leftbar.left_menu_bar_view import LeftMenuBar
 from src.view.leftbar.camera_orientation_view import CameraOrientationPanel
 from src.view.leftbar.camera_view import CameraViewPanel
 from src.view.leftbar.modes_view import ModesPanel
-
 from src.view.rightbar.right_menu_bar_view import RightMenuBar
 from src.view.rightbar.view_list_view import ViewList
-
 from src.view.components.start_menu_view import StartMenuView
 from src.view.components.start_logo_view import WelcomeScreenView
 from src.view.components.dialog_loading import LoadingDialog
 from src.view.components.style_view import StyleManager
-
 from src.controller.icons.icon_controller import get_icon
-from src.controller.components.start_menu_controller import StartMenuController
+from src.controller.components.camera_controller import CameraController
 
 
 class UiMainWindow(object):
@@ -91,6 +86,7 @@ class UiMainWindow(object):
 
         # Camera View Menu
         self.camera_view_menu = CameraViewPanel()
+        self.camera_view_menu_controller = CameraController(self.camera_view_menu)
         left_layout.addWidget(self.camera_view_menu)
         self.camera_view_menu.hide()
 
@@ -111,7 +107,7 @@ class UiMainWindow(object):
         """)
         # Start menu view
         self.start_menu_view = StartMenuView()
-        self.start_menu_controller = StartMenuController(self.start_menu_view)
+        self.start_menu_controller = CameraController(self.start_menu_view)
         start_layout.addWidget(self.start_menu_view)
     
         # Center/main panel
