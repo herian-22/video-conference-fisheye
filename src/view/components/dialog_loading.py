@@ -1,7 +1,7 @@
 from PySide6.QtGui import QFont
 from PySide6.QtWidgets import QDialog, QProgressBar
 from PySide6.QtCore import Qt
-from src.models.styles import StyleManager
+from src.view.components.style_view import StyleManager
 from PySide6.QtWidgets import QVBoxLayout, QLabel, QHBoxLayout
 
 

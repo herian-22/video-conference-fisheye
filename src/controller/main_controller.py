@@ -1,16 +1,21 @@
+import os
 from typing import Optional, Dict, Any
 from PySide6.QtCore import QObject, Signal, Slot, QUrl
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import QApplication, QMainWindow, QMessageBox
-# from src.view.main_window import MainWindow
+from src.models.main_model import MainModel
+from src.models.generate_maps_thread_model import GenerateMapsThreadModel
 
 
 class MainController(QMainWindow):
     def __init__(self, ui_main_window, *args, **kwargs):
         QMainWindow.__init__(self, *args, **kwargs)
+        self._first_load = False
         self.ui = ui_main_window
+        self.model = None
         self.trigger_to_run()
-        self.active_menu = None
+        self.active_menu_left = None
+        self.active_menu_right = None
         # left menu
         self._left_menu_buttons = [
             "btn_camera",
@@ -82,89 +87,55 @@ class MainController(QMainWindow):
                 lambda checked=False, n=name: self.on_right_menu_clicked(n)
             )
 
-    def on_left_menu_clicked(self, btn_name: str):
-        print("Button diklik:", btn_name)
+    def _on_menu_clicked(self, btn_name: str, side: str):
+        print(f"Button diklik: {btn_name}")
 
-        clicked_btn = getattr(self.ui.left_bar, btn_name)
-        menu_widget = self._left_menu_map.get(btn_name)
+        # Pilih button dan menu berdasarkan sisi (left atau right)
+        bar = getattr(self.ui, f'{side}_bar')
+        menu_map = getattr(self, f'_{side}_menu_map')
+        active_menu = getattr(self, f'active_menu_{side}')
+
+        clicked_btn = getattr(bar, btn_name)
+        menu_widget = menu_map.get(btn_name)
 
         # Kalau tidak ada menu untuk tombol ini, langsung keluar saja
         if menu_widget is None:
             self._set_all_menu_buttons_checked(False)
-            self.active_menu = None
-            for w in self._left_menu_map.values():
+            setattr(self, f'active_menu_{side}', None)
+            for w in menu_map.values():
                 if w is not None:
                     w.hide()
             return
 
         # 1) Kalau tombol yg diklik adalah menu yang sedang aktif -> toggle off (hide)
-        if self.active_menu == btn_name:
-            # sembunyikan menunya
+        if active_menu == btn_name:
             menu_widget.hide()
-            # uncheck tombolnya
             clicked_btn.setChecked(False)
-            # tidak ada menu aktif lagi
-            self.active_menu = None
+            setattr(self, f'active_menu_{side}', None)
             return
 
         # 2) Kalau berbeda dengan menu aktif sebelumnya
         #    - sembunyikan menu lama
         #    - uncheck tombol lama
-        if self.active_menu is not None:
-            prev_menu_widget = self._left_menu_map.get(self.active_menu)
+        if active_menu is not None:
+            prev_menu_widget = menu_map.get(active_menu)
             if prev_menu_widget is not None:
                 prev_menu_widget.hide()
 
-            prev_btn = getattr(self.ui.left_bar, self.active_menu, None)
+            prev_btn = getattr(bar, active_menu, None)
             if prev_btn is not None:
                 prev_btn.setChecked(False)
 
         # 3) Tampilkan menu baru
         menu_widget.show()
         clicked_btn.setChecked(True)
-        self.active_menu = btn_name
+        setattr(self, f'active_menu_{side}', btn_name)
+
+    def on_left_menu_clicked(self, btn_name: str):
+        self._on_menu_clicked(btn_name, 'left')
 
     def on_right_menu_clicked(self, btn_name: str):
-        print("Button diklik:", btn_name)
-
-        clicked_btn = getattr(self.ui.right_bar, btn_name)
-        right_menu_widget = self._right_menu_map.get(btn_name)
-
-        # Kalau tidak ada menu untuk tombol ini, langsung keluar saja
-        if right_menu_widget is None:
-            self._set_all_menu_buttons_checked(False)
-            self.active_menu = None
-            for w in self._right_menu_map.values():
-                if w is not None:
-                    w.hide()
-            return
-
-        # 1) Kalau tombol yg diklik adalah menu yang sedang aktif -> toggle off (hide)
-        if self.active_menu == btn_name:
-            # sembunyikan menunya
-            right_menu_widget.hide()
-            # uncheck tombolnya
-            clicked_btn.setChecked(False)
-            # tidak ada menu aktif lagi
-            self.active_menu = None
-            return
-
-        # 2) Kalau berbeda dengan menu aktif sebelumnya
-        #    - sembunyikan menu lama
-        #    - uncheck tombol lama
-        if self.active_menu is not None:
-            prev_menu_widget = self._right_menu_map.get(self.active_menu)
-            if prev_menu_widget is not None:
-                prev_menu_widget.hide()
-
-            prev_btn = getattr(self.ui.right_bar, self.active_menu, None)
-            if prev_btn is not None:
-                prev_btn.setChecked(False)
-
-        # 3) Tampilkan menu baru
-        right_menu_widget.show()
-        clicked_btn.setChecked(True)
-        self.active_menu = btn_name
+        self._on_menu_clicked(btn_name, 'right')
 
     def _set_all_menu_buttons_checked(self, checked: bool):
         for name in self._left_menu_buttons:
@@ -204,23 +175,22 @@ class MainController(QMainWindow):
 
     def on_start_camera_clicked(self):
         print("Start Camera button clicked")
-
         # Ambil langsung dari view
         settings = self.get_selected_values()
 
         source = settings.get("source")
         device = settings.get("device")
-        parameter = settings.get("parameter")
+        parameters = settings.get("parameter")
+        print(f"source: {source}")
+        if source == "camera":
+            device_list = list(device)
+            device = device_list[0]
+        print(f"device: {device}")
+        print(f"parameters: {parameters}")
 
-        print("source:", source)
-        print("device:", device)
-        print("parameter:", parameter)
-
-        self.ui.start_panel.hide()
-        self.ui.left_bar.show()
-        self.ui.right_bar.show()
-        self.ui.left_panel.show()
-        pass
+        self.model = MainModel(source, parameters, device)
+        self.ui.welcome_screen.hide()
+        self.process_generate_maps_thread(False)
 
     def on_modes_clicked(self):
         print("Start Modes button clicked")
@@ -242,3 +212,82 @@ class MainController(QMainWindow):
         url = QUrl(
             "https://perseverance-tech-tw.github.io/video-conference-app-release")
         QDesktopServices.openUrl(url)
+
+    def process_generate_maps_thread(self, worker_run=True):
+        self._first_load = False
+        if worker_run:
+            self.model.frame_processed.disconnect()
+        self.model.validate_resolution_maps()
+        self.ui.video_container.hide()
+        self.ui.dialog_loading.progress_bar.setValue(0)
+        # if self.model.choose_path_frame == "media":
+        #     file_extension = os.path.splitext(self.model.device)[1].lower()
+        #     if file_extension in ['.mp4', '.avi', '.mov', '.mkv']:
+        #         self.hide_playback_layout()
+        self.generate_maps_thread = GenerateMapsThreadModel(self.model)
+        self.generate_maps_thread.progress.connect(self.ui.dialog_loading.update_progress)
+        self.generate_maps_thread.finished.connect(self.on_generate_finished)
+        self.ui.dialog_loading.show()
+        self.generate_maps_thread.start()
+
+    def on_generate_finished(self):
+        # self.device_list_widget.set_worker(self.worker)
+        self.model.frame_processed.connect(self.update_video_label)
+        # self.model.fps_updated.connect(self.update_fps_label)
+        # self.default_value_slider()
+        # limit_value = self.model.limit_anypoint_show
+        # self.ui.limit_dropdown.setCurrentText(str(limit_value))
+        self.model.check_pause_8K_first()
+        if not hasattr(self, 'model') or not self.model.isRunning():
+            # self.model.error_signal.connect(self.handle_error)
+            self.model.start()
+
+        # ── bersihkan thread ────────────────────────
+        if self.generate_maps_thread is not None:
+            self.generate_maps_thread.deleteLater()  # minta Qt hapus
+            self.generate_maps_thread = None  # putus referensi Python
+
+    def update_video_label(self, pixmap):
+        """Update the QLabel with the processed frame."""
+        self.ui.video_container.setPixmap(pixmap)
+        self.ui.dialog_loading.hide()
+        if not hasattr(self, "_first_load") or not self._first_load:
+            if self.model is not None:
+                self.ui.start_panel.hide()
+                self.ui.left_bar.show()
+                self.ui.right_bar.show()
+                self.ui.left_panel.show()
+                self.ui.welcome_screen.hide()
+                self.ui.video_container.show()
+                # self.default_toggle_buttons_placement()
+                # self.default_identify_camera()
+                # self.ui.btn_start_camera.setText("STOP CAMERA")
+                # self.ui.btn_start_camera.setStyleSheet(StyleManager.OFF_BUTTON_STYLE)
+                # self.ui.btn_start_camera.setIcon(get_icon('stop'))
+                # self.ui.config_button.show()
+                # self.ui.btn_pause_camera.show()
+                # self.ui.btn_pause_camera.setStyleSheet(StyleManager.SECONDARY_BUTTON_STYLE)
+                # self.ui.btn_start_record.show()
+                # self.ui.btn_presentation.show()
+                # self.ui.btn_presentation.show()
+                # self.ui.btn_original_mode.show()
+                # self.ui.btn_discussion_mode.show()
+                # self.ui.btn_global_mode.show()
+                # self.ui.btn_patrol_mode.show()
+                # if self.model.choose_path_frame == "media":
+                #     file_extension = os.path.splitext(self.worker.device)[1].lower()
+                #     if file_extension in ['.mp4', '.avi', '.mov', '.mkv']:
+                        # self.show_playback_layout()
+                        # self.model.position_updated.connect(self.update_slider)
+                        # self.ui.slider.setEnabled(True)
+                # self.complete_mode_change(self.worker.view_mode)
+                # self.hide_show_qslider(self.worker.view_mode)
+                # if self.worker.device_list_visible:
+                #     self.ui.device_list_pages.show()
+                # else:
+                #     self.ui.device_list_pages.hide()
+                # if self.worker.anypoint_on_top:
+                #     self.ui.swapable_button.setText("Swap Anypoint to Panorama")
+                # else:
+                #     self.ui.swapable_button.setText("Swap Panorama to Anypoint")
+                self._first_load = True

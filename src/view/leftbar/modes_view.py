@@ -30,11 +30,11 @@ class ModesPanel(QWidget):
         layout.addWidget(title)
         layout.addSpacing(4)  # Spasi kecil setelah judul
 
-        self.btn_ori_mode = QPushButton("Upside")
-        self.btn_discussion_mode = QPushButton("Front")
-        self.btn_global_mode = QPushButton("Downside")
-        self.btn_patrol_mode = QPushButton("Patrol")
-        self.btn_presentation_mode = QPushButton("Presentation")
+        self.btn_ori_mode = QPushButton("   Original Mode")
+        self.btn_discussion_mode = QPushButton("   Discussion Mode")
+        self.btn_global_mode = QPushButton("   Global Mode")
+        self.btn_patrol_mode = QPushButton("   Patrol Mode")
+        self.btn_presentation_mode = QPushButton("   Presentation Mode")
 
         button_info = [
             (self.btn_ori_mode, "front"),
@@ -52,6 +52,7 @@ class ModesPanel(QWidget):
 
         self.btn_ori_mode.setChecked(True)
 
+
         layout.addWidget(self.btn_ori_mode)
         layout.addWidget(self.btn_discussion_mode)
         layout.addWidget(self.btn_global_mode)
@@ -64,8 +65,8 @@ class ModesPanel(QWidget):
         layout.addWidget(title_panorama)
         layout.addSpacing(4)  # ← Tambahkan spasi setelah judul ini juga!
 
-        self.btn_visible = QPushButton("Panorama Show")
-        self.btn_swap = QPushButton("Swap Panorama")
+        self.btn_visible = QPushButton("   Panorama Show")
+        self.btn_swap = QPushButton("   Swap Panorama")
 
         # Set icon & behavior
         self.btn_visible.setIcon(get_icon("visible"))
@@ -92,8 +93,8 @@ class ModesPanel(QWidget):
         layout.addWidget(title_label_configuration)
         layout.addSpacing(4)  # ← Tambahkan spasi setelah judul ini juga!
 
-        self.btn_view_label = QPushButton("View Label Show")
-        self.btn_reset_label = QPushButton("Reset Label Default")
+        self.btn_view_label = QPushButton("   View Label Show")
+        self.btn_reset_label = QPushButton("   Reset Label Default")
 
         # Set icon & behavior
         self.btn_view_label.setIcon(get_icon("visible"))

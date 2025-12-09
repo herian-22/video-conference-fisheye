@@ -298,13 +298,13 @@ class StyleManager:
     CAMERA_OPTION_BUTTON_STYLE = """
     QPushButton {
         text-align: left;
-        padding: 8px 10px;
+        padding: 6px 11px 6px 20px;
         margin: 4px 0;
         border-radius: 6px;
         border: none;
         background-color: transparent;
         color: #e0e0e0;
-        font-size: 12px;
+        font-size: 16px;
     }
     QPushButton:hover {
         background-color: #4a90e2;
@@ -312,6 +312,10 @@ class StyleManager:
     QPushButton:checked {
         background-color: #4a90e2;
         color: #ffffff;
+    }
+    QPushButton::icon {
+        padding-left: 5px;
+        margin-right: 8px;
     }
     """
     LEFT_LAYOUT_START_APP_STYLE = """
@@ -540,7 +544,7 @@ class StyleManager:
         border: 1px solid #00A085;
     }
     QPushButton:hover {
-        background-color: #FFFFFF;
+        background-color: #008F73;
     }
     QPushButton:pressed {
         background-color: #00A085;
@@ -601,6 +605,39 @@ class StyleManager:
         background-color: #004C8C;           /* Biru lebih gelap saat ditekan */
     }
     """
+    LOADER_STYLE = """
+            QDialog {
+                border-radius: 12px;
+            }
+            QLabel#titleLabel {
+                font-size: 18px;
+                font-weight: bold;
+                qproperty-alignment: AlignCenter;
+            }
+            QProgressBar {
+                font-size: 18px;
+                height: 22px;
+                border: 1px solid #4c566a;
+                border-radius: 10px;
+                background-color: #3b4252;
+                text-align: center;
+                color: white;
+            }
+            QProgressBar::chunk {
+                background-color: #007ACC;
+                border-radius: 10px;
+            }
+            QPushButton {
+                background-color: #4c566a;
+                border: none;
+                border-radius: 8px;
+                color: #d8dee9;
+                padding: 6px 12px;
+            }
+            QPushButton:hover {
+                background-color: #81a1c1;
+            }
+            """
 
 
 @staticmethod

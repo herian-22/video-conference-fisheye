@@ -20,7 +20,7 @@ if platform.system() == 'Windows':
 elif platform.system() == 'Darwin':  # MacOS
     import AVFoundation
 
-class StartMenuModel:
+class CameraModel:
     def __init__(self):
         self.password_linux = None
         self.latest_source = None

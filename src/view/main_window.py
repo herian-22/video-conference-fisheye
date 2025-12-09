@@ -1,8 +1,9 @@
-from PySide6.QtWidgets import QMainWindow, QWidget, QVBoxLayout, QHBoxLayout
+import sys
+import os
+from PySide6.QtWidgets import QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, QLabel
 from PySide6.QtCore import Qt
-
+from PySide6.QtGui import QPixmap
 from src.view.topbar.tittle_bar_view import CustomTitleBar
-
 from src.view.leftbar.left_menu_bar_view import LeftMenuBar
 from src.view.leftbar.camera_orientation_view import CameraOrientationPanel
 from src.view.leftbar.camera_view import CameraViewPanel
@@ -17,10 +18,10 @@ from src.view.rightbar.anypoint_settings_view import AnypointSettingsPanel
 
 from src.view.components.start_menu_view import StartMenuView
 from src.view.components.start_logo_view import WelcomeScreenView
+from src.view.components.dialog_loading import LoadingDialog
 from src.view.components.style_view import StyleManager
-
 from src.controller.icons.icon_controller import get_icon
-from src.controller.components.start_menu_controller import StartMenuController
+from src.controller.components.camera_controller import CameraController
 
 
 class UiMainWindow(object):
@@ -91,6 +92,7 @@ class UiMainWindow(object):
 
         # Camera View Menu
         self.camera_view_menu = CameraViewPanel()
+        self.camera_view_menu_controller = CameraController(self.camera_view_menu)
         left_layout.addWidget(self.camera_view_menu)
         self.camera_view_menu.hide()
 
@@ -125,7 +127,7 @@ class UiMainWindow(object):
         """)
         # Start menu view
         self.start_menu_view = StartMenuView()
-        self.start_menu_controller = StartMenuController(self.start_menu_view)
+        self.start_menu_controller = CameraController(self.start_menu_view)
         start_layout.addWidget(self.start_menu_view)
 
         # Center/main panel
@@ -142,6 +144,33 @@ class UiMainWindow(object):
         # Welcome screen
         self.welcome_screen = WelcomeScreenView()
         center_layout.addWidget(self.welcome_screen, alignment=Qt.AlignCenter)
+        self.welcome_screen.show()
+
+        # Video container
+        self.video_container = QLabel()
+        current_dir = os.path.dirname(os.path.abspath(__file__))
+        image_path = os.path.join(current_dir, "test.png")
+        pixmap = QPixmap(image_path)
+
+        if not pixmap.isNull():
+            # Skala ke ukuran tertentu atau pertahankan aspek rasio
+            # Contoh: skala dengan lebar maksimum 800px, tinggi otomatis
+            pixmap = pixmap.scaled(1280, 720, Qt.KeepAspectRatio, Qt.SmoothTransformation)
+            self.video_container.setPixmap(pixmap)
+        else:
+            # Fallback text jika gambar tidak ditemukan
+            self.video_container.setText("Gambar tidak ditemukan")
+            self.video_container.setStyleSheet("""
+                color: white;
+                font-size: 16px;
+                font-family: Arial;
+            """)
+        self.dialog_loading = LoadingDialog()
+        center_layout.addWidget(self.dialog_loading, alignment=Qt.AlignCenter)
+        center_layout.addWidget(self.video_container, alignment=Qt.AlignCenter)
+        self.dialog_loading.hide()
+        self.video_container.hide()
+
 
         # Right panel
         self.right_panel = QWidget()

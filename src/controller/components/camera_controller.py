@@ -3,17 +3,17 @@ import os
 from PySide6.QtCore import QStandardPaths
 from PySide6.QtWidgets import QFileDialog
 
-from src.models.components.start_menu_model import StartMenuModel
+from src.models.components.camera_model import CameraModel
 
 from src.view.components.confirmation_dialog_view import ConfirmationDialog
 
 import logging
 logger = logging.getLogger(__name__)
 
-class StartMenuController:
+class CameraController:
     def __init__(self, view):
         self.ui = view
-        self.model = StartMenuModel()
+        self.model = CameraModel()
         self.selected_camera_parameter = None
         self.selected_device_index = None
         self.selected_device_name = None
@@ -92,12 +92,12 @@ class StartMenuController:
             self.ui.camera_param_combo.setCurrentText(cache_params)
 
     def update_form(self):
-        self.ui.selected_source = self.ui.media_source_combo.currentText()
-        if self.ui.selected_source == "Open Camera":
+        self.ui.selected_source = self.ui.media_source_combo.currentData()
+        if self.ui.selected_source == "camera":
             self.ui.show_camera_form()
-        elif self.ui.selected_source == "Load Media":
+        elif self.ui.selected_source == "media":
             self.ui.show_media_form()
-        elif self.ui.selected_source == "RTSP Stream":
+        elif self.ui.selected_source == "camUrl":
             self.ui.show_camera_url_form()
         self.update_camera_dropdown()
 
