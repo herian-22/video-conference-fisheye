@@ -409,6 +409,37 @@ class CameraModel:
 
         return True, f"Stream is available: {url} ({head_info})"
 
+    def check_source_available(self, source, device) -> (bool, str):
+        if source == "camera":
+            ok, reason = self.is_camera_available(device)
+        elif source == "media":
+            ok, reason = self.is_file_available(device)
+        elif source == "camUrl":
+            ok, reason = self.is_stream_available(device)
+        else:
+            ok, reason = False, f"Unknown source {source}"
+        return ok, reason
+
+    def check_latest_source_available(self, source):
+        device = None
+        parameters = None
+        if source == "camera":
+            camera_param_cache = self.current_camera_parameters
+            parameters = camera_param_cache[1]
+            device = camera_param_cache[0]
+            ok, reason = self.is_camera_available(device)
+        elif source == "media":
+            parameters = self.current_media_parameters
+            device = self.cache_media_path
+            ok, reason = self.is_file_available(device)
+        elif source == "camUrl":
+            parameters = self.current_cameraurl_parameters
+            device = self.cache_cameraurl_path
+            ok, reason = self.is_stream_available(device)
+        else:
+            ok, reason = False, f"Unknown source {source}"
+        return ok, reason, device, parameters
+
     def update_json_data(self, token=None, expired_token=None):
         """Update JSON data untuk index tertentu lalu regenerasi maps."""
         cache_dir = os.path.join(get_cache_dir(), "cache")

@@ -1,4 +1,5 @@
 import os
+import platform
 from typing import Optional, Dict, Any
 from PySide6.QtCore import QObject, Signal, Slot, QUrl
 from PySide6.QtGui import QDesktopServices
@@ -6,10 +7,18 @@ from PySide6.QtWidgets import QApplication, QMainWindow, QMessageBox
 from src.models.main_model import MainModel
 from src.models.generate_maps_thread_model import GenerateMapsThreadModel
 
+from src.view.components.confirmation_dialog_view import ConfirmationDialog
+from src.view.components.root_password_view import RootPasswordView
+
+import logging
+
+logger = logging.getLogger(__name__)
+
 
 class MainController(QMainWindow):
     def __init__(self, ui_main_window, *args, **kwargs):
         QMainWindow.__init__(self, *args, **kwargs)
+        self._is_stopping = None
         self._first_load = False
         self.ui = ui_main_window
         self.model = None
@@ -72,6 +81,8 @@ class MainController(QMainWindow):
         # Connect start camera signal
         self.ui.start_menu_view.start_camera_btn.clicked.connect(
             self.on_start_camera_clicked)
+        self.ui.camera_view_menu.btn_stop.clicked.connect(
+            self.on_stop_camera_clicked)
         self.ui.left_bar.btn_documentation.clicked.connect(
             self.on_documentation_clicked)
 
@@ -193,24 +204,121 @@ class MainController(QMainWindow):
             }
         return None
 
-    def on_start_camera_clicked(self):
-        print("Start Camera button clicked")
-        # Ambil langsung dari view
-        settings = self.get_selected_values()
+    def check_root(self):
+        """Memeriksa apakah aplikasi dijalankan dengan akses root"""
+        if os.geteuid() != 0:
+            # Membuka dialog untuk memasukkan password root
+            self.model.load_camera_parameters_cache_from_json()
+            password_linux = self.model.password_linux
+            dialog = RootPasswordView(self)
+            if password_linux is not None:
+                cek_password = dialog.validate_password(password_linux)
+                if cek_password:
 
+                    dialog.setup_v4l2loopback(password_linux)
+                else:
+                    dialog.exec()
+            else:
+                dialog.exec()
+
+            if dialog.password_validated:
+                return True
+            else:
+                ConfirmationDialog.error(self, """<div align='center'>
+            <p><b>Root access is required to continue.</b></p>
+            <p style='font-size:32px;'>❌</p>
+            <p><span style='color:#00ffff;'>Please enter the correct root password.</span></p>
+            </div>""", "Root Access Required")
+                return False
+        else:
+            logger.info("Scripts running under root.")
+            return True
+
+    def check_last_source(self):
+        if platform.system() == 'Linux':
+            check = self.check_root()
+            if not check:
+                return None
+
+        latest_source = self.ui.start_menu_controller.model.latest_source
+        if latest_source is not None:
+            response = ConfirmationDialog().ask_yes_no(self, f"Do you want to use the last used resource from "
+                                                             f"{latest_source}?", "Use Last Resource?")
+            if response:
+                ok, massage, device, parameters = self.ui.start_menu_controller.model.check_latest_source_available(latest_source)
+                if ok:
+                    self.model = MainModel(latest_source, parameters, device)
+                    self.ui.welcome_screen.hide()
+                    self.process_generate_maps_thread(False)
+                else:
+                    ConfirmationDialog().warning(self, massage, "Resource Unavailable")
+            else:
+
+                self.ui.start_menu_controller.populate_camera_devices(refresh=True, first_time=True)
+        else:
+            self.ui.start_menu_controller.populate_camera_devices(refresh=True, first_time=True)
+
+    def on_start_camera_clicked(self):
+        settings = self.get_selected_values()
         source = settings.get("source")
         device = settings.get("device")
         parameters = settings.get("parameter")
-        print(f"source: {source}")
         if source == "camera":
             device_list = list(device)
             device = device_list[0]
-        print(f"device: {device}")
-        print(f"parameters: {parameters}")
+        ok, massage = self.ui.start_menu_controller.model.check_source_available(source, device)
+        if ok:
+            self.model = MainModel(source, parameters, device)
+            self.ui.welcome_screen.hide()
+            self.process_generate_maps_thread(False)
+        else:
+            ConfirmationDialog().warning(self, massage, "Error starting camera")
 
-        self.model = MainModel(source, parameters, device)
-        self.ui.welcome_screen.hide()
-        self.process_generate_maps_thread(False)
+    def on_stop_camera_clicked(self):
+        if getattr(self, '_is_stopping', False):
+            return
+
+        self._is_stopping = True
+
+        try:
+            if self.model is None:
+                return
+
+            confirm = ConfirmationDialog.ask_yes_no(self, "Are you sure you want to stop the camera?")
+
+            if not confirm:
+                return
+
+            if self.model and self.model.isRunning():
+                # Hentikan perekaman jika aktif
+                if getattr(self.model, 'record_status', None) is not None:
+                    self.model.stop_recording()
+
+                # Hentikan worker dengan signal (lebih aman untuk thread)
+                self.model.stop()
+
+                # Tunggu worker selesai
+                self.model.wait()
+
+                # Reset UI setelah worker benar-benar berhenti
+                self.ui.start_panel.show()
+                self.ui.left_bar.hide()
+                self.ui.right_bar.hide()
+                self.ui.left_panel.hide()
+                self.ui.welcome_screen.show()
+                self.ui.video_container.hide()
+                # Bersihkan referensi worker
+                self.model.deleteLater()
+                self.model = None
+
+                # Bersihkan UI terkait
+                self._first_load = False
+
+        except Exception as e:
+            # Opsional: log error
+            print(f"Error during camera stop: {e}")
+        finally:
+            self._is_stopping = False
 
     def on_modes_clicked(self):
         print("Start Modes button clicked")
@@ -297,9 +405,9 @@ class MainController(QMainWindow):
                 # if self.model.choose_path_frame == "media":
                 #     file_extension = os.path.splitext(self.worker.device)[1].lower()
                 #     if file_extension in ['.mp4', '.avi', '.mov', '.mkv']:
-                        # self.show_playback_layout()
-                        # self.model.position_updated.connect(self.update_slider)
-                        # self.ui.slider.setEnabled(True)
+                # self.show_playback_layout()
+                # self.model.position_updated.connect(self.update_slider)
+                # self.ui.slider.setEnabled(True)
                 # self.complete_mode_change(self.worker.view_mode)
                 # self.hide_show_qslider(self.worker.view_mode)
                 # if self.worker.device_list_visible:

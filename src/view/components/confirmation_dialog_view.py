@@ -1,9 +1,7 @@
 # src/view/utils/confirmation_dialog.py
 
-from PySide6.QtWidgets import QMessageBox, QWidget
+from PySide6.QtWidgets import QMessageBox, QWidget, QInputDialog
 from src.view.components.style_view import StyleManager
-
-
 
 
 class ConfirmationDialog:
@@ -58,5 +56,21 @@ class ConfirmationDialog:
         box.setDefaultButton(QMessageBox.No)
         box.setStyleSheet(StyleManager.QMESSAGEBOX_STYLESHEET)
 
-        result = box.exec()
-        return result == QMessageBox.Yes
+        if box.exec() == QMessageBox.Yes:
+            return True
+        else:
+            return False
+
+    @staticmethod
+    def ask_input(parent: QWidget, prompt: str, title: str = "Input") -> str:
+        """
+        Tampilkan dialog input teks kepada pengguna.
+        Return:
+            String yang diinput oleh pengguna, atau string kosong jika dibatalkan.
+        """
+        text, ok = QInputDialog.getText(parent, title, prompt)
+
+        if ok:
+            return text
+        else:
+            return ""  # Jika pengguna membatalkan

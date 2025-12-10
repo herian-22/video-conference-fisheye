@@ -24,6 +24,7 @@ class MainWindow:
         ui_main_window = UiMainWindow()
         self.win = MainController(ui_main_window)
         self.win.show()
+        self.win.check_last_source()
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)

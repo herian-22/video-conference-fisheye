@@ -24,7 +24,7 @@ class CameraController:
         self.ui.setup_ui()
         self.update_form()
         self.update_camera_dropdown()
-        self.populate_camera_devices(refresh=True, first_time=True)
+        # self.populate_camera_devices(refresh=True, first_time=True)
 
     def _connect_signals(self):
         """Hubungkan semua signal dari UI ke controller."""
@@ -56,14 +56,17 @@ class CameraController:
                 logger.exception("Detect cameras failed: %s", e)
 
         cameras = self.get_available_cameras() or []
+        print(cameras)
         self.ui.device_combo.clear()
         if cameras:
             for index, name in cameras:
+                print(index, name)
                 self.ui.device_combo.addItem(f"{name}", index)
             if not first_time:
                 ConfirmationDialog.success(self.ui,  "Successfully populated camera list.")
         else:
             self.ui.device_combo.addItem("No cameras detected", -1)
+            ConfirmationDialog.warning(self.ui, "No cameras detected")
 
     def update_camera_dropdown(self):
         """Update the dropdown with camera names."""

@@ -5,6 +5,33 @@ from typing import Union
 
 from PySide6.QtGui import QIcon
 
+@staticmethod
+def check_root(self):
+    """Memeriksa apakah aplikasi dijalankan dengan akses root"""
+    if os.geteuid() != 0:
+        # Membuka dialog untuk memasukkan password root
+        self.controller.model.load_camera_parameters_cache_from_json()
+        password_linux = self.controller.model.password_linux
+        dialog = RootPasswordDialog(self)
+        if password_linux is not None:
+            cek_password = dialog.validate_password(password_linux)
+            if cek_password:
+
+                dialog.setup_v4l2loopback(password_linux)
+            else:
+                dialog.exec()
+        else:
+            dialog.exec()
+
+        if dialog.password_validated:
+            return True
+        else:
+            self.show_root_access_error()
+            return False
+    else:
+        logger.info("Scripts running under root.")
+        return True
+
 def resource_path(rel: Union[str, Path]) -> str:
     """
     Resolve path absolut untuk resource di PyInstaller & dev.
