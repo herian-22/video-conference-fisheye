@@ -643,7 +643,15 @@ class StyleManager:
             background-color: #222831;
             color: white;
         }
+
+         /* No background label*/
+        QMessageBox QLabel {
+            background: transparent;
+            padding: 5px;
+        }
+
         
+            
         /* Tombol umum */
         QMessageBox QPushButton {
             min-width: 80px;
