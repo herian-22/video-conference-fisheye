@@ -638,7 +638,62 @@ class StyleManager:
                 background-color: #81a1c1;
             }
             """
-
+    QMESSAGEBOX_STYLESHEET = """
+        QMessageBox {
+            background-color: #222831;
+            color: white;
+        }
+        
+        /* Tombol umum */
+        QMessageBox QPushButton {
+            min-width: 80px;
+            padding: 6px 12px;
+            border-radius: 4px;
+            border: 1px solid #444;
+        }
+        
+        /* Tombol OK / Yes */
+        QMessageBox QPushButton[text="OK"],
+        QMessageBox QPushButton[text="&OK"],
+        QMessageBox QPushButton[text="Yes"],
+        QMessageBox QPushButton[text="&Yes"] {
+            background-color: #007ACC;
+            color: white;
+        }
+        QMessageBox QPushButton[text="OK"]:hover,
+        QMessageBox QPushButton[text="&OK"]:hover,
+        QMessageBox QPushButton[text="Yes"]:hover,
+        QMessageBox QPushButton[text="&Yes"]:hover {
+            background-color: #0064A8;
+        }
+        QMessageBox QPushButton[text="OK"]:pressed,
+        QMessageBox QPushButton[text="&OK"]:pressed,
+        QMessageBox QPushButton[text="Yes"]:pressed,
+        QMessageBox QPushButton[text="&Yes"]:pressed {
+            background-color: #004F82;
+        }
+        
+        /* Tombol No / Cancel */
+        QMessageBox QPushButton[text="No"],
+        QMessageBox QPushButton[text="&No"],
+        QMessageBox QPushButton[text="Cancel"],
+        QMessageBox QPushButton[text="&Cancel"] {
+            background-color: #D7D9DA;
+            color: black;
+        }
+        QMessageBox QPushButton[text="No"]:hover,
+        QMessageBox QPushButton[text="&No"]:hover,
+        QMessageBox QPushButton[text="Cancel"]:hover,
+        QMessageBox QPushButton[text="&Cancel"]:hover {
+            background-color: #A7A7A7;
+        }
+        QMessageBox QPushButton[text="No"]:pressed,
+        QMessageBox QPushButton[text="&No"]:pressed,
+        QMessageBox QPushButton[text="Cancel"]:pressed,
+        QMessageBox QPushButton[text="&Cancel"]:pressed {
+            background-color: #A9ABAC;
+        }
+    """
 
 @staticmethod
 def get_style(style_name):

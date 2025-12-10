@@ -1,7 +1,7 @@
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QMouseEvent
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QWidget, QLabel, QPushButton
-
+from src.view.components.confirmation_dialog_view import ConfirmationDialog
 
 class CustomTitleBar(QFrame):
     def __init__(self, parent=None):
@@ -97,4 +97,5 @@ class CustomTitleBar(QFrame):
         if event.buttons() & Qt.LeftButton:
             self.parent.move(event.globalPosition().toPoint() - self.parent.drag_position)
             event.accept()
+    
 
