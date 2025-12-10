@@ -4,7 +4,7 @@ from PySide6.QtWidgets import (
     QPushButton, QComboBox, QGroupBox, QGridLayout, QLineEdit, QFileDialog, QSpacerItem, QSizePolicy
 )
 from PySide6.QtCore import QSize, Signal
-from src.models.config import get_icon
+from src.models.icons.icon_models import get_icon_path, get_icon
 from src.view.components.history_item_layout_view import HistoryItemLayoutView
 from src.view.components.style_view import StyleManager
 import logging

@@ -208,8 +208,8 @@ class MainController(QMainWindow):
         """Memeriksa apakah aplikasi dijalankan dengan akses root"""
         if os.geteuid() != 0:
             # Membuka dialog untuk memasukkan password root
-            self.model.load_camera_parameters_cache_from_json()
-            password_linux = self.model.password_linux
+            self.ui.start_menu_controller.model.load_camera_parameters_cache_from_json()
+            password_linux = self.ui.start_menu_controller.model.password_linux
             dialog = RootPasswordView(self)
             if password_linux is not None:
                 cek_password = dialog.validate_password(password_linux)
@@ -226,7 +226,6 @@ class MainController(QMainWindow):
             else:
                 ConfirmationDialog.error(self, """<div align='center'>
             <p><b>Root access is required to continue.</b></p>
-            <p style='font-size:32px;'>❌</p>
             <p><span style='color:#00ffff;'>Please enter the correct root password.</span></p>
             </div>""", "Root Access Required")
                 return False
@@ -259,6 +258,10 @@ class MainController(QMainWindow):
             self.ui.start_menu_controller.populate_camera_devices(refresh=True, first_time=True)
 
     def on_start_camera_clicked(self):
+        if platform.system() == 'Linux':
+            check = self.check_root()
+            if not check:
+                return None
         settings = self.get_selected_values()
         source = settings.get("source")
         device = settings.get("device")

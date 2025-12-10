@@ -17,7 +17,8 @@ from pyvirtualcam import PixelFormat
 from src.models.face_tracker_model import FaceTrackerModel
 import mediapipe as mp
 from src.models.cache_model import get_cache_dir, config_save_record
-from src.models.config import get_icon, resource_path
+from src.models.config import resource_path
+from src.models.icons.icon_models import get_icon
 from src.models.util.moildev import Moildev
 from src.models.resolution_model import ResolutionModel
 from src.models.config_cache_model import ConfigCacheModel

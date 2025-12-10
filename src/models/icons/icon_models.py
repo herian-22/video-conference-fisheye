@@ -2,39 +2,8 @@ import os
 import sys
 from pathlib import Path
 from typing import Union, Optional
-
-
-def resource_path(rel: Union[str, Path]) -> str:
-    """
-    Resolve path absolut untuk resource di PyInstaller & mode development.
-    Mencoba beberapa kandidat lokasi lalu memilih yang benar-benar ada.
-    """
-    rel = Path(rel)
-
-    # 1) PyInstaller (onefile/onedir)
-    if hasattr(sys, "_MEIPASS"):
-        p = Path(sys._MEIPASS) / rel
-        if p.exists():
-            return str(p.resolve())
-
-    # 2) Mode development: coba di sekitar file ini
-    here = Path(__file__).resolve().parent
-
-    candidates = [
-        here,                    # .../src (jika file di dalam src)
-        here.parent,             # .../ (root proyek, jika file di src)
-        here.parent.parent,      # …/ (jika struktur lebih dalam)
-        here / "src",            # .../src (jika file di root)
-        here.parent / "src",     # .../src (jika file di subfolder)
-    ]
-
-    for base in candidates:
-        p = (base / rel).resolve()
-        if p.exists():
-            return str(p)
-
-    # Fallback terakhir: kembalikan gabungan pertama (meski belum ada)
-    return str((candidates[0] / rel).resolve())
+from PySide6.QtGui import QIcon
+from src.models.config import resource_path
 
 
 # Direktori icon utama
@@ -179,3 +148,18 @@ def get_icon_path(name: str) -> Optional[str]:
     if p.exists():
         return str(p.resolve())
     return None
+
+def get_icon(name, select="icon"):
+    """
+    Returns a QIcon based on the requested icon name.
+    If the name is not found, returns an empty QIcon.
+    """
+    path = ICONS.get(name)
+    if path and os.path.exists(path):
+        if select == "icon":
+            return QIcon(path)
+        else:
+            return path
+    else:
+        print(f"Warning: Icon '{name}' not found at path '{path}'")
+        return QIcon()  # Return empty QIcon if not found

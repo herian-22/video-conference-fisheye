@@ -39,6 +39,7 @@ class RootPasswordView(QDialog):
             QLabel#Header {{
                 font-size: 14px;
                 font-weight: 600;
+                color: black;
             }}
             QLabel#Subtle {{
                 color: {fg}AA;
@@ -55,10 +56,11 @@ class RootPasswordView(QDialog):
                 padding-top: 2px;
             }}
             QLineEdit {{
-                border: 1px solid {border};
+                border: 1px solid black;
                 border-radius: 6px;
                 padding: 8px 10px;
                 selection-background-color: {hi};
+                color: black; 
             }}
             QLineEdit:focus {{
                 border: 2px solid {hi};
@@ -105,6 +107,10 @@ class RootPasswordView(QDialog):
         header_lay.addWidget(header_text, 1)
         self.layout.addRow(header_box)
 
+        self.result_label = QLabel("")
+        self.result_label.setStyleSheet("color: red;")# Label to display the status
+        self.layout.addRow(self.result_label)
+        
         # Input for the password (QLineEdit with echoMode Password)
         self.password_input = QLineEdit()
         self.password_input.setEchoMode(QLineEdit.EchoMode.Password)
@@ -112,12 +118,9 @@ class RootPasswordView(QDialog):
 
         # Button to submit the password
         self.submit_button = QPushButton("Submit")
-        self.submit_button.setStyleSheet(StyleManager.OK_BUTTON_STYLE)
+        self.submit_button.setStyleSheet(StyleManager.BUTTON_VARIANT_PRIMARY_STYLE)
         self.submit_button.clicked.connect(self.submit_password)
         self.layout.addRow(self.submit_button)
-
-        self.result_label = QLabel("")  # Label to display the status
-        self.layout.addRow(self.result_label)
 
         self.password_input.textEdited.connect(lambda _: self.result_label.setText(""))
         # Set the layout and display the dialog
