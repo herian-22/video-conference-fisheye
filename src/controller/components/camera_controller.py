@@ -76,7 +76,7 @@ class CameraController:
         else:
             self.ui.camera_param_combo.addItem("No Parameters Found")
 
-        if self.ui.selected_source == "Load Media":
+        if self.ui.selected_source == "media":
             media_cache = self.model.cache_media_path
             media_param_cache = self.model.current_media_parameters
             self.ui.camera_param_combo.setCurrentText(media_param_cache)
@@ -87,9 +87,12 @@ class CameraController:
                                                                               media="")
             else:
                 self.ui.media_path_input.setText(media_cache)
-        elif self.ui.selected_source == "Open Camera":
+        elif self.ui.selected_source == "camera":
             cache_params = self.model.current_camera_parameters[1]
             self.ui.camera_param_combo.setCurrentText(cache_params)
+        elif self.ui.selected_source == "camUrl":
+            self.ui.camera_url_input.setText(self.model.cache_cameraurl_path)
+            self.ui.camera_param_combo.setCurrentText(self.model.current_cameraurl_parameters)
 
     def update_form(self):
         self.ui.selected_source = self.ui.media_source_combo.currentData()
