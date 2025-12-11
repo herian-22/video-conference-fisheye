@@ -21,7 +21,7 @@ class MainController(QMainWindow):
         self._is_stopping = None
         self._first_load = False
         self.ui = ui_main_window
-        self.model = None
+        self.model = MainModel()
         self.trigger_to_run()
         self.active_menu_left = None
         self.active_menu_right = None
@@ -246,7 +246,7 @@ class MainController(QMainWindow):
             if response:
                 ok, massage, device, parameters = self.ui.start_menu_controller.model.check_latest_source_available(latest_source)
                 if ok:
-                    self.model = MainModel(latest_source, parameters, device)
+                    self.model.start_virtual_camera(latest_source, parameters, device)
                     self.ui.welcome_screen.hide()
                     self.process_generate_maps_thread(False)
                 else:
@@ -271,7 +271,7 @@ class MainController(QMainWindow):
             device = device_list[0]
         ok, massage = self.ui.start_menu_controller.model.check_source_available(source, device)
         if ok:
-            self.model = MainModel(source, parameters, device)
+            self.model.start_virtual_camera(source, parameters, device)
             self.ui.welcome_screen.hide()
             self.process_generate_maps_thread(False)
         else:
@@ -284,7 +284,7 @@ class MainController(QMainWindow):
         self._is_stopping = True
 
         try:
-            if self.model is None:
+            if self.model.virtual_camera_model is None:
                 return
 
             confirm = ConfirmationDialog.ask_yes_no(self, "Are you sure you want to stop the camera?")
@@ -292,16 +292,16 @@ class MainController(QMainWindow):
             if not confirm:
                 return
 
-            if self.model and self.model.isRunning():
+            if self.model.virtual_camera_model and self.model.virtual_camera_model.isRunning():
                 # Hentikan perekaman jika aktif
                 if getattr(self.model, 'record_status', None) is not None:
-                    self.model.stop_recording()
+                    self.model.virtual_camera_model.stop_recording()
 
                 # Hentikan worker dengan signal (lebih aman untuk thread)
-                self.model.stop()
+                self.model.virtual_camera_model.stop()
 
                 # Tunggu worker selesai
-                self.model.wait()
+                self.model.virtual_camera_model.wait()
 
                 # Reset UI setelah worker benar-benar berhenti
                 self.ui.start_panel.show()
@@ -311,7 +311,7 @@ class MainController(QMainWindow):
                 self.ui.welcome_screen.show()
                 self.ui.video_container.hide()
                 # Bersihkan referensi worker
-                self.model.deleteLater()
+                self.model.virtual_camera_model.deleteLater()
                 self.model = None
 
                 # Bersihkan UI terkait
@@ -347,15 +347,15 @@ class MainController(QMainWindow):
     def process_generate_maps_thread(self, worker_run=True):
         self._first_load = False
         if worker_run:
-            self.model.frame_processed.disconnect()
-        self.model.validate_resolution_maps()
+            self.model.virtual_camera_model.frame_processed.disconnect()
+        self.model.virtual_camera_model.validate_resolution_maps()
         self.ui.video_container.hide()
         self.ui.dialog_loading.progress_bar.setValue(0)
         # if self.model.choose_path_frame == "media":
         #     file_extension = os.path.splitext(self.model.device)[1].lower()
         #     if file_extension in ['.mp4', '.avi', '.mov', '.mkv']:
         #         self.hide_playback_layout()
-        self.generate_maps_thread = GenerateMapsThreadModel(self.model)
+        self.generate_maps_thread = GenerateMapsThreadModel(self.model.virtual_camera_model)
         self.generate_maps_thread.progress.connect(self.ui.dialog_loading.update_progress)
         self.generate_maps_thread.finished.connect(self.on_generate_finished)
         self.ui.dialog_loading.show()
@@ -363,15 +363,15 @@ class MainController(QMainWindow):
 
     def on_generate_finished(self):
         # self.device_list_widget.set_worker(self.worker)
-        self.model.frame_processed.connect(self.update_video_label)
+        self.model.virtual_camera_model.frame_processed.connect(self.update_video_label)
         # self.model.fps_updated.connect(self.update_fps_label)
         # self.default_value_slider()
         # limit_value = self.model.limit_anypoint_show
         # self.ui.limit_dropdown.setCurrentText(str(limit_value))
-        self.model.check_pause_8K_first()
-        if not hasattr(self, 'model') or not self.model.isRunning():
+        self.model.virtual_camera_model.check_pause_8K_first()
+        if not hasattr(self, 'model') or not self.model.virtual_camera_model.isRunning():
             # self.model.error_signal.connect(self.handle_error)
-            self.model.start()
+            self.model.virtual_camera_model.start()
 
         # ── bersihkan thread ────────────────────────
         if self.generate_maps_thread is not None:
