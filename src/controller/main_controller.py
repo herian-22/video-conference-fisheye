@@ -304,23 +304,25 @@ class MainController(QMainWindow):
                 self.model.virtual_camera_model.wait()
 
                 # Reset UI setelah worker benar-benar berhenti
-                self.ui.start_panel.show()
-                self.ui.left_bar.hide()
-                self.ui.right_bar.hide()
-                self.ui.left_panel.hide()
-                self.ui.welcome_screen.show()
-                self.ui.video_container.hide()
                 # Bersihkan referensi worker
                 self.model.virtual_camera_model.deleteLater()
-                self.model = None
+                self.model.virtual_camera_model = None
 
                 # Bersihkan UI terkait
-                self._first_load = False
+                # self._first_load = False
 
+            self.ui.start_panel.show()
+            self.ui.left_bar.hide()
+            self.ui.right_bar.hide()
+            self.ui.left_panel.hide()
+            self.ui.right_panel.hide()
+            self.ui.welcome_screen.show()
+            self.ui.video_container.hide()
         except Exception as e:
             # Opsional: log error
             print(f"Error during camera stop: {e}")
         finally:
+
             self._is_stopping = False
 
     def on_modes_clicked(self):
@@ -383,7 +385,7 @@ class MainController(QMainWindow):
         self.ui.video_container.setPixmap(pixmap)
         self.ui.dialog_loading.hide()
         if not hasattr(self, "_first_load") or not self._first_load:
-            if self.model is not None:
+            if self.model.virtual_camera_model is not None:
                 self.ui.start_panel.hide()
                 self.ui.left_bar.show()
                 self.ui.right_bar.show()

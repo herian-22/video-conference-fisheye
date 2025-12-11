@@ -12,6 +12,7 @@ logger = logging.getLogger(__name__)
 
 class CameraController:
     def __init__(self, view):
+        print(view.objectName())
         self.ui = view
         self.model = CameraModel()
         self.selected_camera_parameter = None
@@ -22,16 +23,18 @@ class CameraController:
 
     def trigger_to_run(self):
         self.ui.setup_ui()
-        self.update_form()
-        self.update_camera_dropdown()
+        if self.ui.objectName() == "StartMenuView":
+            self.update_form()
+            self.update_camera_dropdown()
         # self.populate_camera_devices(refresh=True, first_time=True)
 
     def _connect_signals(self):
         """Hubungkan semua signal dari UI ke controller."""
         # Connect start camera signal
-        self.ui.device_refresh_btn.clicked.connect(lambda: self.populate_camera_devices(refresh=True))
-        self.ui.media_source_combo.currentIndexChanged.connect(self.update_form)
-        self.ui.open_file_btn.clicked.connect(self.on_open_file_clicked)
+        if self.ui.objectName() == "StartMenuView":
+            self.ui.device_refresh_btn.clicked.connect(lambda: self.populate_camera_devices(refresh=True))
+            self.ui.media_source_combo.currentIndexChanged.connect(self.update_form)
+            self.ui.open_file_btn.clicked.connect(self.on_open_file_clicked)
         # self.ui.start_menu.start_camera_btn.clicked.connect(self.on_start_camera_clicked)
 
     def get_available_cameras(self):

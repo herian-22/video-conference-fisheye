@@ -38,67 +38,67 @@ class CameraViewPanel(QWidget):
         self.main_layout.addWidget(title)
         self.main_layout.addSpacing(4)
 
-        label_media = QLabel("Media Source")
-        label_media.setStyleSheet(StyleManager.CAMERA_PANEL_TITLE_STYLE)
-        self.main_layout.addWidget(label_media)
-        self.main_layout.addSpacing(2)
-
-        # === ComboBox utama (Media Source) ===
-        self.media_source_combo = QComboBox()
-        self.media_source_combo.addItem("Open Camera", "camera")
-        self.media_source_combo.addItem("Load Media", "media")
-        self.media_source_combo.addItem("RTSP Stream", "camUrl")
-        self.media_source_combo.currentTextChanged.connect(self.on_combo_changed)
-        self.media_source_combo.setStyleSheet(
-            StyleManager.COMBO_BOX_STYLE + StyleManager.BUTTON_VARIANT_PRIMARY_STYLE
-        )
-        self.main_layout.addWidget(self.media_source_combo)
-        self.main_layout.addSpacing(8)
-
-        # === QHBoxLayout untuk Device + Refresh ===
-        self.device_layout = QHBoxLayout()
-        self.device_layout.setSpacing(10)
-        self.device_layout.setContentsMargins(
-            0, 0, 0, 0)  # Tidak perlu margin tambahan
-
-        # Create forms for each mode
-        self._create_camera_form()
-        self._create_media_form()
-        self._create_camera_url_form()
-
-        # Tambahkan QHBoxLayout ke dalam QVBoxLayout utama
-        self.main_layout.addLayout(self.device_layout)
-        self.main_layout.addSpacing(12)
-
-        # === ComboBox Parameter ===
-        label_parameter = QLabel("Parameter")
-        label_parameter.setStyleSheet(StyleManager.CAMERA_PANEL_TITLE_STYLE)
-        self.main_layout.addWidget(label_parameter)
-        self.main_layout.addSpacing(2)
-        self.camera_param_combo = QComboBox()
-        self.camera_param_combo.addItems(["LRCP_ABCS_2", "LRCP_ABCS_3"])
-        self.camera_param_combo.currentTextChanged.connect(
-            self.on_combo_changed)
-        self.camera_param_combo.setStyleSheet(
-            StyleManager.COMBO_BOX_STYLE + StyleManager.BUTTON_VARIANT_PRIMARY_STYLE
-        )
-        self.main_layout.addWidget(self.camera_param_combo)
-        self.main_layout.addSpacing(8)
-
-        # Initially show camera form
-        self.show_camera_form()
+        # label_media = QLabel("Media Source")
+        # label_media.setStyleSheet(StyleManager.CAMERA_PANEL_TITLE_STYLE)
+        # self.main_layout.addWidget(label_media)
+        # self.main_layout.addSpacing(2)
+        #
+        # # === ComboBox utama (Media Source) ===
+        # self.media_source_combo = QComboBox()
+        # self.media_source_combo.addItem("Open Camera", "camera")
+        # self.media_source_combo.addItem("Load Media", "media")
+        # self.media_source_combo.addItem("RTSP Stream", "camUrl")
+        # self.media_source_combo.currentTextChanged.connect(self.on_combo_changed)
+        # self.media_source_combo.setStyleSheet(
+        #     StyleManager.COMBO_BOX_STYLE + StyleManager.BUTTON_VARIANT_PRIMARY_STYLE
+        # )
+        # self.main_layout.addWidget(self.media_source_combo)
+        # self.main_layout.addSpacing(8)
+        #
+        # # === QHBoxLayout untuk Device + Refresh ===
+        # self.device_layout = QHBoxLayout()
+        # self.device_layout.setSpacing(10)
+        # self.device_layout.setContentsMargins(
+        #     0, 0, 0, 0)  # Tidak perlu margin tambahan
+        #
+        # # Create forms for each mode
+        # self._create_camera_form()
+        # self._create_media_form()
+        # self._create_camera_url_form()
+        #
+        # # Tambahkan QHBoxLayout ke dalam QVBoxLayout utama
+        # self.main_layout.addLayout(self.device_layout)
+        # self.main_layout.addSpacing(12)
+        #
+        # # === ComboBox Parameter ===
+        # label_parameter = QLabel("Parameter")
+        # label_parameter.setStyleSheet(StyleManager.CAMERA_PANEL_TITLE_STYLE)
+        # self.main_layout.addWidget(label_parameter)
+        # self.main_layout.addSpacing(2)
+        # self.camera_param_combo = QComboBox()
+        # self.camera_param_combo.addItems(["LRCP_ABCS_2", "LRCP_ABCS_3"])
+        # self.camera_param_combo.currentTextChanged.connect(
+        #     self.on_combo_changed)
+        # self.camera_param_combo.setStyleSheet(
+        #     StyleManager.COMBO_BOX_STYLE + StyleManager.BUTTON_VARIANT_PRIMARY_STYLE
+        # )
+        # self.main_layout.addWidget(self.camera_param_combo)
+        # self.main_layout.addSpacing(8)
+        #
+        # # Initially show camera form
+        # self.show_camera_form()
 
         # === Tombol Mode ===
-        self.btn_start = QPushButton("Start Camera")
+        # self.btn_start = QPushButton("Start Camera")
         self.btn_pause = QPushButton("Pause Camera")
         self.btn_stop = QPushButton("Stop Camera")
 
-        self.btn_start.setStyleSheet(
-            StyleManager.CAMERA_OPTION_BUTTON_STYLE +
-            StyleManager.BUTTON_VARIANT_PRIMARY_STYLE +
-            StyleManager.BUTTON_CENTER_TEXT_STYLE
-        )
-        self.main_layout.addWidget(self.btn_start)
+        # self.btn_start.setStyleSheet(
+        #     StyleManager.CAMERA_OPTION_BUTTON_STYLE +
+        #     StyleManager.BUTTON_VARIANT_PRIMARY_STYLE +
+        #     StyleManager.BUTTON_CENTER_TEXT_STYLE
+        # )
+        # self.main_layout.addWidget(self.btn_start)
         self.btn_pause.setStyleSheet(
             StyleManager.CAMERA_OPTION_BUTTON_STYLE +
             StyleManager.BUTTON_VARIANT_DEFAULT_STYLE +

@@ -18,7 +18,7 @@ class StartMenuView(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.selected_source = None
-
+        self.setObjectName("StartMenuView")
         # Widget storage for toggle visibility
         self.camera_widgets = []
         self.media_widgets = []
