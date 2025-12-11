@@ -203,11 +203,11 @@ class VirtualCameraThreadModel(QThread):
 
             if hasattr(self, 'frame_processed') and self.frame_processed:
                 self.frame_processed.disconnect()
-            if hasattr(self, 'error_signal') and self.error_signal:
-                self.error_signal.disconnect()
-            if hasattr(self, 'view_state_changed') and self.view_state_changed:
-                self.view_state_changed.disconnect()
-            logger.info("Signals disconnected.")
+            # if hasattr(self, 'error_signal') and self.error_signal:
+            #     self.error_signal.disconnect()
+            # if hasattr(self, 'view_state_changed') and self.view_state_changed:
+            #     self.view_state_changed.disconnect()
+            # logger.info("Signals disconnected.")
 
             # Reset flags and variables to ensure no stale data
             self.running = False
