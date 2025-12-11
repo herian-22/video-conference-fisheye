@@ -4,11 +4,13 @@ import time
 import numpy as np
 from ultralytics import YOLO
 from src.models.util.moildev import Moildev
+from src.models.util.sort import Sort   # <-- pakai SORT biasa
 
 
 class MainApp:
     def __init__(self):
-        self.moildev = Moildev.Moildev('camera_parameters.json', "wxsj_7730_3")
+        # ==== Moildev / kamera fisheye ====
+        self.moildev = Moildev.Moildev('camera_parameters.json', "syue_7730v1_2")
 
         self.imageWidth = self.moildev.image_width
         self.imageHeight = self.moildev.image_height
@@ -18,16 +20,23 @@ class MainApp:
 
         self.generate_pano_image()
 
+        # ==== YOLO model ====
         self.yolo_model = YOLO('pano-face.pt')
 
+        # frame counter
         self.frame_idx = 0
 
-        self.last_detections = []
+        # ==== SORT tracker ====
+        # param bisa kamu tweak: max_age, min_hits, iou_threshold
+        self.tracker = Sort(
+            max_age=3,
+            min_hits=2,
+            iou_threshold=0.1
+        )
 
     def generate_pano_image(self):
         ori_map_x, ori_map_y = self.moildev.maps_panorama_car(110, 0, 160)
         is_panorama = True
-
         self.map_x, self.map_y = self.resize_maps(ori_map_x, ori_map_y, is_panorama)
 
     def resize_maps(self, map_x, map_y, is_panorama=False):
@@ -48,6 +57,7 @@ class MainApp:
         return map_x, map_y
 
     def open_simple_camera(self, device=0):
+        # ==== buka kamera ====
         if sys.platform.startswith('win'):
             cap = cv2.VideoCapture(device, cv2.CAP_DSHOW)
         elif sys.platform.startswith('linux'):
@@ -75,6 +85,7 @@ class MainApp:
 
             self.frame_idx += 1
 
+            # ==== FISHEYE -> PANORAMA ====
             pano_view = cv2.remap(frame, self.map_x, self.map_y, interpolation=cv2.INTER_LINEAR)
 
             remapped_view = cv2.resize(
@@ -95,38 +106,50 @@ class MainApp:
 
             im_det = remapped_view.copy()
 
-            if self.frame_idx % 5 == 0:
-                self.last_detections = []
+            # ============ YOLO SETIAP FRAME ============
+            results = self.yolo_model(remapped_view, conf=0.5, verbose=False)
+            r = results[0]
+            names = r.names  # dict: {0: 'face', ...}
 
-                results = self.yolo_model(remapped_view, conf=0.7, verbose=False)
-                r = results[0]
-                names = r.names  # dict: {0: 'face'}
+            # detections untuk SORT: Nx5 [x1,y1,x2,y2,score]
+            det_list = []
 
-                if r.boxes is not None and len(r.boxes) > 0:
-                    for i, box in enumerate(r.boxes):
-                        x1, y1, x2, y2 = box.xyxy[0].cpu().numpy()
-                        cls_id = int(box.cls[0].cpu().numpy())
-                        conf = float(box.conf[0].cpu().numpy())
-                        label = names.get(cls_id, str(cls_id))
+            if r.boxes is not None and len(r.boxes) > 0:
+                for box in r.boxes:
+                    x1, y1, x2, y2 = box.xyxy[0].cpu().numpy()
+                    conf = float(box.conf[0].cpu().numpy())
+                    cls_id = int(box.cls[0].cpu().numpy())
+                    label = names.get(cls_id, str(cls_id))
 
-                        cx = (x1 + x2) / 2.0
-                        cy = (y1 + y2) / 2.0
+                    # kalau model punya banyak kelas, filter hanya 'face'
+                    if label != "face":
+                        continue
 
-                        self.last_detections.append(
-                            (int(x1), int(y1), int(x2), int(y2), label, conf, cx, cy)
-                        )
+                    det_list.append([x1, y1, x2, y2, conf])
 
-                        if label == "face":
-                            print(
-                                f"[REFRESH] Frame {self.frame_idx} | face #{i}: "
-                                f"center_x={cx:.1f}, center_y={cy:.1f}, conf={conf:.2f}"
-                            )
+            if len(det_list) > 0:
+                detections = np.array(det_list, dtype=np.float32)
+            else:
+                detections = np.empty((0, 5), dtype=np.float32)
 
-            # ==== GAMBARKAN BOX DARI DETEKSI TERAKHIR (SETIAP FRAME) ====
-            for i, (x1i, y1i, x2i, y2i, label, conf, cx, cy) in enumerate(self.last_detections):
+            # ============ SORT UPDATE ============
+            # output: Nx5 [x1,y1,x2,y2,track_id]
+            tracks = self.tracker.update(detections)
+
+            for trk in tracks:
+                x1, y1, x2, y2, track_id = trk
+                x1i, y1i, x2i, y2i = int(x1), int(y1), int(x2), int(y2)
+                track_id = int(track_id)
+
+                # center
+                cx = (x1 + x2) / 2.0
+                cy = (y1 + y2) / 2.0
+
+                # gambar bbox + ID
                 cv2.rectangle(im_det, (x1i, y1i), (x2i, y2i), (0, 255, 0), 2)
                 cv2.circle(im_det, (int(cx), int(cy)), 3, (0, 0, 255), -1)
-                text = f"{label} {conf:.2f}"
+
+                text = f"ID {track_id}"
                 (tw, th), baseline = cv2.getTextSize(
                     text, cv2.FONT_HERSHEY_SIMPLEX, 0.5, 1
                 )
@@ -147,6 +170,9 @@ class MainApp:
                     1
                 )
 
+                # print(f"Frame {self.frame_idx} | Track ID {track_id}: center=({cx:.1f},{cy:.1f})")
+
+            # ============ FPS ============
             loop_end = time.time()
             dt = loop_end - loop_start
             fps = 1.0 / dt if dt > 0 else 0.0
@@ -162,7 +188,7 @@ class MainApp:
                 2
             )
 
-            cv2.imshow("Moildev + YOLO Face Panorama", im_det)
+            cv2.imshow("Moildev + YOLO Face + SORT / 1 Frame", im_det)
 
             if cv2.waitKey(1) & 0xFF == ord('q'):
                 break
@@ -172,4 +198,4 @@ class MainApp:
 
 
 app = MainApp()
-app.open_simple_camera(0)
+app.open_simple_camera(1)
