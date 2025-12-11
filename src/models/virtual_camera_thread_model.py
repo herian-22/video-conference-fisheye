@@ -52,8 +52,8 @@ class VirtualCameraThreadModel(QThread):
         self.choose_path_frame = source
         self.cache_file = os.path.join(self.get_cache_dir_for_frame(), "views_config.json")
         self.cache_model = CacheModel()
-        self.placement_camera = self.cache_model.placement_camera
         self.cache_model.load_config(self.cache_file)
+        self.placement_camera = self.cache_model.placement_camera
         self.rotation_angle_original_frame = self.cache_model.rotation_angle_original_frame
         self.outfile = None
         self.fps = 30
