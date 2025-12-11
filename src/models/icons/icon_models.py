@@ -47,7 +47,7 @@ ICONS: dict[str, str] = {
     # recorded videos icon
     "record": os.path.join(ICON_DIR, "record.png"),
     # modes
-    "original": os.path.join(ICON_DIR, "original.png"),
+    "original_mode": os.path.join(ICON_DIR, "original.png"),
     "patrol_mode": os.path.join(ICON_DIR, "patrol_mode.png"),
     "presentation_mode": os.path.join(ICON_DIR, "presentation_mode.png"),
     "discussion_mode": os.path.join(ICON_DIR, "discussion_mode.png"),

@@ -25,6 +25,7 @@ from src.view.components.dialog_loading import LoadingDialog
 from src.view.components.style_view import StyleManager
 from src.controller.icons.icon_controller import get_icon
 from src.controller.components.camera_controller import CameraController
+from src.controller.leftbar.mode_controller import ModeController
 
 
 class UiMainWindow(object):
@@ -101,6 +102,7 @@ class UiMainWindow(object):
 
         # Modes Menu
         self.modes_view_menu = ModesPanel()
+        self.modes_view_menu_controller = ModeController(self.modes_view_menu)
         left_layout.addWidget(self.modes_view_menu)
         self.modes_view_menu.hide()
 

@@ -1,7 +1,7 @@
 import os
 import platform
 from typing import Optional, Dict, Any
-from PySide6.QtCore import QObject, Signal, Slot, QUrl
+from PySide6.QtCore import QObject, Signal, Slot, QUrl, Signal
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import QApplication, QMainWindow, QMessageBox
 from src.models.main_model import MainModel
@@ -101,6 +101,8 @@ class MainController(QMainWindow):
                 lambda checked=False, n=name: self.on_right_menu_clicked(n)
             )
 
+        self.ui.modes_view_menu_controller.mode_changed.connect(self.model.set_mode)
+
     def _on_menu_clicked(self, btn_name: str, side: str):
         print(f"Button diklik: {btn_name}")
 
@@ -164,6 +166,7 @@ class MainController(QMainWindow):
 
             # reset active_menu sisi lain
             setattr(self, f'active_menu_{other_side}', None)
+        self.default_menu_when_open(btn_name)
 
     def on_left_menu_clicked(self, btn_name: str):
         self._on_menu_clicked(btn_name, 'left')
@@ -323,12 +326,13 @@ class MainController(QMainWindow):
 
             self._is_stopping = False
 
+    def default_menu_when_open(self, btn_name):
+        if btn_name == 'btn_modes':
+            self.on_modes_clicked()
+
     def on_modes_clicked(self):
         print("Start Modes button clicked")
-        self.ui.right_panel.show()
-        self.ui.left_bar.show()
-        self.ui.right_bar.show()
-        pass
+        self.ui.modes_view_menu_controller.set_mode_from_value(self.model.virtual_camera_model.view_mode)
 
     def on_view_clicked(self):
         print("Start view button clicked")

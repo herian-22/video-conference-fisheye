@@ -936,13 +936,6 @@ class VirtualCameraThreadModel(QThread):
         self.cache_model.update_cache(cache_path=self.cache_file, mode_view=self.view_mode)
         self.view_parameters_dirty = False  # Reset the flag
 
-    def set_view_mode(self, view_mode):
-        """Update the view mode dynamically and mark parameters for refresh."""
-        self.view_mode = view_mode
-        self.cache_model.update_cache(cache_path=self.cache_file, mode_view=view_mode)
-        self.view_parameters_dirty = True  # Mark parameters for refresh
-        logger.info(f"View mode set to: {self.view_mode}")
-
     def change_panorama_show(self, value):
         """Update the view Panorama dynamically and mark parameters for refresh."""
         self.set_panorama_show = value
@@ -2481,11 +2474,11 @@ class VirtualCameraThreadModel(QThread):
                 # Tampilkan canvas
                 processed_frame = canvas
                 return processed_frame
-        else:
-            fitting = self.place_with_aspect_ratio(self.current_frame.copy(), temp_canvas_width, temp_canvas_height)
-            processed_frame = cv2.resize(fitting, (temp_canvas_width, temp_canvas_height),
-                                         interpolation=cv2.INTER_LINEAR)
-            return processed_frame
+            elif self.view_mode == "original_mode":
+                fitting = self.place_with_aspect_ratio(self.current_frame.copy(), temp_canvas_width, temp_canvas_height)
+                processed_frame = cv2.resize(fitting, (temp_canvas_width, temp_canvas_height),
+                                             interpolation=cv2.INTER_LINEAR)
+                return processed_frame
 
     def save_grid_cell_from_canvas(self, canvas, grid_info, idx, out_path, assume_bgr=True):
         """

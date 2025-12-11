@@ -36,22 +36,21 @@ class ModesPanel(QWidget):
         self.btn_patrol_mode = QPushButton("   Patrol Mode")
         self.btn_presentation_mode = QPushButton("   Presentation Mode")
 
-        button_info = [
-            (self.btn_ori_mode, "front"),
+        self.button_info = [
+            (self.btn_ori_mode, "original_mode"),
             (self.btn_discussion_mode, "discussion_mode"),
             (self.btn_global_mode, "global_mode"),
             (self.btn_patrol_mode, "patrol_mode"),
             (self.btn_presentation_mode, "presentation_mode"),
         ]
 
-        for btn, icon_key in button_info:
+        for btn, icon_key in self.button_info:
             btn.setIcon(get_icon(icon_key))
             btn.setIconSize(QSize(16, 16))
-            # btn.setCheckable(True)
+            btn.setCheckable(True)
             btn.setStyleSheet(StyleManager.CAMERA_OPTION_BUTTON_STYLE)
 
-        self.btn_ori_mode.setChecked(True)
-
+        self.btn_patrol_mode.setChecked(True)
 
         layout.addWidget(self.btn_ori_mode)
         layout.addWidget(self.btn_discussion_mode)

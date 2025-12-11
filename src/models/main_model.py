@@ -13,3 +13,9 @@ class MainModel:
     def start_virtual_camera(self, source, camera_parameter, device,):
         self.virtual_camera_model = VirtualCameraThreadModel(source, camera_parameter, device,)
 
+    def set_mode(self, mode):
+        self.virtual_camera_model.view_mode = mode
+        self.virtual_camera_model.cache_model.update_cache(cache_path=self.virtual_camera_model.cache_file, mode_view=mode)
+        self.virtual_camera_model.view_parameters_dirty = True
+
+
