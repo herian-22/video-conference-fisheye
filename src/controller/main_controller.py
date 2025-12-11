@@ -6,6 +6,7 @@ from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import QApplication, QMainWindow, QMessageBox
 from src.models.main_model import MainModel
 from src.models.generate_maps_thread_model import GenerateMapsThreadModel
+from src.models.cache_model import CacheModel
 
 from src.view.components.confirmation_dialog_view import ConfirmationDialog
 from src.view.components.root_password_view import RootPasswordView
@@ -75,6 +76,8 @@ class MainController(QMainWindow):
 
     def trigger_to_run(self):
         self.ui.setup_ui(self)
+        self.cache_model = CacheModel()
+        self.cache_model.load_views_config()
 
     def _connect_signals(self):
         """Hubungkan semua signal dari UI ke controller."""
@@ -246,8 +249,8 @@ class MainController(QMainWindow):
             if response:
                 ok, massage, device, parameters = self.ui.start_menu_controller.model.check_latest_source_available(latest_source)
                 if ok:
+                    self.hide_ui_progress_generate_maps()
                     self.model.start_virtual_camera(latest_source, parameters, device)
-                    self.ui.welcome_screen.hide()
                     self.process_generate_maps_thread(False)
                 else:
                     ConfirmationDialog().warning(self, massage, "Resource Unavailable")
@@ -271,8 +274,9 @@ class MainController(QMainWindow):
             device = device_list[0]
         ok, massage = self.ui.start_menu_controller.model.check_source_available(source, device)
         if ok:
+            self.hide_ui_progress_generate_maps()
+            self.cache_model.update_cache(latest_source=source)
             self.model.start_virtual_camera(source, parameters, device)
-            self.ui.welcome_screen.hide()
             self.process_generate_maps_thread(False)
         else:
             ConfirmationDialog().warning(self, massage, "Error starting camera")
@@ -311,13 +315,7 @@ class MainController(QMainWindow):
                 # Bersihkan UI terkait
                 # self._first_load = False
 
-            self.ui.start_panel.show()
-            self.ui.left_bar.hide()
-            self.ui.right_bar.hide()
-            self.ui.left_panel.hide()
-            self.ui.right_panel.hide()
-            self.ui.welcome_screen.show()
-            self.ui.video_container.hide()
+            self.hide_ui_panels()
         except Exception as e:
             # Opsional: log error
             print(f"Error during camera stop: {e}")
@@ -372,7 +370,7 @@ class MainController(QMainWindow):
         # self.ui.limit_dropdown.setCurrentText(str(limit_value))
         self.model.virtual_camera_model.check_pause_8K_first()
         if not hasattr(self, 'model') or not self.model.virtual_camera_model.isRunning():
-            # self.model.error_signal.connect(self.handle_error)
+            self.model.virtual_camera_model.error_signal.connect(self.handle_error)
             self.model.virtual_camera_model.start()
 
         # ── bersihkan thread ────────────────────────
@@ -380,18 +378,44 @@ class MainController(QMainWindow):
             self.generate_maps_thread.deleteLater()  # minta Qt hapus
             self.generate_maps_thread = None  # putus referensi Python
 
+    def handle_error(self, error_message):
+        """Handle errors emitted from the worker (e.g., camera unplug)."""
+        print(error_message)
+        logger.error(f"Error from worker: {error_message}")
+
+        worker = self.model.virtual_camera_model
+
+        # Stop worker safely if still running
+        if worker is not None:
+            try:
+
+                if worker.isRunning():
+                    # stop() harusnya set running False di worker kamu
+                    worker.stop()
+
+                    # Tunggu sampai thread benar-benar selesai
+                    worker.wait()
+
+            except Exception as e:
+                logger.error(f"Error while stopping worker in handle_error: {e}")
+
+            finally:
+                try:
+                    worker.deleteLater()
+                except Exception:
+                    pass
+                self.model.virtual_camera_model = None
+
+        self._first_load = True
+        self.hide_ui_panels()
+
     def update_video_label(self, pixmap):
         """Update the QLabel with the processed frame."""
         self.ui.video_container.setPixmap(pixmap)
         self.ui.dialog_loading.hide()
         if not hasattr(self, "_first_load") or not self._first_load:
             if self.model.virtual_camera_model is not None:
-                self.ui.start_panel.hide()
-                self.ui.left_bar.show()
-                self.ui.right_bar.show()
-                self.ui.left_panel.show()
-                self.ui.welcome_screen.hide()
-                self.ui.video_container.show()
+                self.show_ui_panels()
                 # self.default_toggle_buttons_placement()
                 # self.default_identify_camera()
                 # self.ui.btn_start_camera.setText("STOP CAMERA")
@@ -424,3 +448,27 @@ class MainController(QMainWindow):
                 # else:
                 #     self.ui.swapable_button.setText("Swap Panorama to Anypoint")
                 self._first_load = True
+
+    def show_ui_panels(self):
+        self.ui.start_panel.hide()
+        self.ui.left_bar.show()
+        self.ui.right_bar.show()
+        self.ui.left_panel.show()
+        self.ui.welcome_screen.hide()
+        self.ui.video_container.show()
+
+    def hide_ui_panels(self):
+        self.ui.start_panel.show()
+        self.ui.left_bar.hide()
+        self.ui.right_bar.hide()
+        self.ui.left_panel.hide()
+        self.ui.welcome_screen.show()
+        self.ui.video_container.hide()
+
+    def hide_ui_progress_generate_maps(self):
+        self.ui.start_panel.hide()
+        self.ui.left_bar.hide()
+        self.ui.right_bar.hide()
+        self.ui.left_panel.hide()
+        self.ui.welcome_screen.hide()
+        self.ui.video_container.hide()

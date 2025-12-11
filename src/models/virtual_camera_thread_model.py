@@ -21,9 +21,10 @@ from src.models.config import resource_path
 from src.models.icons.icon_models import get_icon
 from src.models.util.moildev import Moildev
 from src.models.resolution_model import ResolutionModel
-from src.models.config_cache_model import ConfigCacheModel
+from src.models.cache_model import CacheModel
 from src.models.util.moilutils import MoilUtils
 import logging
+import traceback
 
 logger = logging.getLogger(__name__)
 
@@ -50,8 +51,10 @@ class VirtualCameraThreadModel(QThread):
         self.device = device
         self.choose_path_frame = source
         self.cache_file = os.path.join(self.get_cache_dir_for_frame(), "views_config.json")
-        self.placement_camera = ConfigCacheModel(self.cache_file).get_placement_camera()
-        self.rotation_angle_original_frame = ConfigCacheModel(self.cache_file).get_rotation_angle_original_frame()
+        self.cache_model = CacheModel()
+        self.placement_camera = self.cache_model.placement_camera
+        self.cache_model.load_config(self.cache_file)
+        self.rotation_angle_original_frame = self.cache_model.rotation_angle_original_frame
         self.outfile = None
         self.fps = 30
         self.record_status = None
@@ -67,7 +70,7 @@ class VirtualCameraThreadModel(QThread):
         self.current_frame = None
         self.grid_info = None
         self.running = True
-        self.view_mode = ConfigCacheModel(self.cache_file).get_mode_view()
+        self.view_mode = self.cache_model.mode_view
         # Initialize view parameters
         self.map_x, self.map_y = None, None
         self.canvas_width, self.canvas_height = ResolutionModel(self.cache_file).get_resolution()
@@ -122,10 +125,10 @@ class VirtualCameraThreadModel(QThread):
         self.frame_width = self.canvas_width  # Width for the panorama
         self.frame_height = self.canvas_height // 2  # Height for the panorama (top half)
 
-        self.set_panorama_show = ConfigCacheModel(self.cache_file).get_show_panorama_discussion_mode()
+        self.set_panorama_show = self.cache_model.show_panorama_discussion_mode
 
-        self.limit_anypoint_show = ConfigCacheModel(self.cache_file).get_limit_view()
-        self.device_list_visible = ConfigCacheModel(self.cache_file).get_side_bar_show()
+        self.limit_anypoint_show = self.cache_model.limit_view
+        self.device_list_visible = self.cache_model.side_bar_show
         # View configurations
         self.views_config = None
 
@@ -148,9 +151,9 @@ class VirtualCameraThreadModel(QThread):
         self.face_tracker.index_stopped.connect(lambda idx: self.stop_movement_index(idx))
         self.status_face_tracker = False  # Default to AI Tracking OFF
 
-        self.slider_vertical = ConfigCacheModel(self.cache_file).get_vertical_slider()
-        self.slider_horizontal = ConfigCacheModel(self.cache_file).get_horizontal_slider()
-        self.default_view_presentation = ConfigCacheModel(self.cache_file).get_index_default_view_presentation_mode()
+        self.slider_vertical = self.cache_model.vertical_slider
+        self.slider_horizontal = self.cache_model.horizontal_slider
+        self.default_view_presentation = self.cache_model.index_default_view_presentation_mode
         self.virtual_status = True
 
         self.cap = None
@@ -544,7 +547,11 @@ class VirtualCameraThreadModel(QThread):
                 self.emit_moil_icon()
 
         except Exception as e:
-            self.error_signal.emit(str(e))
+            traceback.print_exc()
+
+            # kalau mau kirim ke signal UI juga:
+            error_text = traceback.format_exc()
+            self.error_signal.emit(error_text)
             self.emit_moil_icon()
 
         finally:
@@ -874,12 +881,12 @@ class VirtualCameraThreadModel(QThread):
     def change_value_slider_vertical(self, value):
         value = value / 100.0
         self.slider_vertical = value
-        ConfigCacheModel(self.cache_file).update_data_config(mode_view=self.view_mode, vertical_slider=value)
+        self.cache_model.update_cache(cache_path=self.cache_file, mode_view=self.view_mode, vertical_slider=value)
 
     def change_value_horizontal_vertical(self, value):
         value = value / 100.0
         self.slider_horizontal = value
-        ConfigCacheModel(self.cache_file).update_data_config(mode_view=self.view_mode, horizontal_slider=value)
+        self.cache_model.update_cache(cache_path=self.cache_file, mode_view=self.view_mode, horizontal_slider=value)
 
     def switch_status_face_tracker(self, status):
         self.status_face_tracker = status
@@ -913,8 +920,8 @@ class VirtualCameraThreadModel(QThread):
             json.dump(data, file, indent=4)
 
         self.placement_camera = status
-        self.device_list_visible = ConfigCacheModel(self.cache_file).get_side_bar_show()
-        self.view_mode = ConfigCacheModel(self.cache_file).get_mode_view()
+        self.device_list_visible = self.cache_model.side_bar_show
+        self.view_mode = self.cache_model.mode_view
 
     def get_status_face_tracker(self):
         """Update the view Panorama dynamically and mark parameters for refresh."""
@@ -924,22 +931,22 @@ class VirtualCameraThreadModel(QThread):
         """Refresh mapping and dimensions based on the current view mode."""
         if self.view_mode is None:
             self.map_x, self.map_y = None, None
-
+        print(f"self.view_mode {self.view_mode}")
         logger.info(f"Refreshed to {self.view_mode} view parameters.")
-        ConfigCacheModel(self.cache_file).update_data_config(mode_view=self.view_mode)
+        self.cache_model.update_cache(cache_path=self.cache_file, mode_view=self.view_mode)
         self.view_parameters_dirty = False  # Reset the flag
 
     def set_view_mode(self, view_mode):
         """Update the view mode dynamically and mark parameters for refresh."""
         self.view_mode = view_mode
-        ConfigCacheModel(self.cache_file).update_data_config(mode_view=view_mode)
+        self.cache_model.update_cache(cache_path=self.cache_file, mode_view=view_mode)
         self.view_parameters_dirty = True  # Mark parameters for refresh
         logger.info(f"View mode set to: {self.view_mode}")
 
     def change_panorama_show(self, value):
         """Update the view Panorama dynamically and mark parameters for refresh."""
         self.set_panorama_show = value
-        ConfigCacheModel(self.cache_file).update_data_config(show_panorama_discussion_mode=value)
+        self.cache_model.update_cache(cache_path=self.cache_file, show_panorama_discussion_mode=value)
         self.view_parameters_dirty = True  # Mark parameters for refresh
         logger.info(f"Panorama Show set to: {self.set_panorama_show}")
 
@@ -952,14 +959,14 @@ class VirtualCameraThreadModel(QThread):
     def change_limit_anypoint_show(self, value):
         """Update the view Panorama dynamically and mark parameters for refresh."""
         self.limit_anypoint_show = value
-        ConfigCacheModel(self.cache_file).update_data_config(limit_view=value)
+        self.cache_model.update_cache(cache_path=self.cache_file, limit_view=value)
         self.view_parameters_dirty = True  # Mark parameters for refresh
         logger.info(f"Anypoint Show set to limit: {self.limit_anypoint_show}")
 
     def change_side_bar_visible(self, value):
         """Update the view Panorama dynamically and mark parameters for refresh."""
         self.device_list_visible = value
-        ConfigCacheModel(self.cache_file).update_data_config(side_bar_show=value)
+        self.cache_model.update_cache(cache_path=self.cache_file, side_bar_show=value)
         self.view_parameters_dirty = True
 
     def get_panorama_show_value(self):
@@ -2725,7 +2732,7 @@ class VirtualCameraThreadModel(QThread):
 
     def change_default_view_presentation(self, index):
         self.default_view_presentation = index
-        ConfigCacheModel(self.cache_file).update_data_config(index_default_view_presentation_mode=index)
+        self.cache_model.update_cache(cache_path=self.cache_file, index_default_view_presentation_mode=index)
 
     def get_default_view_presentation(self):
         return self.default_view_presentation
@@ -2748,6 +2755,6 @@ class VirtualCameraThreadModel(QThread):
 
     def change_anypoint_on_top(self, value):
         self.anypoint_on_top = value
-        ConfigCacheModel(self.cache_file).update_data_config(anypoint_on_top=value)
+        self.cache_model.update_cache(cache_path=self.cache_file, anypoint_on_top=value)
         self.view_parameters_dirty = True
         logger.info(f"Anypoint on Top set to: {self.anypoint_on_top}")

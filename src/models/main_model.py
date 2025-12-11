@@ -10,6 +10,6 @@ class MainModel:
     def __init__(self):
         self.virtual_camera_model = None
 
-    def start_virtual_camera(self,source, camera_parameter, device,):
+    def start_virtual_camera(self, source, camera_parameter, device,):
         self.virtual_camera_model = VirtualCameraThreadModel(source, camera_parameter, device,)
 

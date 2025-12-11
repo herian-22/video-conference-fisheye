@@ -8,7 +8,9 @@ from src.models.components.camera_model import CameraModel
 from src.view.components.confirmation_dialog_view import ConfirmationDialog
 
 import logging
+
 logger = logging.getLogger(__name__)
+
 
 class CameraController:
     def __init__(self, view):
@@ -66,7 +68,7 @@ class CameraController:
                 print(index, name)
                 self.ui.device_combo.addItem(f"{name}", index)
             if not first_time:
-                ConfirmationDialog.success(self.ui,  "Successfully populated camera list.")
+                ConfirmationDialog.success(self.ui, "Successfully populated camera list.")
         else:
             self.ui.device_combo.addItem("No cameras detected", -1)
             ConfirmationDialog.warning(self.ui, "No cameras detected")
@@ -90,7 +92,7 @@ class CameraController:
                 logger.warning(f"File media tidak ditemukan: {media_cache}, mengubah nilai menjadi ''.")
                 self.ui.media_path_input.setText("")
                 self.ui.controller.model.update_media_parameters_cache_from_json(params=media_param_cache,
-                                                                              media="")
+                                                                                 media="")
             else:
                 self.ui.media_path_input.setText(media_cache)
         elif self.ui.selected_source == "camera":
