@@ -895,34 +895,6 @@ class VirtualCameraThreadModel(QThread):
         else:
             self.face_tracker.stop_processing()
 
-    def switch_status_placement_camera(self, status):
-        self.placement_camera = status
-        self.placement_changed.emit(status)
-        cache_dir = self.get_cache_dir_for_frame()
-        cache_path = os.path.join(cache_dir, "views_config.json")
-
-        # Baca file JSON
-        try:
-            with open(cache_path, "r") as file:
-                data = json.load(file)  # Load data JSON
-        except FileNotFoundError:
-            logger.error("File cache tidak ditemukan!")
-            return
-        except json.JSONDecodeError:
-            logger.error("File cache memiliki format JSON yang tidak valid!")
-            return
-
-        # Ubah nilai placement_camera
-        data["placement_camera"] = status
-
-        # Simpan kembali file JSON yang sudah diperbarui
-        with open(cache_path, "w") as file:
-            json.dump(data, file, indent=4)
-
-        self.placement_camera = status
-        self.device_list_visible = self.cache_model.side_bar_show
-        self.view_mode = self.cache_model.mode_view
-
     def get_status_face_tracker(self):
         """Update the view Panorama dynamically and mark parameters for refresh."""
         return self.status_face_tracker
