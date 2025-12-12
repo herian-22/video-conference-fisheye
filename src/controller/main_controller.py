@@ -339,11 +339,16 @@ class MainController(QMainWindow):
     def default_menu_when_open(self, btn_name):
         if btn_name == 'btn_modes':
             self.on_modes_clicked()
+        if btn_name == 'btn_camera_orientation':
+            self.on_orientation_menu_clicked()
 
     def on_modes_clicked(self):
         self.ui.modes_view_menu_controller.set_mode_from_value(self.model.virtual_camera_model.view_mode)
         self.ui.modes_view_menu_controller.set_panorama_show(self.model.virtual_camera_model.set_panorama_show)
         self.ui.modes_view_menu_controller.set_show_view_label(self.model.virtual_camera_model.set_identify_show)
+
+    def on_orientation_menu_clicked(self):
+        self.ui.camera_orientation_menu_controller.set_orientation_from_value(self.model.virtual_camera_model.placement_camera)
 
     def on_view_clicked(self):
         self.ui.right_panel.show()
