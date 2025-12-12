@@ -936,13 +936,6 @@ class VirtualCameraThreadModel(QThread):
         self.cache_model.update_cache(cache_path=self.cache_file, mode_view=self.view_mode)
         self.view_parameters_dirty = False  # Reset the flag
 
-    def change_panorama_show(self, value):
-        """Update the view Panorama dynamically and mark parameters for refresh."""
-        self.set_panorama_show = value
-        self.cache_model.update_cache(cache_path=self.cache_file, show_panorama_discussion_mode=value)
-        self.view_parameters_dirty = True  # Mark parameters for refresh
-        logger.info(f"Panorama Show set to: {self.set_panorama_show}")
-
     def change_identify_show(self, value):
         """Update the view Identify dynamically and mark parameters for refresh."""
         self.set_identify_show = value
@@ -961,10 +954,6 @@ class VirtualCameraThreadModel(QThread):
         self.device_list_visible = value
         self.cache_model.update_cache(cache_path=self.cache_file, side_bar_show=value)
         self.view_parameters_dirty = True
-
-    def get_panorama_show_value(self):
-        """Update the view Panorama dynamically and mark parameters for refresh."""
-        return self.set_panorama_show
 
     def get_identify_show_value(self):
         """Update the view Panorama dynamically and mark parameters for refresh."""

@@ -18,4 +18,10 @@ class MainModel:
         self.virtual_camera_model.cache_model.update_cache(cache_path=self.virtual_camera_model.cache_file, mode_view=mode)
         self.virtual_camera_model.view_parameters_dirty = True
 
+    def set_panorama_show(self):
+        self.virtual_camera_model.set_panorama_show = not self.virtual_camera_model.set_panorama_show
+        self.virtual_camera_model.cache_model.update_cache(cache_path=self.virtual_camera_model.cache_file,
+                                                           show_panorama_discussion_mode=self.virtual_camera_model.set_panorama_show)
+        self.virtual_camera_model.view_parameters_dirty = True
+
 

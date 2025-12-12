@@ -102,6 +102,7 @@ class MainController(QMainWindow):
             )
 
         self.ui.modes_view_menu_controller.mode_changed.connect(self.model.set_mode)
+        self.ui.modes_view_menu_controller.panorama_show_changed.connect(self.model.set_panorama_show)
 
     def _on_menu_clicked(self, btn_name: str, side: str):
         print(f"Button diklik: {btn_name}")
@@ -334,6 +335,7 @@ class MainController(QMainWindow):
     def on_modes_clicked(self):
         print("Start Modes button clicked")
         self.ui.modes_view_menu_controller.set_mode_from_value(self.model.virtual_camera_model.view_mode)
+        self.ui.modes_view_menu_controller.set_panorama_show(self.model.virtual_camera_model.set_panorama_show)
 
     def on_view_clicked(self):
         print("Start view button clicked")

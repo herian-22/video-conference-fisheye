@@ -1,4 +1,6 @@
-from PySide6.QtCore import QObject, Signal, Slot
+from PySide6.QtCore import QObject, Signal, Slot, QSize
+from src.controller.icons.icon_controller import get_icon
+from src.view.components.style_view import StyleManager
 from PySide6.QtWidgets import QFileDialog
 
 from src.models.components.camera_model import CameraModel
@@ -12,11 +14,13 @@ logger = logging.getLogger(__name__)
 
 class ModeController(QObject):
     mode_changed = Signal(str)
+    panorama_show_changed = Signal(str)
 
     def __init__(self, view, /, parent=None):
         super().__init__(parent)
         self.ui = view
         self.current_mode = None
+        self.value_panorama_show = None
         self._connect_signals()
 
     # def trigger_to_run(self):
@@ -25,6 +29,38 @@ class ModeController(QObject):
     def _connect_signals(self):
         for btn, icon_key in self.ui.button_info:
             btn.clicked.connect(lambda checked, m=icon_key: self.on_change_mode(m))
+        self.ui.btn_hide_show_panorama.clicked.connect(
+            lambda checked=False: self.on_change_panorama_show(not self.value_panorama_show)
+        )
+
+    def set_panorama_show(self, check):
+
+        if check:
+            self.ui.btn_hide_show_panorama.setText("   Panorama Show")
+            self.ui.btn_hide_show_panorama.setIcon(get_icon("visible"))
+            self.ui.btn_hide_show_panorama.setToolTip("Switch Hide Panorama")
+            self.ui.btn_hide_show_panorama.setIconSize(QSize(16, 16))
+            self.ui.btn_hide_show_panorama.setStyleSheet(
+                StyleManager.CAMERA_OPTION_BUTTON_STYLE +
+                StyleManager.BUTTON_VARIANT_SUCCESS_STYLE
+            )
+            self.value_panorama_show = True
+        else:
+
+            self.ui.btn_hide_show_panorama.setText("   Panorama Hide")
+            self.ui.btn_hide_show_panorama.setIcon(get_icon("invisible"))
+            self.ui.btn_hide_show_panorama.setIconSize(QSize(16, 16))
+            self.ui.btn_hide_show_panorama.setToolTip("Switch Show Panorama")
+
+            self.ui.btn_hide_show_panorama.setStyleSheet(
+                StyleManager.CAMERA_OPTION_BUTTON_STYLE +
+                StyleManager.BUTTON_VARIANT_DANGER_STYLE
+            )
+            self.value_panorama_show = False
+
+    def on_change_panorama_show(self, value):
+        self.set_panorama_show(value)
+        self.panorama_show_changed.emit(value)
 
     def on_change_mode(self, mode):
         self.current_mode = mode
