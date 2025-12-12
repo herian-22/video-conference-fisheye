@@ -103,9 +103,9 @@ class MainController(QMainWindow):
 
         self.ui.modes_view_menu_controller.mode_changed.connect(self.model.set_mode)
         self.ui.modes_view_menu_controller.panorama_show_changed.connect(self.model.set_panorama_show)
+        self.ui.modes_view_menu_controller.switch_panorama_changed.connect(self.model.set_switch_panorama)
 
     def _on_menu_clicked(self, btn_name: str, side: str):
-        print(f"Button diklik: {btn_name}")
 
         # Pilih button dan menu berdasarkan sisi (left atau right)
         bar = getattr(self.ui, f'{side}_bar')
@@ -333,12 +333,10 @@ class MainController(QMainWindow):
             self.on_modes_clicked()
 
     def on_modes_clicked(self):
-        print("Start Modes button clicked")
         self.ui.modes_view_menu_controller.set_mode_from_value(self.model.virtual_camera_model.view_mode)
         self.ui.modes_view_menu_controller.set_panorama_show(self.model.virtual_camera_model.set_panorama_show)
 
     def on_view_clicked(self):
-        print("Start view button clicked")
         self.ui.right_panel.show()
         self.ui.left_bar.show()
         self.ui.right_bar.show()

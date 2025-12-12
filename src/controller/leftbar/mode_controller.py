@@ -15,16 +15,18 @@ logger = logging.getLogger(__name__)
 class ModeController(QObject):
     mode_changed = Signal(str)
     panorama_show_changed = Signal(str)
+    switch_panorama_changed = Signal(str)
 
     def __init__(self, view, /, parent=None):
         super().__init__(parent)
         self.ui = view
         self.current_mode = None
         self.value_panorama_show = None
+        self.value_switch_panorama = None
         self._connect_signals()
 
     # def trigger_to_run(self):
-        # self.ui.setup_ui()
+    # self.ui.setup_ui()
 
     def _connect_signals(self):
         for btn, icon_key in self.ui.button_info:
@@ -32,9 +34,30 @@ class ModeController(QObject):
         self.ui.btn_hide_show_panorama.clicked.connect(
             lambda checked=False: self.on_change_panorama_show(not self.value_panorama_show)
         )
+        self.ui.btn_switch_panorama.clicked.connect(
+            lambda checked=False: self.on_change_switch_panorama(not self.value_switch_panorama)
+        )
+
+    def on_change_switch_panorama(self, value):
+        self.set_switch_panorama(value)
+        self.switch_panorama_changed.emit(value)
+
+    def on_change_panorama_show(self, value):
+        self.set_panorama_show(value)
+        self.panorama_show_changed.emit(value)
+
+    def on_change_mode(self, mode):
+        self.current_mode = mode
+        self.set_mode_from_value(mode)
+        self.mode_changed.emit(mode)
+
+    def set_switch_panorama(self, value):
+        if value:
+            self.value_switch_panorama = True
+        else:
+            self.value_switch_panorama = False
 
     def set_panorama_show(self, check):
-
         if check:
             self.ui.btn_hide_show_panorama.setText("   Panorama Show")
             self.ui.btn_hide_show_panorama.setIcon(get_icon("visible"))
@@ -46,31 +69,19 @@ class ModeController(QObject):
             )
             self.value_panorama_show = True
         else:
-
             self.ui.btn_hide_show_panorama.setText("   Panorama Hide")
             self.ui.btn_hide_show_panorama.setIcon(get_icon("invisible"))
             self.ui.btn_hide_show_panorama.setIconSize(QSize(16, 16))
             self.ui.btn_hide_show_panorama.setToolTip("Switch Show Panorama")
-
             self.ui.btn_hide_show_panorama.setStyleSheet(
                 StyleManager.CAMERA_OPTION_BUTTON_STYLE +
                 StyleManager.BUTTON_VARIANT_DANGER_STYLE
             )
             self.value_panorama_show = False
 
-    def on_change_panorama_show(self, value):
-        self.set_panorama_show(value)
-        self.panorama_show_changed.emit(value)
-
-    def on_change_mode(self, mode):
-        self.current_mode = mode
-        self.set_mode_from_value(mode)
-        self.mode_changed.emit(mode)
-
     def set_mode_from_value(self, value: str):
         """Terima value mode, aktifkan button yg sama, lainnya off."""
         value = str(value)
-        print(f"Mode '{value}' set")
         found = False
         for btn, icon_key in self.ui.button_info:
             mode_name = icon_key
@@ -81,8 +92,3 @@ class ModeController(QObject):
 
         if found:
             self.current_mode = value
-        else:
-            # opsional: fallback kalau value tidak cocok dengan mode manapun
-            print(f"Mode '{value}' tidak dikenal")
-
-

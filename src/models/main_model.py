@@ -24,4 +24,11 @@ class MainModel:
                                                            show_panorama_discussion_mode=self.virtual_camera_model.set_panorama_show)
         self.virtual_camera_model.view_parameters_dirty = True
 
+    def set_switch_panorama(self):
+        self.virtual_camera_model.anypoint_on_top = not self.virtual_camera_model.anypoint_on_top
+        self.virtual_camera_model.cache_model.update_cache(cache_path=self.virtual_camera_model.cache_file,
+                                                           anypoint_on_top=self.virtual_camera_model.anypoint_on_top)
+        self.virtual_camera_model.view_parameters_dirty = True
+
+
 

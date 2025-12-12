@@ -65,7 +65,7 @@ class ModesPanel(QWidget):
         layout.addSpacing(4)  # ← Tambahkan spasi setelah judul ini juga!
 
         self.btn_hide_show_panorama = QPushButton("   Panorama Show")
-        self.btn_swap = QPushButton("   Swap Panorama")
+        self.btn_switch_panorama = QPushButton("   Switch Panorama")
 
         # Set icon & behavior
         self.btn_hide_show_panorama.setIcon(get_icon("visible"))
@@ -75,16 +75,16 @@ class ModesPanel(QWidget):
             StyleManager.BUTTON_VARIANT_SUCCESS_STYLE
         )
 
-        self.btn_swap.setIcon(get_icon("swap"))
-        self.btn_swap.setIconSize(QSize(16, 16))
+        self.btn_switch_panorama.setIcon(get_icon("swap"))
+        self.btn_switch_panorama.setIconSize(QSize(16, 16))
         # self.btn_swap.setCheckable(True)
-        self.btn_swap.setStyleSheet(
+        self.btn_switch_panorama.setStyleSheet(
             StyleManager.CAMERA_OPTION_BUTTON_STYLE
             + StyleManager.BUTTON_VARIANT_PRIMARY_STYLE
         )
 
         layout.addWidget(self.btn_hide_show_panorama)
-        layout.addWidget(self.btn_swap)
+        layout.addWidget(self.btn_switch_panorama)
         # === Section: Label COnfiguration ===
         title_label_configuration = QLabel("Label Configuration")
         title_label_configuration.setStyleSheet(

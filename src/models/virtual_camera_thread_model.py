@@ -931,7 +931,6 @@ class VirtualCameraThreadModel(QThread):
         """Refresh mapping and dimensions based on the current view mode."""
         if self.view_mode is None:
             self.map_x, self.map_y = None, None
-        print(f"self.view_mode {self.view_mode}")
         logger.info(f"Refreshed to {self.view_mode} view parameters.")
         self.cache_model.update_cache(cache_path=self.cache_file, mode_view=self.view_mode)
         self.view_parameters_dirty = False  # Reset the flag

@@ -130,59 +130,6 @@ class CacheModel:
         self.mode_view = None
         self.load_config()
 
-    def get_scale_environment(self):
-        if self.scale_environment is not None:
-            return self.scale_environment
-        return None
-
-    def get_placement_camera(self):
-        if self.placement_camera is not None:
-            return self.placement_camera
-        return None
-
-    def get_vertical_slider(self):
-        if self.vertical_slider is not None:
-            return self.vertical_slider
-        return None
-
-    def get_horizontal_slider(self):
-        if self.horizontal_slider is not None:
-            return self.horizontal_slider
-        return None
-
-    def get_show_panorama_discussion_mode(self):
-        if self.show_panorama_discussion_mode is not None:
-            return self.show_panorama_discussion_mode
-        return None
-
-    def get_index_default_view_presentation_mode(self):
-        if self.index_default_view_presentation_mode is not None:
-            return self.index_default_view_presentation_mode
-        return None
-
-    def get_limit_view(self):
-        if self.limit_view is not None:
-            return self.limit_view
-        return None
-
-    def get_rotation_angle_original_frame(self):
-        if self.rotation_angle_original_frame is not None:
-            return self.rotation_angle_original_frame
-        return None
-
-    def get_anypoint_on_top(self):
-        if self.anypoint_on_top is not None:
-            return self.anypoint_on_top
-        return None
-
-    def get_mode_view(self):
-        return self.mode_view
-
-    def get_side_bar_show(self):
-        if self.side_bar_show is not None:
-            return self.side_bar_show
-        return None
-
     def load_config(self, cache_path=os.path.join(get_cache_dir(), "cache/views_config.json")):
         """Load resolution from the cache file."""
         try:
