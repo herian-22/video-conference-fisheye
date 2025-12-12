@@ -13,6 +13,7 @@ import threading
 logger = logging.getLogger(__name__)
 _cache_lock = threading.Lock()
 
+
 def get_cache_dir():
     """Dapatkan folder cache writable di user directory."""
     if sys.platform == "win32":
@@ -140,7 +141,8 @@ class CacheModel:
                 self.vertical_slider = data[self.placement_camera]["vertical_slider"]
                 self.horizontal_slider = data[self.placement_camera]["horizontal_slider"]
                 self.show_panorama_discussion_mode = data[self.placement_camera]["show_panorama_discussion_mode"]
-                self.index_default_view_presentation_mode = data[self.placement_camera]["index_default_view_presentation_mode"]
+                self.index_default_view_presentation_mode = data[self.placement_camera][
+                    "index_default_view_presentation_mode"]
                 self.limit_view = data[self.placement_camera]["limit_view"]
                 self.rotation_angle_original_frame = data[self.placement_camera]["rotation_angle_original_frame"]
                 self.anypoint_on_top = data[self.placement_camera]["anypoint_on_top"]
@@ -363,15 +365,16 @@ class CacheModel:
             cameraurl=None,  # (params, url_path)
             latest_source=None,  # string
             password_linux=None,  # string
-            placement_camera=None,
-            vertical_slider=None,
-            horizontal_slider=None,
-            show_panorama_discussion_mode=None,
-            index_default_view_presentation_mode=None,
-            limit_view=None,
-            anypoint_on_top=None,
-            mode_view=None,
-            side_bar_show=None
+            placement_camera=None,  # string
+            vertical_slider=None,  # integer
+            horizontal_slider=None,  # integer
+            show_panorama_discussion_mode=None,  # boolean
+            index_default_view_presentation_mode=None,  # integer
+            limit_view=None,  # integer
+            anypoint_on_top=None,  # boolean
+            mode_view=None,  # string
+            side_bar_show=None,  # boolean
+            label=None,   # (index, name_label, font_size, position)
     ):
         """
             Satu pintu update cache.
@@ -441,6 +444,12 @@ class CacheModel:
 
             if mode_view is not None:
                 placement_camera["mode_view"] = str(mode_view)
+
+            if label is not None:
+                index, name_label, font_size, position = label
+                placement_camera["views_config"][index]["label"][0] = name_label
+                placement_camera["views_config"][index]["label"][1] = font_size
+                placement_camera["views_config"][index]["label"][2] = position
 
             # ----- CAMERA -----
             if camera is not None:

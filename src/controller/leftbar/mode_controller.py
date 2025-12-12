@@ -3,7 +3,7 @@ from src.controller.icons.icon_controller import get_icon
 from src.view.components.style_view import StyleManager
 from PySide6.QtWidgets import QFileDialog
 
-from src.models.components.camera_model import CameraModel
+from src.models.cache_model import CacheModel
 
 from src.view.components.confirmation_dialog_view import ConfirmationDialog
 
@@ -17,6 +17,7 @@ class ModeController(QObject):
     panorama_show_changed = Signal(str)
     switch_panorama_changed = Signal(str)
     show_label_changed = Signal(str)
+    reset_all_label_trigger = Signal(bool)
 
     def __init__(self, view, /, parent=None):
         super().__init__(parent)
@@ -42,6 +43,7 @@ class ModeController(QObject):
         self.ui.btn_view_label.clicked.connect(
             lambda checked=False: self.on_change_show_label(not self.value_show_label)
         )
+        self.ui.btn_reset_label.clicked.connect(self.on_reset_all_label)
 
     def on_change_show_label(self, value):
         self.set_show_view_label(value)
@@ -60,11 +62,19 @@ class ModeController(QObject):
         self.set_mode_from_value(mode)
         self.mode_changed.emit(mode)
 
+    def on_reset_all_label(self):
+        result = self.reset_all_labels()
+        self.reset_all_label_trigger.emit(result)
+
     def set_switch_panorama(self, value):
         if value:
             self.value_switch_panorama = True
         else:
             self.value_switch_panorama = False
+
+    def reset_all_labels(self):
+        confirm = ConfirmationDialog.ask_yes_no(self.ui, "Are you sure you want to reset all label?", "Confirm Reset")
+        return confirm
 
     def set_show_view_label(self, check):
         if check:

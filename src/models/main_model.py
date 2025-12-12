@@ -34,5 +34,10 @@ class MainModel:
         self.virtual_camera_model.set_identify_show = not self.virtual_camera_model.set_identify_show
         self.virtual_camera_model.view_parameters_dirty = True
 
-
+    def reset_view_label(self, confirm):
+        if confirm:
+            for index in range(8):
+                self.virtual_camera_model.cache_model.update_cache(cache_path=self.virtual_camera_model.cache_file,
+                                                               label=(index, None, 16, "Center"))
+            self.virtual_camera_model.reload_views_config()
 

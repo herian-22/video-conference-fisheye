@@ -105,6 +105,7 @@ class MainController(QMainWindow):
         self.ui.modes_view_menu_controller.panorama_show_changed.connect(self.model.set_panorama_show)
         self.ui.modes_view_menu_controller.switch_panorama_changed.connect(self.model.set_switch_panorama)
         self.ui.modes_view_menu_controller.show_label_changed.connect(self.model.set_view_label_show)
+        self.ui.modes_view_menu_controller.reset_all_label_trigger.connect(self.model.reset_view_label)
 
     def _on_menu_clicked(self, btn_name: str, side: str):
 
