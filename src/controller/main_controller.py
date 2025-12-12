@@ -104,6 +104,7 @@ class MainController(QMainWindow):
         self.ui.modes_view_menu_controller.mode_changed.connect(self.model.set_mode)
         self.ui.modes_view_menu_controller.panorama_show_changed.connect(self.model.set_panorama_show)
         self.ui.modes_view_menu_controller.switch_panorama_changed.connect(self.model.set_switch_panorama)
+        self.ui.modes_view_menu_controller.show_label_changed.connect(self.model.set_view_label_show)
 
     def _on_menu_clicked(self, btn_name: str, side: str):
 
@@ -335,6 +336,7 @@ class MainController(QMainWindow):
     def on_modes_clicked(self):
         self.ui.modes_view_menu_controller.set_mode_from_value(self.model.virtual_camera_model.view_mode)
         self.ui.modes_view_menu_controller.set_panorama_show(self.model.virtual_camera_model.set_panorama_show)
+        self.ui.modes_view_menu_controller.set_show_view_label(self.model.virtual_camera_model.set_identify_show)
 
     def on_view_clicked(self):
         self.ui.right_panel.show()

@@ -16,6 +16,7 @@ class ModeController(QObject):
     mode_changed = Signal(str)
     panorama_show_changed = Signal(str)
     switch_panorama_changed = Signal(str)
+    show_label_changed = Signal(str)
 
     def __init__(self, view, /, parent=None):
         super().__init__(parent)
@@ -23,6 +24,7 @@ class ModeController(QObject):
         self.current_mode = None
         self.value_panorama_show = None
         self.value_switch_panorama = None
+        self.value_show_label = None
         self._connect_signals()
 
     # def trigger_to_run(self):
@@ -37,6 +39,13 @@ class ModeController(QObject):
         self.ui.btn_switch_panorama.clicked.connect(
             lambda checked=False: self.on_change_switch_panorama(not self.value_switch_panorama)
         )
+        self.ui.btn_view_label.clicked.connect(
+            lambda checked=False: self.on_change_show_label(not self.value_show_label)
+        )
+
+    def on_change_show_label(self, value):
+        self.set_show_view_label(value)
+        self.show_label_changed.emit(value)
 
     def on_change_switch_panorama(self, value):
         self.set_switch_panorama(value)
@@ -56,6 +65,28 @@ class ModeController(QObject):
             self.value_switch_panorama = True
         else:
             self.value_switch_panorama = False
+
+    def set_show_view_label(self, check):
+        if check:
+            self.ui.btn_view_label.setText("   View Label Show")
+            self.ui.btn_view_label.setIcon(get_icon("visible"))
+            self.ui.btn_view_label.setToolTip("Switch Hide View Label")
+            self.ui.btn_view_label.setIconSize(QSize(16, 16))
+            self.ui.btn_view_label.setStyleSheet(
+                StyleManager.CAMERA_OPTION_BUTTON_STYLE +
+                StyleManager.BUTTON_VARIANT_SUCCESS_STYLE
+            )
+            self.value_show_label = True
+        else:
+            self.ui.btn_view_label.setText("   View Label Hide")
+            self.ui.btn_view_label.setIcon(get_icon("invisible"))
+            self.ui.btn_view_label.setIconSize(QSize(16, 16))
+            self.ui.btn_view_label.setToolTip("Switch Show View Label")
+            self.ui.btn_view_label.setStyleSheet(
+                StyleManager.CAMERA_OPTION_BUTTON_STYLE +
+                StyleManager.BUTTON_VARIANT_DANGER_STYLE
+            )
+            self.value_show_label = False
 
     def set_panorama_show(self, check):
         if check:
