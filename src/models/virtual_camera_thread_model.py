@@ -2665,8 +2665,3 @@ class VirtualCameraThreadModel(QThread):
             os.makedirs(cache_dir)
         return cache_dir
 
-    def change_anypoint_on_top(self, value):
-        self.anypoint_on_top = value
-        self.cache_model.update_cache(cache_path=self.cache_file, anypoint_on_top=value)
-        self.view_parameters_dirty = True
-        logger.info(f"Anypoint on Top set to: {self.anypoint_on_top}")
