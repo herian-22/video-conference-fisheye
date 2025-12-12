@@ -9,6 +9,7 @@ import requests
 
 from src.models.config import resource_path
 from src.models.cache_model import get_cache_dir
+from src.models.cache_model import CacheModel
 import logging
 import re
 
@@ -207,138 +208,6 @@ class CameraModel:
         self.latest_source = config_data["latest_source"]
         self.password_linux = config_data["password_linux"]
 
-    def update_camera_parameters_cache_from_json(self, device, params):
-        try:
-            with open(self.cache_path, "r") as file:
-                data = json.load(file)  # Load data JSON
-        except FileNotFoundError:
-            logger.error("File cache tidak ditemukan!")
-            return
-        except json.JSONDecodeError:
-            logger.error("File cache memiliki format JSON yang tidak valid!")
-            return
-        data["camera_parameters"] = [device, params]
-        with open(self.cache_path, "w") as file:
-            json.dump(data, file, indent=4)
-        self.current_camera_parameters = [device, params]
-        self.save_camera_params(device, params)
-
-    def save_camera_params(self, device, params):
-        cache_dir = os.path.join(get_cache_dir(), "cache/camera/views_config.json")
-        try:
-            with open(cache_dir, "r") as file:
-                data = json.load(file)
-        except FileNotFoundError:
-            data = {}
-        data["camera_parameters"] = [device, params]
-        with open(cache_dir, "w") as file:
-            json.dump(data, file, indent=4)
-
-    def update_media_parameters_cache_from_json(self, params, media):
-        try:
-            with open(self.cache_path, "r") as file:
-                data = json.load(file)  # Load data JSON
-        except FileNotFoundError:
-            logger.error("File cache tidak ditemukan!")
-            return
-        except json.JSONDecodeError:
-            logger.error("File cache memiliki format JSON yang tidak valid!")
-            return
-
-        # Memeriksa apakah file media ada di sistem
-        if not os.path.exists(data.get("media_path", "")):
-            logger.warning(f"File media tidak ditemukan: {data.get('media_path')}, mengubah nilai menjadi ''.")
-            data["media_path"] = ""  # Mengubah nilai menjadi string kosong jika file tidak ditemukan
-
-        data["media_parameters"] = params
-        data["media_path"] = media
-
-        # Simpan kembali file JSON yang sudah diperbarui
-        try:
-            with open(self.cache_path, "w") as file:
-                json.dump(data, file, indent=4)
-        except IOError as e:
-            logger.error(f"Gagal menyimpan file cache: {e}")
-            return
-
-        self.current_media_parameters = params
-        self.cache_media_path = media
-
-    def update_cameraurl_parameters_cache_from_json(self, params, path):
-        try:
-            with open(self.cache_path, "r") as file:
-                data = json.load(file)  # Load data JSON
-        except FileNotFoundError:
-            logger.error("File cache tidak ditemukan!")
-            return
-        except json.JSONDecodeError:
-            logger.error("File cache memiliki format JSON yang tidak valid!")
-            return
-
-        # Memeriksa apakah file media ada di sistem
-        if not os.path.exists(data.get("cameraurl_path", "")):
-            logger.warning(f"File cameraurl_path tidak ditemukan: {data.get('cameraurl_path')}, mengubah nilai menjadi ''.")
-            data["cameraurl_path"] = ""  # Mengubah nilai menjadi string kosong jika file tidak ditemukan
-
-        data["cameraurl_parameters"] = params
-        data["cameraurl_path"] = path
-
-        # Simpan kembali file JSON yang sudah diperbarui
-        try:
-            with open(self.cache_path, "w") as file:
-                json.dump(data, file, indent=4)
-        except IOError as e:
-            logger.error(f"Gagal menyimpan file cache: {e}")
-            return
-
-        self.current_cameraurl_parameters = params
-        self.cache_cameraurl_path = path
-
-    def update_latest_source_cache_from_json(self, source):
-        try:
-            with open(self.cache_path, "r") as file:
-                data = json.load(file)  # Load data JSON
-        except FileNotFoundError:
-            logger.error("File cache tidak ditemukan!")
-            return
-        except json.JSONDecodeError:
-            logger.error("File cache memiliki format JSON yang tidak valid!")
-            return
-
-        data["latest_source"] = source
-
-        # Simpan kembali file JSON yang sudah diperbarui
-        try:
-            with open(self.cache_path, "w") as file:
-                json.dump(data, file, indent=4)
-        except IOError as e:
-            logger.error(f"Gagal menyimpan file cache: {e}")
-            return
-
-        self.latest_source = source
-
-    def update_password_linux_cache_from_json(self, source):
-        try:
-            with open(self.cache_path, "r") as file:
-                data = json.load(file)  # Load data JSON
-        except FileNotFoundError:
-            logger.error("File cache tidak ditemukan!")
-            return
-        except json.JSONDecodeError:
-            logger.error("File cache memiliki format JSON yang tidak valid!")
-            return
-
-        data["password_linux"] = source
-
-        # Simpan kembali file JSON yang sudah diperbarui
-        try:
-            with open(self.cache_path, "w") as file:
-                json.dump(data, file, indent=4)
-        except IOError as e:
-            logger.error(f"Gagal menyimpan file cache: {e}")
-            return
-
-        self.password_linux = source
 
     def get_camera_names(self):
         """Get the list of camera names from parameters."""
@@ -409,13 +278,19 @@ class CameraModel:
 
         return True, f"Stream is available: {url} ({head_info})"
 
-    def check_source_available(self, source, device) -> (bool, str):
+    def check_source_available(self, source, device, parameters) -> (bool, str):
         if source == "camera":
             ok, reason = self.is_camera_available(device)
+            if ok:
+                CacheModel.update_cache(camera=(device,parameters))
         elif source == "media":
             ok, reason = self.is_file_available(device)
+            if ok:
+                CacheModel.update_cache(media=(parameters, device))
         elif source == "camUrl":
             ok, reason = self.is_stream_available(device)
+            if ok:
+                CacheModel.update_cache(cameraurl=(parameters, device))
         else:
             ok, reason = False, f"Unknown source {source}"
         return ok, reason
@@ -428,14 +303,20 @@ class CameraModel:
             parameters = camera_param_cache[1]
             device = camera_param_cache[0]
             ok, reason = self.is_camera_available(device)
+            if ok:
+                CacheModel.update_cache(camera=(device,parameters))
         elif source == "media":
             parameters = self.current_media_parameters
             device = self.cache_media_path
             ok, reason = self.is_file_available(device)
+            if ok:
+                CacheModel.update_cache(media=(parameters, device))
         elif source == "camUrl":
             parameters = self.current_cameraurl_parameters
             device = self.cache_cameraurl_path
             ok, reason = self.is_stream_available(device)
+            if ok:
+                CacheModel.update_cache(cameraurl=(parameters, device))
         else:
             ok, reason = False, f"Unknown source {source}"
         return ok, reason, device, parameters

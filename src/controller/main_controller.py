@@ -275,7 +275,7 @@ class MainController(QMainWindow):
         if source == "camera":
             device_list = list(device)
             device = device_list[0]
-        ok, massage = self.ui.start_menu_controller.model.check_source_available(source, device)
+        ok, massage = self.ui.start_menu_controller.model.check_source_available(source, device, parameters)
         if ok:
             self.hide_ui_progress_generate_maps()
             self.cache_model.update_cache(latest_source=source)
@@ -284,6 +284,7 @@ class MainController(QMainWindow):
         else:
             ConfirmationDialog().warning(self, massage, "Error starting camera")
 
+    
     def on_stop_camera_clicked(self):
         if getattr(self, '_is_stopping', False):
             return
