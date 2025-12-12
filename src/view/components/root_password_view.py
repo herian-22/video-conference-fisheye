@@ -4,6 +4,7 @@ from src.view.components.style_view import StyleManager
 from PySide6.QtWidgets import QLineEdit, QPushButton, QLabel, QDialog, QFormLayout
 from PySide6.QtCore import Qt
 from src.models.components.camera_model import CameraModel
+from src.models.cache_model import CacheModel
 
 from PySide6.QtWidgets import QApplication, QWidget, QWidget, QHBoxLayout, QStyle
 
@@ -165,7 +166,7 @@ class RootPasswordView(QDialog):
         if self.validate_password(password):
             self.result_label.setText("Password accepted! Running command with sudo...")
             self.accept()  # Close the dialog
-            CameraModel().update_password_linux_cache_from_json(password)
+            CacheModel.update_cache(password_linux=password)
             self.setup_v4l2loopback(password)
         else:
             self.result_label.setText("Incorrect password. Please try again.")
