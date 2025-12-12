@@ -107,6 +107,8 @@ class MainController(QMainWindow):
         self.ui.modes_view_menu_controller.show_label_changed.connect(self.model.set_view_label_show)
         self.ui.modes_view_menu_controller.reset_all_label_trigger.connect(self.model.reset_view_label)
 
+        self.ui.camera_orientation_menu_controller.orientation_changed.connect(self.on_change_camera_orientation)
+
     def _on_menu_clicked(self, btn_name: str, side: str):
 
         # Pilih button dan menu berdasarkan sisi (left atau right)
@@ -287,7 +289,11 @@ class MainController(QMainWindow):
         else:
             ConfirmationDialog().warning(self, massage, "Error starting camera")
 
-    
+    def on_change_camera_orientation(self, orientation):
+        self.model.set_orientation_camera(orientation)
+        self.hide_ui_progress_generate_maps()
+        self.process_generate_maps_thread(False)
+
     def on_stop_camera_clicked(self):
         if getattr(self, '_is_stopping', False):
             return

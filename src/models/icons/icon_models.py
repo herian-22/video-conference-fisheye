@@ -84,11 +84,12 @@ ICONS: dict[str, str] = {
     "fullscreen": os.path.join(ICON_DIR, "maximize.svg"),
 
     # navigation icon
-    "up": os.path.join(ICON_DIR, "upside.png"),
+    "UP": os.path.join(ICON_DIR, "upside.png"),
     "up_": os.path.join(ICON_DIR, "arrow_up.svg"),
     "set": os.path.join(ICON_DIR, "set.png"),
     "down": os.path.join(ICON_DIR, "arrow_down.svg"),
-    "downside": os.path.join(ICON_DIR, "downside.png"),
+    "DOWN": os.path.join(ICON_DIR, "downside.png"),
+    "FRONT": os.path.join(ICON_DIR, "front.png"),
     "front": os.path.join(ICON_DIR, "front.png"),
     "right": os.path.join(ICON_DIR, "arrow_right.svg"),
     "left": os.path.join(ICON_DIR, "arrow_left.svg"),

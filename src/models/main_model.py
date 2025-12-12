@@ -1,8 +1,5 @@
-import json
 import logging
-from src.models.cache_model import get_cache_dir
 from src.models.virtual_camera_thread_model import VirtualCameraThreadModel
-import os
 logger = logging.getLogger(__name__)
 
 
@@ -40,4 +37,8 @@ class MainModel:
                 self.virtual_camera_model.cache_model.update_cache(cache_path=self.virtual_camera_model.cache_file,
                                                                label=(index, None, 16, "Center"))
             self.virtual_camera_model.reload_views_config()
+
+    def set_orientation_camera(self, orientation):
+        self.virtual_camera_model.cache_model.update_cache(cache_path=self.virtual_camera_model.cache_file,
+                                                           placement_camera=orientation)
 

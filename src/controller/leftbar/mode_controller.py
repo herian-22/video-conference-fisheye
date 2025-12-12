@@ -1,9 +1,6 @@
-from PySide6.QtCore import QObject, Signal, Slot, QSize
+from PySide6.QtCore import QObject, Signal, QSize
 from src.controller.icons.icon_controller import get_icon
 from src.view.components.style_view import StyleManager
-from PySide6.QtWidgets import QFileDialog
-
-from src.models.cache_model import CacheModel
 
 from src.view.components.confirmation_dialog_view import ConfirmationDialog
 

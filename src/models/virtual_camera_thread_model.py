@@ -2600,37 +2600,6 @@ class VirtualCameraThreadModel(QThread):
             warped = cv2.flip(warped, 0)
         return warped
 
-    def update_json_label_settings(self, index, label=None, font_size=None, position=None):
-        """Update JSON data untuk index tertentu lalu regenerasi maps."""
-        cache_dir = self.get_cache_dir_for_frame()
-        cache_file = os.path.join(cache_dir, "views_config.json")
-
-        # Cek apakah file cache ada
-        if not os.path.exists(cache_file):
-            logger.error("Error: File views_config.json tidak ditemukan.")
-            return
-
-        try:
-            # Baca JSON dari file
-            with open(cache_file, "r") as file:
-                config_data = json.load(file)
-
-            # Pastikan indeks yang diberikan valid
-            if 0 <= index < len(config_data[self.placement_camera]["views_config"]):
-                config_data[self.placement_camera]["views_config"][index]["label"][0] = label
-                config_data[self.placement_camera]["views_config"][index]["label"][1] = font_size
-                config_data[self.placement_camera]["views_config"][index]["label"][2] = position
-                with open(cache_file, "w") as file:
-                    json.dump(config_data, file, indent=4)
-
-                self.reload_views_config()
-
-            else:
-                logger.error(f"Error: Index {index} out of range.")
-
-        except json.JSONDecodeError:
-            logger.error("Error: File views_config.json tidak valid.")
-
     def put_text(self, idx, canvas, x_start=0, y_start=0, each_width=0, each_height=0):
         label = self.views_config[idx + 1]["label"][0]
         font_size = self.views_config[idx + 1]["label"][1]

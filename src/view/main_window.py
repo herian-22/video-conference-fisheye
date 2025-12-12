@@ -26,6 +26,7 @@ from src.view.components.style_view import StyleManager
 from src.controller.icons.icon_controller import get_icon
 from src.controller.components.camera_controller import CameraController
 from src.controller.leftbar.mode_controller import ModeController
+from src.controller.leftbar.camera_orientation_controller import CameraOrientationController
 
 
 class UiMainWindow(object):
@@ -91,6 +92,7 @@ class UiMainWindow(object):
         # leftbar menus panel
         # Camera Orientation Menu
         self.camera_orientation_menu = CameraOrientationPanel()
+        self.camera_orientation_menu_controller = CameraOrientationController(self.camera_orientation_menu)
         left_layout.addWidget(self.camera_orientation_menu)
         self.camera_orientation_menu.hide()
 

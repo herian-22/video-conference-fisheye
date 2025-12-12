@@ -27,18 +27,18 @@ class CameraOrientationPanel(QWidget):
         title.setStyleSheet(StyleManager.CAMERA_PANEL_TITLE_STYLE)
 
         # Buttons (Ikon + Label)
-        self.btn_cam_upside = QPushButton("Upside")
-        self.btn_cam_front = QPushButton("Front")
-        self.btn_cam_down = QPushButton("Downside")
+        self.btn_cam_upside = QPushButton("   Upside")
+        self.btn_cam_front = QPushButton("   Front")
+        self.btn_cam_down = QPushButton("   Downside")
 
         # Set icons + styles
-        button_info = [
-            (self.btn_cam_upside, "up"),
-            (self.btn_cam_front, "front"),
-            (self.btn_cam_down, "downside"),
+        self.button_info = [
+            (self.btn_cam_upside, "UP"),
+            (self.btn_cam_front, "FRONT"),
+            (self.btn_cam_down, "DOWN"),
         ]
 
-        for btn, icon_key in button_info:
+        for btn, icon_key in self.button_info:
             btn.setIcon(get_icon(icon_key))
             btn.setIconSize(QSize(16, 16))
             btn.setCheckable(True)

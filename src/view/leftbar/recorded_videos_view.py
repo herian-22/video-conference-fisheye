@@ -115,7 +115,7 @@ class RecordedVideosPanel(QWidget):
         btn_delete.setStyleSheet(StyleManager.BUTTON_VARIANT_DANGER_STYLE)
 
         btn_play = QPushButton(" Play")
-        btn_play.setIcon(get_icon("play"))
+        btn_play.setIcon(get_icon("start"))
         btn_play.setIconSize(QSize(16, 16))
         btn_play.setFixedHeight(30)
         btn_play.setStyleSheet(
