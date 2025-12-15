@@ -26,6 +26,8 @@ class MainController(QMainWindow):
         self.trigger_to_run()
         self.active_menu_left = None
         self.active_menu_right = None
+        self.setMinimumSize(1000, 760)
+        
         # left menu
         self._left_menu_buttons = [
             "btn_camera",
@@ -50,12 +52,13 @@ class MainController(QMainWindow):
             "btn_camera": 235,
             "btn_modes": 235,
             "btn_camera_orientation": 235,
-            "btn_recorded": 320,
+            "btn_recorded": 320,  # Ganti 320 dengan 500 untuk recorded videos
             "btn_cache": 235,
             "btn_about": 235,
         }
 
-        # (opsional) pastikan semua menu disembunyikan dulu
+        # Sembunyikan semua menu dan left panel di awal
+        self.ui.left_panel.hide() 
         for w in self._left_menu_map.values():
             if w is not None:
                 w.hide()
@@ -76,7 +79,7 @@ class MainController(QMainWindow):
             "btn_original_config": self.ui.original_view_menu,
         }
 
-        # (opsional) pastikan semua menu disembunyikan dulu
+        # Sembunyikan semua menu kanan
         for w in self._right_menu_map.values():
             if w is not None:
                 w.hide()
@@ -119,7 +122,6 @@ class MainController(QMainWindow):
         self.ui.camera_orientation_menu_controller.orientation_changed.connect(self.on_change_camera_orientation)
 
     def _on_menu_clicked(self, btn_name: str, side: str):
-
         # Pilih button dan menu berdasarkan sisi (left atau right)
         bar = getattr(self.ui, f'{side}_bar')
         menu_map = getattr(self, f'_{side}_menu_map')
@@ -132,6 +134,11 @@ class MainController(QMainWindow):
         if menu_widget is None:
             self._set_all_menu_buttons_checked(False)
             setattr(self, f'active_menu_{side}', None)
+            
+            # Untuk left menu, sembunyikan left panel
+            if side == 'left':
+                self.ui.left_panel.hide()
+            
             for w in menu_map.values():
                 if w is not None:
                     w.hide()
@@ -142,6 +149,12 @@ class MainController(QMainWindow):
             menu_widget.hide()
             clicked_btn.setChecked(False)
             setattr(self, f'active_menu_{side}', None)
+            
+            # Untuk left menu, sembunyikan left panel saat menu ditutup
+            if side == 'left':
+                self.adjust_left_panel_width(0)
+                self.ui.left_panel.hide()
+            
             return
 
         # 2) Kalau berbeda dengan menu aktif sebelumnya
@@ -161,15 +174,18 @@ class MainController(QMainWindow):
         clicked_btn.setChecked(True)
         setattr(self, f'active_menu_{side}', btn_name)
 
+        # ==== ATUR LEBAR DAN VISIBILITY UNTUK LEFT MENU ====
+        if side == 'left':
+            width = self._left_panel_widths.get(btn_name, 235)
+            self.adjust_left_panel_width(width)
+            self.ui.left_panel.show()
+        
+
         # ==== 3B) Tutup menu di sisi lain ====
         other_side = 'right' if side == 'left' else 'left'
         other_menu_map = getattr(self, f'_{other_side}_menu_map')
         other_active_menu = getattr(self, f'active_menu_{other_side}')
         other_bar = getattr(self.ui, f'{other_side}_bar')
-
-        if side == 'left':
-            width = self._left_panel_widths.get(btn_name, 235)
-            self.adjust_left_panel_width(width)
 
         if other_active_menu is not None:
             # sembunyikan widget menu di sisi lain
@@ -184,23 +200,41 @@ class MainController(QMainWindow):
 
             # reset active_menu sisi lain
             setattr(self, f'active_menu_{other_side}', None)
+        
+        if other_side == 'left' and other_active_menu is not None: # Jika sisi lain adalah kiri, dan ada menu aktif sebelumnya
+            self.adjust_left_panel_width(0) 
+            self.ui.left_panel.hide()
+
+        if side == 'right' :
+            self.adjust_left_panel_width(0)
+            self.ui.left_panel.hide()
+
         self.default_menu_when_open(btn_name)
 
-    def adjust_left_panel_width(self, width):
-        """Method untuk mengatur lebar left panel secara dinamis"""
-        self.ui.left_panel.setFixedWidth(width)
+        if self.ui.content_layout:
+            self.ui.content_layout.update()
         
-        # Atur lebar semua menu yang ada
-        for menu_widget in [
-            self.ui.camera_orientation_menu,
-            self.ui.camera_view_menu,
-            self.ui.modes_view_menu,
-            self.ui.record_view_menu,
-            self.ui.cache_view_menu,
-            self.ui.about_view_menu
-        ]:
-            if hasattr(menu_widget, 'setFixedWidth'):
-                menu_widget.setFixedWidth(width)
+        self.default_menu_when_open(btn_name)
+        self.update()
+
+    def adjust_left_panel_width(self, width):
+            """Method untuk mengatur lebar left panel secara dinamis"""
+            # --- PERBAIKAN: Gunakan min/max width untuk memastikan lebar 0 dihormati ---
+            self.ui.left_panel.setMinimumWidth(width)
+            self.ui.left_panel.setMaximumWidth(width)
+            self.ui.left_panel.setFixedWidth(width)
+            
+            # Atur lebar semua menu yang ada
+            for menu_widget in [
+                self.ui.camera_orientation_menu,
+                self.ui.camera_view_menu,
+                self.ui.modes_view_menu,
+                self.ui.record_view_menu,
+                self.ui.cache_view_menu,
+                self.ui.about_view_menu
+            ]:
+                if hasattr(menu_widget, 'setFixedWidth'):
+                    menu_widget.setFixedWidth(width)
 
     def on_left_menu_clicked(self, btn_name: str):
         self._on_menu_clicked(btn_name, 'left')
@@ -254,7 +288,6 @@ class MainController(QMainWindow):
             if password_linux is not None:
                 cek_password = dialog.validate_password(password_linux)
                 if cek_password:
-
                     dialog.setup_v4l2loopback(password_linux)
                 else:
                     dialog.exec()
@@ -292,7 +325,6 @@ class MainController(QMainWindow):
                 else:
                     ConfirmationDialog().warning(self, massage, "Resource Unavailable")
             else:
-
                 self.ui.start_menu_controller.populate_camera_devices(refresh=True, first_time=True)
         else:
             self.ui.start_menu_controller.populate_camera_devices(refresh=True, first_time=True)
@@ -362,7 +394,6 @@ class MainController(QMainWindow):
             # Opsional: log error
             print(f"Error during camera stop: {e}")
         finally:
-
             self._is_stopping = False
 
     def default_menu_when_open(self, btn_name):
@@ -383,7 +414,6 @@ class MainController(QMainWindow):
         self.ui.right_panel.show()
         self.ui.left_bar.show()
         self.ui.right_bar.show()
-
         self.ui.right_layout.setContentsMargins(100, 100, 100, 100)
 
     @staticmethod
@@ -399,10 +429,6 @@ class MainController(QMainWindow):
         self.model.virtual_camera_model.validate_resolution_maps()
         self.ui.video_container.hide()
         self.ui.dialog_loading.progress_bar.setValue(0)
-        # if self.model.choose_path_frame == "media":
-        #     file_extension = os.path.splitext(self.model.device)[1].lower()
-        #     if file_extension in ['.mp4', '.avi', '.mov', '.mkv']:
-        #         self.hide_playback_layout()
         self.generate_maps_thread = GenerateMapsThreadModel(self.model.virtual_camera_model)
         self.generate_maps_thread.progress.connect(self.ui.dialog_loading.update_progress)
         self.generate_maps_thread.finished.connect(self.on_generate_finished)
@@ -410,21 +436,15 @@ class MainController(QMainWindow):
         self.generate_maps_thread.start()
 
     def on_generate_finished(self):
-        # self.device_list_widget.set_worker(self.worker)
         self.model.virtual_camera_model.frame_processed.connect(self.update_video_label)
-        # self.model.fps_updated.connect(self.update_fps_label)
-        # self.default_value_slider()
-        # limit_value = self.model.limit_anypoint_show
-        # self.ui.limit_dropdown.setCurrentText(str(limit_value))
         self.model.virtual_camera_model.check_pause_8K_first()
         if not hasattr(self, 'model') or not self.model.virtual_camera_model.isRunning():
             self.model.virtual_camera_model.error_signal.connect(self.handle_error)
             self.model.virtual_camera_model.start()
 
-        # ── bersihkan thread ────────────────────────
         if self.generate_maps_thread is not None:
-            self.generate_maps_thread.deleteLater()  # minta Qt hapus
-            self.generate_maps_thread = None  # putus referensi Python
+            self.generate_maps_thread.deleteLater()  
+            self.generate_maps_thread = None  
 
     def handle_error(self, error_message):
         """Handle errors emitted from the worker (e.g., camera unplug)."""
@@ -436,17 +456,11 @@ class MainController(QMainWindow):
         # Stop worker safely if still running
         if worker is not None:
             try:
-
                 if worker.isRunning():
-                    # stop() harusnya set running False di worker kamu
                     worker.stop()
-
-                    # Tunggu sampai thread benar-benar selesai
                     worker.wait()
-
             except Exception as e:
                 logger.error(f"Error while stopping worker in handle_error: {e}")
-
             finally:
                 try:
                     worker.deleteLater()
@@ -464,44 +478,12 @@ class MainController(QMainWindow):
         if not hasattr(self, "_first_load") or not self._first_load:
             if self.model.virtual_camera_model is not None:
                 self.show_ui_panels()
-                # self.default_toggle_buttons_placement()
-                # self.default_identify_camera()
-                # self.ui.btn_start_camera.setText("STOP CAMERA")
-                # self.ui.btn_start_camera.setStyleSheet(StyleManager.OFF_BUTTON_STYLE)
-                # self.ui.btn_start_camera.setIcon(get_icon('stop'))
-                # self.ui.config_button.show()
-                # self.ui.btn_pause_camera.show()
-                # self.ui.btn_pause_camera.setStyleSheet(StyleManager.SECONDARY_BUTTON_STYLE)
-                # self.ui.btn_start_record.show()
-                # self.ui.btn_presentation.show()
-                # self.ui.btn_presentation.show()
-                # self.ui.btn_original_mode.show()
-                # self.ui.btn_discussion_mode.show()
-                # self.ui.btn_global_mode.show()
-                # self.ui.btn_patrol_mode.show()
-                # if self.model.choose_path_frame == "media":
-                #     file_extension = os.path.splitext(self.worker.device)[1].lower()
-                #     if file_extension in ['.mp4', '.avi', '.mov', '.mkv']:
-                # self.show_playback_layout()
-                # self.model.position_updated.connect(self.update_slider)
-                # self.ui.slider.setEnabled(True)
-                # self.complete_mode_change(self.worker.view_mode)
-                # self.hide_show_qslider(self.worker.view_mode)
-                # if self.worker.device_list_visible:
-                #     self.ui.device_list_pages.show()
-                # else:
-                #     self.ui.device_list_pages.hide()
-                # if self.worker.anypoint_on_top:
-                #     self.ui.swapable_button.setText("Swap Anypoint to Panorama")
-                # else:
-                #     self.ui.swapable_button.setText("Swap Panorama to Anypoint")
                 self._first_load = True
 
     def show_ui_panels(self):
         self.ui.start_panel.hide()
         self.ui.left_bar.show()
         self.ui.right_bar.show()
-        self.ui.left_panel.show()
         self.ui.welcome_screen.hide()
         self.ui.video_container.show()
 
@@ -509,7 +491,7 @@ class MainController(QMainWindow):
         self.ui.start_panel.show()
         self.ui.left_bar.hide()
         self.ui.right_bar.hide()
-        self.ui.left_panel.hide()
+        self.ui.left_panel.hide()  
         self.ui.welcome_screen.show()
         self.ui.video_container.hide()
 
@@ -517,6 +499,6 @@ class MainController(QMainWindow):
         self.ui.start_panel.hide()
         self.ui.left_bar.hide()
         self.ui.right_bar.hide()
-        self.ui.left_panel.hide()
+        self.ui.left_panel.hide()  
         self.ui.welcome_screen.hide()
         self.ui.video_container.hide()
