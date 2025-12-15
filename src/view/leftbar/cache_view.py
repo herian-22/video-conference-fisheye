@@ -27,9 +27,9 @@ class CachePanel(QWidget):
         title.setStyleSheet(StyleManager.LABEL_MENU_STYLE)
 
         # Buttons (Ikon + Label)
-        self.btn_reset = QPushButton("Reset Cache")
-        self.btn_export = QPushButton("Export Cache")
-        self.btn_import = QPushButton("Import Cache")
+        self.btn_reset = QPushButton("   Reset Cache")
+        self.btn_export = QPushButton("   Export Cache")
+        self.btn_import = QPushButton("   Import Cache")
 
         # Set icons + styles
         button_info = [
@@ -41,7 +41,9 @@ class CachePanel(QWidget):
         for btn, icon_key in button_info:
             btn.setIcon(get_icon(icon_key))
             btn.setIconSize(QSize(16, 16))
-            btn.setStyleSheet(StyleManager.CAMERA_OPTION_BUTTON_STYLE)
+            btn.setStyleSheet(
+                StyleManager.CAMERA_OPTION_BUTTON_STYLE
+                + StyleManager.BUTTON_VARIANT_PRIMARY_STYLE)
 
         # Layout order
         layout.addWidget(title)

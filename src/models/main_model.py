@@ -1,4 +1,9 @@
+import datetime
 import logging
+import os
+
+from PySide6.QtWidgets import QFileDialog
+
 from src.models.virtual_camera_thread_model import VirtualCameraThreadModel
 logger = logging.getLogger(__name__)
 
@@ -42,3 +47,6 @@ class MainModel:
         self.virtual_camera_model.cache_model.update_cache(cache_path=self.virtual_camera_model.cache_file,
                                                            placement_camera=orientation)
 
+    def reset_cache(self):
+        self.virtual_camera_model.cache_model.reset_cache(self.virtual_camera_model.cache_file)
+        self.virtual_camera_model.reload_views_config()

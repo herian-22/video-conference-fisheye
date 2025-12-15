@@ -1,9 +1,11 @@
+import datetime
 import os
 import platform
+import shutil
 from typing import Optional, Dict, Any
 from PySide6.QtCore import QObject, Signal, Slot, QUrl, Signal
 from PySide6.QtGui import QDesktopServices
-from PySide6.QtWidgets import QApplication, QMainWindow, QMessageBox
+from PySide6.QtWidgets import QApplication, QMainWindow, QMessageBox, QFileDialog
 from src.models.main_model import MainModel
 from src.models.generate_maps_thread_model import GenerateMapsThreadModel
 from src.models.cache_model import CacheModel
@@ -27,7 +29,7 @@ class MainController(QMainWindow):
         self.active_menu_left = None
         self.active_menu_right = None
         self.setMinimumSize(1000, 760)
-        
+
         # left menu
         self._left_menu_buttons = [
             "btn_camera",
@@ -58,7 +60,7 @@ class MainController(QMainWindow):
         }
 
         # Sembunyikan semua menu dan left panel di awal
-        self.ui.left_panel.hide() 
+        self.ui.left_panel.hide()
         for w in self._left_menu_map.values():
             if w is not None:
                 w.hide()
@@ -121,6 +123,10 @@ class MainController(QMainWindow):
 
         self.ui.camera_orientation_menu_controller.orientation_changed.connect(self.on_change_camera_orientation)
 
+        self.ui.cache_view_menu_controller.reset_cache_trigger.connect(self.reset_cache_menu)
+        self.ui.cache_view_menu_controller.export_cache_trigger.connect(self.export_cache_menu)
+        self.ui.cache_view_menu_controller.import_cache_trigger.connect(self.import_cache_menu)
+
     def _on_menu_clicked(self, btn_name: str, side: str):
         # Pilih button dan menu berdasarkan sisi (left atau right)
         bar = getattr(self.ui, f'{side}_bar')
@@ -134,11 +140,11 @@ class MainController(QMainWindow):
         if menu_widget is None:
             self._set_all_menu_buttons_checked(False)
             setattr(self, f'active_menu_{side}', None)
-            
+
             # Untuk left menu, sembunyikan left panel
             if side == 'left':
                 self.ui.left_panel.hide()
-            
+
             for w in menu_map.values():
                 if w is not None:
                     w.hide()
@@ -149,12 +155,12 @@ class MainController(QMainWindow):
             menu_widget.hide()
             clicked_btn.setChecked(False)
             setattr(self, f'active_menu_{side}', None)
-            
+
             # Untuk left menu, sembunyikan left panel saat menu ditutup
             if side == 'left':
                 self.adjust_left_panel_width(0)
                 self.ui.left_panel.hide()
-            
+
             return
 
         # 2) Kalau berbeda dengan menu aktif sebelumnya
@@ -179,7 +185,6 @@ class MainController(QMainWindow):
             width = self._left_panel_widths.get(btn_name, 235)
             self.adjust_left_panel_width(width)
             self.ui.left_panel.show()
-        
 
         # ==== 3B) Tutup menu di sisi lain ====
         other_side = 'right' if side == 'left' else 'left'
@@ -200,12 +205,12 @@ class MainController(QMainWindow):
 
             # reset active_menu sisi lain
             setattr(self, f'active_menu_{other_side}', None)
-        
-        if other_side == 'left' and other_active_menu is not None: # Jika sisi lain adalah kiri, dan ada menu aktif sebelumnya
-            self.adjust_left_panel_width(0) 
+
+        if other_side == 'left' and other_active_menu is not None:  # Jika sisi lain adalah kiri, dan ada menu aktif sebelumnya
+            self.adjust_left_panel_width(0)
             self.ui.left_panel.hide()
 
-        if side == 'right' :
+        if side == 'right':
             self.adjust_left_panel_width(0)
             self.ui.left_panel.hide()
 
@@ -213,28 +218,28 @@ class MainController(QMainWindow):
 
         if self.ui.content_layout:
             self.ui.content_layout.update()
-        
+
         self.default_menu_when_open(btn_name)
         self.update()
 
     def adjust_left_panel_width(self, width):
-            """Method untuk mengatur lebar left panel secara dinamis"""
-            # --- PERBAIKAN: Gunakan min/max width untuk memastikan lebar 0 dihormati ---
-            self.ui.left_panel.setMinimumWidth(width)
-            self.ui.left_panel.setMaximumWidth(width)
-            self.ui.left_panel.setFixedWidth(width)
-            
-            # Atur lebar semua menu yang ada
-            for menu_widget in [
-                self.ui.camera_orientation_menu,
-                self.ui.camera_view_menu,
-                self.ui.modes_view_menu,
-                self.ui.record_view_menu,
-                self.ui.cache_view_menu,
-                self.ui.about_view_menu
-            ]:
-                if hasattr(menu_widget, 'setFixedWidth'):
-                    menu_widget.setFixedWidth(width)
+        """Method untuk mengatur lebar left panel secara dinamis"""
+        # --- PERBAIKAN: Gunakan min/max width untuk memastikan lebar 0 dihormati ---
+        self.ui.left_panel.setMinimumWidth(width)
+        self.ui.left_panel.setMaximumWidth(width)
+        self.ui.left_panel.setFixedWidth(width)
+
+        # Atur lebar semua menu yang ada
+        for menu_widget in [
+            self.ui.camera_orientation_menu,
+            self.ui.camera_view_menu,
+            self.ui.modes_view_menu,
+            self.ui.record_view_menu,
+            self.ui.cache_view_menu,
+            self.ui.about_view_menu
+        ]:
+            if hasattr(menu_widget, 'setFixedWidth'):
+                menu_widget.setFixedWidth(width)
 
     def on_left_menu_clicked(self, btn_name: str):
         self._on_menu_clicked(btn_name, 'left')
@@ -317,7 +322,8 @@ class MainController(QMainWindow):
             response = ConfirmationDialog().ask_yes_no(self, f"Do you want to use the last used resource from "
                                                              f"{latest_source}?", "Use Last Resource?")
             if response:
-                ok, massage, device, parameters = self.ui.start_menu_controller.model.check_latest_source_available(latest_source)
+                ok, massage, device, parameters = self.ui.start_menu_controller.model.check_latest_source_available(
+                    latest_source)
                 if ok:
                     self.hide_ui_progress_generate_maps()
                     self.model.start_virtual_camera(latest_source, parameters, device)
@@ -408,7 +414,8 @@ class MainController(QMainWindow):
         self.ui.modes_view_menu_controller.set_show_view_label(self.model.virtual_camera_model.set_identify_show)
 
     def on_orientation_menu_clicked(self):
-        self.ui.camera_orientation_menu_controller.set_orientation_from_value(self.model.virtual_camera_model.placement_camera)
+        self.ui.camera_orientation_menu_controller.set_orientation_from_value(
+            self.model.virtual_camera_model.placement_camera)
 
     def on_view_clicked(self):
         self.ui.right_panel.show()
@@ -443,8 +450,8 @@ class MainController(QMainWindow):
             self.model.virtual_camera_model.start()
 
         if self.generate_maps_thread is not None:
-            self.generate_maps_thread.deleteLater()  
-            self.generate_maps_thread = None  
+            self.generate_maps_thread.deleteLater()
+            self.generate_maps_thread = None
 
     def handle_error(self, error_message):
         """Handle errors emitted from the worker (e.g., camera unplug)."""
@@ -491,7 +498,7 @@ class MainController(QMainWindow):
         self.ui.start_panel.show()
         self.ui.left_bar.hide()
         self.ui.right_bar.hide()
-        self.ui.left_panel.hide()  
+        self.ui.left_panel.hide()
         self.ui.welcome_screen.show()
         self.ui.video_container.hide()
 
@@ -499,6 +506,79 @@ class MainController(QMainWindow):
         self.ui.start_panel.hide()
         self.ui.left_bar.hide()
         self.ui.right_bar.hide()
-        self.ui.left_panel.hide()  
+        self.ui.left_panel.hide()
         self.ui.welcome_screen.hide()
         self.ui.video_container.hide()
+
+    def reset_cache_menu(self, confirm):
+        if confirm:
+            self.model.reset_cache()
+            self.process_generate_maps_thread()
+
+    def export_cache_menu(self):
+        # Get the path to the config file
+        cache_path = self.model.virtual_camera_model.cache_file
+        cache_choosen_path = self.model.virtual_camera_model.choose_path_frame
+
+        # === Ambil folder Downloads OS ===
+        home = os.path.expanduser("~")
+        downloads_folder = os.path.join(home, "Downloads")
+
+        # Timestamp filename
+        current_time = datetime.datetime.now().strftime("%Y-%m-%d_%H-%M")
+        destination_filename = f"view_config_{cache_choosen_path}_{current_time}.json"
+
+        # Full default path = ~/Downloads/nama_file.json
+        default_full_path = os.path.join(downloads_folder, destination_filename)
+        # === File dialog dengan default folder Downloads ===
+        destination_path, _ = QFileDialog.getSaveFileName(
+            self,
+            "Save Configuration",
+            default_full_path,
+            "JSON Files (*.json);;All Files (*)"
+        )
+
+        if destination_path:
+            try:
+                shutil.copy(cache_path, destination_path)
+                ConfirmationDialog.success(self, "Configuration exported successfully!", "Export Success")
+                return True
+            except Exception as e:
+                ConfirmationDialog.warning(self, f"Failed to export configuration: {str(e)}", "Export Error")
+                return False
+        else:
+            return False
+
+    def import_cache_menu(self):
+        cache_path = self.model.virtual_camera_model.cache_file
+        home = os.path.expanduser("~")
+        downloads_folder = os.path.join(home, "Downloads")
+        import_path, _ = QFileDialog.getOpenFileName(
+            self,
+            "Open Configuration",
+            downloads_folder,
+            "JSON Files (*.json);;All Files (*)"
+        )
+
+        if import_path:
+            if not self.model.virtual_camera_model.cache_model.check_cache_validity(cache_path=import_path,
+                                                                                    file_import=True):
+                return ConfirmationDialog.warning(self, f"Failed to import configuration: invalid or outdated version.",
+                                                  "Error")
+            try:
+                # Check if the old config exists and delete it
+                if os.path.exists(cache_path):
+                    os.remove(cache_path)
+
+                # Rename the selected file to views_config.json in the cache directory
+                shutil.copy(import_path, cache_path)
+
+                self.model.virtual_camera_model.reload_views_config()
+
+                self.process_generate_maps_thread()
+
+                # Inform the user of success
+                ConfirmationDialog.success(self, "Configuration imported successfully!","Success" )
+            except Exception as e:
+                # In case of an error
+                ConfirmationDialog.warning(self, f"Failed to import configuration: {str(e)}", "Error")

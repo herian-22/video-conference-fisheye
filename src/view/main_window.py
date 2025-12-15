@@ -27,6 +27,7 @@ from src.controller.icons.icon_controller import get_icon
 from src.controller.components.camera_controller import CameraController
 from src.controller.leftbar.mode_controller import ModeController
 from src.controller.leftbar.camera_orientation_controller import CameraOrientationController
+from src.controller.leftbar.cache_menu_controller import CacheMenuController
 
 
 from src.controller.rightbar.view_list_controller import ViewListController
@@ -118,6 +119,7 @@ class UiMainWindow(object):
 
         # Cache Menu
         self.cache_view_menu = CachePanel()
+        self.cache_view_menu_controller = CacheMenuController(self.cache_view_menu)
         left_layout.addWidget(self.cache_view_menu)
         self.cache_view_menu.hide()
 
