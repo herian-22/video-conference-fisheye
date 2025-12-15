@@ -229,3 +229,4 @@ class UiMainWindow(object):
 
         main_layout.addWidget(content_widget)
         main_window.setCentralWidget(main_widget)
+

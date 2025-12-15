@@ -46,6 +46,15 @@ class MainController(QMainWindow):
             "btn_about": self.ui.about_view_menu,
         }
 
+        self._left_panel_widths = {
+            "btn_camera": 235,
+            "btn_modes": 235,
+            "btn_camera_orientation": 235,
+            "btn_recorded": 320,
+            "btn_cache": 235,
+            "btn_about": 235,
+        }
+
         # (opsional) pastikan semua menu disembunyikan dulu
         for w in self._left_menu_map.values():
             if w is not None:
@@ -158,6 +167,10 @@ class MainController(QMainWindow):
         other_active_menu = getattr(self, f'active_menu_{other_side}')
         other_bar = getattr(self.ui, f'{other_side}_bar')
 
+        if side == 'left':
+            width = self._left_panel_widths.get(btn_name, 235)
+            self.adjust_left_panel_width(width)
+
         if other_active_menu is not None:
             # sembunyikan widget menu di sisi lain
             other_menu_widget = other_menu_map.get(other_active_menu)
@@ -172,6 +185,22 @@ class MainController(QMainWindow):
             # reset active_menu sisi lain
             setattr(self, f'active_menu_{other_side}', None)
         self.default_menu_when_open(btn_name)
+
+    def adjust_left_panel_width(self, width):
+        """Method untuk mengatur lebar left panel secara dinamis"""
+        self.ui.left_panel.setFixedWidth(width)
+        
+        # Atur lebar semua menu yang ada
+        for menu_widget in [
+            self.ui.camera_orientation_menu,
+            self.ui.camera_view_menu,
+            self.ui.modes_view_menu,
+            self.ui.record_view_menu,
+            self.ui.cache_view_menu,
+            self.ui.about_view_menu
+        ]:
+            if hasattr(menu_widget, 'setFixedWidth'):
+                menu_widget.setFixedWidth(width)
 
     def on_left_menu_clicked(self, btn_name: str):
         self._on_menu_clicked(btn_name, 'left')

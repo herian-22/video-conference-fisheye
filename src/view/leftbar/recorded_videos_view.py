@@ -11,9 +11,8 @@ class RecordedVideosPanel(QWidget):
 
     def __init__(self, parent=None):
         super().__init__(parent)
-
         self.setObjectName("recordPanel")
-
+        self.setFixedWidth(500)
         main_layout = QVBoxLayout(self)
         main_layout.setContentsMargins(16, 20, 16, 20)
         main_layout.setSpacing(8)
@@ -47,14 +46,13 @@ class RecordedVideosPanel(QWidget):
 
         self.combo_sort = QComboBox()
         self.combo_sort.addItems(["Sort: Newest First", "Sort: Oldest First"])
-        self.combo_sort.setFixedWidth(150)
         self.combo_sort.setStyleSheet(StyleManager.COMBO_BOX_STYLE)
         control_layout.addWidget(self.combo_sort)
 
         self.btn_refresh = QPushButton()
+        self.btn_refresh.setFixedWidth(30)
         self.btn_refresh.setIcon(get_icon("refresh"))
         self.btn_refresh.setIconSize(QSize(16, 16))
-        self.btn_refresh.setFixedWidth(30)
         self.btn_refresh.setStyleSheet(
             StyleManager.DEVICE_REFRESH_BUTTON_STYLE)
         control_layout.addWidget(self.btn_refresh)
@@ -65,18 +63,21 @@ class RecordedVideosPanel(QWidget):
         # =============== ITEM VIDEO STATIS (Langsung di main_layout) ===============
         # Container item
         item_widget = QWidget()
-        item_layout = QHBoxLayout(item_widget)
+        item_widget.setStyleSheet("""
+            background-color : #333333;
+        """)
+        item_layout = QVBoxLayout(item_widget)
         item_layout.setContentsMargins(8, 8, 8, 8)
         item_layout.setSpacing(12)
 
         # Thumbnail placeholder
         thumbnail = QLabel()
-        thumbnail.setFixedSize(80, 60)
+        thumbnail.setFixedSize(270, 170)
         thumbnail.setStyleSheet(
-            "background-color: #333; border: 1px solid #555;")
+            "background-color: #555; border: 1px solid #555;")
         thumbnail.setAlignment(Qt.AlignCenter)
         thumbnail.setText("🖼️")
-        item_layout.addWidget(thumbnail)
+        item_layout.addWidget(thumbnail,0, Qt.AlignCenter)
 
         # Info: filename, size, date
         info_layout = QVBoxLayout()
