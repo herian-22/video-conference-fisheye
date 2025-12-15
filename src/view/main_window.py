@@ -29,6 +29,9 @@ from src.controller.leftbar.mode_controller import ModeController
 from src.controller.leftbar.camera_orientation_controller import CameraOrientationController
 
 
+from src.controller.rightbar.view_list_controller import ViewListController
+
+
 class UiMainWindow(object):
     """Class untuk setup UI, tidak mengandung logic bisnis."""
 
@@ -192,6 +195,7 @@ class UiMainWindow(object):
 
         # view
         self.view_list_menu = ViewListPanel()
+        self.view_list_menu_controller = ViewListController(self.view_list_menu)
         self.right_layout.addWidget(self.view_list_menu)
         self.view_list_menu.hide()
 

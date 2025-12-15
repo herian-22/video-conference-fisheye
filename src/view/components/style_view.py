@@ -353,7 +353,6 @@ class StyleManager:
         font-weight: bold;
         border: 1px solid white;
         border-radius: 8px;
-        setMinimumWidth: 200px;
     }
     QGroupBox::title {
         subcontrol-origin: margin;
