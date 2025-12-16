@@ -26,7 +26,6 @@ class LeftMenuBar(QWidget):
         for icon_name, attr_name in buttons[:-2]:  # Tombol atas
             btn = QPushButton()
             btn.setIcon(get_icon(icon_name))
-            btn.setIconSize(QSize(20, 20))
             btn.setCheckable(True)
             btn.setStyleSheet(StyleManager.BUTTON_ICON_STYLE)
             layout.addWidget(btn)
@@ -37,7 +36,6 @@ class LeftMenuBar(QWidget):
         for icon_name, attr_name in buttons[-2:]:  # Tombol bawah
             btn = QPushButton()
             btn.setIcon(get_icon(icon_name))
-            btn.setIconSize(QSize(20, 20))
             btn.setCheckable(True)
             btn.setStyleSheet(StyleManager.BUTTON_ICON_STYLE)
             layout.addWidget(btn)
