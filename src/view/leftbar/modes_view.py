@@ -114,24 +114,48 @@ class ModesPanel(QWidget):
         layout.addWidget(self.btn_reset_label)
 
         # === Section: panorama value ===
-        title_label_configuration = QLabel("Panorama Configuration")
-        title_label_configuration.setStyleSheet(
+        self.title_label_panorama = QLabel("Panorama Configuration")
+        self.title_label_panorama.setStyleSheet(
             StyleManager.CAMERA_PANEL_TITLE_STYLE)
-        layout.addWidget(title_label_configuration)
+        layout.addWidget(self.title_label_panorama)
         layout.addSpacing(4)
+        self.title_label_panorama.hide()
         
-        panorama_group = QGroupBox()
-        panorama_group.setStyleSheet(StyleManager.SOURCE_MEDIA_BOX_STYLE)
+        self.panorama_group = QGroupBox()
+        self.panorama_group.setStyleSheet(StyleManager.SOURCE_MEDIA_BOX_STYLE)
 
         panorama_layout = QVBoxLayout()
-        panorama_value_label = QLabel("Panorama Height : ")
-        panorama_value = QDoubleSpinBox()
-        panorama_value.setStyleSheet(StyleManager.generate_spinbox_style())
-        panorama_layout.addWidget(panorama_value_label)
-        panorama_layout.addWidget(panorama_value)
+        self.panorama_value_label = QLabel("Panorama Height Value : ")
+        self.panorama_value = QDoubleSpinBox()
+        self.panorama_value.setStyleSheet(StyleManager.generate_spinbox_style())
+        panorama_layout.addWidget(self.panorama_value_label)
+        panorama_layout.addWidget(self.panorama_value)
         
-        panorama_group.setLayout(panorama_layout)
-        layout.addWidget(panorama_group)
+        self.panorama_group.setLayout(panorama_layout)
+        self.panorama_group.hide()
+        layout.addWidget(self.panorama_group)
+
+        # === Section: main value ===
+        self.title_label_main_view = QLabel("Main View")
+        self.title_label_main_view.setStyleSheet(
+            StyleManager.CAMERA_PANEL_TITLE_STYLE)
+        layout.addWidget(self.title_label_main_view)
+        layout.addSpacing(4)
+        self.title_label_main_view.hide()
+        
+        self.main_view_group = QGroupBox()
+        self.main_view_group.setStyleSheet(StyleManager.SOURCE_MEDIA_BOX_STYLE)
+
+        main_view_layout = QVBoxLayout()
+        self.main_view_value_label = QLabel("Main Width Value : ")
+        self.main_view_value = QDoubleSpinBox()
+        self.main_view_value.setStyleSheet(StyleManager.generate_spinbox_style())
+        main_view_layout.addWidget(self.main_view_value_label)
+        main_view_layout.addWidget(self.main_view_value)
+        
+        self.main_view_group.setLayout(main_view_layout)
+        self.main_view_group.hide()
+        layout.addWidget(self.main_view_group)
 
         self.setLayout(layout)
 
