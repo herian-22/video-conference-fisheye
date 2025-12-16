@@ -1,6 +1,6 @@
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QLabel, QPushButton, QHBoxLayout, QComboBox, QDoubleSpinBox,
-    QGroupBox, QLineEdit, QGridLayout
+    QGroupBox, QLineEdit, QGridLayout,
 )
 from PySide6.QtCore import Qt
 from src.controller.icons.icon_controller import get_icon
@@ -28,7 +28,13 @@ class AnypointSettingsPanel(QWidget):
         self.combo_limit.addItems(
             ["View Limit 9", "View Limit 6", "View Limit 4", "View Limit 2"]
         )
+<<<<<<< Updated upstream
         self.combo_limit.setFixedWidth(320)
+=======
+
+        self.combo_limit.setFixedWidth(300)
+        self.combo_limit.setStyleSheet(StyleManager.COMBO_VARIANT_PURPLE_STYLE)
+>>>>>>> Stashed changes
         main_layout.addWidget(self.combo_limit, alignment=Qt.AlignHCenter)
         main_layout.addSpacing(8)
 

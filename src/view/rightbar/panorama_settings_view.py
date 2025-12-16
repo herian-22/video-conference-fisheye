@@ -102,6 +102,7 @@ class ViewPanoramaSettingPanel(QWidget):
         # set layout ke group_param
         group_param.setLayout(group_layout)
         main_layout.addWidget(group_param, alignment=Qt.AlignHCenter)
+        main_layout.addSpacing(8)
 
          # === Flip View
         title_flip_view = QLabel(" Flip View ")

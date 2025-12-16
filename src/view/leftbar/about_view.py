@@ -18,8 +18,9 @@ class AboutPanel(QWidget):
 
         # Layout utama
         main_layout = QVBoxLayout(self)
-        main_layout.setContentsMargins(8, 8, 8, 8)
-        main_layout.setSpacing(6)
+        main_layout.setContentsMargins(16, 16, 16, 16)
+        main_layout.setSpacing(12)
+        main_layout.addStretch()
 
         # === Judul "About" ===
         title_label = QLabel("About")
@@ -32,41 +33,25 @@ class AboutPanel(QWidget):
         button_row.setSpacing(2)
 
         btn_download = QPushButton("Download latest Version")
-        btn_download.setStyleSheet(
-            "background-color: #007bff; color: white; border-radius: 4px; padding: 4px 8px; font-size: 12px;"
-        )
+        btn_download.setStyleSheet(StyleManager.BUTTON_NORMAL_STYLE + StyleManager.BUTTON_VARIANT_PRIMARY_STYLE )
+        btn_download.setMinimumWidth(160)
         button_row.addWidget(btn_download)
 
         btn_archive = QPushButton("Order Archive")
-        btn_archive.setStyleSheet(
-            "background-color: #555; color: white; border-radius: 4px; padding: 4px 8px; font-size: 12px;"
-        )
+        btn_archive.setStyleSheet(StyleManager.BUTTON_VARIANT_PRIMARY_STYLE + StyleManager.BUTTON_BASE_NORMAL_STYLE)
+        btn_archive.setMinimumWidth(160)
         button_row.addWidget(btn_archive)
 
         main_layout.addLayout(button_row)
 
         # === Group Box untuk detail informasi ===
         group_box = QGroupBox()  # Judul bisa dikosongkan
-        group_box.setStyleSheet("""
-            QGroupBox {
-                border: 1px solid #333;
-                border-radius: 4px;
-                margin-top: 8px;
-                padding: 6px;
-                background-color: #222;
-            }
-            QGroupBox::title {
-                subcontrol-origin: margin;
-                subcontrol-position: top left;
-                padding: 0 4px;
-                color: #aaa;
-                font-size: 11px;
-            }
-        """)
+        group_box.setStyleSheet(StyleManager.SOURCE_MEDIA_BOX_STYLE)
+        group_box.setMinimumWidth(300)
 
         group_layout = QVBoxLayout(group_box)
         group_layout.setSpacing(4)
-        group_layout.setContentsMargins(6, 6, 6, 6)
+        group_layout.setContentsMargins(16, 16, 16, 16)
 
         info_items = [
             ("Camera Model", "USB2.0 Camera RGB (Index: 0)"),
@@ -95,36 +80,6 @@ class AboutPanel(QWidget):
             group_layout.addLayout(row_layout)
 
         main_layout.addWidget(group_box)
+        self.setMinimumWidth(340)
 
-        # === Tombol Close (X) ===
-        close_btn = QPushButton("×")
-        close_btn.setFixedSize(20, 20)
-        close_btn.setStyleSheet("""
-            QPushButton {
-                background-color: #ff5555;
-                color: white;
-                border-radius: 10px;
-                font-weight: bold;
-                font-size: 12px;
-            }
-            QPushButton:hover {
-                background-color: #ff3333;
-            }
-        """)
-        close_btn.clicked.connect(self.hide)
-        self.close_button = close_btn
-        self.close_button.setParent(self)
-        self.close_button.move(self.width() - 24, 4)
 
-        self.setFixedWidth(235)
-        self.setMaximumHeight(320)
-
-        self.resizeEvent = self._on_resize
-
-    def _on_resize(self, event):
-        self.close_button.move(self.width() - 24, 4)
-        super().resizeEvent(event)
-
-    def show_at(self, pos):
-        self.move(pos)
-        self.show()

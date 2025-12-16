@@ -56,7 +56,7 @@ class MainController(QMainWindow):
             "btn_camera_orientation": 235,
             "btn_recorded": 320,
             "btn_cache": 235,
-            "btn_about": 235,
+            "btn_about": 350,
         }
 
         # Sembunyikan semua menu dan left panel di awal
