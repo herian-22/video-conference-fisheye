@@ -129,6 +129,7 @@ class CacheModel:
         self.index_default_view_presentation_mode = None
         self.anypoint_on_top = None
         self.mode_view = None
+        self.load_views_config()
         self.load_config()
 
     def load_config(self, cache_path=os.path.join(get_cache_dir(), "cache/views_config.json")):
