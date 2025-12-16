@@ -416,6 +416,28 @@ class StyleManager:
         margin-right: 8px;
     }
     """
+    STOP_RECORD_BUTTON_STYLE = """
+    QPushButton {
+        text-align: left;
+        background-color: #E74C3C;
+        padding: 6px 11px 6px 20px;
+        margin: 4px 0;
+        border-radius: 6px;
+        border: none;
+        font-size: 16px;
+    }
+    QPushButton:hover {
+        background-color: #CF3E2F;
+    }
+    QPushButton:pressed {
+        background-color: #B23124;
+    }
+    QPushButton::icon {
+        padding-left: 5px;
+        margin-right: 8px;
+    }
+    """
+
     LEFT_LAYOUT_START_APP_STYLE = """
     background-color: #4B4B4B;
     margin: 0px;

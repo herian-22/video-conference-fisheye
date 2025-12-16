@@ -22,7 +22,6 @@ logger = logging.getLogger(__name__)
 
 
 class RecordedVideosController(QObject):
-
     def __init__(self, view, parent=None):
         super().__init__(parent)
         self.video_player_dialog = None
@@ -36,6 +35,7 @@ class RecordedVideosController(QObject):
         self.sort_order = "newest"
         self.pinned_items = set()
         self.ui = view
+        self.is_recording = False
         self.trigger_to_run()
         self._connect_signals()
 
@@ -45,6 +45,8 @@ class RecordedVideosController(QObject):
         self.ui.pin_toggled.connect(self._toggle_pin)
         self.ui.delete_video.connect(self._delete_video)
         self.ui.play_video.connect(self._play_first_media_or_open_dir)
+        self.ui.record_toggled.connect(self._handle_record_toggled)
+        self.ui.btn_record.clicked.connect(self._on_record_button_clicked)
 
     def trigger_to_run(self):
         self.load_sessions()
@@ -53,6 +55,17 @@ class RecordedVideosController(QObject):
         self.on_sort_changed()
 
     # self.ui.setup_ui()
+
+    def _on_record_button_clicked(self):
+        """Handle button click langsung (optional)"""
+        # Hanya untuk logging/debugging
+        print(f"Record button clicked. Current state: {self.is_recording}")
+
+    def _handle_record_toggled(self, checked):
+        """Handle record toggle dari UI"""
+        self.is_recording = checked
+        print(f"Recording state changed to: {'Recording' if checked else 'Not Recording'}")
+
 
     def _delete_video(self, path, name):
         reply = ConfirmationDialog.ask_yes_no(

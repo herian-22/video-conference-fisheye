@@ -11,6 +11,7 @@ class RecordedVideosPanel(QWidget):
     pin_toggled = Signal(str, bool)
     delete_video = Signal(str, str)
     play_video = Signal(str)
+    record_toggled = Signal(bool)
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -27,15 +28,22 @@ class RecordedVideosPanel(QWidget):
         main_layout.addWidget(title)
         main_layout.addSpacing(4)
 
-        # === Stop Record Button ===
-        self.btn_recorded_videos = QPushButton("   Stop Record")
-        self.btn_recorded_videos.setIcon(get_icon("record"))
-        self.btn_recorded_videos.setIconSize(QSize(16, 16))
-        self.btn_recorded_videos.setStyleSheet(
+        # === Record Button (Toggle) ===
+        self.btn_record = QPushButton("   Start Record")
+        self.btn_record.setIcon(get_icon("record"))
+        self.btn_record.setIconSize(QSize(16, 16))
+        self.btn_record.setCheckable(True) 
+        self.btn_record.setChecked(False)   
+        
+        # Set style untuk state "Start Record" (tidak recording)
+        self.btn_record.setStyleSheet(
             StyleManager.CAMERA_OPTION_BUTTON_STYLE +
-            StyleManager.BUTTON_VARIANT_DANGER_STYLE
+            StyleManager.BUTTON_VARIANT_PRIMARY_STYLE
         )
-        main_layout.addWidget(self.btn_recorded_videos)
+        
+        # Connect signal untuk toggle
+        self.btn_record.toggled.connect(self.on_record_toggled)
+        main_layout.addWidget(self.btn_record)
         main_layout.addSpacing(8)
 
         # === Video List Title ===
@@ -82,6 +90,35 @@ class RecordedVideosPanel(QWidget):
 
         self.item_layout = item_layout  # Store this layout to use in add_item_list()
         self.setFixedWidth(235)
+    
+    def on_record_toggled(self, checked):
+        """Handle record button toggle - update UI dan emit signal"""
+        if checked:
+            # State: Recording aktif
+            self.btn_record.setText("   Stop Record")
+            self.btn_record.setIcon(get_icon("record"))
+            self.btn_record.setStyleSheet(
+                StyleManager.STOP_RECORD_BUTTON_STYLE
+            )
+        else:
+            # State: Recording tidak aktif
+            self.btn_record.setText("   Start Record")
+            self.btn_record.setIcon(get_icon("record"))
+            self.btn_record.setStyleSheet(
+                StyleManager.CAMERA_OPTION_BUTTON_STYLE +
+                StyleManager.BUTTON_VARIANT_PRIMARY_STYLE
+            )
+        
+        # Emit signal ke controller
+        self.record_toggled.emit(checked)
+
+    def set_record_state(self, is_recording):
+        """Set state recording dari external"""
+        # Hanya update state tanpa memicu signal
+        self.btn_record.blockSignals(True)  # Block sementara agar tidak emit signal
+        self.btn_record.setChecked(is_recording)
+        self.on_record_toggled(is_recording)  # Update UI
+        self.btn_record.blockSignals(False)  
 
     def add_item_list(self, videos):
         if not videos or all(video['size'] == "0 B" for video in videos):
