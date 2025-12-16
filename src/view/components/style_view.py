@@ -387,6 +387,7 @@ class StyleManager:
         padding: 6px;
         border: none;
         border-radius: 6px;
+        text-align: center;
     }
     QPushButton:hover {
         background-color: #5A9BD5;
@@ -680,6 +681,20 @@ class StyleManager:
     QPushButton:pressed {
         background-color: #00A085;
     }
+    """
+
+    BUTTON_VARIANT_WARNING_STYLE = """
+        QPushButton {
+            background-color: #FAB11E;
+            color: #FFFFFF;
+            border: 1px solid #FAB11E;
+        }
+        QPushButton:hover {
+            background-color: #E7A41C;
+        }
+        QPushButton:pressed {
+            background-color: #E7A41C;
+        }
     """
 
     BUTTON_VARIANT_PRIMARY_STYLE = """
