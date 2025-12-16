@@ -29,7 +29,7 @@ class AnypointSettingsPanel(QWidget):
         )
         self.combo_limit.setFixedWidth(300)
         self.combo_limit.setStyleSheet(StyleManager.COMBO_VARIANT_PURPLE_STYLE)
-        main_layout.addWidget(self.combo_limit)
+        main_layout.addWidget(self.combo_limit, alignment=Qt.AlignHCenter)
         main_layout.addSpacing(8)
 
 # =============== ITEM VIDEO STATIS  ===============
@@ -76,9 +76,10 @@ class AnypointSettingsPanel(QWidget):
 
         mode_layout.addWidget(btn_car)
         mode_layout.addWidget(btn_tube)
-        mode_layout.addStretch()
+        mode_layout.setAlignment(Qt.AlignCenter)
         group_anypoint.setLayout(mode_layout)
-        main_layout.addWidget(group_anypoint)
+        group_anypoint.setAlignment(Qt.AlignCenter)
+        main_layout.addWidget(group_anypoint, alignment=Qt.AlignHCenter)
 
         # === Parameter Settings ===
         title_param = QLabel(" Parameter Settings")
@@ -172,7 +173,7 @@ class AnypointSettingsPanel(QWidget):
 
         # set layout ke group_param
         group_param.setLayout(group_layout)
-        main_layout.addWidget(group_param)
+        main_layout.addWidget(group_param, alignment=Qt.AlignHCenter)
 
         # === Edit Label Group Box ===
         title_edit_label = QLabel(" Edit Label ")
@@ -232,7 +233,7 @@ class AnypointSettingsPanel(QWidget):
 
         edit_layout.addLayout(font_pos_layout)
         group_edit.setLayout(edit_layout)
-        main_layout.addWidget(group_edit)
+        main_layout.addWidget(group_edit, alignment=Qt.AlignHCenter)
          # === Flip View
         title_flip_view = QLabel(" Flip View ")
         title_flip_view.setStyleSheet(StyleManager.LABEL_MENU_STYLE)   
@@ -264,7 +265,7 @@ class AnypointSettingsPanel(QWidget):
         mode_flip.addWidget(btn_reset) 
         mode_flip.addStretch()
         group_flip.setLayout(mode_flip)
-        main_layout.addWidget(group_flip)
+        main_layout.addWidget(group_flip, alignment=Qt.AlignHCenter)
 
         main_layout.addStretch()
         self.setMinimumWidth(300)

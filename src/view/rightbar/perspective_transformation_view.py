@@ -22,7 +22,7 @@ class ViewTransformSettingPanel(QWidget):
         title_limit = QLabel("Perspective Transformation Settings")
         title_limit.setStyleSheet(StyleManager.LABEL_MENU_STYLE )
         main_layout.addWidget(title_limit)
-
+        main_layout.addSpacing(8)
 
         # === Dropdown "View Limit 9" berwarna ungu ===
         self.combo_limit = QComboBox()
@@ -30,7 +30,7 @@ class ViewTransformSettingPanel(QWidget):
             ["View Limit 9", "View Limit 6", "View Limit 4", "View Limit 2"])
         self.combo_limit.setFixedWidth(300)
         self.combo_limit.setStyleSheet(StyleManager.COMBO_VARIANT_PURPLE_STYLE)
-        main_layout.addWidget(self.combo_limit)
+        main_layout.addWidget(self.combo_limit, alignment=Qt.AlignHCenter)
         main_layout.addSpacing(8)
 
         # =============== ITEM VIDEO STATIS  ===============
@@ -105,7 +105,7 @@ class ViewTransformSettingPanel(QWidget):
         mode_action.addWidget(btn_reset) 
         mode_action.addStretch()
         group_action.setLayout(mode_action)
-        main_layout.addWidget(group_action)
+        main_layout.addWidget(group_action, alignment=Qt.AlignHCenter)
 
         main_layout.addStretch()
         self.setMinimumWidth(300)

@@ -46,6 +46,7 @@ class ViewPanoramaSettingPanel(QWidget):
         title_param = QLabel(" Parameter Settings")
         title_param.setStyleSheet(StyleManager.LABEL_MENU_STYLE)
         main_layout.addWidget(title_param)
+        main_layout.addSpacing(8)
 
         group_param = QGroupBox()
         group_param.setStyleSheet(StyleManager.MEDIA_BOX_STYLE)
@@ -85,12 +86,13 @@ class ViewPanoramaSettingPanel(QWidget):
 
         # set layout ke group_param
         group_param.setLayout(group_layout)
-        main_layout.addWidget(group_param)
+        main_layout.addWidget(group_param, alignment=Qt.AlignHCenter)
 
          # === Flip View
         title_flip_view = QLabel(" Flip View ")
         title_flip_view.setStyleSheet(StyleManager.LABEL_MENU_STYLE)   
         main_layout.addWidget(title_flip_view)
+        main_layout.addSpacing(8)
 
         group_flip = QGroupBox()
         group_flip.setStyleSheet(StyleManager.SOURCE_MEDIA_BOX_STYLE)
@@ -118,7 +120,7 @@ class ViewPanoramaSettingPanel(QWidget):
         mode_flip.addWidget(btn_reset) 
         mode_flip.addStretch()
         group_flip.setLayout(mode_flip)
-        main_layout.addWidget(group_flip)
+        main_layout.addWidget(group_flip, alignment=Qt.AlignHCenter)
 
         main_layout.addStretch()
         self.setMinimumWidth(300)

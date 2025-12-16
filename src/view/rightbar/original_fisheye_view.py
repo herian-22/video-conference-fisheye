@@ -63,8 +63,8 @@ class ViewOriginalImagePanel(QWidget):
         btn_right.setCheckable(True)
 
         mode_layout.addWidget(btn_left)
-        mode_layout.addWidget(btn_right)
         mode_layout.addStretch()
+        mode_layout.addWidget(btn_right)
 
         
         main_layout.addWidget(mode_widget, 0, Qt.AlignCenter)

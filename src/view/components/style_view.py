@@ -426,21 +426,40 @@ class StyleManager:
     """
     COMBO_VARIANT_PURPLE_STYLE = """
         QComboBox {
-            background-color: #6c5ce7;
-            color: white;
-            border: none;
-            padding: 4px 8px;
-            border-radius: 4px;
-            font-weight: bold;
-        }
-        QComboBox::drop-down {
-            border: none;
-        }
-        QComboBox::down-arrow {
-            image: url(:/icons/arrow_down.png); /* Ganti dengan path ikonmu */
-            width: 10px;
-            height: 10px;
-        }
+        background-color: #6c5ce7;
+        color: white;
+        border: none;
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-weight: bold;
+        text-align: center;
+        padding-left: 20px; /* Kompensasi untuk panah dropdown */
+    }
+    
+    QComboBox QAbstractItemView::item {
+        text-align: center;
+        background-color: #2a2a2a;   /* Warna gelap tapi lebih terang dari background utama */
+        color: #ffffff;              /* Teks putih agar kontras */
+        selection-background-color: #5c37d4;  /* Warna highlight saat hover */
+        selection-color: white;
+        border: 1px solid #444;
+        padding: 4px;
+        outline: none;
+    }
+    
+    QComboBox::drop-down {
+        border: none;
+    }
+    
+    QComboBox::down-arrow {
+        image: url(:/icons/arrow_down.png);
+        width: 10px;
+        height: 10px;
+    }
+    QComboBox QAbstractItemView::item:hover {
+        background-color: #403060;
+    }
+
     """
     LINE_EDIT_STYLE = """
     QLineEdit {

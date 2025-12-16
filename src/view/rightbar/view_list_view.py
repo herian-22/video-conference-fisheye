@@ -41,14 +41,15 @@ class ViewListPanel(QWidget):
 
         # === Title: Limit View ===
         title_limit = QLabel("Limit View")
-        title_limit.setStyleSheet(StyleManager.CAMERA_OPTION_BUTTON_STYLE)
+        title_limit.setStyleSheet(StyleManager.LABEL_MENU_STYLE)
         main_layout.addWidget(title_limit)
+        main_layout.addSpacing(8)
 
         # === Dropdown "View Limit" ===
         self.combo_limit = QComboBox()
         self.combo_limit.addItems(list(self.limit_mapping.keys()))
         self.combo_limit.setCurrentText("View Limit 2")  # Default
-        self.combo_limit.setFixedWidth(260)
+        self.combo_limit.setMinimumWidth(260)
         self.combo_limit.setStyleSheet(StyleManager.COMBO_VARIANT_PURPLE_STYLE)
         # Signal akan dihubungkan oleh controller nanti
         main_layout.addWidget(self.combo_limit)
@@ -56,8 +57,9 @@ class ViewListPanel(QWidget):
 
         # === Title: View List ===
         title_list = QLabel("View List")
-        title_list.setStyleSheet(StyleManager.CAMERA_OPTION_BUTTON_STYLE)
+        title_list.setStyleSheet(StyleManager.LABEL_MENU_STYLE)
         main_layout.addWidget(title_list)
+        main_layout.addSpacing(8)
 
         # === Container untuk daftar view ===
         self.view_list_container = QWidget()
