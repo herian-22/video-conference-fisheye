@@ -142,3 +142,11 @@ class ViewListPanel(QWidget):
         view_layout.addWidget(button_container)
 
         return view_item
+
+    def set_limit_combo_text(self, text: str):
+        """
+        Mengatur teks yang dipilih pada ComboBox.
+        Memanggil ini akan memicu sinyal currentTextChanged.
+        """
+        # 'text' harus berupa string yang valid untuk QComboBox
+        self.combo_limit.setCurrentText(text)

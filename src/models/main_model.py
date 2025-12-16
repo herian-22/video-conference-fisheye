@@ -56,3 +56,4 @@ class MainModel:
         self.virtual_camera_model.limit_anypoint_show = limit
         self.virtual_camera_model.cache_model.update_cache(cache_path=self.virtual_camera_model.cache_file,
                                                            limit_view=limit)
+        self.virtual_camera_model.view_parameters_dirty = True

@@ -26,7 +26,7 @@ class ViewListModel(QObject):
             "View Limit 9": 9,
         }
 
-        self._current_limit_count = self._limit_mapping.get("View Limit 2")
+        self._current_limit_count = self._limit_mapping.get("View Limit 3")
 
     @property
     def limit_texts(self):
@@ -41,13 +41,14 @@ class ViewListModel(QObject):
                 return text
         return "View Limit 9"
 
-    def get_limit_count_by_text(self, limit_text):
+    def get_limit_count_by_text(self, limit_text: str) -> int:
         """
-            Gets the limit integer value based on the text (key) from the dropdown.
+        Gets the limit integer value based on the text (key) from the dropdown.
+        (e.g., "View Limit 6" -> 6)
         """
         return self._limit_mapping.get(limit_text, 9)
 
-    def set_limit_by_text(self, limit_text):
+    def set_limit_by_text(self, limit_text: str):
         """
             Sets the view limit based on the ComboBox text.
             Returns True if the limit is changed, False otherwise.

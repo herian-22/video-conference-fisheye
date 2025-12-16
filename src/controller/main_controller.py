@@ -444,6 +444,9 @@ class MainController(QMainWindow):
         self.ui.dialog_loading.show()
         self.generate_maps_thread.start()
 
+        initial_limit = f"View Limit {self.model.virtual_camera_model.limit_anypoint_show}"
+        self.ui.view_list_menu_controller.set_initial_limit(initial_limit)
+
     def on_generate_finished(self):
         self.model.virtual_camera_model.frame_processed.connect(self.update_video_label)
         self.model.virtual_camera_model.check_pause_8K_first()

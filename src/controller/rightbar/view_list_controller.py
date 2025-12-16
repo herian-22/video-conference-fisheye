@@ -43,7 +43,15 @@ class ViewListController(QObject):
         except Exception as e:
             logger.error(f"Error connecting signals: {e}")
 
-    def handle_limit_changed(self, text):
+    def set_initial_limit(self, new_limit_text: str):
+        """
+        Metode yang dipanggil oleh sumber eksternal untuk mengatur limit tampilan.
+        Menerima teks lengkap ComboBox (e.g., "View Limit 6").
+        """
+        self.ui.set_limit_combo_text(new_limit_text)
+        self.handle_limit_changed(new_limit_text)
+
+    def handle_limit_changed(self, text: str):
         """Handler for ComboBox limit changes in View."""
         try:
             is_changed = self.model.set_limit_by_text(text)
