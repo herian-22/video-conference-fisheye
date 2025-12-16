@@ -13,6 +13,8 @@ class ModeController(QObject):
     switch_panorama_changed = Signal(str)
     show_label_changed = Signal(str)
     reset_all_label_trigger = Signal(bool)
+    vertical_threshold_change = Signal(float)
+    horizontal_threshold_change = Signal(float)
 
     def __init__(self, view, parent=None):
         super().__init__(parent)
@@ -41,13 +43,14 @@ class ModeController(QObject):
             lambda checked=False: self.on_change_show_label(not self.value_show_label)
         )
         self.ui.btn_reset_label.clicked.connect(self.on_reset_all_label)
+        self.ui.vertical_threshold_value.valueChanged.connect(self.on_change_vertical_thrashold)
+        self.ui.horizontal_threshold_value.valueChanged.connect(self.on_change_horizontal_thrashold)
 
     def on_change_show_label(self, value):
         self.set_show_view_label(value)
         self.show_label_changed.emit(str(value))
 
     def on_change_switch_panorama(self, value):
-        self.set_switch_panorama(value)
         self.switch_panorama_changed.emit(str(value))
 
     def on_change_panorama_show(self, value):
@@ -55,36 +58,23 @@ class ModeController(QObject):
         self.panorama_show_changed.emit(str(value))
 
     def on_change_mode(self, mode):
-        # Update UI untuk mode sebelumnya
-        self._hide_all_config_groups()
-        
         # Set mode baru
         self.current_mode = mode
         self.set_mode_from_value(mode)
         self.mode_changed.emit(mode)
         
-        # Tampilkan group sesuai mode
-        self._show_config_group_for_mode(mode)
 
     def on_reset_all_label(self):
         result = self.reset_all_labels()
         self.reset_all_label_trigger.emit(result)
 
-    def set_switch_panorama(self, value):
-        if value:
-            self.value_switch_panorama = True
-            self.ui.btn_switch_panorama.setText("   Switch Panorama (On)")
-            self.ui.btn_switch_panorama.setStyleSheet(
-                StyleManager.CAMERA_OPTION_BUTTON_STYLE
-                + StyleManager.BUTTON_VARIANT_SUCCESS_STYLE
-            )
-        else:
-            self.value_switch_panorama = False
-            self.ui.btn_switch_panorama.setText("   Switch Panorama (Off)")
-            self.ui.btn_switch_panorama.setStyleSheet(
-                StyleManager.CAMERA_OPTION_BUTTON_STYLE
-                + StyleManager.BUTTON_VARIANT_PRIMARY_STYLE
-            )
+    def on_change_vertical_thrashold(self, value):
+        self.set_default_value_vertical_threshold(value)
+        self.vertical_threshold_change.emit(value)
+    
+    def on_change_horizontal_thrashold(self, value):
+        self.set_default_value_horizontal_threshold(value)
+        self.horizontal_threshold_change.emit(value)
 
     def reset_all_labels(self):
         confirm = ConfirmationDialog.ask_yes_no(
@@ -135,11 +125,24 @@ class ModeController(QObject):
                 StyleManager.CAMERA_OPTION_BUTTON_STYLE +
                 StyleManager.BUTTON_VARIANT_DANGER_STYLE
             )
+        self._show_config_group_for_mode(self.current_mode)
 
     def set_mode_from_value(self, value: str):
         """Terima value mode, aktifkan button yg sama, lainnya off."""
         value = str(value)
         found = False
+        if value == "discussion_mode":
+            self.ui.title_panorama.show()
+            self.ui.btn_hide_show_panorama.show()
+            self.ui.btn_switch_panorama.show()
+        else:
+            self.ui.btn_hide_show_panorama.hide()
+            self.ui.btn_switch_panorama.hide()
+            self.ui.title_panorama.hide()
+
+        # if value == "patrol_mode":
+        #     self.
+            
         for btn, icon_key in self.ui.button_info:
             mode_name = icon_key
             is_active = (mode_name == value)
@@ -149,31 +152,34 @@ class ModeController(QObject):
 
         if found:
             self.current_mode = value
+            
+        self._show_config_group_for_mode(value)
 
     def _hide_all_config_groups(self):
         """Sembunyikan semua configuration groups"""
-        if hasattr(self.ui, 'title_label_panorama'):
-            self.ui.title_label_panorama.hide()
-        if hasattr(self.ui, 'panorama_group'):
-            self.ui.panorama_group.hide()
-        if hasattr(self.ui, 'title_label_main_view'):
-            self.ui.title_label_main_view.hide()
-        if hasattr(self.ui, 'main_view_group'):
-            self.ui.main_view_group.hide()
+        if hasattr(self.ui, 'title_vertical_threshold'):
+            self.ui.title_vertical_threshold.hide()
+        if hasattr(self.ui, 'vertical_threshold_group'):
+            self.ui.vertical_threshold_group.hide()
+        if hasattr(self.ui, 'title_horizontal_threshold'):
+            self.ui.title_horizontal_threshold.hide()
+        if hasattr(self.ui, 'horizontal_threshold_group'):
+            self.ui.horizontal_threshold_group.hide()
 
     def _show_config_group_for_mode(self, mode: str):
         """Tampilkan configuration group sesuai dengan mode yang dipilih"""
-        if mode == "discussion_mode":
-            if hasattr(self.ui, 'title_label_panorama'):
-                self.ui.title_label_panorama.show()
-            if hasattr(self.ui, 'panorama_group'):
-                self.ui.panorama_group.show()
+        self._hide_all_config_groups()
+        if mode == "discussion_mode" and self.value_panorama_show:
+            if hasattr(self.ui, 'title_vertical_threshold'):
+                self.ui.title_vertical_threshold.show()
+            if hasattr(self.ui, 'vertical_threshold_group'):
+                self.ui.vertical_threshold_group.show()
         
         elif mode == "patrol_mode":
-            if hasattr(self.ui, 'title_label_main_view'):
-                self.ui.title_label_main_view.show()
-            if hasattr(self.ui, 'main_view_group'):
-                self.ui.main_view_group.show()
+            if hasattr(self.ui, 'title_horizontal_threshold'):
+                self.ui.title_horizontal_threshold.show()
+            if hasattr(self.ui, 'horizontal_threshold_group'):
+                self.ui.horizontal_threshold_group.show()
 
     def _update_panorama_ui(self):
         """Update UI panorama berdasarkan nilai default"""
@@ -182,4 +188,9 @@ class ModeController(QObject):
     def _update_label_ui(self):
         """Update UI label berdasarkan nilai default"""
         self.set_show_view_label(self.value_show_label)
-        self.set_switch_panorama(self.value_switch_panorama)
+
+    def set_default_value_vertical_threshold(self, value):
+        self.ui.vertical_threshold_value.setValue(value)
+    
+    def set_default_value_horizontal_threshold(self, value):
+        self.ui.horizontal_threshold_value.setValue(value)

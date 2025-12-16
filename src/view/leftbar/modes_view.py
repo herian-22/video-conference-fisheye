@@ -59,9 +59,9 @@ class ModesPanel(QWidget):
         layout.addWidget(self.btn_presentation_mode)
 
         # === Section: Show Panorama ===
-        title_panorama = QLabel("Show Panorama")
-        title_panorama.setStyleSheet(StyleManager.CAMERA_PANEL_TITLE_STYLE)
-        layout.addWidget(title_panorama)
+        self.title_panorama = QLabel("Show Panorama")
+        self.title_panorama.setStyleSheet(StyleManager.CAMERA_PANEL_TITLE_STYLE)
+        layout.addWidget(self.title_panorama)
         layout.addSpacing(4)  # ← Tambahkan spasi setelah judul ini juga!
 
         self.btn_hide_show_panorama = QPushButton("   Panorama Show")
@@ -114,48 +114,55 @@ class ModesPanel(QWidget):
         layout.addWidget(self.btn_reset_label)
 
         # === Section: panorama value ===
-        self.title_label_panorama = QLabel("Panorama Configuration")
-        self.title_label_panorama.setStyleSheet(
+        self.title_vertical_threshold = QLabel("Vertical Threshold")
+        self.title_vertical_threshold.setStyleSheet(
             StyleManager.CAMERA_PANEL_TITLE_STYLE)
-        layout.addWidget(self.title_label_panorama)
+        layout.addWidget(self.title_vertical_threshold)
         layout.addSpacing(4)
-        self.title_label_panorama.hide()
+        self.title_vertical_threshold.hide()
         
-        self.panorama_group = QGroupBox()
-        self.panorama_group.setStyleSheet(StyleManager.SOURCE_MEDIA_BOX_STYLE)
+        self.vertical_threshold_group = QGroupBox()
+        self.vertical_threshold_group.setStyleSheet(StyleManager.SOURCE_MEDIA_BOX_STYLE)
 
-        panorama_layout = QVBoxLayout()
-        self.panorama_value_label = QLabel("Panorama Height Value : ")
-        self.panorama_value = QDoubleSpinBox()
-        self.panorama_value.setStyleSheet(StyleManager.generate_spinbox_style())
-        panorama_layout.addWidget(self.panorama_value_label)
-        panorama_layout.addWidget(self.panorama_value)
+        vertical_threshold_layout = QVBoxLayout()
+        self.vertical_threshold_value_label = QLabel("Vertical Threshold Value : ")
+        self.vertical_threshold_value = QDoubleSpinBox()
+        self.vertical_threshold_value.setRange(0.04, 0.98)
+        self.vertical_threshold_value.setDecimals(2)
+        self.vertical_threshold_value.setSingleStep(0.01)
+
+        self.vertical_threshold_value.setStyleSheet(StyleManager.generate_spinbox_style())
+        vertical_threshold_layout.addWidget(self.vertical_threshold_value_label)
+        vertical_threshold_layout.addWidget(self.vertical_threshold_value)
         
-        self.panorama_group.setLayout(panorama_layout)
-        self.panorama_group.hide()
-        layout.addWidget(self.panorama_group)
+        self.vertical_threshold_group.setLayout(vertical_threshold_layout)
+        self.vertical_threshold_group.hide()
+        layout.addWidget(self.vertical_threshold_group)
 
         # === Section: main value ===
-        self.title_label_main_view = QLabel("Main View")
-        self.title_label_main_view.setStyleSheet(
+        self.title_horizontal_threshold = QLabel("Horizontal Threshold")
+        self.title_horizontal_threshold.setStyleSheet(
             StyleManager.CAMERA_PANEL_TITLE_STYLE)
-        layout.addWidget(self.title_label_main_view)
+        layout.addWidget(self.title_horizontal_threshold)
         layout.addSpacing(4)
-        self.title_label_main_view.hide()
+        self.title_horizontal_threshold.hide()
         
-        self.main_view_group = QGroupBox()
-        self.main_view_group.setStyleSheet(StyleManager.SOURCE_MEDIA_BOX_STYLE)
+        self.horizontal_threshold_group = QGroupBox()
+        self.horizontal_threshold_group.setStyleSheet(StyleManager.SOURCE_MEDIA_BOX_STYLE)
 
-        main_view_layout = QVBoxLayout()
-        self.main_view_value_label = QLabel("Main Width Value : ")
-        self.main_view_value = QDoubleSpinBox()
-        self.main_view_value.setStyleSheet(StyleManager.generate_spinbox_style())
-        main_view_layout.addWidget(self.main_view_value_label)
-        main_view_layout.addWidget(self.main_view_value)
+        horizontal_threshold_layout = QVBoxLayout()
+        self.horizontal_threshold_value_label = QLabel("Horizontal Threshold Value : ")
+        self.horizontal_threshold_value = QDoubleSpinBox()
+        self.horizontal_threshold_value.setRange(0.25, 0.56)
+        self.horizontal_threshold_value.setDecimals(2)
+        self.horizontal_threshold_value.setSingleStep(0.01)
+        self.horizontal_threshold_value.setStyleSheet(StyleManager.generate_spinbox_style())
+        horizontal_threshold_layout.addWidget(self.horizontal_threshold_value_label)
+        horizontal_threshold_layout.addWidget(self.horizontal_threshold_value)
         
-        self.main_view_group.setLayout(main_view_layout)
-        self.main_view_group.hide()
-        layout.addWidget(self.main_view_group)
+        self.horizontal_threshold_group.setLayout(horizontal_threshold_layout)
+        self.horizontal_threshold_group.hide()
+        layout.addWidget(self.horizontal_threshold_group)
 
         self.setLayout(layout)
 

@@ -43,6 +43,18 @@ class MainModel:
                 self.virtual_camera_model.cache_model.update_cache(cache_path=self.virtual_camera_model.cache_file,
                                                                label=(index, None, 16, "Center"))
             self.virtual_camera_model.reload_views_config()
+    
+    def set_vertical_threshold(self, value):
+        self.virtual_camera_model.slider_vertical = value
+        self.virtual_camera_model.cache_model.update_cache(cache_path=self.virtual_camera_model.cache_file,
+                                                           vertical_slider=value)
+        self.virtual_camera_model.view_parameters_dirty = True
+
+    def set_horizontal_threshold(self, value):
+        self.virtual_camera_model.slider_horizontal = value
+        self.virtual_camera_model.cache_model.update_cache(cache_path=self.virtual_camera_model.cache_file,
+                                                           horizontal_slider=value)
+        self.virtual_camera_model.view_parameters_dirty = True
 
     def set_orientation_camera(self, orientation):
         self.virtual_camera_model.cache_model.update_cache(cache_path=self.virtual_camera_model.cache_file,

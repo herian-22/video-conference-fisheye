@@ -120,6 +120,9 @@ class MainController(QMainWindow):
         self.ui.modes_view_menu_controller.switch_panorama_changed.connect(self.model.set_switch_panorama)
         self.ui.modes_view_menu_controller.show_label_changed.connect(self.model.set_view_label_show)
         self.ui.modes_view_menu_controller.reset_all_label_trigger.connect(self.model.reset_view_label)
+        self.ui.modes_view_menu_controller.vertical_threshold_change.connect(self.model.set_vertical_threshold)
+        self.ui.modes_view_menu_controller.horizontal_threshold_change.connect(self.model.set_horizontal_threshold)
+
 
         self.ui.camera_orientation_menu_controller.orientation_changed.connect(self.on_change_camera_orientation)
 
@@ -414,6 +417,8 @@ class MainController(QMainWindow):
         self.ui.modes_view_menu_controller.set_mode_from_value(self.model.virtual_camera_model.view_mode)
         self.ui.modes_view_menu_controller.set_panorama_show(self.model.virtual_camera_model.set_panorama_show)
         self.ui.modes_view_menu_controller.set_show_view_label(self.model.virtual_camera_model.set_identify_show)
+        self.ui.modes_view_menu_controller.set_default_value_vertical_threshold(self.model.virtual_camera_model.slider_vertical)
+        self.ui.modes_view_menu_controller.set_default_value_horizontal_threshold(self.model.virtual_camera_model.slider_horizontal)
 
     def on_orientation_menu_clicked(self):
         self.ui.camera_orientation_menu_controller.set_orientation_from_value(
