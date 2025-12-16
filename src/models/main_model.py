@@ -17,7 +17,8 @@ class MainModel:
 
     def set_mode(self, mode):
         self.virtual_camera_model.view_mode = mode
-        self.virtual_camera_model.cache_model.update_cache(cache_path=self.virtual_camera_model.cache_file, mode_view=mode)
+        self.virtual_camera_model.cache_model.update_cache(cache_path=self.virtual_camera_model.cache_file,
+                                                           mode_view=mode)
         self.virtual_camera_model.view_parameters_dirty = True
 
     def set_panorama_show(self):
@@ -50,3 +51,8 @@ class MainModel:
     def reset_cache(self):
         self.virtual_camera_model.cache_model.reset_cache(self.virtual_camera_model.cache_file)
         self.virtual_camera_model.reload_views_config()
+
+    def set_limit_view(self, limit):
+        self.virtual_camera_model.limit_anypoint_show = limit
+        self.virtual_camera_model.cache_model.update_cache(cache_path=self.virtual_camera_model.cache_file,
+                                                           limit_view=limit)

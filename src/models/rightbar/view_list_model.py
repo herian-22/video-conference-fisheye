@@ -1,12 +1,10 @@
-from PySide6.QtCore import QObject, Signal
+from PySide6.QtCore import QObject
 
 
 class ViewListModel(QObject):
     """
     Manage raw data and filtering logic for list views.
     """
-    data_changed = Signal()
-
     def __init__(self, parent=None):
         super().__init__(parent)
         self._available_views = [
@@ -45,16 +43,21 @@ class ViewListModel(QObject):
 
     def get_limit_count_by_text(self, limit_text):
         """
-        Gets the limit integer value based on the text (key) from the dropdown.
+            Gets the limit integer value based on the text (key) from the dropdown.
         """
         return self._limit_mapping.get(limit_text, 9)
 
     def set_limit_by_text(self, limit_text):
-        """Sets the view limit based on the ComboBox text and emits a signal."""
+        """
+            Sets the view limit based on the ComboBox text.
+            Returns True if the limit is changed, False otherwise.
+        """
         new_limit = self._limit_mapping.get(limit_text, 9)
+
         if new_limit != self._current_limit_count:
             self._current_limit_count = new_limit
-            self.data_changed.emit()
+            return True
+        return False
 
     def get_filtered_views(self):
         """Returns a list of views filtered by limit with the correct ID order."""

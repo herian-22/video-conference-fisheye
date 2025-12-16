@@ -127,6 +127,8 @@ class MainController(QMainWindow):
         self.ui.cache_view_menu_controller.export_cache_trigger.connect(self.export_cache_menu)
         self.ui.cache_view_menu_controller.import_cache_trigger.connect(self.import_cache_menu)
 
+        self.ui.view_list_menu_controller.limit_selected.connect(self.model.set_limit_view)
+
     def _on_menu_clicked(self, btn_name: str, side: str):
         # Pilih button dan menu berdasarkan sisi (left atau right)
         bar = getattr(self.ui, f'{side}_bar')
