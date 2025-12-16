@@ -521,7 +521,44 @@ class StyleManager:
         background-color: #0064A8;
     }
     """
+    COMBO_VARIANT_PURPLE_STYLE = """
+        QComboBox {
+        background-color: #6c5ce7;
+        color: white;
+        border: none;
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-weight: bold;
+        text-align: center;
+        padding-left: 20px; 
+    }
     
+    QComboBox QAbstractItemView::item {
+        text-align: center;
+        background-color: #2a2a2a;   
+        color: #ffffff;             
+        selection-background-color: #5c37d4;  
+        selection-color: white;thon
+        border: 1px solid #444;
+        padding: 4px;
+        outline: none;
+    }
+    
+    QComboBox::drop-down {
+        border: none;
+    }
+    
+    QComboBox::down-arrow {
+        image: url(arrow_down.png);
+        width: 10px;
+        height: 10px;
+    }
+    QComboBox QAbstractItemView::item:hover {
+        background-color: #403060;
+        text-align: center;
+    }
+
+    """
     LINE_EDIT_STYLE = """
     QLineEdit {
         background-color: #6E6E6E;
@@ -559,6 +596,21 @@ class StyleManager:
     QPushButton {
         min-width: 100px;
         max-width: 100px;
+        min-height: 20px;
+        max-height: 20px;
+        padding: 6px 14px;
+        border-radius: 6px;
+        font-size: 13px;
+        font-weight: 500;
+    }
+    QPushButton:disabled {
+        opacity: 0.6;
+    }
+    """
+    BUTTON_NORMAL_STYLE = """
+    QPushButton {
+        min-width: 160px;
+        max-width: 160px;
         min-height: 20px;
         max-height: 20px;
         padding: 6px 14px;
