@@ -26,15 +26,8 @@ class AnypointSettingsPanel(QWidget):
         self.combo_limit = QComboBox()
         self.combo_limit.setStyleSheet(StyleManager.generate_combo_purple_style())
         self.combo_limit.addItems(
-            ["View Limit 9", "View Limit 6", "View Limit 4", "View Limit 2"]
-        )
-<<<<<<< Updated upstream
+            ["View 9", "View 6", "View 4", "View 2"])
         self.combo_limit.setFixedWidth(320)
-=======
-
-        self.combo_limit.setFixedWidth(300)
-        self.combo_limit.setStyleSheet(StyleManager.COMBO_VARIANT_PURPLE_STYLE)
->>>>>>> Stashed changes
         main_layout.addWidget(self.combo_limit, alignment=Qt.AlignHCenter)
         main_layout.addSpacing(8)
 
