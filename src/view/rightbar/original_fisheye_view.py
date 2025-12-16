@@ -53,14 +53,15 @@ class ViewOriginalImagePanel(QWidget):
         btn_left.setStyleSheet(
             StyleManager.BUTTON_BASE_NORMAL_STYLE + StyleManager.BUTTON_VARIANT_PRIMARY_STYLE
         )
-        btn_left.setCheckable(True)
-        btn_left.setChecked(True)
+        btn_left.setIcon(get_icon("rotate_left"))
+
 
         btn_right = QPushButton("Rotate Right")
         btn_right.setStyleSheet(
             StyleManager.BUTTON_BASE_NORMAL_STYLE + StyleManager.BUTTON_VARIANT_PRIMARY_STYLE
         )
-        btn_right.setCheckable(True)
+        btn_right.setIcon(get_icon("rotate_right"))
+
 
         mode_layout.addWidget(btn_left)
         mode_layout.addStretch()

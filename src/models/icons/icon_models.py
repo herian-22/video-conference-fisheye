@@ -123,6 +123,7 @@ ICONS: dict[str, str] = {
     # dialog icon
     "delete": os.path.join(ICON_DIR, "delete.svg"),
     "pin": os.path.join(ICON_DIR, "pin.svg"),
+    "pin_dark": os.path.join(ICON_DIR, "pin_dark.svg"),
 
     # rotate
     "rotate_left": os.path.join(ICON_DIR, "rotate_left.svg"),

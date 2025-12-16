@@ -28,6 +28,7 @@ from src.controller.components.camera_controller import CameraController
 from src.controller.leftbar.mode_controller import ModeController
 from src.controller.leftbar.camera_orientation_controller import CameraOrientationController
 from src.controller.leftbar.cache_menu_controller import CacheMenuController
+from src.controller.leftbar.recorded_videos_controller import RecordedVideosController
 
 
 from src.controller.rightbar.view_list_controller import ViewListController
@@ -114,6 +115,7 @@ class UiMainWindow(object):
 
         # Recorded Videos Menu
         self.record_view_menu = RecordedVideosPanel()
+        self.record_view_menu_controller = RecordedVideosController(self.record_view_menu)
         left_layout.addWidget(self.record_view_menu)
         self.record_view_menu.hide()
 
