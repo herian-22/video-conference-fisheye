@@ -33,7 +33,7 @@ class ViewOriginalImagePanel(QWidget):
 
         # Thumbnail placeholder
         thumbnail = QLabel()
-        thumbnail.setFixedSize(300, 200)
+        thumbnail.setFixedSize(320, 220)
         thumbnail.setStyleSheet("background-color: #333; border: 1px solid #555;")
         thumbnail.setAlignment(Qt.AlignCenter)
         thumbnail.setText("🖼️")
@@ -47,7 +47,7 @@ class ViewOriginalImagePanel(QWidget):
         mode_widget.setStyleSheet("align-center;")  
         mode_layout = QHBoxLayout(mode_widget)
         mode_layout.setContentsMargins(0, 0, 0, 0)  
-        mode_layout.setSpacing(8)
+        mode_layout.setSpacing(12)
 
         btn_left = QPushButton("Rotate Left")
         btn_left.setStyleSheet(

@@ -54,7 +54,7 @@ class MainController(QMainWindow):
             "btn_camera": 235,
             "btn_modes": 235,
             "btn_camera_orientation": 235,
-            "btn_recorded": 320,  # Ganti 320 dengan 500 untuk recorded videos
+            "btn_recorded": 320,
             "btn_cache": 235,
             "btn_about": 235,
         }
@@ -81,7 +81,16 @@ class MainController(QMainWindow):
             "btn_original_config": self.ui.original_view_menu,
         }
 
+        self._right_panel_widths = {
+            "btn_view" : 400,
+            "btn_anypoint" : 400,
+            "btn_panorama_config" : 400,
+            "btn_transformation" : 400,
+            "btn_original_config" : 400,
+        }
+
         # Sembunyikan semua menu kanan
+        self.ui.right_panel.hide()
         for w in self._right_menu_map.values():
             if w is not None:
                 w.hide()
@@ -131,6 +140,7 @@ class MainController(QMainWindow):
         # Pilih button dan menu berdasarkan sisi (left atau right)
         bar = getattr(self.ui, f'{side}_bar')
         menu_map = getattr(self, f'_{side}_menu_map')
+        panel_widths = getattr(self, f'_{side}_panel_widths')
         active_menu = getattr(self, f'active_menu_{side}')
 
         clicked_btn = getattr(bar, btn_name)
@@ -141,10 +151,12 @@ class MainController(QMainWindow):
             self._set_all_menu_buttons_checked(False)
             setattr(self, f'active_menu_{side}', None)
 
-            # Untuk left menu, sembunyikan left panel
+            # Sembunyikan panel sesuai sisi
             if side == 'left':
                 self.ui.left_panel.hide()
-
+            elif side == 'right':
+                self.ui.right_panel.hide()
+                
             for w in menu_map.values():
                 if w is not None:
                     w.hide()
@@ -156,10 +168,13 @@ class MainController(QMainWindow):
             clicked_btn.setChecked(False)
             setattr(self, f'active_menu_{side}', None)
 
-            # Untuk left menu, sembunyikan left panel saat menu ditutup
+            # Sembunyikan panel sesuai sisi saat menu ditutup
             if side == 'left':
                 self.adjust_left_panel_width(0)
                 self.ui.left_panel.hide()
+            elif side == 'right':
+                self.adjust_right_panel_width(0)
+                self.ui.right_panel.hide()
 
             return
 
@@ -185,6 +200,10 @@ class MainController(QMainWindow):
             width = self._left_panel_widths.get(btn_name, 235)
             self.adjust_left_panel_width(width)
             self.ui.left_panel.show()
+        elif side == 'right':
+            width = self._right_panel_widths.get(btn_name, 250)
+            self.adjust_right_panel_width(width)
+            self.ui.right_panel.show()
 
         # ==== 3B) Tutup menu di sisi lain ====
         other_side = 'right' if side == 'left' else 'left'
@@ -206,13 +225,13 @@ class MainController(QMainWindow):
             # reset active_menu sisi lain
             setattr(self, f'active_menu_{other_side}', None)
 
-        if other_side == 'left' and other_active_menu is not None:  # Jika sisi lain adalah kiri, dan ada menu aktif sebelumnya
-            self.adjust_left_panel_width(0)
-            self.ui.left_panel.hide()
-
-        if side == 'right':
-            self.adjust_left_panel_width(0)
-            self.ui.left_panel.hide()
+            # Sembunyikan panel sisi lain
+            if other_side == 'left':
+                self.adjust_left_panel_width(0)
+                self.ui.left_panel.hide()
+            elif other_side == 'right':
+                self.adjust_right_panel_width(0)
+                self.ui.right_panel.hide()
 
         self.default_menu_when_open(btn_name)
 
@@ -237,6 +256,24 @@ class MainController(QMainWindow):
             self.ui.record_view_menu,
             self.ui.cache_view_menu,
             self.ui.about_view_menu
+        ]:
+            if hasattr(menu_widget, 'setFixedWidth'):
+                menu_widget.setFixedWidth(width)
+    
+    def adjust_right_panel_width(self, width):
+        """Method untuk mengatur lebar left panel secara dinamis"""
+        # --- PERBAIKAN: Gunakan min/max width untuk memastikan lebar 0 dihormati ---
+        self.ui.right_panel.setMinimumWidth(width)
+        self.ui.right_panel.setMaximumWidth(width)
+        self.ui.right_panel.setFixedWidth(width)
+
+        # Atur lebar semua menu yang ada
+        for menu_widget in [
+            self.ui.view_list_menu,
+            self.ui.anypoint_view_menu,
+            self.ui.panorama_setting_menu,
+            self.ui.transform_seting_menu,
+            self.ui.original_view_menu,
         ]:
             if hasattr(menu_widget, 'setFixedWidth'):
                 menu_widget.setFixedWidth(width)
@@ -499,6 +536,7 @@ class MainController(QMainWindow):
         self.ui.left_bar.hide()
         self.ui.right_bar.hide()
         self.ui.left_panel.hide()
+        self.ui.right_panel.hide()
         self.ui.welcome_screen.show()
         self.ui.video_container.hide()
 
@@ -507,6 +545,7 @@ class MainController(QMainWindow):
         self.ui.left_bar.hide()
         self.ui.right_bar.hide()
         self.ui.left_panel.hide()
+        self.ui.right_panel.hide()
         self.ui.welcome_screen.hide()
         self.ui.video_container.hide()
 

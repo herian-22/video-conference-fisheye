@@ -24,15 +24,19 @@ class AnypointSettingsPanel(QWidget):
 
         # === Dropdown "View Limit" ===
         self.combo_limit = QComboBox()
+        self.combo_limit.setStyleSheet(StyleManager.generate_combo_purple_style())
         self.combo_limit.addItems(
             ["View Limit 9", "View Limit 6", "View Limit 4", "View Limit 2"]
         )
-        self.combo_limit.setFixedWidth(300)
-        self.combo_limit.setStyleSheet(StyleManager.COMBO_VARIANT_PURPLE_STYLE)
+        self.combo_limit.setFixedWidth(320)
         main_layout.addWidget(self.combo_limit, alignment=Qt.AlignHCenter)
         main_layout.addSpacing(8)
 
-# =============== ITEM VIDEO STATIS  ===============
+        # Label Video
+        title_view = QLabel(" Original Image")
+        title_view.setStyleSheet(StyleManager.LABEL_MENU_STYLE)
+        main_layout.addWidget(title_view)
+
         # Container item
         item_image = QWidget()
         item_layout_image = QHBoxLayout(item_image)
@@ -41,7 +45,7 @@ class AnypointSettingsPanel(QWidget):
 
         # Thumbnail placeholder
         image_result = QLabel()
-        image_result.setFixedSize(300, 200)
+        image_result.setFixedSize(320, 220)
         image_result.setStyleSheet(
             "background-color: #333; border: 1px solid #555;")
         image_result.setAlignment(Qt.AlignCenter)
@@ -59,7 +63,7 @@ class AnypointSettingsPanel(QWidget):
 
         group_anypoint = QGroupBox()
         group_anypoint.setStyleSheet(StyleManager.SOURCE_MEDIA_BOX_STYLE)
-        group_anypoint.setFixedWidth(300)
+        group_anypoint.setFixedWidth(320)
         mode_layout = QHBoxLayout()
         mode_layout.setSpacing(8)
 
@@ -88,7 +92,7 @@ class AnypointSettingsPanel(QWidget):
 
         group_param = QGroupBox()
         group_param.setStyleSheet(StyleManager.MEDIA_BOX_STYLE)
-        group_param.setFixedWidth(300)
+        group_param.setFixedWidth(320)
 
         # layout for group param
         group_layout = QVBoxLayout()
@@ -123,7 +127,6 @@ class AnypointSettingsPanel(QWidget):
         param_setting_btn_layout.addWidget(btn_front)
         param_setting_btn_layout.addWidget(btn_right)
         param_setting_btn_layout.addWidget(btn_down)
-        param_setting_btn_layout.addStretch()
 
         group_layout.addLayout(param_setting_btn_layout)
 
@@ -143,14 +146,14 @@ class AnypointSettingsPanel(QWidget):
         for row_idx, (left_label, right_label) in enumerate(rows):
             # Left spinbox
             left_spinbox = QDoubleSpinBox()
-            left_spinbox.setStyleSheet(StyleManager.generate_spinbox_style())  # <-- Terapkan style di sini
+            left_spinbox.setStyleSheet(StyleManager.generate_spinbox_style())  
             left_spinbox.setDecimals(2)
             left_spinbox.setRange(-1000.0, 1000.0)
             left_spinbox.setSingleStep(0.1)
             
             # Right spinbox
             right_spinbox = QDoubleSpinBox()
-            right_spinbox.setStyleSheet(StyleManager.generate_spinbox_style())  # <-- Terapkan style di sini
+            right_spinbox.setStyleSheet(StyleManager.generate_spinbox_style())  
             right_spinbox.setDecimals(2)
             right_spinbox.setRange(-1000.0, 1000.0)
             right_spinbox.setSingleStep(0.1)
@@ -181,7 +184,7 @@ class AnypointSettingsPanel(QWidget):
         main_layout.addWidget(title_edit_label)
         group_edit = QGroupBox()
         group_edit.setStyleSheet(StyleManager.MEDIA_BOX_STYLE)
-        group_edit.setFixedWidth(300)
+        group_edit.setFixedWidth(320)
 
         edit_layout = QVBoxLayout()
         edit_layout.setSpacing(6)
@@ -190,7 +193,7 @@ class AnypointSettingsPanel(QWidget):
         name_layout = QHBoxLayout()
         name_layout.setSpacing(6)
         name_label = QLabel("Label Name:")
-        name_label.setStyleSheet("color: #aaa; font-size: 14px;")
+        name_label.setStyleSheet("color: #fff; font-size: 14px;")
         name_layout.addWidget(name_label)
         name_input = QLineEdit()
         name_input.setStyleSheet("background-color: #333; color: white; border: 1px solid #555; padding: 2px;")
@@ -203,7 +206,7 @@ class AnypointSettingsPanel(QWidget):
 
         # --- Font Size Combo ---
         font_size_label = QLabel("font size :")
-        font_size_label.setStyleSheet("color: #aaa; font-size: 14px;")
+        font_size_label.setStyleSheet("color: #fff; font-size: 14px;")
         font_pos_layout.addWidget(font_size_label)
 
         self.font_size_combo = QComboBox()
@@ -218,7 +221,7 @@ class AnypointSettingsPanel(QWidget):
 
         # --- Position Combo ---
         pos_label = QLabel("position :")
-        pos_label.setStyleSheet("color: #aaa; font-size: 14px;")
+        pos_label.setStyleSheet("color: #fff; font-size: 14px;")
         font_pos_layout.addWidget(pos_label)
 
         self.position_combo = QComboBox()
@@ -241,7 +244,7 @@ class AnypointSettingsPanel(QWidget):
 
         group_flip = QGroupBox()
         group_flip.setStyleSheet(StyleManager.SOURCE_MEDIA_BOX_STYLE)
-        group_flip.setFixedWidth(300)
+        group_flip.setFixedWidth(320)
         mode_flip = QHBoxLayout()
         mode_flip.setSpacing(8)
 
@@ -263,8 +266,9 @@ class AnypointSettingsPanel(QWidget):
         mode_flip.addWidget(btn_flip_horizontal)
         mode_flip.addWidget(btn_flip_vertical)
         mode_flip.addWidget(btn_reset) 
-        mode_flip.addStretch()
         group_flip.setLayout(mode_flip)
+        mode_flip.setAlignment(Qt.AlignCenter)
+        group_flip.setAlignment(Qt.AlignCenter)
         main_layout.addWidget(group_flip, alignment=Qt.AlignHCenter)
 
         main_layout.addStretch()

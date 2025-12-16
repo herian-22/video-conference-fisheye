@@ -26,10 +26,10 @@ class ViewTransformSettingPanel(QWidget):
 
         # === Dropdown "View Limit 9" berwarna ungu ===
         self.combo_limit = QComboBox()
+        self.combo_limit.setStyleSheet(StyleManager.generate_combo_purple_style())
         self.combo_limit.addItems(
             ["View Limit 9", "View Limit 6", "View Limit 4", "View Limit 2"])
-        self.combo_limit.setFixedWidth(300)
-        self.combo_limit.setStyleSheet(StyleManager.COMBO_VARIANT_PURPLE_STYLE)
+        self.combo_limit.setFixedWidth(320)
         main_layout.addWidget(self.combo_limit, alignment=Qt.AlignHCenter)
         main_layout.addSpacing(8)
 
@@ -42,7 +42,7 @@ class ViewTransformSettingPanel(QWidget):
 
         # Thumbnail placeholder
         thumbnail = QLabel()
-        thumbnail.setFixedSize(300, 200)
+        thumbnail.setFixedSize(320, 220)
         thumbnail.setStyleSheet(
             "background-color: #333; border: 1px solid #555;")
         thumbnail.setAlignment(Qt.AlignCenter)
@@ -65,7 +65,7 @@ class ViewTransformSettingPanel(QWidget):
 
         # Thumbnail placeholder
         image_result = QLabel()
-        image_result.setFixedSize(300, 200)
+        image_result.setFixedSize(320, 220)
         image_result.setStyleSheet(
             "background-color: #333; border: 1px solid #555;")
         image_result.setAlignment(Qt.AlignCenter)
@@ -81,7 +81,7 @@ class ViewTransformSettingPanel(QWidget):
 
         group_action = QGroupBox()
         group_action.setStyleSheet(StyleManager.SOURCE_MEDIA_BOX_STYLE)
-        group_action.setFixedWidth(300)
+        group_action.setFixedWidth(320)
         mode_action = QHBoxLayout()
         mode_action.setSpacing(8 )
 
@@ -103,7 +103,6 @@ class ViewTransformSettingPanel(QWidget):
         mode_action.addWidget(btn_flip_horizontal)
         mode_action.addWidget(btn_flip_vertical)
         mode_action.addWidget(btn_reset) 
-        mode_action.addStretch()
         group_action.setLayout(mode_action)
         main_layout.addWidget(group_action, alignment=Qt.AlignHCenter)
 

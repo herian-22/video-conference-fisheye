@@ -1,6 +1,6 @@
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QLabel, QPushButton, QHBoxLayout, 
-    QGroupBox, QLineEdit, QGridLayout
+    QGroupBox, QLineEdit, QGridLayout, QDoubleSpinBox
 )
 from PySide6.QtCore import Qt, QSize
 from src.controller.icons.icon_controller import get_icon
@@ -33,7 +33,7 @@ class ViewPanoramaSettingPanel(QWidget):
 
         # Thumbnail placeholder
         thumbnail = QLabel()
-        thumbnail.setFixedSize(300, 200)
+        thumbnail.setFixedSize(320, 220)
         thumbnail.setStyleSheet(
             "background-color: #333; border: 1px solid #555;")
         thumbnail.setAlignment(Qt.AlignCenter)
@@ -50,7 +50,7 @@ class ViewPanoramaSettingPanel(QWidget):
 
         group_param = QGroupBox()
         group_param.setStyleSheet(StyleManager.MEDIA_BOX_STYLE)
-        group_param.setFixedWidth(300)
+        group_param.setFixedWidth(320)
 
         # layout for group param
         group_layout = QVBoxLayout()
@@ -67,19 +67,34 @@ class ViewPanoramaSettingPanel(QWidget):
 
         
         rows = [
-            ("Alpha Max", "crop top"),
+            ("Alpha", "crop top"),
             ("Alpha", "crop bottom"),
             ("Beta", "crop left"),
-            ("Rotate Original", "crop right"),
+            ("Rotate", "crop right"),
         ]
 
         for row_idx, (left_label, right_label) in enumerate(rows):
             grid_layout.addWidget(QLabel(left_label), row_idx, 0)
             grid_layout.addWidget(QLabel(":"), row_idx, 1)
-            grid_layout.addWidget(QLineEdit(), row_idx, 2)
+            
+            left_spin = QDoubleSpinBox()
+            left_spin.setDecimals(2)  
+            left_spin.setRange(-9999.99, 9999.99) 
+            left_spin.setSingleStep(0.1)  
+            left_spin.setValue(0.0)  #
+            left_spin.setStyleSheet(StyleManager.generate_spinbox_style())
+            grid_layout.addWidget(left_spin, row_idx, 2)
+            
             grid_layout.addWidget(QLabel(right_label), row_idx, 3)
             grid_layout.addWidget(QLabel(":"), row_idx, 4)
-            grid_layout.addWidget(QLineEdit(), row_idx, 5)
+            
+            right_spin = QDoubleSpinBox()
+            right_spin.setDecimals(2)  
+            right_spin.setRange(-9999.99, 9999.99)  
+            right_spin.setSingleStep(0.1)  
+            right_spin.setValue(0.0)  
+            right_spin.setStyleSheet(StyleManager.generate_spinbox_style())
+            grid_layout.addWidget(right_spin, row_idx, 5)
 
         group_layout.addLayout(grid_layout)
 
@@ -96,7 +111,7 @@ class ViewPanoramaSettingPanel(QWidget):
 
         group_flip = QGroupBox()
         group_flip.setStyleSheet(StyleManager.SOURCE_MEDIA_BOX_STYLE)
-        group_flip.setFixedWidth(300)
+        group_flip.setFixedWidth(320)
         mode_flip = QHBoxLayout()
         mode_flip.setSpacing(8 )
 
@@ -118,7 +133,6 @@ class ViewPanoramaSettingPanel(QWidget):
         mode_flip.addWidget(btn_flip_horizontal)
         mode_flip.addWidget(btn_flip_vertical)
         mode_flip.addWidget(btn_reset) 
-        mode_flip.addStretch()
         group_flip.setLayout(mode_flip)
         main_layout.addWidget(group_flip, alignment=Qt.AlignHCenter)
 

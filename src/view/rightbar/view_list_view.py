@@ -50,7 +50,7 @@ class ViewListPanel(QWidget):
         self.combo_limit.addItems(list(self.limit_mapping.keys()))
         self.combo_limit.setCurrentText("View Limit 2")  # Default
         self.combo_limit.setMinimumWidth(260)
-        self.combo_limit.setStyleSheet(StyleManager.COMBO_VARIANT_PURPLE_STYLE)
+        self.combo_limit.setStyleSheet(StyleManager.generate_combo_purple_style())
         # Signal akan dihubungkan oleh controller nanti
         main_layout.addWidget(self.combo_limit)
         main_layout.addSpacing(8)

@@ -1,4 +1,4 @@
-from PySide6.QtWidgets import QWidget, QVBoxLayout, QLabel, QPushButton, QComboBox
+from PySide6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout , QLabel, QPushButton, QComboBox, QDoubleSpinBox, QGroupBox
 from PySide6.QtCore import QSize
 from src.controller.icons.icon_controller import get_icon
 from src.view.components.style_view import StyleManager
@@ -90,7 +90,7 @@ class ModesPanel(QWidget):
         title_label_configuration.setStyleSheet(
             StyleManager.CAMERA_PANEL_TITLE_STYLE)
         layout.addWidget(title_label_configuration)
-        layout.addSpacing(4)  # ← Tambahkan spasi setelah judul ini juga!
+        layout.addSpacing(4)
 
         self.btn_view_label = QPushButton("   View Label Show")
         self.btn_reset_label = QPushButton("   Reset Label Default")
@@ -112,6 +112,26 @@ class ModesPanel(QWidget):
 
         layout.addWidget(self.btn_view_label)
         layout.addWidget(self.btn_reset_label)
+
+        # === Section: panorama value ===
+        title_label_configuration = QLabel("Panorama Configuration")
+        title_label_configuration.setStyleSheet(
+            StyleManager.CAMERA_PANEL_TITLE_STYLE)
+        layout.addWidget(title_label_configuration)
+        layout.addSpacing(4)
+        
+        panorama_group = QGroupBox()
+        panorama_group.setStyleSheet(StyleManager.SOURCE_MEDIA_BOX_STYLE)
+
+        panorama_layout = QVBoxLayout()
+        panorama_value_label = QLabel("Panorama Height : ")
+        panorama_value = QDoubleSpinBox()
+        panorama_value.setStyleSheet(StyleManager.generate_spinbox_style())
+        panorama_layout.addWidget(panorama_value_label)
+        panorama_layout.addWidget(panorama_value)
+        
+        panorama_group.setLayout(panorama_layout)
+        layout.addWidget(panorama_group)
 
         self.setLayout(layout)
 

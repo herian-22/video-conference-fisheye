@@ -134,17 +134,17 @@ class StyleManager:
 
         style = f"""
         QDoubleSpinBox, QSpinBox {{
-            background-color: #2A3240;
+            background-color: #555;
             color: white;
             font-size: 12px;
-            padding: 6px;
+            padding: 4px;
             border-radius: 5px;
             border: 1px solid #ffffff;
         }}
 
         QDoubleSpinBox::up-button, QDoubleSpinBox::down-button,
         QSpinBox::up-button, QSpinBox::down-button {{
-            background-color: #2A3240;
+            background-color: #555;
             border: 1px solid #ffffff;
             width: 20px;
             subcontrol-origin: border;
@@ -177,12 +177,12 @@ class StyleManager:
         /* Hover & Pressed Effects */
         QDoubleSpinBox::up-button:hover, QDoubleSpinBox::down-button:hover,
         QSpinBox::up-button:hover, QSpinBox::down-button:hover {{
-            background-color: #393E46;
+            background-color: #666;
         }}
 
         QDoubleSpinBox::up-button:pressed, QDoubleSpinBox::down-button:pressed,
         QSpinBox::up-button:pressed, QSpinBox::down-button:pressed {{
-            background-color: #00ADB5;
+            background-color: #666;
         }}
 
         QToolTip {{
@@ -195,6 +195,103 @@ class StyleManager:
             border: none;
             white-space: nowrap;         
                            
+        }}
+        """
+        return style
+    
+    @staticmethod
+    def generate_combo_purple_style():
+        """Generate style untuk combobox variant purple dengan icon custom"""
+        # Gunakan down_icon dari get_icon
+        down_icon = get_icon("down_dark")
+        up_icon = get_icon("up_dark") 
+        
+        style = f"""
+        QComboBox {{
+            background-color: #6c5ce7;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            padding-right: 32px;
+            border-radius: 4px;
+            font-weight: 600;
+            min-height: 24px;
+            selection-background-color: #5b4bd8;
+        }}
+        
+        QComboBox:hover {{
+            background-color: #5b4bd8;
+        }}
+        
+        QComboBox:focus {{
+            border: 2px solid #a29bfe;
+            outline: none;
+        }}
+        
+        QComboBox:disabled {{
+            background-color: #3d3d4d;
+            color: #888;
+        }}
+        
+        QComboBox::drop-down {{
+            subcontrol-origin: padding;
+            subcontrol-position: top right;
+            width: 24px;
+            border-left: 1px solid rgba(255, 255, 255, 0.2);
+            border-top-right-radius: 4px;
+            border-bottom-right-radius: 4px;
+            background-color: rgba(0, 0, 0, 0.1);
+        }}
+        
+        QComboBox::down-arrow {{
+            image: url({down_icon});
+            width: 16px;
+            height: 16px;
+        }}
+        
+        QComboBox::down-arrow:on {{
+            /* Optional: icon berbeda saat dropdown terbuka */
+            image: url({up_icon});
+        }}
+        
+        QComboBox QAbstractItemView {{
+            background-color: #2a2a3a;
+            border: 1px solid #444;
+            border-radius: 4px;
+            padding: 4px;
+            outline: none;
+            selection-background-color: #6c5ce7;
+            selection-color: white;
+        }}
+        
+        QComboBox QAbstractItemView::item {{
+            padding: 8px 12px;
+            border-radius: 2px;
+            min-height: 28px;
+        }}
+        
+        QComboBox QAbstractItemView::item:hover {{
+            background-color: #3a3a4a;
+        }}
+        
+        QComboBox QAbstractItemView::item:selected {{
+            background-color: #6c5ce7;
+        }}
+        
+        QComboBox QScrollBar:vertical {{
+            background: #2a2a3a;
+            width: 10px;
+            border-radius: 5px;
+        }}
+        
+        QComboBox QScrollBar::handle:vertical {{
+            background: #6c5ce7;
+            min-height: 20px;
+            border-radius: 5px;
+        }}
+        
+        QComboBox QScrollBar::handle:vertical:hover {{
+            background: #5b4bd8;
         }}
         """
         return style
@@ -424,43 +521,7 @@ class StyleManager:
         background-color: #0064A8;
     }
     """
-    COMBO_VARIANT_PURPLE_STYLE = """
-        QComboBox {
-        background-color: #6c5ce7;
-        color: white;
-        border: none;
-        padding: 4px 8px;
-        border-radius: 4px;
-        font-weight: bold;
-        text-align: center;
-        padding-left: 20px; /* Kompensasi untuk panah dropdown */
-    }
     
-    QComboBox QAbstractItemView::item {
-        text-align: center;
-        background-color: #2a2a2a;   /* Warna gelap tapi lebih terang dari background utama */
-        color: #ffffff;              /* Teks putih agar kontras */
-        selection-background-color: #5c37d4;  /* Warna highlight saat hover */
-        selection-color: white;
-        border: 1px solid #444;
-        padding: 4px;
-        outline: none;
-    }
-    
-    QComboBox::drop-down {
-        border: none;
-    }
-    
-    QComboBox::down-arrow {
-        image: url(:/icons/arrow_down.png);
-        width: 10px;
-        height: 10px;
-    }
-    QComboBox QAbstractItemView::item:hover {
-        background-color: #403060;
-    }
-
-    """
     LINE_EDIT_STYLE = """
     QLineEdit {
         background-color: #6E6E6E;
