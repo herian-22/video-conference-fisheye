@@ -16,8 +16,8 @@ ICON_DIR = resource_path("assets/icons")
 
 def get_icon(name):
     icons = {
-        "up_dark": ":/icons/assets/icons/arrow_drop_up_dark.svg",
-        "down_dark": ":/icons/assets/icons/arrow_drop_down_dark.svg",
+        "up_dark": ":/assets/icons/arrow_drop_up_dark.svg",
+        "down_dark": ":/assets/icons/arrow_drop_down_dark.svg",
     }
     return icons.get(name, "")
 
@@ -604,6 +604,13 @@ class StyleManager:
         background-color: #004C8C;           /* Biru lebih gelap saat ditekan */
     }
     """
+
+    BUTTON_TEXT_CENTER = """
+        QPushButton{
+            text-align : center;
+        }
+    """
+
     LOADER_STYLE = """
             QDialog {
                 border-radius: 12px;

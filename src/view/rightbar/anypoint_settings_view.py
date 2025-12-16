@@ -1,5 +1,5 @@
 from PySide6.QtWidgets import (
-    QWidget, QVBoxLayout, QLabel, QPushButton, QHBoxLayout, QComboBox,
+    QWidget, QVBoxLayout, QLabel, QPushButton, QHBoxLayout, QComboBox, QDoubleSpinBox,
     QGroupBox, QLineEdit, QGridLayout
 )
 from PySide6.QtCore import Qt
@@ -140,22 +140,35 @@ class AnypointSettingsPanel(QWidget):
         ]
 
         for row_idx, (left_label, right_label) in enumerate(rows):
+            # Left spinbox
+            left_spinbox = QDoubleSpinBox()
+            left_spinbox.setStyleSheet(StyleManager.generate_spinbox_style())  # <-- Terapkan style di sini
+            left_spinbox.setDecimals(2)
+            left_spinbox.setRange(-1000.0, 1000.0)
+            left_spinbox.setSingleStep(0.1)
+            
+            # Right spinbox
+            right_spinbox = QDoubleSpinBox()
+            right_spinbox.setStyleSheet(StyleManager.generate_spinbox_style())  # <-- Terapkan style di sini
+            right_spinbox.setDecimals(2)
+            right_spinbox.setRange(-1000.0, 1000.0)
+            right_spinbox.setSingleStep(0.1)
+            
+            # Tambahkan ke grid
             grid_layout.addWidget(QLabel(left_label), row_idx, 0)
             grid_layout.addWidget(QLabel(":"), row_idx, 1)
-            grid_layout.addWidget(QLineEdit(), row_idx, 2)
+            grid_layout.addWidget(left_spinbox, row_idx, 2)
             grid_layout.addWidget(QLabel(right_label), row_idx, 3)
             grid_layout.addWidget(QLabel(":"), row_idx, 4)
-            grid_layout.addWidget(QLineEdit(), row_idx, 5)
+            grid_layout.addWidget(right_spinbox, row_idx, 5)
+            
+            # Jika ingin style khusus untuk Zoom
+            if left_label == "Zoom":
+                left_spinbox.setStyleSheet(StyleManager.generate_spinbox_style())
+                left_spinbox.setRange(0.1, 10.0)
+                left_spinbox.setValue(1.0)
 
         group_layout.addLayout(grid_layout)
-
-        # --- rotate anypoint 
-        bottom_layout = QHBoxLayout()
-        bottom_layout.setSpacing(5)
-        bottom_layout.addWidget(QLabel("rotate anypoint :"))
-        bottom_layout.addWidget(QLineEdit())
-        bottom_layout.addStretch()
-        group_layout.addLayout(bottom_layout)
 
         # set layout ke group_param
         group_param.setLayout(group_layout)

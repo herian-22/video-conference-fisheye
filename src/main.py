@@ -6,6 +6,7 @@ from PySide6.QtWidgets import QApplication
 from src.models.icons.icon_models import resource_path
 from src.view.main_window import UiMainWindow
 from src.controller.main_controller import MainController
+from src.view.components import resources_rc
 
 class MainWindow:
     """
