@@ -415,6 +415,12 @@ class MainController(QMainWindow):
             self.on_modes_clicked()
         if btn_name == 'btn_camera_orientation':
             self.on_orientation_menu_clicked()
+        if btn_name == 'btn_view':
+            self.on_view_limit_clicked()
+
+    def on_view_limit_clicked(self):
+        initial_limit = f"View Limit {self.model.virtual_camera_model.limit_anypoint_show}"
+        self.ui.view_list_menu_controller.set_initial_limit(initial_limit)
 
     def on_modes_clicked(self):
         self.ui.modes_view_menu_controller.set_mode_from_value(self.model.virtual_camera_model.view_mode)
@@ -451,9 +457,6 @@ class MainController(QMainWindow):
         self.generate_maps_thread.finished.connect(self.on_generate_finished)
         self.ui.dialog_loading.show()
         self.generate_maps_thread.start()
-
-        initial_limit = f"View Limit {self.model.virtual_camera_model.limit_anypoint_show}"
-        self.ui.view_list_menu_controller.set_initial_limit(initial_limit)
 
     def on_generate_finished(self):
         self.model.virtual_camera_model.frame_processed.connect(self.update_video_label)
