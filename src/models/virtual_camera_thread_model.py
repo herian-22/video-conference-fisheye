@@ -530,8 +530,7 @@ class VirtualCameraThreadModel(QThread):
                     # ======================
                     # SEND TO VIRTUAL CAM
                     # ======================
-                    send_frame_virtual = cv2.resize(processed_frame, (1280, 720))
-                    cam.send(send_frame_virtual)
+                    cam.send(processed_frame)
                     cam.sleep_until_next_frame()
 
                     # ======================

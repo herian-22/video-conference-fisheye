@@ -4,7 +4,7 @@ import platform
 import shutil
 from typing import Optional, Dict, Any
 from PySide6.QtCore import QObject, Signal, Slot, QUrl, Signal
-from PySide6.QtGui import QDesktopServices
+from PySide6.QtGui import QDesktopServices, Qt
 from PySide6.QtWidgets import QApplication, QMainWindow, QMessageBox, QFileDialog
 from src.models.main_model import MainModel
 from src.models.generate_maps_thread_model import GenerateMapsThreadModel
@@ -21,6 +21,7 @@ logger = logging.getLogger(__name__)
 class MainController(QMainWindow):
     def __init__(self, ui_main_window, *args, **kwargs):
         QMainWindow.__init__(self, *args, **kwargs)
+        self.aspect_ratio = 0.95
         self._is_stopping = None
         self._first_load = False
         self.ui = ui_main_window
@@ -153,6 +154,7 @@ class MainController(QMainWindow):
             for w in menu_map.values():
                 if w is not None:
                     w.hide()
+            self.aspect_ratio = 0.95
             return
 
         # 1) Kalau tombol yg diklik adalah menu yang sedang aktif -> toggle off (hide)
@@ -165,7 +167,7 @@ class MainController(QMainWindow):
             if side == 'left':
                 self.adjust_left_panel_width(0)
                 self.ui.left_panel.hide()
-
+            self.aspect_ratio = 0.95
             return
 
         # 2) Kalau berbeda dengan menu aktif sebelumnya
@@ -225,6 +227,7 @@ class MainController(QMainWindow):
             self.ui.content_layout.update()
 
         self.default_menu_when_open(btn_name)
+        self.aspect_ratio = 0.8
         self.update()
 
     def adjust_left_panel_width(self, width):
@@ -489,7 +492,9 @@ class MainController(QMainWindow):
         self.hide_ui_panels()
 
     def update_video_label(self, pixmap):
-        """Update the QLabel with the processed frame."""
+        """Update the QLabel with the processed frame."""# Ambil ukuran center panel
+        pixmap = self.resize_pixmap(pixmap)
+        # Set pixmap ke video container
         self.ui.video_container.setPixmap(pixmap)
         self.ui.dialog_loading.hide()
         if not hasattr(self, "_first_load") or not self._first_load:
@@ -592,3 +597,30 @@ class MainController(QMainWindow):
             except Exception as e:
                 # In case of an error
                 ConfirmationDialog.warning(self, f"Failed to import configuration: {str(e)}", "Error")
+
+    def resize_pixmap(self, pixmap):
+        center_width = self.ui.center_panel.width()
+        center_height = self.ui.center_panel.height()
+
+        # Ambil ukuran asli dari pixmap (gambar yang akan ditampilkan)
+        original_width = pixmap.width()
+        original_height = pixmap.height()
+
+        # Hitung aspek rasio gambar asli
+        aspect_ratio = original_width / original_height
+        aspect_ratio = aspect_ratio * self.aspect_ratio
+        # Tentukan lebar baru untuk pixmap, sesuai dengan lebar center panel
+        new_width = center_width
+
+        # Hitung tinggi baru berdasarkan aspek rasio
+        new_height = int(new_width / aspect_ratio)
+
+        # Jika tinggi baru melebihi tinggi center panel, atur tinggi sesuai dengan center panel
+        if new_height > center_height:
+            new_height = center_height
+            new_width = int(new_height * aspect_ratio)
+
+        # Resize pixmap dengan ukuran baru
+        pixmap = pixmap.scaled(new_width, new_height, Qt.AspectRatioMode.KeepAspectRatio)
+
+        return pixmap
