@@ -90,8 +90,8 @@ class CameraViewPanel(QWidget):
 
         # === Tombol Mode ===
         # self.btn_start = QPushButton("Start Camera")
-        self.btn_pause = QPushButton("Pause Camera")
-        self.btn_stop = QPushButton("Stop Camera")
+        self.btn_pause = QPushButton("   Pause Camera")
+        self.btn_stop = QPushButton("   Stop Camera")
 
         # self.btn_start.setStyleSheet(
         #     StyleManager.CAMERA_OPTION_BUTTON_STYLE +
@@ -101,15 +101,17 @@ class CameraViewPanel(QWidget):
         # self.main_layout.addWidget(self.btn_start)
         self.btn_pause.setStyleSheet(
             StyleManager.CAMERA_OPTION_BUTTON_STYLE +
-            StyleManager.BUTTON_VARIANT_DEFAULT_STYLE +
-            StyleManager.BUTTON_CENTER_TEXT_STYLE
+            StyleManager.BUTTON_VARIANT_DEFAULT_STYLE 
         )
+        self.btn_pause.setIcon(get_icon("pause"))
+        self.btn_pause.setIconSize(QSize(16, 16))
         self.main_layout.addWidget(self.btn_pause)
         self.btn_stop.setStyleSheet(
             StyleManager.CAMERA_OPTION_BUTTON_STYLE +
-            StyleManager.BUTTON_VARIANT_DANGER_STYLE +
-            StyleManager.BUTTON_CENTER_TEXT_STYLE
+            StyleManager.BUTTON_VARIANT_DANGER_STYLE 
         )
+        self.btn_stop.setIcon(get_icon("stop"))
+        self.btn_stop.setIconSize(QSize(16, 16))
         self.main_layout.addWidget(self.btn_stop)
 
         # === ComboBox Resolution ===
@@ -125,7 +127,7 @@ class CameraViewPanel(QWidget):
         self.main_layout.addWidget(self.combo_box_resolution)
         label_tracking = QLabel("AI Tracking")
         label_tracking.setStyleSheet(StyleManager.CAMERA_PANEL_TITLE_STYLE)
-        self.btn_tracking = QPushButton("AI Tracking")
+        self.btn_tracking = QPushButton("   AI Tracking")
         self.btn_tracking.setIcon(get_icon("reset"))
         self.btn_tracking.setIconSize(QSize(16, 16))
         self.btn_tracking.setStyleSheet(

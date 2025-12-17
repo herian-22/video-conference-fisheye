@@ -1,8 +1,8 @@
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QLabel, QPushButton, QHBoxLayout, QComboBox, QDoubleSpinBox,
-    QGroupBox, QLineEdit, QGridLayout,
+    QGroupBox, QLineEdit, QGridLayout, 
 )
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, QSize
 from src.controller.icons.icon_controller import get_icon
 from src.view.components.style_view import StyleManager
 
@@ -249,14 +249,18 @@ class AnypointSettingsPanel(QWidget):
 
         btn_flip_horizontal = QPushButton("Horizontal")
         btn_flip_horizontal.setStyleSheet(
-            StyleManager.BUTTON_SMALL_NORMAL_STYLE + StyleManager.BUTTON_VARIANT_PRIMARY_STYLE
+            StyleManager.BUTTON_BASE_NORMAL_STYLE + StyleManager.BUTTON_VARIANT_PRIMARY_STYLE
         )
         btn_flip_horizontal.setChecked(True)
+        btn_flip_horizontal.setIcon(get_icon("flip_h"))
+        btn_flip_horizontal.setIconSize(QSize(16,16))
 
         btn_flip_vertical = QPushButton("Vertical")
         btn_flip_vertical.setStyleSheet(
             StyleManager.BUTTON_SMALL_NORMAL_STYLE + StyleManager.BUTTON_VARIANT_PRIMARY_STYLE
         )
+        btn_flip_vertical.setIcon(get_icon("flip_v"))
+        btn_flip_vertical.setIconSize(QSize(16,16))
         btn_reset = QPushButton("Reset")
         btn_reset.setStyleSheet(
             StyleManager.BUTTON_SMALL_NORMAL_STYLE + StyleManager.BUTTON_VARIANT_DANGER_STYLE

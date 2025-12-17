@@ -53,7 +53,7 @@ class RecordedVideosPanel(QWidget):
         # === Record Button (Toggle) ===
         self.btn_record = QPushButton("   Start Record")
         self.btn_record.setIcon(get_icon("record"))
-        self.btn_record.setIconSize(QSize(16, 16))
+        self.btn_record.setIconSize(QSize(24, 24))
         self.btn_record.setCheckable(True) 
         self.btn_record.setChecked(False)   
         
@@ -87,7 +87,7 @@ class RecordedVideosPanel(QWidget):
         self.btn_refresh.setFixedWidth(100)
         self.btn_refresh.setText("Refresh")
         self.btn_refresh.setIcon(get_icon("refresh"))
-        self.btn_refresh.setIconSize(QSize(16, 16))
+        self.btn_refresh.setIconSize(QSize(24, 24))
         self.btn_refresh.setStyleSheet(
             StyleManager.DEVICE_REFRESH_BUTTON_STYLE)
         control_layout.addWidget(self.btn_refresh)
@@ -130,7 +130,7 @@ class RecordedVideosPanel(QWidget):
         if checked:
             # State: Recording aktif
             self.btn_record.setText("   Stop Record")
-            self.btn_record.setIcon(get_icon("record"))
+            self.btn_record.setIcon(get_icon("stop"))
             self.btn_record.setStyleSheet(
                 StyleManager.STOP_RECORD_BUTTON_STYLE
             )

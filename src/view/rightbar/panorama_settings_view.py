@@ -118,14 +118,18 @@ class ViewPanoramaSettingPanel(QWidget):
 
         btn_flip_horizontal = QPushButton("Horizontal")
         btn_flip_horizontal.setStyleSheet(
-            StyleManager.BUTTON_SMALL_NORMAL_STYLE + StyleManager.BUTTON_VARIANT_PRIMARY_STYLE
+            StyleManager.BUTTON_BASE_NORMAL_STYLE + StyleManager.BUTTON_VARIANT_PRIMARY_STYLE
         )
         btn_flip_horizontal.setChecked(True)
+        btn_flip_horizontal.setIcon(get_icon("flip_h"))
+        btn_flip_horizontal.setIconSize(QSize(16,16))
 
         btn_flip_vertical = QPushButton("Vertical")
         btn_flip_vertical.setStyleSheet(
             StyleManager.BUTTON_SMALL_NORMAL_STYLE + StyleManager.BUTTON_VARIANT_PRIMARY_STYLE
         )
+        btn_flip_vertical.setIcon(get_icon("flip_v"))
+        btn_flip_vertical.setIconSize(QSize(16,16))
         btn_reset = QPushButton("Reset")
         btn_reset.setStyleSheet(
             StyleManager.BUTTON_SMALL_NORMAL_STYLE + StyleManager.BUTTON_VARIANT_DANGER_STYLE

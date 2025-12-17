@@ -11,10 +11,10 @@ class RightMenuBar(QWidget):
         # Daftar tombol: (nama ikon, nama atribut)
         button_configs = [
             ("view_list", "btn_view"),
-            ("configuration", "btn_anypoint"),
+            ("anypoint_setting", "btn_anypoint"),
             ("panorama_config", "btn_panorama_config"),
             ("transformation", "btn_transformation"),
-            ("original_config", "btn_original_config"),
+            ("original_fe", "btn_original_config"),
         ]
 
         layout = QVBoxLayout(self)
@@ -25,9 +25,10 @@ class RightMenuBar(QWidget):
         for icon_name, attr_name in button_configs:
             btn = QPushButton()
             btn.setIcon(get_icon(icon_name))
-            btn.setIconSize(QSize(20, 20))
             btn.setCheckable(True)
             btn.setStyleSheet(StyleManager.BUTTON_ICON_STYLE)
+            btn.setMinimumSize(QSize(40, 40))
+            btn.setIconSize(QSize(24, 24))
             layout.addWidget(btn)
             setattr(self, attr_name, btn)  # Simpan sebagai self.btn_xxx
 

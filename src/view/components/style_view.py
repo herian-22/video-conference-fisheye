@@ -617,8 +617,8 @@ class StyleManager:
     """
     BUTTON_BASE_NORMAL_STYLE = """
     QPushButton {
-        min-width: 100px;
-        max-width: 100px;
+        min-width: 80px;
+        max-width: 80px;
         min-height: 20px;
         max-height: 20px;
         padding: 6px 14px;
@@ -757,14 +757,14 @@ class StyleManager:
     BUTTON_ICON_STYLE = """
     QPushButton {
         background-color: transparent;           
-        border: 2px;
-        border-radius: 24px;               
-        padding: 5px;
+        border: 2px solid transparent;
+        border-radius: 8px;               
+        padding: 0px;
         margin: 0px;
-        qproperty-iconSize: 30px 30px;
     }
     QPushButton:checked {
         background-color: #005A9E;           /* Biru lebih gelap saat aktif/terpilih */
+        
     }
     QPushButton:hover {
         background-color: #0066B2;           /* Biru sedikit lebih terang saat hover */

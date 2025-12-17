@@ -33,14 +33,14 @@ class CachePanel(QWidget):
 
         # Set icons + styles
         button_info = [
-            (self.btn_reset, "reset"),
+            (self.btn_reset, "reset_all"),
             (self.btn_export, "export"),
             (self.btn_import, "import"),
         ]
 
         for btn, icon_key in button_info:
             btn.setIcon(get_icon(icon_key))
-            btn.setIconSize(QSize(16, 16))
+            btn.setIconSize(QSize(20, 20))
             btn.setStyleSheet(
                 StyleManager.CAMERA_OPTION_BUTTON_STYLE
                 + StyleManager.BUTTON_VARIANT_PRIMARY_STYLE)

@@ -28,6 +28,8 @@ class LeftMenuBar(QWidget):
             btn.setIcon(get_icon(icon_name))
             btn.setCheckable(True)
             btn.setStyleSheet(StyleManager.BUTTON_ICON_STYLE)
+            btn.setMinimumSize(QSize(40, 40))
+            btn.setIconSize(QSize(24, 24))
             layout.addWidget(btn)
             setattr(self, attr_name, btn)
 
@@ -38,6 +40,8 @@ class LeftMenuBar(QWidget):
             btn.setIcon(get_icon(icon_name))
             btn.setCheckable(True)
             btn.setStyleSheet(StyleManager.BUTTON_ICON_STYLE)
+            btn.setMinimumSize(QSize(40, 40))
+            btn.setIconSize(QSize(24, 24))
             layout.addWidget(btn)
             setattr(self, attr_name, btn)
 
