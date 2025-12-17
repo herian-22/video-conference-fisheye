@@ -10,11 +10,11 @@ class RightMenuBar(QWidget):
 
         # Daftar tombol: (nama ikon, nama atribut)
         button_configs = [
-            ("view_list", "btn_view"),
-            ("anypoint_setting", "btn_anypoint"),
-            ("panorama_config", "btn_panorama_config"),
-            ("transformation", "btn_transformation"),
-            ("original_fe", "btn_original_config"),
+            ("view_list", "btn_view", "View List"),
+            ("anypoint_setting", "btn_anypoint", "Anypoint Setting"),
+            ("panorama_config", "btn_panorama_config", "Panorama Config"),
+            ("transformation", "btn_transformation", "Transformation"),
+            ("original_fe", "btn_original_config", "Original Fisheye Config"),
         ]
 
         layout = QVBoxLayout(self)
@@ -22,13 +22,14 @@ class RightMenuBar(QWidget):
         layout.setSpacing(10)
 
         # Buat tombol secara dinamis
-        for icon_name, attr_name in button_configs:
+        for icon_name, attr_name, tooltip in button_configs:
             btn = QPushButton()
             btn.setIcon(get_icon(icon_name))
             btn.setCheckable(True)
             btn.setStyleSheet(StyleManager.BUTTON_ICON_STYLE)
             btn.setMinimumSize(QSize(40, 40))
             btn.setIconSize(QSize(24, 24))
+            btn.setToolTip(tooltip)
             layout.addWidget(btn)
             setattr(self, attr_name, btn)  # Simpan sebagai self.btn_xxx
 

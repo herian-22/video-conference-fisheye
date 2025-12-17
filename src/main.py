@@ -7,6 +7,7 @@ from src.models.icons.icon_models import resource_path
 from src.view.main_window import UiMainWindow
 from src.controller.main_controller import MainController
 from src.view.components import resources_rc
+from src.view.components.style_view import StyleManager
 
 class MainWindow:
     """
@@ -47,5 +48,8 @@ if __name__ == "__main__":
             print("Poppins loaded but no family found, fallback to system font.")
     else:
         print("Failed to load Poppins, fallback to system font.")
+
+    
+    app.setStyleSheet(StyleManager.TOOLTIP_STYLE)
     window = MainWindow()
     sys.exit(app.exec())

@@ -877,7 +877,17 @@ class StyleManager:
             background-color: #A9ABAC;
         }
     """
-
+    TOOLTIP_STYLE = """
+        QToolTip {
+            background-color: #007ACC;
+            color: white;
+            min-width: 200px;
+            
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12pt;
+        }
+    """
 @staticmethod
 def get_style(style_name):
     return getattr(StyleManager, style_name, "")

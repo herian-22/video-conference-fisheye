@@ -14,34 +14,36 @@ class LeftMenuBar(QWidget):
 
         # Buat tombol dengan loop (opsional, untuk kode lebih rapi)
         buttons = [
-            ("camera", "btn_camera"),
-            ("modes", "btn_modes"),
-            ("camera_orientation", "btn_camera_orientation"),
-            ("recorded", "btn_recorded"),
-            ("cache", "btn_cache"),
-            ("documentation", "btn_documentation"),
-            ("info", "btn_about"),
+            ("camera", "btn_camera", "Camera Settings"),
+            ("modes", "btn_modes", "Modes"),
+            ("camera_orientation", "btn_camera_orientation", "Camera Orientation"),
+            ("recorded", "btn_recorded", "Recorded Videos"),
+            ("cache", "btn_cache", "Cache"),
+            ("documentation", "btn_documentation", "Documentation"),
+            ("info", "btn_about", "About"),
         ]
 
-        for icon_name, attr_name in buttons[:-2]:  # Tombol atas
+        for icon_name, attr_name, tooltip in buttons[:-2]:  # Tombol atas
             btn = QPushButton()
             btn.setIcon(get_icon(icon_name))
             btn.setCheckable(True)
             btn.setStyleSheet(StyleManager.BUTTON_ICON_STYLE)
             btn.setMinimumSize(QSize(40, 40))
             btn.setIconSize(QSize(24, 24))
+            btn.setToolTip(tooltip) 
             layout.addWidget(btn)
             setattr(self, attr_name, btn)
 
         layout.addStretch()
 
-        for icon_name, attr_name in buttons[-2:]:  # Tombol bawah
+        for icon_name, attr_name, tooltip in buttons[-2:]:  # Tombol bawah
             btn = QPushButton()
             btn.setIcon(get_icon(icon_name))
             btn.setCheckable(True)
             btn.setStyleSheet(StyleManager.BUTTON_ICON_STYLE)
             btn.setMinimumSize(QSize(40, 40))
             btn.setIconSize(QSize(24, 24))
+            btn.setToolTip(tooltip) 
             layout.addWidget(btn)
             setattr(self, attr_name, btn)
 

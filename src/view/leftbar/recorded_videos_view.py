@@ -87,7 +87,7 @@ class RecordedVideosPanel(QWidget):
         self.btn_refresh.setFixedWidth(100)
         self.btn_refresh.setText("Refresh")
         self.btn_refresh.setIcon(get_icon("refresh"))
-        self.btn_refresh.setIconSize(QSize(24, 24))
+        self.btn_refresh.setIconSize(QSize(20, 20))
         self.btn_refresh.setStyleSheet(
             StyleManager.DEVICE_REFRESH_BUTTON_STYLE)
         control_layout.addWidget(self.btn_refresh)
