@@ -6,7 +6,7 @@ import requests
 from PySide6.QtCore import QObject, QUrl
 import logging
 from PySide6.QtGui import QDesktopServices, Qt
-from PySide6.QtWidgets import QMessageBox, QFileDialog, QProgressDialog, QPushButton
+from PySide6.QtWidgets import QMessageBox, QFileDialog, QProgressDialog, QPushButton, QLabel
 from src.controller.leftbar.download_controller import DownloadController
 from src.view.components.style_view import StyleManager
 
@@ -140,7 +140,11 @@ class AboutMenuController(QObject):
             if total > 0:
                 progress.setRange(0, 100)
                 progress.setValue(0)
-                progress.setLabelText(f"Size: {total // (1024 * 1024)} MB")
+                size_text = f"Size: {total // (1024 * 1024)} MB"
+                progress.setLabelText(size_text)
+                label = progress.findChild(QLabel)
+                if label:
+                    label.setStyleSheet("font-size: 18px; font-weight: bold;")
             else:
                 progress.setRange(0, 0)
 
