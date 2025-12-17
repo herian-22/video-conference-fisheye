@@ -212,7 +212,7 @@ class StyleManager:
             color: white;
             border: none;
             padding: 8px 12px;
-            padding-right: 32px;
+            padding-right: 30px;
             border-radius: 4px;
             font-weight: 600;
             min-height: 24px;
@@ -384,7 +384,7 @@ class StyleManager:
         background-color: #0069A8;
         color: white;
         font-size: 14px;
-        padding: 6px;
+        padding: 12px;
         border: none;
         border-radius: 6px;
         text-align: center;

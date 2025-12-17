@@ -1,8 +1,8 @@
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QLabel, QPushButton, QHBoxLayout, QComboBox,
-    QSpacerItem, QSizePolicy, QScrollArea
+    QSpacerItem, QSizePolicy, QScrollArea, QGraphicsOpacityEffect
 )
-from PySide6.QtCore import QSize, Qt, Signal
+from PySide6.QtCore import QSize, Qt, Signal, QTimer
 from src.controller.icons.icon_controller import get_icon
 from src.view.components.style_view import StyleManager
 
@@ -21,6 +21,28 @@ class RecordedVideosPanel(QWidget):
         main_layout = QVBoxLayout(self)
         main_layout.setContentsMargins(16, 20, 16, 20)
         main_layout.setSpacing(8)
+
+        # Toast notification label
+        self.toast_label = QLabel("recording video start")
+        self.toast_label.setStyleSheet("""
+            background-color: #222831;  
+            color: white;
+            border-radius: 11px; 
+            padding: 11px;
+            font-size: 16px;  
+            font-weight: bold;
+            border: 1px solid #4a90e2;
+        """)
+        self.toast_label.setAlignment(Qt.AlignCenter)
+        self.toast_label.setFixedHeight(50)
+        self.toast_label.hide()
+
+        main_layout.addWidget(self.toast_label)
+
+        # Timer untuk auto-hide toast
+        self.toast_timer = QTimer()
+        self.toast_timer.setSingleShot(True)
+        self.toast_timer.timeout.connect(self.hide_toast)
 
         # === Title: Recorded Videos ===
         title = QLabel("Recorded Videos")
@@ -57,8 +79,8 @@ class RecordedVideosPanel(QWidget):
         control_layout.setContentsMargins(0, 0, 0, 0)
 
         self.combo_sort = QComboBox()
+        self.combo_sort.setStyleSheet(StyleManager.generate_combo_purple_style())
         self.combo_sort.addItems(["Sort: Newest First", "Sort: Oldest First"])
-        self.combo_sort.setStyleSheet(StyleManager.COMBO_BOX_STYLE)
         control_layout.addWidget(self.combo_sort)
 
         self.btn_refresh = QPushButton()
@@ -90,6 +112,18 @@ class RecordedVideosPanel(QWidget):
 
         self.item_layout = item_layout  # Store this layout to use in add_item_list()
         self.setFixedWidth(235)
+
+    def show_toast(self, message, duration=3000):
+        """Tampilkan toast dengan pesan tertentu selama durasi (ms)"""
+        self.toast_label.setText(message)
+        self.toast_label.show()
+        
+        # Start timer untuk auto-hide
+        self.toast_timer.start(duration)
+    
+    def hide_toast(self):
+        """Sembunyikan toast"""
+        self.toast_label.hide()
     
     def on_record_toggled(self, checked):
         """Handle record button toggle - update UI dan emit signal"""
@@ -100,6 +134,7 @@ class RecordedVideosPanel(QWidget):
             self.btn_record.setStyleSheet(
                 StyleManager.STOP_RECORD_BUTTON_STYLE
             )
+            self.show_toast("Recording started...", 3000)
         else:
             # State: Recording tidak aktif
             self.btn_record.setText("   Start Record")
@@ -108,6 +143,7 @@ class RecordedVideosPanel(QWidget):
                 StyleManager.CAMERA_OPTION_BUTTON_STYLE +
                 StyleManager.BUTTON_VARIANT_PRIMARY_STYLE
             )
+            self.show_toast("Recording stopped and saved!", 3000)
         
         # Emit signal ke controller
         self.record_toggled.emit(checked)

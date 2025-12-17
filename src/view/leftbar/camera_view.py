@@ -121,9 +121,7 @@ class CameraViewPanel(QWidget):
         self.combo_box_resolution.addItems(["Low", "Medium", "High"])
         self.combo_box_resolution.currentTextChanged.connect(
             self.on_combo_changed)
-        self.combo_box_resolution.setStyleSheet(
-            StyleManager.COMBO_BOX_STYLE + StyleManager.BUTTON_VARIANT_PRIMARY_STYLE
-        )
+        self.combo_box_resolution.setStyleSheet(StyleManager.generate_combo_purple_style())
         self.main_layout.addWidget(self.combo_box_resolution)
         label_tracking = QLabel("AI Tracking")
         label_tracking.setStyleSheet(StyleManager.CAMERA_PANEL_TITLE_STYLE)
