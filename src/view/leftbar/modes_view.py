@@ -86,10 +86,10 @@ class ModesPanel(QWidget):
         layout.addWidget(self.btn_hide_show_panorama)
         layout.addWidget(self.btn_switch_panorama)
         # === Section: Label COnfiguration ===
-        title_label_configuration = QLabel("Label Configuration")
-        title_label_configuration.setStyleSheet(
+        self.title_label_configuration = QLabel("Label Configuration")
+        self.title_label_configuration.setStyleSheet(
             StyleManager.CAMERA_PANEL_TITLE_STYLE)
-        layout.addWidget(title_label_configuration)
+        layout.addWidget(self.title_label_configuration)
         layout.addSpacing(4)
 
         self.btn_view_label = QPushButton("   View Label Show")

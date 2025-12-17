@@ -115,6 +115,7 @@ class ModeController(QObject):
                 StyleManager.CAMERA_OPTION_BUTTON_STYLE +
                 StyleManager.BUTTON_VARIANT_SUCCESS_STYLE
             )
+            self.ui.btn_switch_panorama.show()
         else:
             self.value_panorama_show = False
             self.ui.btn_hide_show_panorama.setText("   Panorama Hide")
@@ -125,6 +126,7 @@ class ModeController(QObject):
                 StyleManager.CAMERA_OPTION_BUTTON_STYLE +
                 StyleManager.BUTTON_VARIANT_DANGER_STYLE
             )
+            self.ui.btn_switch_panorama.hide()
         self._show_config_group_for_mode(self.current_mode)
 
     def set_mode_from_value(self, value: str):
@@ -140,8 +142,15 @@ class ModeController(QObject):
             self.ui.btn_switch_panorama.hide()
             self.ui.title_panorama.hide()
 
-        # if value == "patrol_mode":
-        #     self.
+        if value == "original_mode":
+            self.ui.title_label_configuration.hide()
+            self.ui.btn_view_label.hide()
+            self.ui.btn_reset_label.hide()
+        else:
+            self.ui.title_label_configuration.show()
+            self.ui.btn_view_label.show()
+            self.ui.btn_reset_label.show()
+
             
         for btn, icon_key in self.ui.button_info:
             mode_name = icon_key
