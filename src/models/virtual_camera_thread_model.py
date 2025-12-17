@@ -922,8 +922,8 @@ class VirtualCameraThreadModel(QThread):
     def resize_maps(self, map_x, map_y, is_panorama=False):
         """Resize the remap maps to the desired output dimensions."""
         width, height = (self.pano_width, self.pano_height) if is_panorama else (self.new_width, self.new_height)
-        map_x = cv2.resize(map_x, (width, height), interpolation=cv2.INTER_LINEAR).astype(np.float32)
-        map_y = cv2.resize(map_y, (width, height), interpolation=cv2.INTER_LINEAR)
+        map_x = cv2.resize(map_x, (width, height), interpolation=cv2.INTER_CUBIC).astype(np.float32)
+        map_y = cv2.resize(map_y, (width, height), interpolation=cv2.INTER_CUBIC)
         if self.placement_camera == "UP":
             if not is_panorama:
                 map_x = cv2.rotate(map_x, cv2.ROTATE_180)
@@ -1676,7 +1676,7 @@ class VirtualCameraThreadModel(QThread):
         new_height = int(src_height * scale)
 
         # Resize the source image
-        resized = cv2.resize(source, (new_width, new_height), interpolation=cv2.INTER_LINEAR)
+        resized = cv2.resize(source, (new_width, new_height), interpolation=cv2.INTER_CUBIC)
 
         # Create a blank (black) image for the target size
         fitted = np.zeros((target_height, target_width, 3), dtype=np.uint8)
@@ -1720,7 +1720,7 @@ class VirtualCameraThreadModel(QThread):
 
         if transformation:
             resized_view = self.place_with_aspect_ratio(view, target_width, target_height)
-            resized_view = cv2.resize(resized_view, (effective_width, effective_height), interpolation=cv2.INTER_LINEAR)
+            resized_view = cv2.resize(resized_view, (effective_width, effective_height), interpolation=cv2.INTER_CUBIC)
         else:
             # Calculate scaling factor to fit the view within the target dimensions minus padding
 
@@ -1734,7 +1734,7 @@ class VirtualCameraThreadModel(QThread):
 
             # Crop and resize the view
             cropped_view = view[y_offset:y_offset + crop_height, x_offset:x_offset + crop_width]
-            resized_view = cv2.resize(cropped_view, (effective_width, effective_height), interpolation=cv2.INTER_LINEAR)
+            resized_view = cv2.resize(cropped_view, (effective_width, effective_height), interpolation=cv2.INTER_CUBIC)
 
         # Step 1: Add green padding inside (if requested)
         if add_green_padding:
@@ -1782,7 +1782,7 @@ class VirtualCameraThreadModel(QThread):
 
         # Crop and resize the view
         cropped_view = view[y_offset:y_offset + crop_height, x_offset:x_offset + crop_width]
-        resized_view = cv2.resize(cropped_view, (effective_width, effective_height), interpolation=cv2.INTER_LINEAR)
+        resized_view = cv2.resize(cropped_view, (effective_width, effective_height), interpolation=cv2.INTER_CUBIC)
 
         # Create a blank image with the padding color
         padded_view = np.full((target_height, target_width, 3), padding_color, dtype=np.uint8)
@@ -2054,7 +2054,7 @@ class VirtualCameraThreadModel(QThread):
             frame = self.get_saved_original_pause_view(index_view)
         else:
             frame = self.current_frame
-        remapped = cv2.remap(frame, map_x, map_y, interpolation=cv2.INTER_LINEAR)
+        remapped = cv2.remap(frame, map_x, map_y, interpolation=cv2.INTER_CUBIC)
 
         if is_panorama:
             remapped = cv2.resize(remapped, (remapped.shape[1] * 2, remapped.shape[0]))
@@ -2065,7 +2065,7 @@ class VirtualCameraThreadModel(QThread):
 
         if resolution is not None:
             width, height = map(int, resolution.split('x'))
-            remapped = cv2.resize(remapped, (width, height), interpolation=cv2.INTER_LINEAR)
+            remapped = cv2.resize(remapped, (width, height), interpolation=cv2.INTER_CUBIC)
 
         # Konversi BGR ke RGB
         remapped_rgb = cv2.cvtColor(remapped, cv2.COLOR_BGR2RGB)
@@ -2114,11 +2114,11 @@ class VirtualCameraThreadModel(QThread):
                 else:
                     frame = self.current_frame
 
-                pano_view = cv2.remap(frame, map_x, map_y, interpolation=cv2.INTER_LINEAR)
+                pano_view = cv2.remap(frame, map_x, map_y, interpolation=cv2.INTER_CUBIC)
 
                 remapped_view = cv2.resize(pano_view,
                                            (pano_view.shape[1] * 2, pano_view.shape[0]),
-                                           interpolation=cv2.INTER_LINEAR)
+                                           interpolation=cv2.INTER_CUBIC)
 
                 if view_config.get("horizontal_flip", False):
                     remapped_view = cv2.flip(remapped_view, 1)  # Flip horizontally
@@ -2172,12 +2172,12 @@ class VirtualCameraThreadModel(QThread):
                         frame_pano = self.get_saved_original_pause_view(0)
                     else:
                         frame_pano = self.current_frame
-                    pano_view = cv2.remap(frame_pano, map_x, map_y, interpolation=cv2.INTER_LINEAR)
+                    pano_view = cv2.remap(frame_pano, map_x, map_y, interpolation=cv2.INTER_CUBIC)
                     # Resize the remapped panorama view to double its width
                     remapped_view = cv2.resize(
                         pano_view,
                         (pano_view.shape[1] * 2, pano_view.shape[0]),
-                        interpolation=cv2.INTER_LINEAR
+                        interpolation=cv2.INTER_CUBIC
                     )
                     if view_config.get("horizontal_flip", False):
                         remapped_view = cv2.flip(remapped_view, 1)
@@ -2214,7 +2214,7 @@ class VirtualCameraThreadModel(QThread):
                         self.anypoint_image = canvas
 
                 processed_frame = cv2.resize(canvas, (temp_canvas_width, temp_canvas_height),
-                                             interpolation=cv2.INTER_LINEAR)
+                                             interpolation=cv2.INTER_CUBIC)
                 return processed_frame
             elif self.view_mode == "patrol_mode":
                 # Create a blank canvas
@@ -2229,7 +2229,7 @@ class VirtualCameraThreadModel(QThread):
                 else:
                     frame = self.current_frame
 
-                anypoint_view = cv2.remap(frame, map_x, map_y, interpolation=cv2.INTER_LINEAR)
+                anypoint_view = cv2.remap(frame, map_x, map_y, interpolation=cv2.INTER_CUBIC)
 
                 if view_config.get("horizontal_flip", False):
                     anypoint_view = cv2.flip(anypoint_view, 1)  # Flip horizontally
@@ -2302,9 +2302,9 @@ class VirtualCameraThreadModel(QThread):
                     frame = self.get_saved_original_pause_view(0)
                 else:
                     frame = self.current_frame
-                pano_view = cv2.remap(frame, map_x, map_y, interpolation=cv2.INTER_LINEAR)
+                pano_view = cv2.remap(frame, map_x, map_y, interpolation=cv2.INTER_CUBIC)
                 remapped_view = cv2.resize(pano_view, (pano_view.shape[1] * 2, pano_view.shape[0]),
-                                           interpolation=cv2.INTER_LINEAR)
+                                           interpolation=cv2.INTER_CUBIC)
 
                 if view_config.get("horizontal_flip", False):
                     remapped_view = cv2.flip(remapped_view, 1)  # Flip horizontally
@@ -2363,7 +2363,7 @@ class VirtualCameraThreadModel(QThread):
                 else:
                     frame = self.current_frame
 
-                anypoint_view = cv2.remap(frame, map_x, map_y, interpolation=cv2.INTER_LINEAR)
+                anypoint_view = cv2.remap(frame, map_x, map_y, interpolation=cv2.INTER_CUBIC)
 
                 if view_config.get("horizontal_flip", False):
                     anypoint_view = cv2.flip(anypoint_view, 1)  # Flip horizontally
@@ -2426,7 +2426,7 @@ class VirtualCameraThreadModel(QThread):
             elif self.view_mode == "original_mode":
                 fitting = self.place_with_aspect_ratio(self.current_frame.copy(), temp_canvas_width, temp_canvas_height)
                 processed_frame = cv2.resize(fitting, (temp_canvas_width, temp_canvas_height),
-                                             interpolation=cv2.INTER_LINEAR)
+                                             interpolation=cv2.INTER_CUBIC)
                 return processed_frame
 
     def save_grid_cell_from_canvas(self, canvas, grid_info, idx, out_path, assume_bgr=True):
@@ -2498,7 +2498,7 @@ class VirtualCameraThreadModel(QThread):
             if rotation_angle != 0:
                 frame = MoilUtils.rotate_image(frame.copy(), rotation_angle)
 
-            anypoint_frame = cv2.remap(frame, map_x, map_y, interpolation=cv2.INTER_LINEAR)
+            anypoint_frame = cv2.remap(frame, map_x, map_y, interpolation=cv2.INTER_CUBIC)
 
             remapped_view = anypoint_frame
             horizontal = view_config.get("horizontal_flip", False)

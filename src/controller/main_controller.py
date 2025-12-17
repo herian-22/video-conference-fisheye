@@ -4,7 +4,7 @@ import platform
 import shutil
 from typing import Optional, Dict, Any
 from PySide6.QtCore import QObject, Signal, Slot, QUrl, Signal
-from PySide6.QtGui import QDesktopServices, Qt
+from PySide6.QtGui import QDesktopServices, Qt, QPixmap
 from PySide6.QtWidgets import QApplication, QMainWindow, QMessageBox, QFileDialog
 from src.models.main_model import MainModel
 from src.models.generate_maps_thread_model import GenerateMapsThreadModel
@@ -623,7 +623,12 @@ class MainController(QMainWindow):
             new_height = center_height
             new_width = int(new_height * aspect_ratio)
 
-        # Resize pixmap dengan ukuran baru
-        pixmap = pixmap.scaled(new_width, new_height, Qt.AspectRatioMode.KeepAspectRatio)
+        image = pixmap.toImage()
 
+        # Resize QImage menggunakan interpolasi bicubic untuk hasil terbaik
+        resized_image = image.scaled(new_width, new_height, Qt.AspectRatioMode.KeepAspectRatio,
+                                     Qt.TransformationMode.SmoothTransformation)
+
+        # Convert kembali ke QPixmap
+        pixmap = QPixmap.fromImage(resized_image)
         return pixmap
