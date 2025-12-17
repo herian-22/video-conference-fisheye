@@ -32,15 +32,15 @@ class AboutPanel(QWidget):
         button_row = QHBoxLayout()
         button_row.setSpacing(2)
 
-        btn_download = QPushButton("Download latest Version")
-        btn_download.setStyleSheet(StyleManager.BUTTON_NORMAL_STYLE + StyleManager.BUTTON_VARIANT_PRIMARY_STYLE )
-        btn_download.setMinimumWidth(160)
-        button_row.addWidget(btn_download)
+        self.btn_download = QPushButton("Download latest Version")
+        self.btn_download.setStyleSheet(StyleManager.BUTTON_NORMAL_STYLE + StyleManager.BUTTON_VARIANT_PRIMARY_STYLE )
+        self.btn_download.setMinimumWidth(160)
+        button_row.addWidget(self.btn_download)
 
-        btn_archive = QPushButton("Order Archive")
-        btn_archive.setStyleSheet(StyleManager.BUTTON_VARIANT_PRIMARY_STYLE + StyleManager.BUTTON_BASE_NORMAL_STYLE)
-        btn_archive.setMinimumWidth(160)
-        button_row.addWidget(btn_archive)
+        self.btn_archive = QPushButton("Order Archive")
+        self.btn_archive.setStyleSheet(StyleManager.BUTTON_VARIANT_PRIMARY_STYLE + StyleManager.BUTTON_BASE_NORMAL_STYLE)
+        self.btn_archive.setMinimumWidth(160)
+        button_row.addWidget(self.btn_archive)
 
         main_layout.addLayout(button_row)
 

@@ -3,6 +3,7 @@ import os
 from PySide6.QtWidgets import QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, QLabel
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QPixmap
+from src.controller.leftbar.about_menu_controller import AboutMenuController
 from src.view.topbar.tittle_bar_view import CustomTitleBar
 from src.view.leftbar.left_menu_bar_view import LeftMenuBar
 from src.view.leftbar.camera_orientation_view import CameraOrientationPanel
@@ -11,14 +12,12 @@ from src.view.leftbar.modes_view import ModesPanel
 from src.view.leftbar.recorded_videos_view import RecordedVideosPanel
 from src.view.leftbar.cache_view import CachePanel
 from src.view.leftbar.about_view import AboutPanel
-
 from src.view.rightbar.right_menu_bar_view import RightMenuBar
 from src.view.rightbar.view_list_view import ViewListPanel
 from src.view.rightbar.anypoint_settings_view import AnypointSettingsPanel
 from src.view.rightbar.panorama_settings_view import ViewPanoramaSettingPanel
 from src.view.rightbar.perspective_transformation_view import ViewTransformSettingPanel
 from src.view.rightbar.original_fisheye_view import ViewOriginalImagePanel
-
 from src.view.components.start_menu_view import StartMenuView
 from src.view.components.start_logo_view import WelcomeScreenView
 from src.view.components.dialog_loading import LoadingDialog
@@ -29,8 +28,6 @@ from src.controller.leftbar.mode_controller import ModeController
 from src.controller.leftbar.camera_orientation_controller import CameraOrientationController
 from src.controller.leftbar.cache_menu_controller import CacheMenuController
 from src.controller.leftbar.recorded_videos_controller import RecordedVideosController
-
-
 from src.controller.rightbar.view_list_controller import ViewListController
 
 
@@ -127,6 +124,7 @@ class UiMainWindow(object):
 
         # About Layout
         self.about_view_menu = AboutPanel()
+        self.about_view_menu_controller = AboutMenuController(self.about_view_menu)
         left_layout.addWidget(self.about_view_menu)
         self.about_view_menu.hide()
 
