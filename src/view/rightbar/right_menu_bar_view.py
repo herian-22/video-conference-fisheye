@@ -26,7 +26,7 @@ class RightMenuBar(QWidget):
             btn = QPushButton()
             btn.setIcon(get_icon(icon_name))
             btn.setCheckable(True)
-            btn.setStyleSheet(StyleManager.BUTTON_ICON_STYLE)
+            btn.setStyleSheet(StyleManager.BUTTON_ICON_STYLE + StyleManager.TOOLTIP_STYLE)
             btn.setMinimumSize(QSize(40, 40))
             btn.setIconSize(QSize(24, 24))
             btn.setToolTip(tooltip)

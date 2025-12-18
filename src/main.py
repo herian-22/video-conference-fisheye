@@ -50,6 +50,5 @@ if __name__ == "__main__":
         print("Failed to load Poppins, fallback to system font.")
 
     
-    app.setStyleSheet(StyleManager.TOOLTIP_STYLE)
     window = MainWindow()
     sys.exit(app.exec())

@@ -882,10 +882,12 @@ class StyleManager:
             background-color: #007ACC;
             color: white;
             min-width: 200px;
+            min-height: 30px;
             
             padding: 4px 8px;
             border-radius: 4px;
             font-size: 12pt;
+            text-align: center;     
         }
     """
 @staticmethod
