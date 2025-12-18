@@ -87,17 +87,17 @@ class ViewTransformSettingPanel(QWidget):
 
         btn_flip_horizontal = QPushButton("Action")
         btn_flip_horizontal.setStyleSheet(
-            StyleManager.BUTTON_SMALL_NORMAL_STYLE + StyleManager.BUTTON_VARIANT_PRIMARY_STYLE
+            StyleManager.BUTTON_BASE_NORMAL_STYLE + StyleManager.BUTTON_VARIANT_PRIMARY_STYLE
         )
         btn_flip_horizontal.setChecked(True)
 
         btn_flip_vertical = QPushButton("Cancel")
         btn_flip_vertical.setStyleSheet(
-            StyleManager.BUTTON_SMALL_NORMAL_STYLE + StyleManager.BUTTON_VARIANT_DEFAULT_STYLE
+            StyleManager.BUTTON_BASE_NORMAL_STYLE + StyleManager.BUTTON_VARIANT_DEFAULT_STYLE
         )
         btn_reset = QPushButton("Reset")
         btn_reset.setStyleSheet(
-            StyleManager.BUTTON_SMALL_NORMAL_STYLE + StyleManager.BUTTON_VARIANT_DANGER_STYLE
+            StyleManager.BUTTON_BASE_NORMAL_STYLE + StyleManager.BUTTON_VARIANT_DANGER_STYLE
         )
 
         mode_action.addWidget(btn_flip_horizontal)

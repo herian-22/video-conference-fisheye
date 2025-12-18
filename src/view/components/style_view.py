@@ -617,10 +617,6 @@ class StyleManager:
     """
     BUTTON_BASE_NORMAL_STYLE = """
     QPushButton {
-        min-width: 80px;
-        max-width: 80px;
-        min-height: 20px;
-        max-height: 20px;
         padding: 6px 14px;
         border-radius: 6px;
         font-size: 13px;
@@ -632,7 +628,7 @@ class StyleManager:
     """
     BUTTON_NORMAL_STYLE = """
     QPushButton {
-        min-width: 160px;
+        min-width: 120px;
         max-width: 160px;
         min-height: 20px;
         max-height: 20px;

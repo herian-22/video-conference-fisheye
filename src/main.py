@@ -9,6 +9,11 @@ from src.controller.main_controller import MainController
 from src.view.components import resources_rc
 from src.view.components.style_view import StyleManager
 
+os.environ["QT_ENABLE_HIGHDPI_SCALING"] = "0"
+os.environ["QT_AUTO_SCREEN_SCALE_FACTOR"] = "0"
+os.environ["QT_SCALE_FACTOR_ROUNDING_POLICY"] = "PassThrough"
+# os.environ["QT_LOGGING_RULES"] = "*.info=false;*.warning=false"
+
 class MainWindow:
     """
       Represents the main window of the application.
