@@ -69,3 +69,14 @@ class MainModel:
         self.virtual_camera_model.cache_model.update_cache(cache_path=self.virtual_camera_model.cache_file,
                                                            limit_view=limit)
         self.virtual_camera_model.view_parameters_dirty = True
+
+    def set_record_status(self, value):
+        if value == "stop":
+            self.virtual_camera_model.stop_recording()
+        elif value == "record":
+            self.virtual_camera_model.start_recording()
+        elif value == "pause":
+            self.virtual_camera_model.pause_recording()
+        elif value == "resume":
+            self.virtual_camera_model.resume_recording()
+

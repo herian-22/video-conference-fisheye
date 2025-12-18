@@ -418,13 +418,14 @@ class StyleManager:
     """
     STOP_RECORD_BUTTON_STYLE = """
     QPushButton {
-        text-align: left;
+        text-align: center;
         background-color: #E74C3C;
         padding: 6px 11px 6px 20px;
         margin: 4px 0;
         border-radius: 6px;
         border: none;
         font-size: 16px;
+        color: white;
     }
     QPushButton:hover {
         background-color: #CF3E2F;

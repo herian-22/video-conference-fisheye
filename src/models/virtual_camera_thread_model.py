@@ -40,9 +40,11 @@ class VirtualCameraThreadModel(QThread):
     index_moving = Signal(str)
     index_stopped = Signal(str)
     record_time_updated = Signal(str)
+    recording_stopped = Signal()
 
     def __init__(self, source, camera_parameter, device, parent=None):
         super().__init__(parent)
+        self.record_pause_time = None
         self.last_index_movement = None
         self.folder_recorded = None
         self.panorama_image_adjust = None
@@ -509,7 +511,19 @@ class VirtualCameraThreadModel(QThread):
                             self.writer_preview.write(processed_frame)
 
                         if hasattr(self, "record_start_time"):
+                            if self.record_start_time is None:
+                                self.record_start_time = time.time()
                             elapsed = time.time() - self.record_start_time
+                            mm = int(elapsed // 60)
+                            ss = int(elapsed % 60)
+                            time_str = f"{mm:02d}:{ss:02d}"
+                            self.record_time_updated.emit(time_str)
+                            self.record_time = time_str
+                            
+                    elif self.record_status == "pause":
+                        # Jika sedang dijeda, update waktu perekaman tanpa menulis frame
+                        if hasattr(self, "record_start_time"):
+                            elapsed = self.record_pause_time  # Waktu yang sudah berlalu selama dijeda
                             mm = int(elapsed // 60)
                             ss = int(elapsed % 60)
                             time_str = f"{mm:02d}:{ss:02d}"
@@ -799,6 +813,7 @@ class VirtualCameraThreadModel(QThread):
             self._config_timer.stop()
             del self._config_timer
         self.outfile = None
+        self.recording_stopped.emit()
 
     def seek_to_frame(self, frame_number):
         self.mutex.lock()
@@ -808,7 +823,14 @@ class VirtualCameraThreadModel(QThread):
     def pause_recording(self):
         if self.record_status == "record":
             self.record_status = "pause"
+            self.record_pause_time = time.time() - self.record_start_time
+            self.record_start_time = None
             logger.info("⏸ Rekaman dijeda.")
+
+    def resume_recording(self):
+        self.record_status = "record"
+        self.record_start_time = time.time() - self.record_pause_time  # Lanjutkan perekaman dari waktu yang terhenti
+        self.record_pause_time = 0
 
     def svg_to_qpixmap(self, svg_path, size):
         """Load SVG and render it into QPixmap of given size (QSize or tuple)."""

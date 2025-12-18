@@ -21,13 +21,12 @@ logger = logging.getLogger(__name__)
 
 
 class RecordedVideosController(QObject):
-    # Signal untuk mengontrol recording dan timer
-    start_recording = Signal()  # Signal untuk memulai recording
-    stop_recording = Signal()   # Signal untuk menghentikan recording
-    update_timer = Signal(str)  # Signal untuk update timer text
-    
+
+    status_recording_changed = Signal(str)
+
     def __init__(self, view, parent=None):
         super().__init__(parent)
+        self.status_recording = None
         self.video_player_dialog = None
         self.SORT_TEXTS = {
             "newest": "Sort : Newest First",
@@ -40,20 +39,6 @@ class RecordedVideosController(QObject):
         self.pinned_items = set()
         self.ui = view
         
-        # Status recording
-        self.is_recording = False
-        self.recording_start_time = None
-        self.recorded_video_path = None
-        
-        # Timer untuk recording
-        self.recording_timer = QTimer()
-        self.recording_timer.timeout.connect(self._update_recording_timer)
-        self.recording_duration = 0  # dalam detik
-        
-        # Signal untuk eksternal
-        self.record_status_changed = Signal(bool)  # Status recording berubah
-        self.recording_saved = Signal(str)  # Video disimpan dengan path
-        
         self.trigger_to_run()
         self._connect_signals()
 
@@ -63,11 +48,10 @@ class RecordedVideosController(QObject):
         self.ui.pin_toggled.connect(self._toggle_pin)
         self.ui.delete_video.connect(self._delete_video)
         self.ui.play_video.connect(self._play_first_media_or_open_dir)
-        self.ui.record_toggled.connect(self._handle_record_toggled)
-        
-        # Connect untuk timer external
-        self.start_recording.connect(self._start_recording_internal)
-        self.stop_recording.connect(self._stop_recording_internal)
+        self.ui.toast_timer.timeout.connect(self.hide_toast)
+
+        self.ui.btn_record.clicked.connect(lambda: self.on_button_click(self.ui.btn_record))
+        self.ui.btn_pause.clicked.connect(lambda: self.on_button_click(self.ui.btn_pause))
 
     def trigger_to_run(self):
         self.load_sessions()
@@ -75,112 +59,99 @@ class RecordedVideosController(QObject):
         self.sort_combo_default()
         self.on_sort_changed()
 
-    def _on_record_button_clicked(self):
-        """Handle button click langsung (optional)"""
-        logger.info(f"Record button clicked. Current state: {self.is_recording}")
+    def on_button_click(self, button):
+        # Dapatkan teks dari tombol yang diklik
+        button_text = button.text().strip()
 
-    def _handle_record_toggled(self, checked):
-        """Handle record toggle dari UI"""
-        logger.info(f"Recording state changed to: {'Recording' if checked else 'Not Recording'}")
-        
-        if checked:
-            # Memulai recording
-            self.start_recording.emit()
-        else:
-            # Menghentikan recording
-            self.stop_recording.emit()
+        # Tentukan aksi berdasarkan teks tombol
+        if button_text == "Start Record":
+            self.status_recording = "record"
+        elif button_text == "Stop Record":
+            self.status_recording = "stop"
+            self.load_sessions()
+        elif button_text == "Pause Record":
+            self.status_recording = "pause"
+        elif button_text == "Resume Record":
+            self.status_recording = "resume"
 
-    def _start_recording_internal(self):
-        """Internal method untuk memulai recording"""
-        if self.is_recording:
-            logger.warning("Recording is already in progress")
-            return
-            
-        self.is_recording = True
-        self.recording_start_time = time.time()
-        self.recording_duration = 0
-        
-        # Buat folder untuk recording baru
-        timestamp = dt.datetime.now().strftime("%Y%m%d_%H%M%S")
-        recording_dir = os.path.join(get_record_dir(), f"recording_{timestamp}")
-        os.makedirs(recording_dir, exist_ok=True)
-        self.recorded_video_path = recording_dir
-        
-        # Mulai timer
-        self.recording_timer.start(1000)  # Update setiap 1 detik
-        
-        # Update UI timer melalui signal
-        self._update_recording_timer()
-        
-        # Emit signal untuk external
-        self.record_status_changed.emit(True)
-        
-        # Show toast notification
-        self.ui.show_toast("Recording started...", 2000)
-        
-        logger.info(f"Recording started. Saving to: {recording_dir}")
+        self.on_status_recording_trigger(self.status_recording)
 
-    def _stop_recording_internal(self):
-        """Internal method untuk menghentikan recording"""
-        if not self.is_recording:
-            logger.warning("No recording in progress")
-            return
-            
-        self.is_recording = False
-        
-        # Hentikan timer
-        self.recording_timer.stop()
-        
-        # Reset timer text
-        self.update_timer.emit("")
-        
-        # Emit signal untuk external
-        self.record_status_changed.emit(False)
-        
-        # Show toast notification
-        self.ui.show_toast(f"Recording saved! Duration: {self._format_duration(self.recording_duration)}", 3000)
-        
-        # Emit signal bahwa video telah disimpan
-        if self.recorded_video_path:
-            self.recording_saved.emit(self.recorded_video_path)
-        
-        # Reset values
-        self.recording_duration = 0
-        self.recording_start_time = None
-        
-        # Refresh daftar video
-        QTimer.singleShot(500, self.load_sessions)  # Delay sedikit sebelum refresh
-        
-        logger.info("Recording stopped")
+    def on_status_recording_trigger(self, value):
+        self.set_status_recording(value)
+        self.set_show_toast_record(value)
+        self.status_recording_changed.emit(value)
 
-    def _update_recording_timer(self):
-        """Update durasi recording dan kirim ke UI"""
-        if self.is_recording and self.recording_start_time:
-            self.recording_duration = int(time.time() - self.recording_start_time)
-            timer_text = f"● REC {self._format_duration(self.recording_duration)}"
-            self.update_timer.emit(timer_text)
+    def show_toast(self, message, duration=3000):
+        """Tampilkan toast dengan pesan tertentu selama durasi (ms)"""
+        self.ui.toast_label.setText(message)
+        self.ui.toast_label.show()
 
-    def _format_duration(self, seconds):
-        """Format durasi menjadi HH:MM:SS atau MM:SS"""
-        hours = seconds // 3600
-        minutes = (seconds % 3600) // 60
-        seconds = seconds % 60
-        
-        if hours > 0:
-            return f"{hours:02d}:{minutes:02d}:{seconds:02d}"
-        return f"{minutes:02d}:{seconds:02d}"
+        # Start timer untuk auto-hide
+        self.ui.toast_timer.start(duration)
 
-    def get_recording_status(self):
-        """Dapatkan status recording saat ini"""
-        return self.is_recording
+    def hide_toast(self):
+        """Sembunyikan toast"""
+        self.ui.toast_label.hide()
 
-    def get_recording_duration(self):
-        """Dapatkan durasi recording saat ini"""
-        return self.recording_duration
+    def set_show_toast_record(self, status):
+        if status == "record":
+            self.show_toast("Recording has started.", 3000)
+        elif status == "pause":
+            self.show_toast("Recording has been paused.", 3000)
+        elif status == "stop":
+            self.show_toast("Recording has been stopped and saved.",
+                            3000)
+        elif status == "resume":
+            self.show_toast("Recording has resumed.", 3000)
 
-    def get_recording_path(self):
-        """Dapatkan path recording saat ini"""
-        return self.recorded_video_path
+    def set_status_recording(self, status):
+        self.status_recording = status
+        if status is None or status == "stop":
+            self.ui.btn_record.setText("Start Record")
+            self.ui.btn_record.setIcon(get_icon("record"))
+            self.ui.btn_record.setStyleSheet(
+                StyleManager.CAMERA_OPTION_BUTTON_STYLE +
+                StyleManager.BUTTON_VARIANT_PRIMARY_STYLE +
+                StyleManager.BUTTON_TEXT_CENTER
+            )
+            self.ui.btn_pause.setText("Pause Record")
+            self.ui.btn_pause.setIcon(get_icon("pause"))
+            self.ui.btn_pause.setStyleSheet(
+                StyleManager.CAMERA_OPTION_BUTTON_STYLE +
+                StyleManager.BUTTON_VARIANT_DEFAULT_STYLE +
+                StyleManager.BUTTON_TEXT_CENTER
+            )
+            self.ui.btn_pause.hide()
+        elif status == "record" or status == "resume":
+            self.ui.btn_record.setText("Stop Record")
+            self.ui.btn_record.setIcon(get_icon("stop"))
+            self.ui.btn_record.setStyleSheet(
+                StyleManager.STOP_RECORD_BUTTON_STYLE +
+                StyleManager.BUTTON_TEXT_CENTER
+            )
+            self.ui.btn_pause.show()
+            self.ui.btn_pause.setText("Pause Record")
+            self.ui.btn_pause.setIcon(get_icon("pause"))
+            self.ui.btn_pause.setStyleSheet(
+                StyleManager.CAMERA_OPTION_BUTTON_STYLE +
+                StyleManager.BUTTON_VARIANT_DEFAULT_STYLE +
+                StyleManager.BUTTON_TEXT_CENTER
+            )
+        elif status == "pause":
+            self.ui.btn_record.setText("Stop Record")
+            self.ui.btn_record.setIcon(get_icon("stop"))
+            self.ui.btn_record.setStyleSheet(
+                StyleManager.STOP_RECORD_BUTTON_STYLE +
+                StyleManager.BUTTON_TEXT_CENTER
+            )
+
+            self.ui.btn_pause.setText("Resume Record")
+            self.ui.btn_pause.setIcon(get_icon("start"))
+            self.ui.btn_pause.setStyleSheet(
+                StyleManager.CAMERA_OPTION_BUTTON_STYLE +
+                StyleManager.BUTTON_VARIANT_PRIMARY_STYLE +
+                StyleManager.BUTTON_TEXT_CENTER
+            )
 
     def _delete_video(self, path, name):
         reply = ConfirmationDialog.ask_yes_no(
@@ -489,11 +460,3 @@ class RecordedVideosController(QObject):
                 subprocess.Popen(["xdg-open", path])
         except Exception as e:
             logger.error(f"Error opening path with default app: {e}")
-
-    def set_record_state(self, is_recording):
-        """Set state recording dari external (misal dari main controller)"""
-        if self.is_recording != is_recording:
-            if is_recording:
-                self.start_recording.emit()
-            else:
-                self.stop_recording.emit()

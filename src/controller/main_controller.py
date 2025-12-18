@@ -3,7 +3,7 @@ import os
 import platform
 import shutil
 from typing import Optional, Dict, Any
-from PySide6.QtCore import QObject, Signal, Slot, QUrl, Signal
+from PySide6.QtCore import QObject, Signal, Slot, QUrl, Signal, QEventLoop
 from PySide6.QtGui import QDesktopServices, Qt, QPixmap
 from PySide6.QtWidgets import QApplication, QMainWindow, QMessageBox, QFileDialog
 from src.models.main_model import MainModel
@@ -124,8 +124,8 @@ class MainController(QMainWindow):
         self.ui.modes_view_menu_controller.vertical_threshold_change.connect(self.model.set_vertical_threshold)
         self.ui.modes_view_menu_controller.horizontal_threshold_change.connect(self.model.set_horizontal_threshold)
 
-        self.ui.record_view_menu.start_record_timer.connect(self._start_record_timer)
-        self.ui.record_view_menu.stop_record_timer.connect(self._stop_record_timer)
+        self.ui.record_view_menu_controller.status_recording_changed.connect(self.model.set_record_status)
+        self.ui.record_view_menu_controller.status_recording_changed.connect(self.set_record_timer)
 
         self.ui.camera_orientation_menu_controller.orientation_changed.connect(self.on_change_camera_orientation)
 
@@ -337,6 +337,8 @@ class MainController(QMainWindow):
                 if ok:
                     self.hide_ui_progress_generate_maps()
                     self.model.start_virtual_camera(latest_source, parameters, device)
+                    if self.model.virtual_camera_model:
+                        self.model.virtual_camera_model.record_time_updated.connect(self.update_record_timer)
                     self.process_generate_maps_thread(False)
                 else:
                     ConfirmationDialog().warning(self, massage, "Resource Unavailable")
@@ -362,6 +364,8 @@ class MainController(QMainWindow):
             self.hide_ui_progress_generate_maps()
             self.cache_model.update_cache(latest_source=source)
             self.model.start_virtual_camera(source, parameters, device)
+            if self.model.virtual_camera_model:
+                self.model.virtual_camera_model.record_time_updated.connect(self.update_record_timer)
             self.process_generate_maps_thread(False)
         else:
             ConfirmationDialog().warning(self, massage, "Error starting camera")
@@ -376,7 +380,6 @@ class MainController(QMainWindow):
             return
 
         self._is_stopping = True
-
         try:
             if self.model.virtual_camera_model is None:
                 return
@@ -389,7 +392,12 @@ class MainController(QMainWindow):
             if self.model.virtual_camera_model and self.model.virtual_camera_model.isRunning():
                 # Hentikan perekaman jika aktif
                 if getattr(self.model, 'record_status', None) is not None:
+                    event_loop = QEventLoop()
+                    self.model.virtual_camera_model.recording_stopped.connect(
+                        event_loop.quit)  # Tunggu sinyal 'recording_stopped'
                     self.model.virtual_camera_model.stop_recording()
+                    # Tunggu sampai proses stop selesai
+                    event_loop.exec()  # Mulai event loop dan tunggu sinyal
 
                 # Hentikan worker dengan signal (lebih aman untuk thread)
                 self.model.virtual_camera_model.stop()
@@ -419,6 +427,8 @@ class MainController(QMainWindow):
             self.on_orientation_menu_clicked()
         if btn_name == 'btn_view':
             self.on_view_limit_clicked()
+        if btn_name == 'btn_recorded':
+            self.on_record_menu_clicked()
 
     def on_view_limit_clicked(self):
         initial_limit = f"View Limit {self.model.virtual_camera_model.limit_anypoint_show}"
@@ -434,6 +444,9 @@ class MainController(QMainWindow):
     def on_orientation_menu_clicked(self):
         self.ui.camera_orientation_menu_controller.set_orientation_from_value(
             self.model.virtual_camera_model.placement_camera)
+
+    def on_record_menu_clicked(self):
+        self.ui.record_view_menu_controller.set_status_recording(self.model.virtual_camera_model.record_status)
 
     def on_view_clicked(self):
         self.ui.right_panel.show()
@@ -521,6 +534,7 @@ class MainController(QMainWindow):
         self.ui.left_panel.hide()
         self.ui.welcome_screen.show()
         self.ui.video_container.hide()
+        self.ui.record_timer_overlay.hide()
 
     def hide_ui_progress_generate_maps(self):
         self.ui.start_panel.hide()
@@ -634,18 +648,16 @@ class MainController(QMainWindow):
         # Convert kembali ke QPixmap
         pixmap = QPixmap.fromImage(resized_image)
         return pixmap
-    
-    def _start_record_timer(self):
-        """Mulai timer overlay di video container"""
-        if hasattr(self.ui, 'record_timer_overlay'):
-            self.ui.record_timer_overlay.start_timer()
-            self.ui.record_timer_overlay.move(20, 20)
 
-    def _stop_record_timer(self):
-        """Hentikan timer overlay"""
+    def update_record_timer(self, time_str):
+        """Slot untuk memperbarui waktu di overlay timer"""
         if hasattr(self.ui, 'record_timer_overlay'):
-            self.ui.record_timer_overlay.stop_timer()
-            
-            # Optional: Dapatkan durasi akhir untuk logging
-            duration = self.ui.record_timer_overlay.get_formatted_duration()
-            print(f"Recording duration: {duration}")
+            self.ui.record_timer_overlay.setText(f"● REC {time_str}")
+
+    def set_record_timer(self, value):
+        if hasattr(self.ui, 'record_timer_overlay'):
+            if value == "stop":
+                self.ui.record_timer_overlay.hide()
+            elif value == "record":
+                self.ui.record_timer_overlay.show()
+                self.ui.record_timer_overlay.move(20, 20)
