@@ -23,6 +23,7 @@ from src.view.components.start_logo_view import WelcomeScreenView
 from src.view.components.dialog_loading import LoadingDialog
 from src.view.components.style_view import StyleManager
 from src.controller.icons.icon_controller import get_icon
+from src.view.components.record_timer_view import RecordTimerOverlay
 from src.controller.components.camera_controller import CameraController
 from src.controller.leftbar.mode_controller import ModeController
 from src.controller.leftbar.camera_orientation_controller import CameraOrientationController
@@ -59,7 +60,6 @@ class UiMainWindow(object):
         main_layout.addWidget(self.title_bar)
 
         # Content area
-
         content_widget = QWidget()
         self.content_layout = QHBoxLayout(content_widget)
         self.content_layout.setContentsMargins(0, 0, 0, 0)
@@ -183,6 +183,8 @@ class UiMainWindow(object):
         self.dialog_loading.hide()
         self.video_container.hide()
 
+        self.record_timer_overlay = RecordTimerOverlay(self.video_container)
+        # self.record_timer_overlay = RecordTimerOverlay(self.center_panel)
 
         # Right panel
         self.right_panel = QWidget()

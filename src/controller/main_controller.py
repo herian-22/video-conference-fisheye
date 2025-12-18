@@ -124,6 +124,8 @@ class MainController(QMainWindow):
         self.ui.modes_view_menu_controller.vertical_threshold_change.connect(self.model.set_vertical_threshold)
         self.ui.modes_view_menu_controller.horizontal_threshold_change.connect(self.model.set_horizontal_threshold)
 
+        self.ui.record_view_menu.start_record_timer.connect(self._start_record_timer)
+        self.ui.record_view_menu.stop_record_timer.connect(self._stop_record_timer)
 
         self.ui.camera_orientation_menu_controller.orientation_changed.connect(self.on_change_camera_orientation)
 
@@ -632,3 +634,18 @@ class MainController(QMainWindow):
         # Convert kembali ke QPixmap
         pixmap = QPixmap.fromImage(resized_image)
         return pixmap
+    
+    def _start_record_timer(self):
+        """Mulai timer overlay di video container"""
+        if hasattr(self.ui, 'record_timer_overlay'):
+            self.ui.record_timer_overlay.start_timer()
+            self.ui.record_timer_overlay.move(20, 20)
+
+    def _stop_record_timer(self):
+        """Hentikan timer overlay"""
+        if hasattr(self.ui, 'record_timer_overlay'):
+            self.ui.record_timer_overlay.stop_timer()
+            
+            # Optional: Dapatkan durasi akhir untuk logging
+            duration = self.ui.record_timer_overlay.get_formatted_duration()
+            print(f"Recording duration: {duration}")

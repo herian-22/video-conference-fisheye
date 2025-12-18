@@ -1,6 +1,6 @@
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QLabel, QPushButton, QHBoxLayout, QComboBox,
-    QSpacerItem, QSizePolicy, QScrollArea, QGraphicsOpacityEffect
+    QSpacerItem, QSizePolicy, QScrollArea
 )
 from PySide6.QtCore import QSize, Qt, Signal, QTimer
 from src.controller.icons.icon_controller import get_icon
@@ -12,6 +12,9 @@ class RecordedVideosPanel(QWidget):
     delete_video = Signal(str, str)
     play_video = Signal(str)
     record_toggled = Signal(bool)
+    pause_toggled = Signal(bool)
+    start_record_timer = Signal() 
+    stop_record_timer = Signal()   
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -66,6 +69,21 @@ class RecordedVideosPanel(QWidget):
         # Connect signal untuk toggle
         self.btn_record.toggled.connect(self.on_record_toggled)
         main_layout.addWidget(self.btn_record)
+        main_layout.addSpacing(8)
+
+        # Pause Button
+        self.btn_pause = QPushButton("   Pause Record")
+        self.btn_pause.setIcon(get_icon("pause_dark"))
+        self.btn_pause.setIconSize(QSize(24,24))
+        self.btn_pause.setCheckable(True)
+        self.btn_pause.setChecked(False)
+        self.btn_pause.setStyleSheet(
+            StyleManager.BUTTON_VARIANT_DEFAULT_STYLE
+        )
+        # connect signal
+        self.btn_pause.toggled.connect(self.on_pause_toggled)
+        self.btn_pause.hide()
+        main_layout.addWidget(self.btn_pause)
         main_layout.addSpacing(8)
 
         # === Video List Title ===
@@ -134,7 +152,21 @@ class RecordedVideosPanel(QWidget):
             self.btn_record.setStyleSheet(
                 StyleManager.STOP_RECORD_BUTTON_STYLE
             )
-            self.show_toast("Recording started...", 3000)
+            self.show_toast("Recording started...", 2000)
+            
+            # TAMPILKAN PAUSE BUTTON SAAT RECORDING DIMULAI
+            self.btn_pause.show()
+            self.btn_pause.setChecked(False)  # Reset ke state tidak paused
+            self.btn_pause.setText("   Pause Record")
+            self.btn_pause.setIcon(get_icon("pause"))
+            self.btn_pause.setStyleSheet(
+                StyleManager.CAMERA_OPTION_BUTTON_STYLE +
+                StyleManager.BUTTON_VARIANT_DEFAULT_STYLE
+            )
+            
+            # Emit signal untuk memulai timer overlay
+            self.start_record_timer.emit()
+            
         else:
             # State: Recording tidak aktif
             self.btn_record.setText("   Start Record")
@@ -144,17 +176,100 @@ class RecordedVideosPanel(QWidget):
                 StyleManager.BUTTON_VARIANT_PRIMARY_STYLE
             )
             self.show_toast("Recording stopped and saved!", 3000)
+
+            # SEMBUNYIKAN PAUSE BUTTON SAAT RECORDING BERHENTI
+            self.btn_pause.hide()
+            self.btn_pause.setChecked(False)
+            
+            # Emit signal untuk menghentikan timer overlay
+            self.stop_record_timer.emit()
         
         # Emit signal ke controller
         self.record_toggled.emit(checked)
+
+    def on_pause_toggled(self, checked):
+        """Handle pause button toggle"""
+        if checked:
+            # State: Pause aktif
+            self.btn_pause.setText("   Resume Record")
+            self.btn_pause.setIcon(get_icon("start"))
+            self.btn_pause.setStyleSheet(
+                StyleManager.STOP_RECORD_BUTTON_STYLE
+            )
+            self.show_toast("Recording paused...", 2000)
+            
+        else:
+            # State: Resume
+            self.btn_pause.setText("   Pause Record")
+            self.btn_pause.setIcon(get_icon("pause_dark"))
+            self.btn_pause.setStyleSheet(
+                StyleManager.CAMERA_OPTION_BUTTON_STYLE +
+                StyleManager.BUTTON_VARIANT_DEFAULT_STYLE
+            )
+            self.show_toast("Recording resumed...", 2000)
+        
+        self.pause_toggled.emit(checked)
 
     def set_record_state(self, is_recording):
         """Set state recording dari external"""
         # Hanya update state tanpa memicu signal
         self.btn_record.blockSignals(True)  # Block sementara agar tidak emit signal
         self.btn_record.setChecked(is_recording)
-        self.on_record_toggled(is_recording)  # Update UI
-        self.btn_record.blockSignals(False)  
+        
+        # Update UI sesuai state
+        if is_recording:
+            self.btn_record.setText("   Stop Record")
+            self.btn_record.setIcon(get_icon("stop"))
+            self.btn_record.setStyleSheet(
+                StyleManager.STOP_RECORD_BUTTON_STYLE
+            )
+            # TAMPILKAN PAUSE BUTTON
+            self.btn_pause.show()
+            self.btn_pause.setText("   Pause Record")
+            self.btn_pause.setIcon(get_icon("pause"))
+            self.btn_pause.setChecked(False)
+            self.btn_pause.setStyleSheet(
+                StyleManager.CAMERA_OPTION_BUTTON_STYLE +
+                StyleManager.BUTTON_VARIANT_PRIMARY_STYLE
+            )
+            # Emit signal untuk memulai timer
+            self.start_record_timer.emit()
+        else:
+            self.btn_record.setText("   Start Record")
+            self.btn_record.setIcon(get_icon("record"))
+            self.btn_record.setStyleSheet(
+                StyleManager.CAMERA_OPTION_BUTTON_STYLE +
+                StyleManager.BUTTON_VARIANT_PRIMARY_STYLE
+            )
+            # SEMBUNYIKAN PAUSE BUTTON
+            self.btn_pause.hide()
+            self.btn_pause.setChecked(False)  # Reset pause state
+            # Emit signal untuk menghentikan timer
+            self.stop_record_timer.emit()
+            
+        self.btn_record.blockSignals(False)
+
+    def set_pause_state(self, is_paused):
+        """Set state pause dari external"""
+        self.btn_pause.blockSignals(True)
+        self.btn_pause.setChecked(is_paused)
+        
+        # Update UI sesuai state
+        if is_paused:
+            self.btn_pause.setText("   Resume Record")
+            self.btn_pause.setIcon(get_icon("start"))
+            self.btn_pause.setStyleSheet(
+                StyleManager.STOP_RECORD_BUTTON_STYLE
+            )
+        else:
+            self.btn_pause.setText("   Pause Record")
+            self.btn_pause.setIcon(get_icon("pause"))
+            self.btn_pause.setStyleSheet(
+                StyleManager.CAMERA_OPTION_BUTTON_STYLE +
+                StyleManager.BUTTON_VARIANT_PRIMARY_STYLE
+            )
+            
+        self.btn_pause.blockSignals(False)
 
     def add_item_list(self, videos):
         if not videos or all(video['size'] == "0 B" for video in videos):
@@ -164,13 +279,13 @@ class RecordedVideosPanel(QWidget):
             no_videos_label.setStyleSheet("""
                         font-size: 16px;
                         font-weight: bold;
-                        color: #4a90e2;  # Soft blue color
-                        background-color: #f0f0f0;  # Light gray background
-                        border: 2px dashed #4a90e2;  # Dashed border around the message
+                        color: #4a90e2;  
+                        background-color: #f0f0f0;  
+                        border: 2px dashed #4a90e2;  
                         padding: 20px;
                         margin-top: 30px;
                         border-radius: 10px;  # Rounded corners
-                        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);  # Soft shadow for depth
+                        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);  
                     """)
             self.item_layout.addWidget(no_videos_label)
         else:
@@ -257,19 +372,18 @@ class RecordedVideosPanel(QWidget):
 
                     item_layout.addLayout(action_layout)
 
-
                     # Add item widget to the scrollable layout
                     self.item_layout.addWidget(item_widget)
 
     def on_pin_toggled(self, checked, video_name):
         """Emit a signal when the pin button is toggled."""
-        self.pin_toggled.emit(video_name, checked)  # Emit the custom signal
+        self.pin_toggled.emit(video_name, checked)
 
     def on_delete_video(self, path, name):
-        """Emit a signal when the pin button is toggled."""
+        """Emit a signal when the delete button is clicked."""
         self.delete_video.emit(path, name)
 
     def on_play_video(self, path):
-        """Emit a signal when the pin button is toggled."""
+        """Emit a signal when the play button is clicked."""
         print(path)
         self.play_video.emit(path)

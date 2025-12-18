@@ -5,14 +5,13 @@ import subprocess
 import sys
 
 import cv2
-from PySide6.QtCore import QObject, Signal, QSize, Qt
+from PySide6.QtCore import QObject, Signal, QSize, Qt, QTimer
 from PySide6.QtGui import QPixmap, QImage
 import datetime as dt
-
+import time
 
 from src.controller.icons.icon_controller import get_icon
 from src.view.components.style_view import StyleManager
-
 from src.view.components.video_player_dialog import VideoPlayerDialog
 from src.view.components.confirmation_dialog_view import ConfirmationDialog
 from src.models.cache_model import get_record_dir, get_cache_dir
@@ -22,6 +21,11 @@ logger = logging.getLogger(__name__)
 
 
 class RecordedVideosController(QObject):
+    # Signal untuk mengontrol recording dan timer
+    start_recording = Signal()  # Signal untuk memulai recording
+    stop_recording = Signal()   # Signal untuk menghentikan recording
+    update_timer = Signal(str)  # Signal untuk update timer text
+    
     def __init__(self, view, parent=None):
         super().__init__(parent)
         self.video_player_dialog = None
@@ -35,7 +39,21 @@ class RecordedVideosController(QObject):
         self.sort_order = "newest"
         self.pinned_items = set()
         self.ui = view
+        
+        # Status recording
         self.is_recording = False
+        self.recording_start_time = None
+        self.recorded_video_path = None
+        
+        # Timer untuk recording
+        self.recording_timer = QTimer()
+        self.recording_timer.timeout.connect(self._update_recording_timer)
+        self.recording_duration = 0  # dalam detik
+        
+        # Signal untuk eksternal
+        self.record_status_changed = Signal(bool)  # Status recording berubah
+        self.recording_saved = Signal(str)  # Video disimpan dengan path
+        
         self.trigger_to_run()
         self._connect_signals()
 
@@ -46,7 +64,10 @@ class RecordedVideosController(QObject):
         self.ui.delete_video.connect(self._delete_video)
         self.ui.play_video.connect(self._play_first_media_or_open_dir)
         self.ui.record_toggled.connect(self._handle_record_toggled)
-        self.ui.btn_record.clicked.connect(self._on_record_button_clicked)
+        
+        # Connect untuk timer external
+        self.start_recording.connect(self._start_recording_internal)
+        self.stop_recording.connect(self._stop_recording_internal)
 
     def trigger_to_run(self):
         self.load_sessions()
@@ -54,23 +75,117 @@ class RecordedVideosController(QObject):
         self.sort_combo_default()
         self.on_sort_changed()
 
-    # self.ui.setup_ui()
-
     def _on_record_button_clicked(self):
         """Handle button click langsung (optional)"""
-        # Hanya untuk logging/debugging
-        print(f"Record button clicked. Current state: {self.is_recording}")
+        logger.info(f"Record button clicked. Current state: {self.is_recording}")
 
     def _handle_record_toggled(self, checked):
         """Handle record toggle dari UI"""
-        self.is_recording = checked
-        print(f"Recording state changed to: {'Recording' if checked else 'Not Recording'}")
+        logger.info(f"Recording state changed to: {'Recording' if checked else 'Not Recording'}")
+        
+        if checked:
+            # Memulai recording
+            self.start_recording.emit()
+        else:
+            # Menghentikan recording
+            self.stop_recording.emit()
 
+    def _start_recording_internal(self):
+        """Internal method untuk memulai recording"""
+        if self.is_recording:
+            logger.warning("Recording is already in progress")
+            return
+            
+        self.is_recording = True
+        self.recording_start_time = time.time()
+        self.recording_duration = 0
+        
+        # Buat folder untuk recording baru
+        timestamp = dt.datetime.now().strftime("%Y%m%d_%H%M%S")
+        recording_dir = os.path.join(get_record_dir(), f"recording_{timestamp}")
+        os.makedirs(recording_dir, exist_ok=True)
+        self.recorded_video_path = recording_dir
+        
+        # Mulai timer
+        self.recording_timer.start(1000)  # Update setiap 1 detik
+        
+        # Update UI timer melalui signal
+        self._update_recording_timer()
+        
+        # Emit signal untuk external
+        self.record_status_changed.emit(True)
+        
+        # Show toast notification
+        self.ui.show_toast("Recording started...", 2000)
+        
+        logger.info(f"Recording started. Saving to: {recording_dir}")
+
+    def _stop_recording_internal(self):
+        """Internal method untuk menghentikan recording"""
+        if not self.is_recording:
+            logger.warning("No recording in progress")
+            return
+            
+        self.is_recording = False
+        
+        # Hentikan timer
+        self.recording_timer.stop()
+        
+        # Reset timer text
+        self.update_timer.emit("")
+        
+        # Emit signal untuk external
+        self.record_status_changed.emit(False)
+        
+        # Show toast notification
+        self.ui.show_toast(f"Recording saved! Duration: {self._format_duration(self.recording_duration)}", 3000)
+        
+        # Emit signal bahwa video telah disimpan
+        if self.recorded_video_path:
+            self.recording_saved.emit(self.recorded_video_path)
+        
+        # Reset values
+        self.recording_duration = 0
+        self.recording_start_time = None
+        
+        # Refresh daftar video
+        QTimer.singleShot(500, self.load_sessions)  # Delay sedikit sebelum refresh
+        
+        logger.info("Recording stopped")
+
+    def _update_recording_timer(self):
+        """Update durasi recording dan kirim ke UI"""
+        if self.is_recording and self.recording_start_time:
+            self.recording_duration = int(time.time() - self.recording_start_time)
+            timer_text = f"● REC {self._format_duration(self.recording_duration)}"
+            self.update_timer.emit(timer_text)
+
+    def _format_duration(self, seconds):
+        """Format durasi menjadi HH:MM:SS atau MM:SS"""
+        hours = seconds // 3600
+        minutes = (seconds % 3600) // 60
+        seconds = seconds % 60
+        
+        if hours > 0:
+            return f"{hours:02d}:{minutes:02d}:{seconds:02d}"
+        return f"{minutes:02d}:{seconds:02d}"
+
+    def get_recording_status(self):
+        """Dapatkan status recording saat ini"""
+        return self.is_recording
+
+    def get_recording_duration(self):
+        """Dapatkan durasi recording saat ini"""
+        return self.recording_duration
+
+    def get_recording_path(self):
+        """Dapatkan path recording saat ini"""
+        return self.recorded_video_path
 
     def _delete_video(self, path, name):
         reply = ConfirmationDialog.ask_yes_no(
-            self.ui, f"Are you sure you want to delete '{name}'?\nThis action cannot be undone."
-            , "Confirm Delete"
+            self.ui, f"Are you sure you want to delete '{name}'?\nThis action cannot be undone.",
+            "Confirm Delete"
         )
 
         if reply:
@@ -86,20 +201,17 @@ class RecordedVideosController(QObject):
                 self.load_sessions()  # Refresh the list
                 ConfirmationDialog.success(self.ui, f"'{name}' has been successfully deleted.", "Success")
             except Exception as e:
+                logger.error(f"Failed to delete '{name}': {str(e)}")
                 ConfirmationDialog.error(self.ui, f"Failed to delete '{name}': {str(e)}", "Error")
 
     def _toggle_pin(self, video_name, is_pinned):
         """Handle the pin toggle in the controller."""
         if is_pinned:
-            print(f"Pinning video: {video_name}")
-            # Logic to pin the video (e.g., add to pinned items)
+            logger.info(f"Pinning video: {video_name}")
             self.pinned_items.add(video_name)
         else:
-            print(f"Unpinning video: {video_name}")
-            # Logic to unpin the video (e.g., remove from pinned items)
+            logger.info(f"Unpinning video: {video_name}")
             self.pinned_items.discard(video_name)
-
-        # After handling the pin/unpin logic, you might want to update the UI
 
         self.save_config()
         self.load_sessions()
@@ -110,15 +222,11 @@ class RecordedVideosController(QObject):
 
         if selected_sort:
             self.sort_order = selected_sort
-            print(f"Sorting by: {self.SORT_TEXTS.get(self.sort_order)}")
-
+            logger.info(f"Sorting by: {self.SORT_TEXTS.get(self.sort_order)}")
             self.load_sessions()
-
             self.save_config()
-            # Log the selected sorting order
-            # Implement sorting logic here based on `self.sort_order`
         else:
-            print("Unknown sorting option selected.")
+            logger.warning("Unknown sorting option selected.")
 
     def value_sort_combo_default(self):
         self.ui.combo_sort.clear()
@@ -142,13 +250,11 @@ class RecordedVideosController(QObject):
 
                 # Set the combo box to the appropriate sort option
                 sort_text = self.SORT_TEXTS.get(self.sort_order, "Sort : Newest First")
-                self.ui.combo_sort.setCurrentText(sort_text)  # Use setCurrentText to set the combo box value
+                self.ui.combo_sort.setCurrentText(sort_text)
         except Exception as e:
-            print(f"Error loading config: {e}")
-            # Fallback to default values in case of error
+            logger.error(f"Error loading config: {e}")
             self.sort_order = "newest"
             self.pinned_items = set()
-            # Optionally, you can also reset the combo box to the default sort option:
             self.ui.combo_sort.setCurrentText(self.SORT_TEXTS["newest"])
 
     def save_config(self):
@@ -160,10 +266,11 @@ class RecordedVideosController(QObject):
             }
 
             # Ensure directory exists
+            os.makedirs(os.path.dirname(self.video_list_file_json), exist_ok=True)
             with open(self.video_list_file_json, 'w') as f:
                 json.dump(config, f, indent=4)
         except Exception as e:
-            print(f"Error saving config: {e}")
+            logger.error(f"Error saving config: {e}")
 
     def load_sessions(self):
         # Clear existing items before adding new ones
@@ -186,7 +293,8 @@ class RecordedVideosController(QObject):
                 for e in it:
                     if e.is_dir():
                         dirs.append(e.path)
-        except OSError:
+        except OSError as e:
+            logger.error(f"Error scanning directory: {e}")
             return
 
         # urutkan berdasarkan pilihan sort
@@ -227,8 +335,8 @@ class RecordedVideosController(QObject):
                 "size_bytes": size_bytes,
                 "time": time_str,
                 "timestamp": ts,
-                "thumb": thumb,  # QPixmap
-                "path": folder_path,  # simpan path buat tombol Play
+                "thumb": thumb,
+                "path": folder_path,
                 "pinned": name in self.pinned_items
             })
 
@@ -310,7 +418,8 @@ class RecordedVideosController(QObject):
             qimg = QImage(frame.data, ww, hh, 3 * ww, QImage.Format_RGB888)
             pm = QPixmap.fromImage(qimg)
             return pm.scaled(w, h, Qt.KeepAspectRatioByExpanding, Qt.SmoothTransformation)
-        except Exception:
+        except Exception as e:
+            logger.error(f"Error extracting frame from video: {e}")
             return QPixmap()
 
     def _thumbnail_for_dir(self, dir_path: str, w: int = 160, h: int = 90) -> QPixmap:
@@ -323,8 +432,8 @@ class RecordedVideosController(QObject):
                     pm = QPixmap(os.path.join(dir_path, name))
                     if not pm.isNull():
                         return pm.scaled(w, h, Qt.KeepAspectRatioByExpanding, Qt.SmoothTransformation)
-        except OSError:
-            pass
+        except OSError as e:
+            logger.error(f"Error accessing images in directory: {e}")
 
         # 2) video top-level
         vid_exts = {".mp4", ".mov", ".avi", ".mkv"}
@@ -335,36 +444,21 @@ class RecordedVideosController(QObject):
                     pm = self._pixmap_from_video_frame(os.path.join(dir_path, name), w, h)
                     if not pm.isNull():
                         return pm
-        except OSError:
-            pass
+        except OSError as e:
+            logger.error(f"Error accessing videos in directory: {e}")
 
         # 3) placeholder
         pm = QPixmap(w, h)
         pm.fill(Qt.darkGray)
         return pm
 
-    # ----------------- Play/Open helpers -----------------
-    @staticmethod
-    def _open_path(path: str):
-        """Membuka path (file atau folder) dengan aplikasi default sistem."""
-        try:
-            if sys.platform.startswith("win"):
-                os.startfile(path)
-            elif sys.platform == "darwin":
-                # Gunakan subprocess untuk menghindari pemblokiran
-                subprocess.Popen(["open", path])
-            else:
-                # Linux: xdg-open adalah standar yang lebih baik
-                subprocess.Popen(["xdg-open", path])
-        except Exception as e:
-            print(f"Error opening path with default app: {e}")
-
     def _play_first_media_or_open_dir(self, folder_path: str):
         video_exts = {".mp4", ".mov", ".avi", ".mkv", ".wmv", ".flv"}
         video_file = None
+        
         if not self.video_player_dialog:
-            # Create a new dialog instance if it doesn't exist
             self.video_player_dialog = VideoPlayerDialog()
+        
         try:
             for name in sorted(os.listdir(folder_path)):
                 ext = os.path.splitext(name)[1].lower()
@@ -372,12 +466,34 @@ class RecordedVideosController(QObject):
                     video_file = os.path.join(folder_path, name)
                     break
         except OSError as e:
-            print(f"Error accessing folder: {e}")
+            logger.error(f"Error accessing folder: {e}")
             self._open_path(folder_path)
             return
 
         if video_file:
             self.video_player_dialog.play_video(video_file)
+            self.video_player_dialog.show()
         else:
-            print(f"No video file found in {folder_path}. Opening directory.")
+            logger.info(f"No video file found in {folder_path}. Opening directory.")
             self._open_path(folder_path)
+
+    @staticmethod
+    def _open_path(path: str):
+        """Membuka path (file atau folder) dengan aplikasi default sistem."""
+        try:
+            if sys.platform.startswith("win"):
+                os.startfile(path)
+            elif sys.platform == "darwin":
+                subprocess.Popen(["open", path])
+            else:
+                subprocess.Popen(["xdg-open", path])
+        except Exception as e:
+            logger.error(f"Error opening path with default app: {e}")
+
+    def set_record_state(self, is_recording):
+        """Set state recording dari external (misal dari main controller)"""
+        if self.is_recording != is_recording:
+            if is_recording:
+                self.start_recording.emit()
+            else:
+                self.stop_recording.emit()
