@@ -134,6 +134,9 @@ class MainController(QMainWindow):
         self.ui.cache_view_menu_controller.import_cache_trigger.connect(self.import_cache_menu)
 
         self.ui.view_list_menu_controller.limit_selected.connect(self.model.set_limit_view)
+        self.ui.view_list_menu_controller.pause_trigger.connect(self.model.set_pause_view)
+        self.ui.view_list_menu_controller.move_trigger.connect(self.model.set_move_card)
+        self.ui.view_list_menu_controller.config_view_trigger.connect(self.open_anypoint_config)
 
     def _on_menu_clicked(self, btn_name: str, side: str):
         # Pilih button dan menu berdasarkan sisi (left atau right)
@@ -453,6 +456,9 @@ class MainController(QMainWindow):
         self.ui.left_bar.show()
         self.ui.right_bar.show()
         self.ui.right_layout.setContentsMargins(100, 100, 100, 100)
+
+    def open_anypoint_config(self):
+        self._on_menu_clicked("btn_anypoint", "right")
 
     @staticmethod
     def on_documentation_clicked():

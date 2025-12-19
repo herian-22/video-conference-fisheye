@@ -43,7 +43,7 @@ class MainModel:
                 self.virtual_camera_model.cache_model.update_cache(cache_path=self.virtual_camera_model.cache_file,
                                                                label=(index, None, 16, "Center"))
             self.virtual_camera_model.reload_views_config()
-    
+
     def set_vertical_threshold(self, value):
         self.virtual_camera_model.slider_vertical = value
         self.virtual_camera_model.cache_model.update_cache(cache_path=self.virtual_camera_model.cache_file,
@@ -79,4 +79,30 @@ class MainModel:
             self.virtual_camera_model.pause_recording()
         elif value == "resume":
             self.virtual_camera_model.resume_recording()
+
+    def set_move_card(self, view_number, direction):
+
+        new_index = view_number + direction
+        if 0 <= new_index < self.virtual_camera_model.limit_anypoint_show:
+             if self.virtual_camera_model:
+                self.virtual_camera_model.maps[view_number], self.virtual_camera_model.maps[new_index] = self.virtual_camera_model.maps[new_index], \
+                    self.virtual_camera_model.maps[view_number]
+                self.virtual_camera_model.swap_cache_and_files_images(view_number + 1, new_index + 1)
+                self.virtual_camera_model.cache_model.update_cache(cache_path=self.virtual_camera_model.cache_file,
+                                                                   move_view_config=(view_number + 1, new_index + 1))
+                self.virtual_camera_model.reload_views_config()
+                self.virtual_camera_model.check_pause_8K_first()
+
+    def set_pause_view(self, view_number):
+        view_config = self.virtual_camera_model.views_config[view_number]
+        pause_status = view_config.get("pause_view", True)
+        new_status = not pause_status
+        self.virtual_camera_model.cache_model.update_cache(cache_path=self.virtual_camera_model.cache_file,
+                                                           change_status_pause=(view_number, new_status, self.virtual_camera_model.camera_parameter))
+
+        self.virtual_camera_model.reload_views_config()
+        self.virtual_camera_model.save_delete_image(view_number, new_status)
+        self.virtual_camera_model.generate_specific_map(view_number)
+        self.virtual_camera_model.check_pause_8K_first()
+
 

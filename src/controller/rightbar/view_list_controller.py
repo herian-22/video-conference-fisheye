@@ -12,6 +12,9 @@ class ViewListController(QObject):
     """
     limit_changed = Signal()
     limit_selected = Signal(int)
+    pause_trigger = Signal(int)
+    move_trigger = Signal(int, int)
+    config_view_trigger = Signal(int)
 
     def __init__(self, ui):
         super().__init__()
@@ -38,10 +41,22 @@ class ViewListController(QObject):
                 update_view_display method in the Controller itself.
             """
             self.limit_changed.connect(self.update_view_display)
+            self.ui.sig_pause.connect(self.on_signal_pause)
+            self.ui.sig_move.connect(self.on_signal_move)
+            self.ui.sig_config.connect(self.on_signal_config_view)
 
             logger.info("Signals connected successfully")
         except Exception as e:
             logger.error(f"Error connecting signals: {e}")
+
+    def on_signal_pause(self, view_number):
+        self.pause_trigger.emit(view_number+1)
+
+    def on_signal_move(self, view_number, direction):
+        self.move_trigger.emit(view_number, direction)
+
+    def on_signal_config_view(self, view_number):
+        self.config_view_trigger.emit(view_number)
 
     def set_initial_limit(self, new_limit_text: str):
         """
@@ -68,5 +83,25 @@ class ViewListController(QObject):
             Called when the Model emits the data_changed signal.
         """
         views_to_display = self.model.get_filtered_views()
-        self.ui.update_view_list(views_to_display)
+        self.update_view_list(views_to_display)
         logger.info(f"View list updated with {len(views_to_display)} items.")
+
+    def update_view_list(self, views_data):
+        """
+        Memperbarui daftar view berdasarkan data dari Model (melalui Controller).
+        """
+        # Hapus semua widget yang ada di container
+        while self.ui.view_list_layout.count():
+            item = self.ui.view_list_layout.takeAt(0)
+            if item.widget():
+                item.widget().deleteLater()
+
+        # Tambahkan view yang sesuai
+        for view_data in views_data:
+            # Gunakan 'name' dari data model (yang sudah diproses/difilter)
+            view_item = self.ui.create_view_item(view_data["name"])
+            self.ui.view_list_layout.addWidget(view_item)
+
+        # Tambahkan stretch/spacer setelah daftar untuk menjaga tata letak
+        self.ui.view_list_layout.addStretch()
+

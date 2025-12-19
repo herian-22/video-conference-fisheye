@@ -1,12 +1,22 @@
+import re
+
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QLabel, QPushButton, QHBoxLayout, QComboBox,
 )
-from PySide6.QtCore import Qt, QSize
+from PySide6.QtCore import Qt, QSize, Signal
 from src.controller.icons.icon_controller import get_icon
 from src.view.components.style_view import StyleManager
 
 
+def _only_number_from_text(text: str) -> int:
+    m = re.search(r"\d+", text)
+    return int(m.group()) if m else -1
+
+
 class ViewListPanel(QWidget):
+    sig_move = Signal(int, int)  # emit(view_number, delta)
+    sig_pause = Signal(int)  # emit(view_number)
+    sig_config = Signal(int)  # emit(view_number)
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -52,27 +62,7 @@ class ViewListPanel(QWidget):
         self.combo_limit.addItems(limit_texts)
         self.combo_limit.setCurrentText(default_text)
 
-    def update_view_list(self, views_data):
-        """
-        Memperbarui daftar view berdasarkan data dari Model (melalui Controller).
-        """
-        # Hapus semua widget yang ada di container
-        while self.view_list_layout.count():
-            item = self.view_list_layout.takeAt(0)
-            if item.widget():
-                item.widget().deleteLater()
-
-        # Tambahkan view yang sesuai
-        for view_data in views_data:
-            # Gunakan 'name' dari data model (yang sudah diproses/difilter)
-            view_item = self.create_view_item(view_data["name"])
-            self.view_list_layout.addWidget(view_item)
-
-        # Tambahkan stretch/spacer setelah daftar untuk menjaga tata letak
-        self.view_list_layout.addStretch()
-
-    @staticmethod
-    def create_view_item(view_name):
+    def create_view_item(self, view_name):
         """Membuat widget item view dengan tampilan yang rapi (Logika UI tetap di View)"""
         # ... (Logika pembuatan item view sama seperti sebelumnya) ...
         view_item = QWidget()
@@ -101,6 +91,8 @@ class ViewListPanel(QWidget):
         btn_view.setCursor(Qt.PointingHandCursor)
         btn_view.setMinimumHeight(30)
         view_layout.addWidget(btn_view, 1)
+
+        view_num = _only_number_from_text(view_name) - 1
 
         # ... (Logika tombol aksi pause, up, down, settings) ...
         button_container = QWidget()
@@ -141,6 +133,11 @@ class ViewListPanel(QWidget):
 
         view_layout.addWidget(button_container)
 
+        btn_pause.clicked.connect(lambda checked=False, n=view_num: self.on_pause_triggered(n))
+        btn_up.clicked.connect(lambda checked=False, n=view_num: self.on_move_triggered(n, -1))
+        btn_down.clicked.connect(lambda checked=False, n=view_num: self.on_move_triggered(n, 1))
+        btn_settings.clicked.connect(lambda checked=False, n=view_num: self.on_config_view_triggered(n))
+
         return view_item
 
     def set_limit_combo_text(self, text: str):
@@ -150,3 +147,12 @@ class ViewListPanel(QWidget):
         """
         # 'text' harus berupa string yang valid untuk QComboBox
         self.combo_limit.setCurrentText(text)
+
+    def on_pause_triggered(self, n):
+        self.sig_pause.emit(n)
+
+    def on_move_triggered(self, n, direction):
+        self.sig_move.emit(n, direction)
+
+    def on_config_view_triggered(self, n):
+        self.sig_config.emit(n)

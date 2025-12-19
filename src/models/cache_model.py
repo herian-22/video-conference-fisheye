@@ -376,6 +376,8 @@ class CacheModel:
             mode_view=None,  # string
             side_bar_show=None,  # boolean
             label=None,   # (index, name_label, font_size, position)
+            move_view_config=None,  # (old_index, new_index)
+            change_status_pause=None,  # (index, status, name_camera_parameter)
     ):
         """
             Satu pintu update cache.
@@ -451,6 +453,22 @@ class CacheModel:
                 placement_camera["views_config"][index]["label"][0] = name_label
                 placement_camera["views_config"][index]["label"][1] = font_size
                 placement_camera["views_config"][index]["label"][2] = position
+
+            if move_view_config is not None:
+                old_index, new_index = move_view_config
+                views_config = placement_camera["views_config"]
+                if 0 <= old_index < len(views_config) and 0 <= new_index < len(views_config):
+                    placement_camera["views_config"][old_index], placement_camera["views_config"][new_index] = placement_camera["views_config"][new_index], placement_camera["views_config"][old_index]
+
+            if change_status_pause is not None:
+                index, status, name_camera_parameter = change_status_pause
+                placement_camera["views_config"][index]["pause_view"] = status
+                if status:
+                    placement_camera["views_config"][index][
+                        "name_parameter_pause"] = name_camera_parameter
+                else:
+                    placement_camera["views_config"][index][
+                        "name_parameter_pause"] = None
 
             # ----- CAMERA -----
             if camera is not None:
