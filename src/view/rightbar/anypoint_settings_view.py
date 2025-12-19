@@ -199,6 +199,9 @@ class AnypointSettingsPanel(QWidget):
         name_input = QLineEdit()
         name_input.setStyleSheet("background-color: #333; color: white; border: 1px solid #555; padding: 2px;")
         name_layout.addWidget(name_input)
+        confirm_btn = QPushButton("Confirm")
+        confirm_btn.setStyleSheet(StyleManager.BUTTON_BASE_NORMAL_STYLE + StyleManager.BUTTON_VARIANT_PRIMARY_STYLE)
+        name_layout.addWidget(confirm_btn)
         edit_layout.addLayout(name_layout)
 
        # Font Size & Position (dengan ComboBox)

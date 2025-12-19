@@ -374,6 +374,13 @@ class MainController(QMainWindow):
             ConfirmationDialog().warning(self, massage, "Error starting camera")
 
     def on_change_camera_orientation(self, orientation):
+        if self.active_menu_left == 'btn_camera_orientation':
+            self.ui.camera_orientation_menu.hide()
+            self.ui.left_bar.btn_camera_orientation.setChecked(False)
+            self.active_menu_left = None
+            self.adjust_left_panel_width(0)
+            self.ui.left_panel.hide()
+            self.aspect_ratio = 0.95
         self.model.set_orientation_camera(orientation)
         self.hide_ui_progress_generate_maps()
         self.process_generate_maps_thread(False)
