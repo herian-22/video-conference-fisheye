@@ -1,8 +1,11 @@
-from PySide6.QtCore import QUrl, Qt
+from PySide6.QtCore import QUrl, Qt, QSize
 from PySide6.QtMultimedia import QMediaPlayer, QAudioOutput
 from PySide6.QtMultimediaWidgets import QVideoWidget
 from PySide6.QtWidgets import QStyle, QVBoxLayout, QWidget, QHBoxLayout, QLabel, QSlider, QPushButton, QDialog
 import os
+
+from src.controller.icons.icon_controller import get_icon
+from src.view.components.style_view import StyleManager
 
 
 class VideoPlayerDialog(QDialog):
@@ -28,14 +31,14 @@ class VideoPlayerDialog(QDialog):
 
         # --- (BARU) Buat Tombol dan Slider Kontrol ---
         self.play_pause_button = QPushButton()
-        # Atur ikon default ke "Play"
-        self.play_pause_button.setIcon(
-            self.style().standardIcon(QStyle.StandardPixmap.SP_MediaPlay)
-        )
-        self.play_pause_button.setFixedSize(40, 30)  # Ukuran tombol
+        self.play_pause_button.setStyleSheet(StyleManager.BUTTON_BASE_NORMAL_STYLE + StyleManager.BUTTON_VARIANT_PRIMARY_STYLE)
+        self.play_pause_button.setIconSize(QSize(24, 24))
+        self.play_pause_button.setIcon(get_icon("pause_png"))
+        self.play_pause_button.setFixedSize(40, 30)
 
         self.slider = QSlider(Qt.Horizontal)
-        self.slider.setRange(0, 0)  # Default range 0
+        self.slider.setRange(0, 0)
+        self.slider.setStyleSheet(StyleManager.VIDEO_SLIDER_STYLE)
 
         self.duration_label = QLabel("00:00 / 00:00")
         self.duration_label.setStyleSheet("""
@@ -45,28 +48,27 @@ class VideoPlayerDialog(QDialog):
                 padding-left: 5px; 
             }
         """)
-        self.duration_label.setMinimumWidth(90)  # Beri ruang
+        self.duration_label.setMinimumWidth(90) 
         self.duration_label.setAlignment(Qt.AlignCenter)
 
         # --- (BARU) Buat Layout untuk Kontrol ---
         controls_layout = QHBoxLayout()
-        controls_layout.setContentsMargins(5, 5, 5, 5)  # Sedikit padding
+        controls_layout.setContentsMargins(5, 5, 5, 5) 
         controls_layout.addWidget(self.play_pause_button)
         controls_layout.addWidget(self.slider)
         controls_layout.addWidget(self.duration_label)
 
         controls_widget = QWidget()
         controls_widget.setLayout(controls_layout)
-        # Beri sedikit warna latar belakang agar kontras
         controls_widget.setStyleSheet("background-color: #1A1A1A;")
 
         # --- (MODIFIKASI) Layout Utama ---
         main_layout = QVBoxLayout(self)
-        main_layout.setContentsMargins(0, 0, 0, 0)  # Hapus margin
-        main_layout.setSpacing(0)  # Hapus spasi antar widget
+        main_layout.setContentsMargins(0, 0, 0, 0)  
+        main_layout.setSpacing(0)  
 
-        main_layout.addWidget(self.video_widget, 1)  # Video (stretch factor 1)
-        main_layout.addWidget(controls_widget, 0)  # Kontrol (stretch factor 0)
+        main_layout.addWidget(self.video_widget, 1)  
+        main_layout.addWidget(controls_widget, 0)  
 
         self.setLayout(main_layout)
 
@@ -83,7 +85,6 @@ class VideoPlayerDialog(QDialog):
         # 5. Hubungkan Player ke Slider (posisi saat ini)
         self.media_player.positionChanged.connect(self.update_slider_position)
 
-    # --- (BARU) Method untuk tombol Play/Pause ---
     def toggle_play_pause(self):
         state = self.media_player.playbackState()
         if state == QMediaPlayer.PlaybackState.PlayingState:
@@ -95,13 +96,12 @@ class VideoPlayerDialog(QDialog):
     # --- (BARU) Method untuk update ikon tombol ---
     def update_play_pause_icon(self, state):
         if state == QMediaPlayer.PlaybackState.PlayingState:
-            self.play_pause_button.setIcon(
-                self.style().standardIcon(QStyle.StandardPixmap.SP_MediaPause)
-            )
+            self.play_pause_button.setIcon(get_icon("pause_png"))
+            self.play_pause_button.setIconSize(QSize(24, 24))
         else:
-            self.play_pause_button.setIcon(
-                self.style().standardIcon(QStyle.StandardPixmap.SP_MediaPlay)
-            )
+            self.play_pause_button.setIcon(get_icon("start"))
+            self.play_pause_button.setIconSize(QSize(24, 24))
+
 
     # --- (BARU) Method untuk update posisi slider ---
     def update_slider_position(self, position):

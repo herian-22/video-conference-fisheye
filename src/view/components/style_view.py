@@ -887,6 +887,29 @@ class StyleManager:
             text-align: center;     
         }
     """
+    VIDEO_SLIDER_STYLE = """
+        QSlider::groove:horizontal {
+            border: 1px solid #999999;
+            height: 4px;
+            background: #333333;
+            border-radius: 4px;
+        }
+        
+        QSlider::handle:horizontal {
+            background: #007ACC;
+            border: 1px solid #5c5c5c;
+            width: 12px;
+            height: 12px;
+            border-radius: 6px;
+            margin: -4px 0; 
+        }
+        
+        QSlider::sub-page:horizontal {
+            background: #007ACC;
+            border-radius: 4px;
+            height: 4px;
+        }
+    """
 @staticmethod
 def get_style(style_name):
     return getattr(StyleManager, style_name, "")
