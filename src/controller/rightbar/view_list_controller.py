@@ -25,6 +25,8 @@ class ViewListController(QObject):
             self.model.limit_texts,
             self.model.current_limit_text
         )
+
+        self.views_config = None
         self.update_view_display()
         self._connect_signals()
         logger.info("ViewListController initialized")
@@ -58,13 +60,15 @@ class ViewListController(QObject):
     def on_signal_config_view(self, view_number):
         self.config_view_trigger.emit(view_number)
 
-    def set_initial_limit(self, new_limit_text: str):
+    def set_initial_limit(self, new_limit_text: str, views_config):
         """
         Metode yang dipanggil oleh sumber eksternal untuk mengatur limit tampilan.
         Menerima teks lengkap ComboBox (e.g., "View Limit 6").
         """
+        self.views_config = views_config
         self.ui.set_limit_combo_text(new_limit_text)
         self.handle_limit_changed(new_limit_text)
+        self.update_view_display()
 
     def handle_limit_changed(self, text: str):
         """Handler for ComboBox limit changes in View."""
@@ -99,7 +103,7 @@ class ViewListController(QObject):
         # Tambahkan view yang sesuai
         for view_data in views_data:
             # Gunakan 'name' dari data model (yang sudah diproses/difilter)
-            view_item = self.ui.create_view_item(view_data["name"])
+            view_item = self.ui.create_view_item(view_data["name"], self.views_config)
             self.ui.view_list_layout.addWidget(view_item)
 
         # Tambahkan stretch/spacer setelah daftar untuk menjaga tata letak

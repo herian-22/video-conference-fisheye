@@ -3,7 +3,7 @@ import os
 import platform
 import shutil
 from typing import Optional, Dict, Any
-from PySide6.QtCore import QObject, Signal, Slot, QUrl, Signal, QEventLoop
+from PySide6.QtCore import QObject, Signal, Slot, QUrl, Signal, QEventLoop, QTimer
 from PySide6.QtGui import QDesktopServices, Qt, QPixmap
 from PySide6.QtWidgets import QApplication, QMainWindow, QMessageBox, QFileDialog
 from src.models.main_model import MainModel
@@ -134,7 +134,7 @@ class MainController(QMainWindow):
         self.ui.cache_view_menu_controller.import_cache_trigger.connect(self.import_cache_menu)
 
         self.ui.view_list_menu_controller.limit_selected.connect(self.model.set_limit_view)
-        self.ui.view_list_menu_controller.pause_trigger.connect(self.model.set_pause_view)
+        self.ui.view_list_menu_controller.pause_trigger.connect(self.on_change_status_pause_view_limit)
         self.ui.view_list_menu_controller.move_trigger.connect(self.model.set_move_card)
         self.ui.view_list_menu_controller.config_view_trigger.connect(self.open_anypoint_config)
 
@@ -440,9 +440,14 @@ class MainController(QMainWindow):
         if btn_name == 'btn_recorded':
             self.on_record_menu_clicked()
 
+    def on_change_status_pause_view_limit(self, index_view):
+        self.model.set_pause_view(index_view)
+        self.on_view_limit_clicked()
+
     def on_view_limit_clicked(self):
         initial_limit = f"View Limit {self.model.virtual_camera_model.limit_anypoint_show}"
-        self.ui.view_list_menu_controller.set_initial_limit(initial_limit)
+        view_config = self.model.virtual_camera_model.views_config
+        self.ui.view_list_menu_controller.set_initial_limit(initial_limit, view_config)
 
     def on_modes_clicked(self):
         self.ui.modes_view_menu_controller.set_mode_from_value(self.model.virtual_camera_model.view_mode)

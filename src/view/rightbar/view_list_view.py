@@ -62,7 +62,7 @@ class ViewListPanel(QWidget):
         self.combo_limit.addItems(limit_texts)
         self.combo_limit.setCurrentText(default_text)
 
-    def create_view_item(self, view_name):
+    def create_view_item(self, view_name, views_config=None):
         """Membuat widget item view dengan tampilan yang rapi (Logika UI tetap di View)"""
         # ... (Logika pembuatan item view sama seperti sebelumnya) ...
         view_item = QWidget()
@@ -100,7 +100,12 @@ class ViewListPanel(QWidget):
         button_layout.setContentsMargins(0, 0, 0, 0)
         button_layout.setSpacing(4)
 
-        btn_pause = QPushButton("||")
+        btn_pause = QPushButton()
+        if views_config is not None:
+            if views_config[view_num+1]["pause_view"]:
+                btn_pause.setIcon(get_icon("start"))
+            else:
+                btn_pause.setIcon(get_icon("pause_png"))
         btn_pause.setFixedSize(24, 24)
         btn_pause.setStyleSheet(
             StyleManager.BUTTON_VARIANT_PRIMARY_STYLE +
