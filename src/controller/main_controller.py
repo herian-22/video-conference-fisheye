@@ -135,7 +135,7 @@ class MainController(QMainWindow):
 
         self.ui.view_list_menu_controller.limit_selected.connect(self.model.set_limit_view)
         self.ui.view_list_menu_controller.pause_trigger.connect(self.on_change_status_pause_view_limit)
-        self.ui.view_list_menu_controller.move_trigger.connect(self.model.set_move_card)
+        self.ui.view_list_menu_controller.move_trigger.connect(self.on_move_view_list)
         self.ui.view_list_menu_controller.config_view_trigger.connect(self.open_anypoint_config)
 
     def _on_menu_clicked(self, btn_name: str, side: str):
@@ -442,6 +442,10 @@ class MainController(QMainWindow):
 
     def on_change_status_pause_view_limit(self, index_view):
         self.model.set_pause_view(index_view)
+        self.on_view_limit_clicked()
+
+    def on_move_view_list(self, view_number, direction):
+        self.model.set_move_card(view_number, direction)
         self.on_view_limit_clicked()
 
     def on_view_limit_clicked(self):
