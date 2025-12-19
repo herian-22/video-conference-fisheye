@@ -90,12 +90,19 @@ class CustomTitleBar(QFrame):
 
     def mousePressEvent(self, event: QMouseEvent):
         if event.button() == Qt.LeftButton:
-            self.parent.drag_position = event.globalPosition().toPoint() - self.parent.frameGeometry().topLeft()
+            self.dragging = True
+            # Simpan posisi relatif mouse terhadap window
+            self.drag_position = event.globalPosition().toPoint() - self.parent.frameGeometry().topLeft()
             event.accept()
 
     def mouseMoveEvent(self, event: QMouseEvent):
-        if event.buttons() & Qt.LeftButton:
-            self.parent.move(event.globalPosition().toPoint() - self.parent.drag_position)
+        if self.dragging and event.buttons() & Qt.LeftButton:
+            # Gunakan global position untuk memindahkan window
+            self.parent.move(event.globalPosition().toPoint() - self.drag_position)
             event.accept()
-    
+
+    def mouseReleaseEvent(self, event: QMouseEvent):
+        if event.button() == Qt.LeftButton:
+            self.dragging = False
+            event.accept()
 

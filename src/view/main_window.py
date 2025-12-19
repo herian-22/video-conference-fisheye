@@ -43,7 +43,6 @@ class UiMainWindow(object):
         main_window.setWindowIcon(get_icon("moil"))
         main_window.setWindowTitle(
             "Fisheye Video Conference System - Moil Meet")
-        main_window.showMaximized()
         main_window.setWindowFlags(Qt.FramelessWindowHint)
 
         # Custom title bar
