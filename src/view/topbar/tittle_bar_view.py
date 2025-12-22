@@ -1,9 +1,8 @@
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, Signal
 from PySide6.QtGui import QMouseEvent
-from PySide6.QtWidgets import QFrame, QHBoxLayout, QWidget, QLabel, QPushButton, QMessageBox
-from src.view.components.confirmation_dialog_view import ConfirmationDialog
-
+from PySide6.QtWidgets import QFrame, QHBoxLayout, QWidget, QLabel, QPushButton
 class CustomTitleBar(QFrame):
+
     def __init__(self, parent=None):
         super().__init__(parent)
         self.parent = parent
@@ -108,9 +107,4 @@ class CustomTitleBar(QFrame):
             event.accept()
 
     def handle_close_request(self):
-        action = ConfirmationDialog.ask_exit_action(parent=self.parent)
-        if action == "exit":
-            self.parent.close()
-        elif action == "export":
-            self.perform_export_and_close()
-        # "cancel" → do nothing
+        self.parent.close()

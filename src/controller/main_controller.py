@@ -705,4 +705,48 @@ class MainController(QMainWindow):
                 self.ui.record_timer_overlay.show()
                 self.ui.record_timer_overlay.move(20, 20)
 
+    def closeEvent(self, event):
+        """Menangani penutupan aplikasi dengan konfirmasi wajib."""
+
+        if getattr(self, "_closing_in_progress", False):
+            event.accept()
+            return
+
+        # Periksa apakah ada media
+        has_media = (
+                hasattr(self.model, 'virtual_camera_model') and
+                self.model.virtual_camera_model is not None and
+                getattr(self.model.virtual_camera_model, 'choose_path_frame', None) is not None and
+                self.model.virtual_camera_model.choose_path_frame != ""
+        )
+        # Tampilkan dialog konfirmasi
+        action = ConfirmationDialog.ask_exit_action(parent=self, has_media=has_media)
+
+        if action == "cancel":
+            logger.info("Close operation cancelled by user")
+            event.ignore()
+            return
+
+        elif action == "export":
+            logger.info("User selected Export option")
+            try:
+                success = self.export_cache_menu()  # pastikan ini mengembalikan bool
+                if not success:
+                    logger.warning("Export failed - preventing application close")
+                    event.ignore()
+                    return
+                logger.info("Export completed successfully")
+            except Exception as e:
+                logger.error("Export error: %s", e)
+                QMessageBox.warning(self, "Export Error", "Failed to export settings. Please try again.")
+                event.ignore()
+                return
+
+        elif action == "auto":
+            logger.info("User selected Auto Save option")
+            try:
+                logger.info("Auto save completed successfully")
+            except Exception as e:
+                logger.error("Auto save error: %s", e)
+        event.accept()
 

@@ -11,7 +11,7 @@ class ConfirmationDialog:
     def success(parent: QWidget, message: str, title: str = "Success") -> None:
         """Tampilkan pesan sukses dengan tombol OK."""
         box = QMessageBox(parent)
-        box.setIcon(QMessageBox.Information)    # tidak ada ikon 'Success', pakai Information
+        box.setIcon(QMessageBox.Information)  # tidak ada ikon 'Success', pakai Information
         box.setWindowTitle(title)
         box.setText(message)
         box.setStandardButtons(QMessageBox.Ok)
