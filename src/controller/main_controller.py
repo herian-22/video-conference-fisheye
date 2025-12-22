@@ -3,9 +3,15 @@ import os
 import platform
 import shutil
 from typing import Optional, Dict, Any
+
+import cv2
+import numpy as np
 from PySide6.QtCore import QObject, Signal, Slot, QUrl, Signal, QEventLoop, QTimer
 from PySide6.QtGui import QDesktopServices, Qt, QPixmap
 from PySide6.QtWidgets import QApplication, QMainWindow, QMessageBox, QFileDialog
+
+from src.controller.components.right_click_main_frame_controller import RightClickMainFrameController
+
 from src.models.main_model import MainModel
 from src.models.generate_maps_thread_model import GenerateMapsThreadModel
 from src.models.cache_model import CacheModel
@@ -21,6 +27,9 @@ logger = logging.getLogger(__name__)
 class MainController(QMainWindow):
     def __init__(self, ui_main_window, *args, **kwargs):
         QMainWindow.__init__(self, *args, **kwargs)
+        self.new_width_main_frame = None
+        self.new_height_main_frame = None
+        self.grid_info_resized = None
         self.aspect_ratio = 0.95
         self._is_stopping = None
         self._first_load = False
@@ -97,6 +106,12 @@ class MainController(QMainWindow):
     def _connect_signals(self):
         """Hubungkan semua signal dari UI ke controller."""
         # Connect start camera signal
+
+        self.ui.video_container.customContextMenuRequested.connect(self.show_video_context_menu)
+        # self.ui.video_container.doubleClicked.connect(self.on_double_click)
+        # self.ui.video_container.scrolledUp.connect(self.on_scroll_up)
+        # self.ui.video_container.scrolledDown.connect(self.on_scroll_down)
+        # self.ui.video_container.dragDropped.connect(self.on_drag_drop)
         self.ui.start_menu_view.start_camera_btn.clicked.connect(
             self.on_start_camera_clicked)
         self.ui.camera_view_menu.btn_stop.clicked.connect(
@@ -139,6 +154,17 @@ class MainController(QMainWindow):
         self.ui.view_list_menu_controller.config_view_trigger.connect(self.open_anypoint_config)
 
         self.ui.original_image_controller.rotate_original_image_changed.connect(self.on_change_value_rotation)
+
+    def show_video_context_menu(self, pos):
+        print("show_video_context_menu")
+        worker = getattr(self.model, 'virtual_camera_model', None)
+        print(worker)
+        if not worker or not getattr(worker, 'isRunning', lambda: False)():
+            return
+        print(pos)
+        builder = RightClickMainFrameController(self, self.model.virtual_camera_model)
+        menu = builder.build(pos)
+        menu.exec(self.ui.video_container.mapToGlobal(pos))
 
     def _on_menu_clicked(self, btn_name: str, side: str):
         # Pilih button dan menu berdasarkan sisi (left atau right)
@@ -262,7 +288,6 @@ class MainController(QMainWindow):
 
     def _set_all_menu_buttons_checked(self, checked: bool):
         print("end frame")
-
 
         for name in self._left_menu_buttons:
             btn = getattr(self.ui.left_bar, name, None)
@@ -462,8 +487,10 @@ class MainController(QMainWindow):
         self.ui.modes_view_menu_controller.set_mode_from_value(self.model.virtual_camera_model.view_mode)
         self.ui.modes_view_menu_controller.set_panorama_show(self.model.virtual_camera_model.set_panorama_show)
         self.ui.modes_view_menu_controller.set_show_view_label(self.model.virtual_camera_model.set_identify_show)
-        self.ui.modes_view_menu_controller.set_default_value_vertical_threshold(self.model.virtual_camera_model.slider_vertical)
-        self.ui.modes_view_menu_controller.set_default_value_horizontal_threshold(self.model.virtual_camera_model.slider_horizontal)
+        self.ui.modes_view_menu_controller.set_default_value_vertical_threshold(
+            self.model.virtual_camera_model.slider_vertical)
+        self.ui.modes_view_menu_controller.set_default_value_horizontal_threshold(
+            self.model.virtual_camera_model.slider_horizontal)
 
     def on_orientation_menu_clicked(self):
         self.ui.camera_orientation_menu_controller.set_orientation_from_value(
@@ -473,7 +500,8 @@ class MainController(QMainWindow):
         self.ui.record_view_menu_controller.set_status_recording(self.model.virtual_camera_model.record_status)
 
     def on_rotate_original_menu_clicked(self):
-        self.ui.original_image_controller.set_value_rotation(self.model.virtual_camera_model.rotation_angle_original_frame)
+        self.ui.original_image_controller.set_value_rotation(
+            self.model.virtual_camera_model.rotation_angle_original_frame)
         self.ui.original_image_controller.set_original_image(
             self.model.virtual_camera_model.frame_fisheye
         )
@@ -513,7 +541,7 @@ class MainController(QMainWindow):
         self.generate_maps_thread.start()
 
     def on_generate_finished(self):
-        self.model.virtual_camera_model.frame_processed.connect(self.update_video_label)
+        self.model.virtual_camera_model.frame_processed.connect(self.update_video_container)
         self.model.virtual_camera_model.check_pause_8K_first()
         if not hasattr(self, 'model') or not self.model.virtual_camera_model.isRunning():
             self.model.virtual_camera_model.error_signal.connect(self.handle_error)
@@ -548,8 +576,8 @@ class MainController(QMainWindow):
         self._first_load = True
         self.hide_ui_panels()
 
-    def update_video_label(self, pixmap):
-        """Update the QLabel with the processed frame."""# Ambil ukuran center panel
+    def update_video_container(self, pixmap):
+        """Update the QLabel with the processed frame."""  # Ambil ukuran center panel
         pixmap = self.resize_pixmap(pixmap)
         # Set pixmap ke video container
         self.ui.video_container.setPixmap(pixmap)
@@ -655,42 +683,66 @@ class MainController(QMainWindow):
                 self.process_generate_maps_thread()
 
                 # Inform the user of success
-                ConfirmationDialog.success(self, "Configuration imported successfully!","Success" )
+                ConfirmationDialog.success(self, "Configuration imported successfully!", "Success")
             except Exception as e:
                 # In case of an error
                 ConfirmationDialog.warning(self, f"Failed to import configuration: {str(e)}", "Error")
 
-    def resize_pixmap(self, pixmap):
+    def _scale_grid_info(self, info: dict, sx: float, sy: float, offset_x: int = 0, offset_y: int = 0) -> dict:
+        out = dict(info)
+        out["each_width"] = max(1, int(round(info["each_width"] * sx)))
+        out["each_height"] = max(1, int(round(info["each_height"] * sy)))
+        out["start_x"] = int(round(info["start_x"] * sx)) + offset_x
+        out["start_y"] = int(round(info["start_y"] * sy)) + offset_y
+        # rows/cols/views_count tetap sama
+        return out
+
+    def resize_pixmap(self, pixmap: QPixmap) -> QPixmap:
         center_width = self.ui.center_panel.width()
         center_height = self.ui.center_panel.height()
 
-        # Ambil ukuran asli dari pixmap (gambar yang akan ditampilkan)
         original_width = pixmap.width()
         original_height = pixmap.height()
 
-        # Hitung aspek rasio gambar asli
+        # Hitung aspek rasio (punyamu)
         aspect_ratio = original_width / original_height
         aspect_ratio = aspect_ratio * self.aspect_ratio
-        # Tentukan lebar baru untuk pixmap, sesuai dengan lebar center panel
-        new_width = center_width
 
-        # Hitung tinggi baru berdasarkan aspek rasio
-        new_height = int(new_width / aspect_ratio)
+        self.new_width_main_frame = center_width
+        self.new_height_main_frame = int(self.new_width_main_frame / aspect_ratio)
 
-        # Jika tinggi baru melebihi tinggi center panel, atur tinggi sesuai dengan center panel
-        if new_height > center_height:
+        if self.new_height_main_frame > center_height:
             new_height = center_height
-            new_width = int(new_height * aspect_ratio)
+            self.new_width_main_frame = int(new_height * aspect_ratio)
 
-        image = pixmap.toImage()
+        resized_image = pixmap.toImage().scaled(
+            self.new_width_main_frame, self.new_height_main_frame,
+            Qt.AspectRatioMode.KeepAspectRatio,
+            Qt.TransformationMode.SmoothTransformation
+        )
 
-        # Resize QImage menggunakan interpolasi bicubic untuk hasil terbaik
-        resized_image = image.scaled(new_width, new_height, Qt.AspectRatioMode.KeepAspectRatio,
-                                     Qt.TransformationMode.SmoothTransformation)
+        resized_pixmap = QPixmap.fromImage(resized_image)
 
-        # Convert kembali ke QPixmap
-        pixmap = QPixmap.fromImage(resized_image)
-        return pixmap
+        # === hitung skala aktual berdasarkan hasil resize ===
+        rw = resized_pixmap.width()
+        rh = resized_pixmap.height()
+
+        sx = rw / original_width
+        sy = rh / original_height
+
+        # (Opsional) kalau pixmap ditampilkan center di center_panel (ada padding)
+        offset_x = (center_width - rw) // 2
+        offset_y = (center_height - rh) // 2
+
+        # === update grid_info baru setelah resize ===
+        if hasattr(self.model.virtual_camera_model, "grid_info") and self.model.virtual_camera_model.grid_info:
+            # grid dalam koordinat "gambar resized" saja:
+            self.grid_info_resized = self._scale_grid_info(self.model.virtual_camera_model.grid_info, sx, sy)
+
+            # atau kalau koordinat grid mau langsung cocok dengan koordinat klik di widget (pakai offset):
+            # self.grid_info_resized = self._scale_grid_info(self.grid_info, sx, sy, offset_x, offset_y)
+
+        return resized_pixmap
 
     def update_record_timer(self, time_str):
         """Slot untuk memperbarui waktu di overlay timer"""
@@ -704,6 +756,293 @@ class MainController(QMainWindow):
             elif value == "record":
                 self.ui.record_timer_overlay.show()
                 self.ui.record_timer_overlay.move(20, 20)
+
+    def _download_current_frame_with_resolution(self, resolution):
+        """Handle the image saving based on the selected resolution and view index."""
+
+        # Get the current image (pixmap) from the video label
+        pixmap = self.ui.video_container.pixmap()
+        if pixmap is None or pixmap.isNull():
+            pixmap = self.ui.video_container.grab()  # Take a screenshot if no pixmap available
+
+        if pixmap and not pixmap.isNull():
+            # Resize the image according to the selected resolution
+            width, height = map(int, resolution.split('x'))
+            resized_pixmap = pixmap.scaled(width, height, Qt.KeepAspectRatio)  # Keep aspect ratio
+
+            now = datetime.datetime.now()
+            default_name = now.strftime("moil_meeting_%d_%m_%Y_%H_%M_%S.png")
+            home = os.path.expanduser("~")
+            downloads_folder = os.path.join(home, "Downloads")
+            default_full_path = os.path.join(downloads_folder, default_name)
+            # Ask user for the file path to save the resized image
+            file_path, _ = QFileDialog.getSaveFileName(self, "Save Image As", default_full_path,
+                                                       "PNG (*.png);;JPEG (*.jpg *.jpeg);;BMP (*.bmp)")
+
+            # If user selects a file path, save the image
+            if file_path:
+                resized_pixmap.save(file_path)  # Save the resized image
+                QMessageBox.information(self, "Image Saved", f"Image saved as {file_path}")
+            else:
+                QMessageBox.warning(self, "Save Cancelled", "Image saving was cancelled.")
+        else:
+            QMessageBox.warning(self, "No Image", "No image available to save.")
+
+    def _download_original_frame(self):
+        img = getattr(self.model.virtual_camera_model, "current_frame", None)
+        if img is None:
+            # handle gracefully
+            logger.error("No Original Fisheye to save.")
+            return
+
+        now = datetime.datetime.now()
+        default_name = now.strftime("original_fisheye_%d_%m_%Y_%H_%M_%S.png")
+
+        home = os.path.expanduser("~")
+        downloads_folder = os.path.join(home, "Downloads")
+        default_full_path = os.path.join(downloads_folder, default_name)
+        fn, selected_filter = QFileDialog.getSaveFileName(
+            self,
+            "Save Original Fisheye as",
+            default_full_path,
+            "PNG (*.png);;JPEG (*.jpg *.jpeg);;BMP (*.bmp)"
+        )
+        if not fn:
+            return  # user canceled
+
+        # Ensure file has an extension that matches the selected filter
+        ext_map = {
+            "PNG": ".png",
+            "JPEG": ".jpg",
+            "BMP": ".bmp",
+        }
+        if os.path.splitext(fn)[1].lower() == "":
+            for k, v in ext_map.items():
+                if selected_filter.startswith(k):
+                    fn += v
+                    break
+
+        # OpenCV expects BGR; saving directly is fine
+        ok = cv2.imwrite(fn, img)
+        if ok:
+            QMessageBox.information(self, "Download Success", f"Saved: {fn}")
+        else:
+            QMessageBox.critical(self, "Download Failed", f"Failed Save : {fn}")
+
+    def _download_adjust_panorama(self):
+        img = getattr(self.model.virtual_camera_model, "panorama_image_adjust", None)
+        if img is None:
+            # handle gracefully
+            logger.error("No panorama image to save.")
+            return
+
+        now = datetime.datetime.now()
+        default_name = now.strftime("adjust_panorama_%d_%m_%Y_%H_%M_%S.png")
+
+        home = os.path.expanduser("~")
+        downloads_folder = os.path.join(home, "Downloads")
+        default_full_path = os.path.join(downloads_folder, default_name)
+        fn, selected_filter = QFileDialog.getSaveFileName(
+            self,
+            "Save Adjust Panorama As",
+            default_full_path,
+            "PNG (*.png);;JPEG (*.jpg *.jpeg);;BMP (*.bmp)"
+        )
+        if not fn:
+            return  # user canceled
+
+        # Ensure file has an extension that matches the selected filter
+        ext_map = {
+            "PNG": ".png",
+            "JPEG": ".jpg",
+            "BMP": ".bmp",
+        }
+        if os.path.splitext(fn)[1].lower() == "":
+            for k, v in ext_map.items():
+                if selected_filter.startswith(k):
+                    fn += v
+                    break
+
+        # OpenCV expects BGR; saving directly is fine
+        ok = cv2.imwrite(fn, img)
+        if ok:
+            QMessageBox.information(self, "Download Adjusted Panorama", f"Saved: {fn}")
+        else:
+            QMessageBox.critical(self, "Download Adjusted Panorama", f"Failed Save: {fn}")
+
+    def _download_panorama(self):
+        img = getattr(self.model.virtual_camera_model, "panorama_image", None)
+        if img is None:
+            # handle gracefully
+            logger.error("No panorama image to save.")
+            return
+
+        now = datetime.datetime.now()
+        default_name = now.strftime("original_panorama_%d_%m_%Y_%H_%M_%S.png")
+
+        home = os.path.expanduser("~")
+        downloads_folder = os.path.join(home, "Downloads")
+        default_full_path = os.path.join(downloads_folder, default_name)
+        fn, selected_filter = QFileDialog.getSaveFileName(
+            self,
+            "Save Adjust Panorama As",
+            default_full_path,
+            "PNG (*.png);;JPEG (*.jpg *.jpeg);;BMP (*.bmp)"
+        )
+        if not fn:
+            return  # user canceled
+
+        # Ensure file has an extension that matches the selected filter
+        ext_map = {
+            "PNG": ".png",
+            "JPEG": ".jpg",
+            "BMP": ".bmp",
+        }
+        if os.path.splitext(fn)[1].lower() == "":
+            for k, v in ext_map.items():
+                if selected_filter.startswith(k):
+                    fn += v
+                    break
+
+        # OpenCV expects BGR; saving directly is fine
+        ok = cv2.imwrite(fn, img)
+        if ok:
+            QMessageBox.information(self, "Download Panorama", f"Saved: {fn}")
+        else:
+            QMessageBox.critical(self, "Download Panorama", f"Failed Save: {fn}")
+
+    def _download_anypoint_single(self, index_1_based: int):
+        """
+        Simpan satu anypoint image sesuai index (1..8) dari worker.anypoint_image.
+        """
+        # pastikan state ada
+        if getattr(self.model.virtual_camera_model, "anypoint_image", None) is None or getattr(self.model.virtual_camera_model, "grid_info", None) is None:
+            QMessageBox.warning(self, "Download Anypoint", "Canvas/grid is not ready.")
+            return
+
+        gi = self.model.virtual_camera_model.grid_info
+        rows = int(gi["rows"])
+        cols = int(gi["cols"])
+        ew = int(gi["each_width"])
+        eh = int(gi["each_height"])
+        sx = int(gi.get("start_x", 0))
+        sy = int(gi.get("start_y", 0))
+        views_count = int(gi.get("views_count", rows * cols))
+
+        # konversi 1-based → 0-based
+        idx0 = int(index_1_based)
+
+        # hitung baris/kolom (row-major)
+        r = idx0 // cols
+        c = idx0 % cols
+
+        x1 = sx + c * ew
+        y1 = sy + r * eh
+        x2 = x1 + ew
+        y2 = y1 + eh
+
+        canvas = self.model.virtual_camera_model.anypoint_image
+        H, W = canvas.shape[:2]
+        # clamp supaya aman
+        x1c, y1c = max(0, x1), max(0, y1)
+        x2c, y2c = min(W, x2), min(H, y2)
+        if x1c >= x2c or y1c >= y2c:
+            QMessageBox.critical(self, "Download Anypoint", "ROI di luar kanvas. Cek grid_info.")
+            return
+
+        # crop (copy saat save untuk menghindari perubahan saat loop terus jalan)
+        cell = canvas[y1c:y2c, x1c:x2c].copy()
+
+        # dialog simpan
+        ts = datetime.datetime.now().strftime("%d_%m_%Y_%H_%M_%S")
+        default_name = f"adjust_anypoint_{index_1_based}_{ts}.png"
+
+        home = os.path.expanduser("~")
+        downloads_folder = os.path.join(home, "Downloads")
+        default_full_path = os.path.join(downloads_folder, default_name)
+        fn, selected_filter = QFileDialog.getSaveFileName(
+            self,
+            "Simpan Anypoint View",
+            default_full_path,
+            "PNG (*.png);;JPEG (*.jpg *.jpeg);;BMP (*.bmp)"
+        )
+        if not fn:
+            return
+
+        ext = os.path.splitext(fn)[1].lower()
+        if ext == "":
+            if selected_filter.startswith("PNG"):
+                fn += ".png"
+            elif selected_filter.startswith("JPEG"):
+                fn += ".jpg"
+            elif selected_filter.startswith("BMP"):
+                fn += ".bmp"
+            else:
+                fn += ".png"
+
+        # pastikan uint8 BGR untuk OpenCV
+        if cell.dtype != np.uint8:
+            cell = np.clip(cell, 0, 255).astype(np.uint8)
+        # kalau sumbernya RGB, convert: cell = cv2.cvtColor(cell, cv2.COLOR_RGB2BGR)
+
+        ok = cv2.imwrite(fn, cell)
+        if ok:
+            QMessageBox.information(self, "Download Success", f"Saved: {fn}")
+        else:
+            QMessageBox.critical(self, "Download Failed", f"Failed Save : {fn}")
+
+    def _download_anypoint_single_patrol(self, index_1_based: int):
+        if getattr(self.model.virtual_camera_model, "anypoint_image", None) is None:
+            QMessageBox.warning(self, "Download Anypoint", "Canvas is not ready")
+            return
+
+        base = getattr(self.model.virtual_camera_model, "anypoint_image")
+
+        H, W = base.shape[:2]
+
+        ratio_anypoint_width = self.model.virtual_camera_model.slider_horizontal
+        ratio_anypoint_width = round(ratio_anypoint_width, 2)
+        target_width = int(W * ratio_anypoint_width)
+
+        left_image = base[0:H, 0:target_width].copy()
+
+        ts = datetime.datetime.now().strftime("%d_%m_%Y_%H_%M_%S")
+        default_name = f"adjust_patrol_anypoint_{index_1_based}_{ts}.png"
+
+        home = os.path.expanduser("~")
+        downloads_folder = os.path.join(home, "Downloads")
+        default_full_path = os.path.join(downloads_folder, default_name)
+        fn, selected_filter = QFileDialog.getSaveFileName(
+            self,
+            "Simpan Patrol Anypoint View",
+            default_full_path,
+            "PNG (*.png);;JPEG (*.jpg *.jpeg);;BMP (*.bmp)"
+        )
+        if not fn:
+            return
+
+        # Tentukan ekstensi
+        ext = os.path.splitext(fn)[1].lower()
+        if ext == "":
+            if selected_filter.startswith("PNG"):
+                fn += ".png"
+            elif selected_filter.startswith("JPEG"):
+                fn += ".jpg"
+            elif selected_filter.startswith("BMP"):
+                fn += ".bmp"
+            else:
+                fn += ".png"
+
+        # Pastikan tipe & format
+        if left_image.dtype != np.uint8:
+            left_image = np.clip(left_image, 0, 255).astype(np.uint8)
+
+        ok = cv2.imwrite(fn, left_image)
+        if ok:
+            QMessageBox.information(self, "Download Patrol Anypoint", f"Saved: {fn}")
+        else:
+            QMessageBox.critical(self, "Download Patrol Anypoint", f"Failed Save: {fn}")
+
 
     def closeEvent(self, event):
         """Menangani penutupan aplikasi dengan konfirmasi wajib."""
@@ -749,4 +1088,3 @@ class MainController(QMainWindow):
             except Exception as e:
                 logger.error("Auto save error: %s", e)
         event.accept()
-

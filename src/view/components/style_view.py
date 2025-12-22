@@ -928,6 +928,29 @@ class StyleManager:
                 background-color: #004F82;
             }
         """
+
+    CONTEXT_MENU_STYLE = """
+            QMenu {
+                background-color: #2c3e50;
+                border: 1px solid #34495e;
+                border-radius: 4px;
+                padding: 6px;
+            }
+            QMenu::item {
+                background-color: transparent;
+                color: white;
+                padding: 8px;
+                border-radius: 5px;
+            }
+            QMenu::item:selected {
+                background-color: #16a085;
+            }
+            QMenu::item:hover {
+                background-color: #1abc9c;
+            }
+        """
+
+
 @staticmethod
 def get_style(style_name):
     return getattr(StyleManager, style_name, "")

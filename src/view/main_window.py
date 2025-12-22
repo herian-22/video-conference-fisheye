@@ -3,7 +3,7 @@ import os
 from PySide6.QtWidgets import QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, QLabel
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QPixmap
-
+from src.controller.components.mouse_event_frame_controller import MouseEventFrameController
 from src.view.topbar.tittle_bar_view import CustomTitleBar
 from src.view.leftbar.left_menu_bar_view import LeftMenuBar
 from src.view.leftbar.camera_orientation_view import CameraOrientationPanel
@@ -175,7 +175,7 @@ class UiMainWindow(object):
         video_display_layout.setSpacing(0)
         video_display_layout.setAlignment(Qt.AlignCenter)
 
-        self.video_container = QLabel()
+        self.video_container = MouseEventFrameController("Waiting for video...")
         self.dialog_loading = LoadingDialog()
         video_display_layout.addWidget(self.dialog_loading, alignment=Qt.AlignCenter)
         video_display_layout.addWidget(self.video_container, alignment=Qt.AlignCenter)
