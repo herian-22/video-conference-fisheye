@@ -1,7 +1,8 @@
 # src/view/utils/confirmation_dialog.py
 
-from PySide6.QtWidgets import QMessageBox, QWidget, QInputDialog
+from PySide6.QtWidgets import QMessageBox, QWidget, QInputDialog, QPushButton
 from src.view.components.style_view import StyleManager
+from src.view.components.dialog_close import ask_exit_action
 
 
 class ConfirmationDialog:
@@ -74,3 +75,7 @@ class ConfirmationDialog:
             return text
         else:
             return ""  # Jika pengguna membatalkan
+        
+    @staticmethod
+    def ask_exit_action(parent: QWidget, has_media: bool = True) -> str:
+        return ask_exit_action(parent=parent, has_media=has_media)
