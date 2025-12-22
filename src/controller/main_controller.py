@@ -138,6 +138,8 @@ class MainController(QMainWindow):
         self.ui.view_list_menu_controller.move_trigger.connect(self.on_move_view_list)
         self.ui.view_list_menu_controller.config_view_trigger.connect(self.open_anypoint_config)
 
+        self.ui.original_image_controller.rotate_original_image_changed.connect(self.on_change_value_rotation)
+
     def _on_menu_clicked(self, btn_name: str, side: str):
         # Pilih button dan menu berdasarkan sisi (left atau right)
         bar = getattr(self.ui, f'{side}_bar')
@@ -226,8 +228,6 @@ class MainController(QMainWindow):
             self.adjust_left_panel_width(0)
             self.ui.left_panel.hide()
 
-        self.default_menu_when_open(btn_name)
-
         if self.ui.content_layout:
             self.ui.content_layout.update()
 
@@ -261,6 +261,9 @@ class MainController(QMainWindow):
         self._on_menu_clicked(btn_name, 'right')
 
     def _set_all_menu_buttons_checked(self, checked: bool):
+        print("end frame")
+
+
         for name in self._left_menu_buttons:
             btn = getattr(self.ui.left_bar, name, None)
             if btn is not None:
@@ -439,6 +442,8 @@ class MainController(QMainWindow):
             self.on_view_limit_clicked()
         if btn_name == 'btn_recorded':
             self.on_record_menu_clicked()
+        if btn_name == 'btn_original_config':
+            self.on_rotate_original_menu_clicked()
 
     def on_change_status_pause_view_limit(self, index_view):
         self.model.set_pause_view(index_view)
@@ -466,6 +471,18 @@ class MainController(QMainWindow):
 
     def on_record_menu_clicked(self):
         self.ui.record_view_menu_controller.set_status_recording(self.model.virtual_camera_model.record_status)
+
+    def on_rotate_original_menu_clicked(self):
+        self.ui.original_image_controller.set_value_rotation(self.model.virtual_camera_model.rotation_angle_original_frame)
+        self.ui.original_image_controller.set_original_image(
+            self.model.virtual_camera_model.frame_fisheye
+        )
+
+    def on_change_value_rotation(self, value):
+        self.model.set_rotation_original_image(value)
+        self.ui.original_image_controller.set_original_image(
+            self.model.virtual_camera_model.frame_fisheye
+        )
 
     def on_view_clicked(self):
         self.ui.right_panel.show()
@@ -687,3 +704,5 @@ class MainController(QMainWindow):
             elif value == "record":
                 self.ui.record_timer_overlay.show()
                 self.ui.record_timer_overlay.move(20, 20)
+
+

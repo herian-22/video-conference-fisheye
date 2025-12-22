@@ -2,7 +2,6 @@ from PySide6.QtCore import Qt
 from PySide6.QtGui import QMouseEvent
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QWidget, QLabel, QPushButton, QMessageBox
 from src.view.components.confirmation_dialog_view import ConfirmationDialog
-from src.view.components.dialog_close import ask_exit_action
 
 class CustomTitleBar(QFrame):
     def __init__(self, parent=None):

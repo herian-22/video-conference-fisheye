@@ -105,4 +105,9 @@ class MainModel:
         self.virtual_camera_model.generate_specific_map(view_number)
         self.virtual_camera_model.check_pause_8K_first()
 
+    def set_rotation_original_image(self, value):
+        self.virtual_camera_model.rotation_angle_original_frame = value
+        self.virtual_camera_model.cache_model.update_cache(cache_path=self.virtual_camera_model.cache_file,
+                                                           rotation_angle_original_frame=value)
+
 

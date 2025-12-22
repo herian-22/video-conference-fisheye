@@ -378,6 +378,7 @@ class CacheModel:
             label=None,   # (index, name_label, font_size, position)
             move_view_config=None,  # (old_index, new_index)
             change_status_pause=None,  # (index, status, name_camera_parameter)
+            rotation_angle_original_frame=None,  # integer
     ):
         """
             Satu pintu update cache.
@@ -470,6 +471,8 @@ class CacheModel:
                     placement_camera["views_config"][index][
                         "name_parameter_pause"] = None
 
+            if rotation_angle_original_frame is not None:
+                placement_camera["rotation_angle_original_frame"] = rotation_angle_original_frame
             # ----- CAMERA -----
             if camera is not None:
                 device, params = camera

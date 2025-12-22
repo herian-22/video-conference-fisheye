@@ -44,6 +44,7 @@ class VirtualCameraThreadModel(QThread):
 
     def __init__(self, source, camera_parameter, device, parent=None):
         super().__init__(parent)
+        self.frame_fisheye = None
         self.record_pause_time = None
         self.last_index_movement = None
         self.folder_recorded = None
@@ -472,6 +473,7 @@ class VirtualCameraThreadModel(QThread):
                     else:
                         if frame is None:
                             continue
+                        self.frame_fisheye = frame
                         if self.rotation_angle_original_frame != 0:
                             self.current_frame = MoilUtils.rotate_image(
                                 frame.copy(),
