@@ -30,6 +30,7 @@ from src.controller.leftbar.camera_orientation_controller import CameraOrientati
 from src.controller.leftbar.cache_menu_controller import CacheMenuController
 from src.controller.leftbar.recorded_videos_controller import RecordedVideosController
 from src.controller.rightbar.view_list_controller import ViewListController
+from src.controller.rightbar.original_image_controller import OriginalImageController
 
 
 class UiMainWindow(object):
@@ -219,6 +220,7 @@ class UiMainWindow(object):
         
         # Transform Settings Panel
         self.original_view_menu = ViewOriginalImagePanel()
+        self.original_image_controller = OriginalImageController(self.original_view_menu)
         self.right_layout.addWidget(self.original_view_menu)
         self.original_view_menu.hide()
 

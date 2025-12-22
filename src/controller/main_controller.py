@@ -232,7 +232,7 @@ class MainController(QMainWindow):
             self.ui.content_layout.update()
 
         self.default_menu_when_open(btn_name)
-        self.aspect_ratio = 0.8
+        self.aspect_ratio = 0.75
         self.update()
 
     def adjust_left_panel_width(self, width):

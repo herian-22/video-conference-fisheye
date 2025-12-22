@@ -1,5 +1,5 @@
 from PySide6.QtWidgets import (
-    QWidget, QVBoxLayout, QLabel, QPushButton, QHBoxLayout, 
+    QWidget, QVBoxLayout, QLabel, QPushButton, QHBoxLayout,
     QGroupBox, QLineEdit, QGridLayout, QComboBox
 )
 from PySide6.QtCore import Qt, QSize
@@ -42,33 +42,33 @@ class ViewOriginalImagePanel(QWidget):
         main_layout.addWidget(item_widget)
         
         # ======== Tombol Rotasi =========
-       
+
         mode_widget = QWidget()
-        mode_widget.setStyleSheet("align-center;")  
+        mode_widget.setStyleSheet("align-center;")
         mode_layout = QHBoxLayout(mode_widget)
-        mode_layout.setContentsMargins(0, 0, 0, 0)  
+        mode_layout.setContentsMargins(0, 0, 0, 0)
         mode_layout.setSpacing(12)
 
-        btn_left = QPushButton("Rotate Left")
-        btn_left.setStyleSheet(
+        self.btn_left = QPushButton("Rotate Left")
+        self.btn_left.setStyleSheet(
             StyleManager.BUTTON_NORMAL_STYLE + StyleManager.BUTTON_VARIANT_PRIMARY_STYLE
         )
-        btn_left.setIcon(get_icon("rotate_left"))
-        btn_left.setToolTip("Rotate Left")
+        self.btn_left.setIcon(get_icon("rotate_left"))
+        self.btn_left.setToolTip("Rotate Left")
 
 
-        btn_right = QPushButton("Rotate Right")
-        btn_right.setStyleSheet(
+        self.btn_right = QPushButton("Rotate Right")
+        self.btn_right.setStyleSheet(
             StyleManager.BUTTON_NORMAL_STYLE + StyleManager.BUTTON_VARIANT_PRIMARY_STYLE
         )
-        btn_right.setIcon(get_icon("rotate_right"))
+        self.btn_right.setIcon(get_icon("rotate_right"))
 
 
-        mode_layout.addWidget(btn_left)
+        mode_layout.addWidget(self.btn_left)
         mode_layout.addStretch()
-        mode_layout.addWidget(btn_right)
+        mode_layout.addWidget(self.btn_right)
 
-        
+
         main_layout.addWidget(mode_widget, 0, Qt.AlignCenter)
 
         main_layout.addStretch()
