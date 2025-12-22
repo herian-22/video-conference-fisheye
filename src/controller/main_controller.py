@@ -548,6 +548,8 @@ class MainController(QMainWindow):
         self.ui.right_bar.show()
         self.ui.welcome_screen.hide()
         self.ui.video_container.show()
+        self.ui.video_playback_container.show()
+        self.ui.video_container.show()
 
     def hide_ui_panels(self):
         self.ui.start_panel.show()
@@ -557,6 +559,8 @@ class MainController(QMainWindow):
         self.ui.welcome_screen.show()
         self.ui.video_container.hide()
         self.ui.record_timer_overlay.hide()
+        self.ui.video_playback_container.hide()
+        self.ui.video_container.hide()
 
     def hide_ui_progress_generate_maps(self):
         self.ui.start_panel.hide()

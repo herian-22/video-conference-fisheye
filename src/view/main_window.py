@@ -3,7 +3,7 @@ import os
 from PySide6.QtWidgets import QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, QLabel
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QPixmap
-from src.controller.leftbar.about_menu_controller import AboutMenuController
+
 from src.view.topbar.tittle_bar_view import CustomTitleBar
 from src.view.leftbar.left_menu_bar_view import LeftMenuBar
 from src.view.leftbar.camera_orientation_view import CameraOrientationPanel
@@ -12,18 +12,22 @@ from src.view.leftbar.modes_view import ModesPanel
 from src.view.leftbar.recorded_videos_view import RecordedVideosPanel
 from src.view.leftbar.cache_view import CachePanel
 from src.view.leftbar.about_view import AboutPanel
+
 from src.view.rightbar.right_menu_bar_view import RightMenuBar
 from src.view.rightbar.view_list_view import ViewListPanel
 from src.view.rightbar.anypoint_settings_view import AnypointSettingsPanel
 from src.view.rightbar.panorama_settings_view import ViewPanoramaSettingPanel
 from src.view.rightbar.perspective_transformation_view import ViewTransformSettingPanel
 from src.view.rightbar.original_fisheye_view import ViewOriginalImagePanel
+from src.view.components.video_playback_view import PlaybackControl
 from src.view.components.start_menu_view import StartMenuView
 from src.view.components.start_logo_view import WelcomeScreenView
 from src.view.components.dialog_loading import LoadingDialog
-from src.view.components.style_view import StyleManager
-from src.controller.icons.icon_controller import get_icon
 from src.view.components.record_timer_view import RecordTimerOverlay
+from src.view.components.style_view import StyleManager
+
+from src.controller.leftbar.about_menu_controller import AboutMenuController
+from src.controller.icons.icon_controller import get_icon
 from src.controller.components.camera_controller import CameraController
 from src.controller.leftbar.mode_controller import ModeController
 from src.controller.leftbar.camera_orientation_controller import CameraOrientationController
@@ -158,33 +162,43 @@ class UiMainWindow(object):
         center_layout.addWidget(self.welcome_screen, alignment=Qt.AlignCenter)
         self.welcome_screen.show()
 
-        # Video container
-        self.video_container = QLabel()
-        current_dir = os.path.dirname(os.path.abspath(__file__))
-        image_path = os.path.join(current_dir, "test.png")
-        pixmap = QPixmap(image_path)
+        # Video container dengan playback
+        self.video_playback_container = QWidget()
+        video_playback_layout = QVBoxLayout(self.video_playback_container)
+        video_playback_layout.setContentsMargins(0, 12, 0, 0)
+        video_playback_layout.setSpacing(0)
 
-        if not pixmap.isNull():
-            # Skala ke ukuran tertentu atau pertahankan aspek rasio
-            # Contoh: skala dengan lebar maksimum 800px, tinggi otomatis
-            pixmap = pixmap.scaled(1280, 720, Qt.KeepAspectRatio, Qt.SmoothTransformation)
-            self.video_container.setPixmap(pixmap)
-        else:
-            # Fallback text jika gambar tidak ditemukan
-            self.video_container.setText("Gambar tidak ditemukan")
-            self.video_container.setStyleSheet("""
-                color: white;
-                font-size: 16px;
-                font-family: Arial;
-            """)
+        # Video container untuk menampilkan video
+        self.video_display_container = QWidget()
+        video_display_layout = QVBoxLayout(self.video_display_container)
+        video_display_layout.setContentsMargins(0, 0, 0, 0)
+        video_display_layout.setSpacing(0)
+        video_display_layout.setAlignment(Qt.AlignCenter)
+
+        self.video_container = QLabel()
         self.dialog_loading = LoadingDialog()
-        center_layout.addWidget(self.dialog_loading, alignment=Qt.AlignCenter)
-        center_layout.addWidget(self.video_container, alignment=Qt.AlignCenter)
+        video_display_layout.addWidget(self.dialog_loading, alignment=Qt.AlignCenter)
+        video_display_layout.addWidget(self.video_container, alignment=Qt.AlignCenter)
         self.dialog_loading.hide()
         self.video_container.hide()
 
+        video_playback_layout.addWidget(self.video_display_container, 1)  # Stretch factor 1
+        self.video_playback_container.hide()
+
+        # Playback control container (akan berada di bawah video)
+        self.playback_container = QWidget()
+        playback_container_layout = QHBoxLayout(self.playback_container)
+        playback_container_layout.setContentsMargins(10, 5, 10, 10)
+        playback_container_layout.setSpacing(5)
+
+        self.playback_control = PlaybackControl()
+        playback_container_layout.addWidget(self.playback_control)
+
+        video_playback_layout.addWidget(self.playback_container)
+
         self.record_timer_overlay = RecordTimerOverlay(self.video_container)
-        # self.record_timer_overlay = RecordTimerOverlay(self.center_panel)
+
+        center_layout.addWidget(self.video_playback_container)
 
         # Right panel
         self.right_panel = QWidget()

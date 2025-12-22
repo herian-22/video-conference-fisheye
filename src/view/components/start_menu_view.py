@@ -204,9 +204,9 @@ class StartMenuView(QWidget):
         self.media_path_input.setMinimumHeight(30)
         self.media_path_input.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
 
-        self.open_file_btn = QPushButton("Browse...")
+        self.open_file_btn = QPushButton("Browse..")
         self.open_file_btn.setFixedSize(80, 30)
-        self.open_file_btn.setStyleSheet(StyleManager.DEVICE_REFRESH_BUTTON_STYLE)
+        self.open_file_btn.setStyleSheet(StyleManager.BUTTON_BASE_NORMAL_STYLE + StyleManager.BUTTON_VARIANT_PRIMARY_STYLE)
         self.open_file_btn.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Fixed)
 
         media_layout.addWidget(self.media_path_input)

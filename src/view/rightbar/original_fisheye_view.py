@@ -1,6 +1,6 @@
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QLabel, QPushButton, QHBoxLayout,
-    QGroupBox, QLineEdit, QGridLayout, QComboBox
+    QGroupBox, QLineEdit, QGridLayout, QComboBox, QDoubleSpinBox
 )
 from PySide6.QtCore import Qt, QSize
 from src.controller.icons.icon_controller import get_icon
@@ -44,28 +44,38 @@ class ViewOriginalImagePanel(QWidget):
         # ======== Tombol Rotasi =========
 
         mode_widget = QWidget()
-        mode_widget.setStyleSheet("align-center;")
         mode_layout = QHBoxLayout(mode_widget)
         mode_layout.setContentsMargins(0, 0, 0, 0)
-        mode_layout.setSpacing(12)
+        mode_layout.setSpacing(6)
+        mode_layout.setAlignment(Qt.AlignCenter)
+        mode_widget.setFixedWidth(320)
 
         self.btn_left = QPushButton("Rotate Left")
         self.btn_left.setStyleSheet(
-            StyleManager.BUTTON_NORMAL_STYLE + StyleManager.BUTTON_VARIANT_PRIMARY_STYLE
+            StyleManager.BUTTON_BASE_NORMAL_STYLE + StyleManager.BUTTON_VARIANT_PRIMARY_STYLE
         )
         self.btn_left.setIcon(get_icon("rotate_left"))
         self.btn_left.setToolTip("Rotate Left")
 
+        self.rotate_input = QDoubleSpinBox()
+        self.rotate_input.setRange(-360, 360)
+        self.rotate_input.setSingleStep(10)
+        self.rotate_input.setValue(0)
+        self.rotate_input.setSuffix("°")
+        self.rotate_input.setDecimals(0)
+        self.rotate_input.setStyleSheet(StyleManager.generate_spinbox_style())
+        self.rotate_input.setMinimumWidth(70)
+
 
         self.btn_right = QPushButton("Rotate Right")
         self.btn_right.setStyleSheet(
-            StyleManager.BUTTON_NORMAL_STYLE + StyleManager.BUTTON_VARIANT_PRIMARY_STYLE
+            StyleManager.BUTTON_BASE_NORMAL_STYLE + StyleManager.BUTTON_VARIANT_PRIMARY_STYLE
         )
         self.btn_right.setIcon(get_icon("rotate_right"))
 
 
         mode_layout.addWidget(self.btn_left)
-        mode_layout.addStretch()
+        mode_layout.addWidget(self.rotate_input)
         mode_layout.addWidget(self.btn_right)
 
 

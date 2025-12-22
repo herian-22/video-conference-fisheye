@@ -140,6 +140,8 @@ class StyleManager:
             padding: 4px;
             border-radius: 5px;
             border: 1px solid #ffffff;
+            selection-color: #000000;
+            selection-background-color: #ffffff;
         }}
 
         QDoubleSpinBox::up-button, QDoubleSpinBox::down-button,
@@ -910,6 +912,22 @@ class StyleManager:
             height: 4px;
         }
     """
+
+    PLAYBACK_BUTTON_STYLE = """
+            QPushButton {
+                background-color: #007ACC;
+                color: white;
+                font-size: 11px;
+                padding: 6px;
+                border-radius: 10px;
+            }
+            QPushButton:hover {
+                background-color: #0064A8;
+            }
+            QPushButton:pressed {
+                background-color: #004F82;
+            }
+        """
 @staticmethod
 def get_style(style_name):
     return getattr(StyleManager, style_name, "")
