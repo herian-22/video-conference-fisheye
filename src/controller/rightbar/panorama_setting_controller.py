@@ -1,9 +1,10 @@
 import logging
+import time
 
 import cv2
-from PySide6.QtCore import QObject
+from functools import partial
+from PySide6.QtCore import QObject, Signal, QTimer
 from PySide6.QtGui import QImage, QPixmap, Qt
-
 from src.models.main_model import MainModel
 from src.models.util.moilutils import MoilUtils
 
@@ -11,25 +12,33 @@ logger = logging.getLogger(__name__)
 
 
 class PanoramaSettingController(QObject):
+    pano_params_changed = Signal(dict)
     def __init__(self, ui):
         super().__init__()
         self.ui = ui
+        self.spin_box = self.ui.pano_spin
         self.model = MainModel()
-        self.views_config = None
+
+        self._emit_timer = QTimer(self)
+        self._emit_timer.setSingleShot(True)
+        self._emit_timer.timeout.connect(self._emit_all_params)
+
         self._connect_signals()
 
     def _connect_signals(self):
         """Connecting View signals to Controller handlers and Model to View."""
         try:
-            self.ui.btn_flip_horizontal.clicked.connect(self.on_btn_flip_horizontal_clicked)
-
+            for key, spin in self.ui.pano_spin.items():
+                spin.valueChanged.connect(self.on_pano_spin_changed)
         except Exception as e:
             logger.error(f"Error connecting signals Panorama Settings: {e}")
 
-    def on_btn_flip_horizontal_clicked(self):
-        """Handle button horizontal flipping."""
-        self.model.virtual_camera_model.update_json_flip(0, horizontal_flip=True)
-        self.views_config = self.model.virtual_camera_model.views_config
+    def on_pano_spin_changed(self):
+        self._emit_timer.start(150)
+
+    def _emit_all_params(self):
+        payload = {k: float(sp.value()) for k, sp in self.ui.pano_spin.items()}
+        self.pano_params_changed.emit(payload)
 
     def calculate_new_size(self, original_width, original_height, target_width, target_height):
         aspect_ratio = original_width / original_height
@@ -86,7 +95,6 @@ class PanoramaSettingController(QObject):
         crop_left = float(crop[3]) if len(crop) > 3 else 0.0
 
         # ---------- set to UI ----------
-        spin_box = self.ui.pano_spin
         for key, value in {
             "alpha_max": alpha_max,
             "alpha": alpha,
@@ -96,8 +104,8 @@ class PanoramaSettingController(QObject):
             "crop_right": crop_right,
             "crop_left": crop_left,
         }.items():
-            if key in spin_box:
-                spin_box[key].blockSignals(True)
-                spin_box[key].setValue(value)
-                spin_box[key].blockSignals(False)
+            if key in self.spin_box:
+                self.spin_box[key].blockSignals(True)
+                self.spin_box[key].setValue(value)
+                self.spin_box[key].blockSignals(False)
 

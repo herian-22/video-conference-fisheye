@@ -119,6 +119,16 @@ class MainModel:
         self.virtual_camera_model.cache_model.update_cache(cache_path=self.virtual_camera_model.cache_file,
                                                            rotation_angle_original_frame=value)
 
+    def set_params_panorama(self, value):
+        alpha = float(value.get("alpha", 0.0))
+        alpha_max = float(value.get("alpha_max", 0.0))
+        beta = float(value.get("beta", 0.0))
+        top = float(value.get("crop_top", 0.0))
+        btm = float(value.get("crop_bottom", 0.0))
+        left = float(value.get("crop_left", 0.0))
+        right = float(value.get("crop_right", 0.0))
+        self.virtual_camera_model.update_json_and_generate_map_pano(0, alpha_max, alpha, beta, top, btm, right, left)
+
     def set_show_original_fisheye_view(self, view_number):
         view_config = self.virtual_camera_model.views_config[view_number]
         status = view_config.get("show_original_fisheye", True)
