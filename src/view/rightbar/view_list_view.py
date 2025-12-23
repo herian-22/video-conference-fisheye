@@ -56,7 +56,6 @@ class ViewListPanel(QWidget):
         main_layout.addWidget(self.view_list_container)
         main_layout.addStretch()
 
-        self.setFixedWidth(300)
 
     def populate_limit_combo(self, limit_texts, default_text):
         """Diatur oleh Controller untuk mengisi ComboBox."""

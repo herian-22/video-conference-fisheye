@@ -137,7 +137,7 @@ class StyleManager:
             background-color: #555;
             color: white;
             font-size: 12px;
-            padding: 4px;
+            padding: 2px;
             border-radius: 5px;
             border: 1px solid #ffffff;
             selection-color: #000000;
@@ -187,7 +187,12 @@ class StyleManager:
             background-color: #666;
         }}
 
-        
+        QToolTip {{
+            background-color: #007ACC;
+            color: white;
+            min-height: 30px;
+            padding: 4px 8px;
+        }}
         """
         return style
     
@@ -870,18 +875,11 @@ class StyleManager:
         QToolTip {
             background-color: #007ACC;
             color: white;
-            min-width: 200px;
-            min-height: 30px;
-            
+            font-size: 16px;
             padding: 4px 8px;
-            border-radius: 4px;
-            font-size: 12pt;
-            text-align: center;     
         }
     """
     VIDEO_SLIDER_STYLE = """
-        QSlider::groove:horizontal {
-            border: 1px solid #999999;
             height: 4px;
             background: #333333;
             border-radius: 4px;

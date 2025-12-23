@@ -124,7 +124,7 @@ class ViewPanoramaSettingPanel(QWidget):
         group_flip.setStyleSheet(StyleManager.SOURCE_MEDIA_BOX_STYLE)
         group_flip.setFixedWidth(400)
         mode_flip = QHBoxLayout()
-        mode_flip.setSpacing(8 )
+        mode_flip.setSpacing(8)
 
         btn_flip_horizontal = QPushButton("Horizontal")
         btn_flip_horizontal.setStyleSheet(

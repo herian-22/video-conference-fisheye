@@ -111,4 +111,3 @@ class ViewTransformSettingPanel(QWidget):
         main_layout.addWidget(group_action, alignment=Qt.AlignHCenter)
 
         main_layout.addStretch()
-        self.setMinimumWidth(300)

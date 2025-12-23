@@ -84,4 +84,3 @@ class ViewOriginalImagePanel(QWidget):
         main_layout.addWidget(mode_widget, 0, Qt.AlignCenter)
 
         main_layout.addStretch()
-        self.setMinimumWidth(300)

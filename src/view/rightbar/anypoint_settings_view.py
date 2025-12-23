@@ -48,7 +48,7 @@ class AnypointSettingsPanel(QWidget):
 
         # Thumbnail placeholder
         image_result = QLabel()
-        image_result.setFixedSize(400, 220)
+        image_result.setFixedSize(400, 230)
         image_result.setStyleSheet(
             "background-color: #333; border: 1px solid #555;")
         image_result.setAlignment(Qt.AlignCenter)
@@ -65,21 +65,19 @@ class AnypointSettingsPanel(QWidget):
         main_layout.addWidget(title_anypoint_modes)
 
         group_anypoint = QGroupBox()
-        group_anypoint.setStyleSheet(StyleManager.SOURCE_MEDIA_BOX_STYLE)
         group_anypoint.setFixedWidth(400)
+        group_anypoint.setStyleSheet(StyleManager.SOURCE_MEDIA_BOX_STYLE)
         mode_layout = QHBoxLayout()
         mode_layout.setSpacing(8)
 
-        btn_car = QPushButton("Car")
-        btn_car.setFixedWidth(140)
+        btn_car = QPushButton("Car Mode")
         btn_car.setStyleSheet(
             StyleManager.BUTTON_BASE_NORMAL_STYLE + StyleManager.BUTTON_VARIANT_PRIMARY_STYLE
         )
         btn_car.setChecked(True)
         btn_car.setToolTip(TooltipManager.MODE_CAR)
 
-        btn_tube = QPushButton("Tube")
-        btn_tube.setFixedWidth(140)
+        btn_tube = QPushButton("Tube Mode")
         btn_tube.setStyleSheet(
             StyleManager.BUTTON_BASE_NORMAL_STYLE + StyleManager.BUTTON_VARIANT_DEFAULT_STYLE
         )
@@ -87,9 +85,7 @@ class AnypointSettingsPanel(QWidget):
 
         mode_layout.addWidget(btn_car)
         mode_layout.addWidget(btn_tube)
-        mode_layout.setAlignment(Qt.AlignCenter)
         group_anypoint.setLayout(mode_layout)
-        group_anypoint.setAlignment(Qt.AlignCenter)
         main_layout.addWidget(group_anypoint, alignment=Qt.AlignHCenter)
 
         # === Parameter Settings ===
@@ -127,7 +123,7 @@ class AnypointSettingsPanel(QWidget):
         for name, btn, tooltip in directions:
             btn.setIcon(get_icon(name))
             btn.setToolTip(tooltip)
-            btn.setStyleSheet(StyleManager.BUTTON_BASE_SMALL_STYLE + StyleManager.BUTTON_VARIANT_PRIMARY_STYLE)
+            btn.setStyleSheet(StyleManager.BUTTON_BASE_NORMAL_STYLE + StyleManager.BUTTON_VARIANT_PRIMARY_STYLE)
 
         btn_up.setChecked(True)
         param_setting_btn_layout.addWidget(btn_up)
@@ -291,9 +287,6 @@ class AnypointSettingsPanel(QWidget):
         mode_flip.addWidget(btn_flip_vertical)
         mode_flip.addWidget(btn_reset) 
         group_flip.setLayout(mode_flip)
-        mode_flip.setAlignment(Qt.AlignCenter)
-        group_flip.setAlignment(Qt.AlignCenter)
         main_layout.addWidget(group_flip, alignment=Qt.AlignHCenter)
 
         main_layout.addStretch()
-        self.setMinimumWidth(300)
