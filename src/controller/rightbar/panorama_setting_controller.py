@@ -62,11 +62,6 @@ class PanoramaSettingController(QObject):
 
         resized_frame = cv2.resize(frame, (new_width, new_height), interpolation=cv2.INTER_AREA)
 
-        displayed_width_original = new_width
-        displayed_height_original = new_height
-        x_offset = (target_width - new_width) // 2
-        y_offset = (target_height - new_height) // 2
-
         rgb_frame = cv2.cvtColor(resized_frame, cv2.COLOR_BGR2RGB)
         bytes_per_line = 3 * new_width
 
@@ -75,4 +70,34 @@ class PanoramaSettingController(QObject):
         self.ui.thumbnail_panorama.setFixedSize(target_width, target_height)
         scaled_pixmap = pixmap.scaled(target_width, target_height, Qt.KeepAspectRatio, Qt.SmoothTransformation)
         self.ui.thumbnail_panorama.setPixmap(scaled_pixmap)
+
+    def set_panorama_settings(self, views_config):
+        # ---------- safe get ----------
+        args = views_config.get("args", [])
+        crop = views_config.get("crop_value", [])
+
+        alpha_max = float(args[0]) if len(args) > 0 else 0.0
+        alpha = float(args[1]) if len(args) > 1 else 0.0
+        beta = float(args[2]) if len(args) > 2 else 0.0
+
+        crop_top = float(crop[0]) if len(crop) > 0 else 0.0
+        crop_bottom = float(crop[1]) if len(crop) > 1 else 0.0
+        crop_right = float(crop[2]) if len(crop) > 2 else 0.0
+        crop_left = float(crop[3]) if len(crop) > 3 else 0.0
+
+        # ---------- set to UI ----------
+        spin_box = self.ui.pano_spin
+        for key, value in {
+            "alpha_max": alpha_max,
+            "alpha": alpha,
+            "beta": beta,
+            "crop_top": crop_top,
+            "crop_bottom": crop_bottom,
+            "crop_right": crop_right,
+            "crop_left": crop_left,
+        }.items():
+            if key in spin_box:
+                spin_box[key].blockSignals(True)
+                spin_box[key].setValue(value)
+                spin_box[key].blockSignals(False)
 

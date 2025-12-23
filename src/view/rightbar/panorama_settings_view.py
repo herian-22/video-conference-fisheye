@@ -66,15 +66,19 @@ class ViewPanoramaSettingPanel(QWidget):
         grid_layout = QGridLayout()
         grid_layout.setSpacing(8)
 
-        
+        self.pano_spin = {}  # key -> QDoubleSpinBox
+
         rows = [
-            ("Alpha", "crop top", TooltipManager.PARAM_ALPHA, TooltipManager.PARAM_CROP_TOP),
-            ("Alpha", "crop bottom", TooltipManager.PARAM_ALPHA, TooltipManager.PARAM_CROP_BOTTOM),
-            ("Beta", "crop left", TooltipManager.PARAM_BETA, TooltipManager.PARAM_CROP_LEFT),
-            ("Rotate", "crop right", TooltipManager.PARAM_ROTATE, TooltipManager.PARAM_CROP_RIGHT),
+            ("Alpha Max", "crop top", "alpha_max", "crop_top", TooltipManager.PARAM_ALPHA,
+             TooltipManager.PARAM_CROP_TOP),
+            ("Alpha", "crop bottom", "alpha", "crop_bottom", TooltipManager.PARAM_ALPHA,
+             TooltipManager.PARAM_CROP_BOTTOM),
+            ("Beta", "crop left", "beta", "crop_left", TooltipManager.PARAM_BETA, TooltipManager.PARAM_CROP_LEFT),
+            ("Rotate", "crop right", "rotate", "crop_right", TooltipManager.PARAM_ROTATE,
+             TooltipManager.PARAM_CROP_RIGHT),
         ]
 
-        for row_idx, (left_label, right_label, left_tip, right_tip) in enumerate(rows):
+        for row_idx, (left_label, right_label, left_key, right_key, left_tip, right_tip) in enumerate(rows):
             grid_layout.addWidget(QLabel(left_label), row_idx, 0)
             grid_layout.addWidget(QLabel(":"), row_idx, 1)
             
@@ -98,6 +102,9 @@ class ViewPanoramaSettingPanel(QWidget):
             right_spin.setToolTip(right_tip)
             right_spin.setStyleSheet(StyleManager.generate_spinbox_style())
             grid_layout.addWidget(right_spin, row_idx, 5)
+
+            self.pano_spin[left_key] = left_spin
+            self.pano_spin[right_key] = right_spin
 
         group_layout.addLayout(grid_layout)
 

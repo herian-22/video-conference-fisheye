@@ -506,6 +506,9 @@ class MainController(QMainWindow):
             self.model.virtual_camera_model.frame_fisheye,
             self.model.virtual_camera_model.maps_pano[0]
         )
+        self.ui.panorama_setting_controller.set_panorama_settings(
+            self.model.virtual_camera_model.views_config[0]
+        )
 
     def on_rotate_original_menu_clicked(self):
         self.ui.original_image_controller.set_value_rotation(
