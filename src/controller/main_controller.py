@@ -161,6 +161,10 @@ class MainController(QMainWindow):
         self.ui.view_list_menu_controller.move_trigger.connect(self.on_move_view_list)
         self.ui.view_list_menu_controller.config_view_trigger.connect(self.open_anypoint_config)
 
+        self.ui.panorama_setting_controller.flip_horizontal_trigger.connect(self.on_flip_horizontal_trigger)
+        self.ui.panorama_setting_controller.flip_vertical_trigger.connect(self.on_flip_vertical_trigger)
+        self.ui.panorama_setting_controller.reset_flip_trigger.connect(self.on_reset_flip_trigger)
+
         self.ui.original_image_controller.rotate_original_image_changed.connect(self.on_change_value_rotation)
         self.ui.panorama_setting_controller.pano_params_changed.connect(self.on_change_panorama_params)
 
@@ -371,6 +375,15 @@ class MainController(QMainWindow):
             return None
         else:
             return None
+
+    def on_flip_vertical_trigger(self, index):
+        self.model.set_flip_view(index=index, vertical_flip=True)
+
+    def on_flip_horizontal_trigger(self, index):
+        self.model.set_flip_view(index=index, horizontal_flip=True)
+
+    def on_reset_flip_trigger(self, index):
+        self.model.set_flip_view(index=index, reset_flip=True)
 
     def adjust_right_panel_width(self, width):
         """Method untuk mengatur lebar right panel secara dinamis"""
@@ -854,6 +867,7 @@ class MainController(QMainWindow):
         self.ui.left_bar.hide()
         self.ui.right_bar.hide()
         self.ui.left_panel.hide()
+        self.ui.right_panel.hide()
         self.ui.welcome_screen.show()
         self.ui.video_container.hide()
         self.ui.record_timer_overlay.hide()
@@ -864,6 +878,7 @@ class MainController(QMainWindow):
         self.ui.start_panel.hide()
         self.ui.left_bar.hide()
         self.ui.right_bar.hide()
+        self.ui.right_panel.hide()
         self.ui.left_panel.hide()
         self.ui.welcome_screen.hide()
         self.ui.video_container.hide()

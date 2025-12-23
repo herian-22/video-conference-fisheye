@@ -1,6 +1,5 @@
 import logging
 import time
-
 import cv2
 from functools import partial
 from PySide6.QtCore import QObject, Signal, QTimer
@@ -12,26 +11,41 @@ logger = logging.getLogger(__name__)
 
 
 class PanoramaSettingController(QObject):
+    flip_horizontal_trigger = Signal(int)
+    flip_vertical_trigger = Signal(int)
+    reset_flip_trigger = Signal(int)
     pano_params_changed = Signal(dict)
+
     def __init__(self, ui):
         super().__init__()
         self.ui = ui
         self.spin_box = self.ui.pano_spin
         self.model = MainModel()
-
+        self.views_config = None
         self._emit_timer = QTimer(self)
         self._emit_timer.setSingleShot(True)
         self._emit_timer.timeout.connect(self._emit_all_params)
-
         self._connect_signals()
 
     def _connect_signals(self):
         """Connecting View signals to Controller handlers and Model to View."""
         try:
+            self.ui.btn_flip_horizontal.clicked.connect(self.on_btn_flip_horizontal_clicked)
+            self.ui.btn_flip_vertical.clicked.connect(self.on_btn_flip_vertical_clicked)
+            self.ui.btn_reset_flip.clicked.connect(self.on_btn_reset_flip_clicked)
             for key, spin in self.ui.pano_spin.items():
                 spin.valueChanged.connect(self.on_pano_spin_changed)
         except Exception as e:
             logger.error(f"Error connecting signals Panorama Settings: {e}")
+
+    def on_btn_flip_horizontal_clicked(self):
+        self.flip_horizontal_trigger.emit(0)
+
+    def on_btn_flip_vertical_clicked(self):
+        self.flip_vertical_trigger.emit(0)
+
+    def on_btn_reset_flip_clicked(self):
+        self.reset_flip_trigger.emit(0)
 
     def on_pano_spin_changed(self):
         self._emit_timer.start(150)
@@ -95,6 +109,7 @@ class PanoramaSettingController(QObject):
         crop_left = float(crop[3]) if len(crop) > 3 else 0.0
 
         # ---------- set to UI ----------
+        spin_box = self.ui.pano_spin
         for key, value in {
             "alpha_max": alpha_max,
             "alpha": alpha,

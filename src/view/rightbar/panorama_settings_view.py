@@ -144,31 +144,31 @@ class ViewPanoramaSettingPanel(QWidget):
         mode_flip = QHBoxLayout()
         mode_flip.setSpacing(8)
 
-        btn_flip_horizontal = QPushButton("Horizontal")
-        btn_flip_horizontal.setStyleSheet(
+        self.btn_flip_horizontal = QPushButton("Horizontal")
+        self.btn_flip_horizontal.setStyleSheet(
             StyleManager.BUTTON_BASE_NORMAL_STYLE + StyleManager.BUTTON_VARIANT_PRIMARY_STYLE
         )
-        btn_flip_horizontal.setChecked(True)
-        btn_flip_horizontal.setIcon(get_icon("flip_h"))
-        btn_flip_horizontal.setIconSize(QSize(16,16))
-        btn_flip_horizontal.setToolTip(TooltipManager.FLIP_H)
+        self.btn_flip_horizontal.setChecked(True)
+        self.btn_flip_horizontal.setIcon(get_icon("flip_h"))
+        self.btn_flip_horizontal.setIconSize(QSize(16,16))
+        self.btn_flip_horizontal.setToolTip(TooltipManager.FLIP_H)
 
-        btn_flip_vertical = QPushButton("Vertical")
-        btn_flip_vertical.setStyleSheet(
+        self.btn_flip_vertical = QPushButton("Vertical")
+        self.btn_flip_vertical.setStyleSheet(
             StyleManager.BUTTON_BASE_NORMAL_STYLE + StyleManager.BUTTON_VARIANT_PRIMARY_STYLE
         )
-        btn_flip_vertical.setIcon(get_icon("flip_v"))
-        btn_flip_vertical.setIconSize(QSize(16,16))
-        btn_flip_vertical.setToolTip(TooltipManager.FLIP_V)
-        btn_reset = QPushButton("Reset")
-        btn_reset.setStyleSheet(
+        self.btn_flip_vertical.setIcon(get_icon("flip_v"))
+        self.btn_flip_vertical.setIconSize(QSize(16,16))
+        self.btn_flip_vertical.setToolTip(TooltipManager.FLIP_V)
+        self.btn_reset_flip = QPushButton("Reset")
+        self.btn_reset_flip.setStyleSheet(
             StyleManager.BUTTON_BASE_NORMAL_STYLE + StyleManager.BUTTON_VARIANT_DANGER_STYLE
         )
-        btn_reset.setToolTip(TooltipManager.FLIP_RESET)
+        self.btn_reset_flip.setToolTip(TooltipManager.FLIP_RESET)
 
-        mode_flip.addWidget(btn_flip_horizontal)
-        mode_flip.addWidget(btn_flip_vertical)
-        mode_flip.addWidget(btn_reset) 
+        mode_flip.addWidget(self.btn_flip_horizontal)
+        mode_flip.addWidget(self.btn_flip_vertical)
+        mode_flip.addWidget(self.btn_reset_flip)
         group_flip.setLayout(mode_flip)
         main_layout.addWidget(group_flip, alignment=Qt.AlignHCenter)
 
