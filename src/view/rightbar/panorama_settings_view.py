@@ -5,6 +5,7 @@ from PySide6.QtWidgets import (
 from PySide6.QtCore import Qt, QSize
 from src.controller.icons.icon_controller import get_icon
 from src.view.components.style_view import StyleManager
+from src.view.components.tooltip_manager import TooltipManager
 
 
 class ViewPanoramaSettingPanel(QWidget):
@@ -67,13 +68,13 @@ class ViewPanoramaSettingPanel(QWidget):
 
         
         rows = [
-            ("Alpha", "crop top"),
-            ("Alpha", "crop bottom"),
-            ("Beta", "crop left"),
-            ("Rotate", "crop right"),
+            ("Alpha", "crop top", TooltipManager.PARAM_ALPHA, TooltipManager.PARAM_CROP_TOP),
+            ("Alpha", "crop bottom", TooltipManager.PARAM_ALPHA, TooltipManager.PARAM_CROP_BOTTOM),
+            ("Beta", "crop left", TooltipManager.PARAM_BETA, TooltipManager.PARAM_CROP_LEFT),
+            ("Rotate", "crop right", TooltipManager.PARAM_ROTATE, TooltipManager.PARAM_CROP_RIGHT),
         ]
 
-        for row_idx, (left_label, right_label) in enumerate(rows):
+        for row_idx, (left_label, right_label, left_tip, right_tip) in enumerate(rows):
             grid_layout.addWidget(QLabel(left_label), row_idx, 0)
             grid_layout.addWidget(QLabel(":"), row_idx, 1)
             
@@ -82,6 +83,7 @@ class ViewPanoramaSettingPanel(QWidget):
             left_spin.setRange(-9999.99, 9999.99) 
             left_spin.setSingleStep(0.1)  
             left_spin.setValue(0.0)  #
+            left_spin.setToolTip(left_tip)
             left_spin.setStyleSheet(StyleManager.generate_spinbox_style())
             grid_layout.addWidget(left_spin, row_idx, 2)
             
@@ -93,6 +95,7 @@ class ViewPanoramaSettingPanel(QWidget):
             right_spin.setRange(-9999.99, 9999.99)  
             right_spin.setSingleStep(0.1)  
             right_spin.setValue(0.0)  
+            right_spin.setToolTip(right_tip)
             right_spin.setStyleSheet(StyleManager.generate_spinbox_style())
             grid_layout.addWidget(right_spin, row_idx, 5)
 
@@ -123,6 +126,7 @@ class ViewPanoramaSettingPanel(QWidget):
         btn_flip_horizontal.setChecked(True)
         btn_flip_horizontal.setIcon(get_icon("flip_h"))
         btn_flip_horizontal.setIconSize(QSize(16,16))
+        btn_flip_horizontal.setToolTip(TooltipManager.FLIP_H)
 
         btn_flip_vertical = QPushButton("Vertical")
         btn_flip_vertical.setStyleSheet(
@@ -130,10 +134,12 @@ class ViewPanoramaSettingPanel(QWidget):
         )
         btn_flip_vertical.setIcon(get_icon("flip_v"))
         btn_flip_vertical.setIconSize(QSize(16,16))
+        btn_flip_vertical.setToolTip(TooltipManager.FLIP_V)
         btn_reset = QPushButton("Reset")
         btn_reset.setStyleSheet(
             StyleManager.BUTTON_BASE_NORMAL_STYLE + StyleManager.BUTTON_VARIANT_DANGER_STYLE
         )
+        btn_reset.setToolTip(TooltipManager.FLIP_RESET)
 
         mode_flip.addWidget(btn_flip_horizontal)
         mode_flip.addWidget(btn_flip_vertical)

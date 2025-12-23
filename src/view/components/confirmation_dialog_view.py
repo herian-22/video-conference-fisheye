@@ -2,6 +2,9 @@
 
 from PySide6.QtWidgets import QMessageBox, QWidget, QInputDialog, QPushButton
 from src.view.components.style_view import StyleManager
+from src.view.components.tooltip_manager import TooltipManager
+
+
 
 
 class ConfirmationDialog:
@@ -99,29 +102,13 @@ class ConfirmationDialog:
         btn_cancel = QPushButton("Cancel")
 
         # Styling tombol
-        btn_exit.setStyleSheet(StyleManager.BUTTON_PRIMARY_STYLE + StyleManager.BUTTON_NORMAL_STYLE)
-        btn_export.setStyleSheet(StyleManager.BUTTON_PRIMARY_STYLE + StyleManager.BUTTON_NORMAL_STYLE)
+        btn_exit.setStyleSheet(StyleManager.BUTTON_VARIANT_PRIMARY_STYLE + StyleManager.BUTTON_NORMAL_STYLE)
+        btn_export.setStyleSheet(StyleManager.BUTTON_VARIANT_PRIMARY_STYLE + StyleManager.BUTTON_NORMAL_STYLE)
         btn_cancel.setStyleSheet(StyleManager.BUTTON_VARIANT_DANGER_STYLE + StyleManager.BUTTON_NORMAL_STYLE)
 
         # Tooltips
-        btn_exit.setToolTip("""
-            <b>Auto Save and Exit</b>
-            <ul style="margin: 5px; padding-left: 15px;">
-            <li>Automatically save cache to default location</li>
-            <li>All current settings will be preserved</li>
-            <li>Quick exit without additional prompts</li>
-            <li>Data will be available on next startup</li>
-            </ul>
-        """)
-        btn_export.setToolTip("""
-            <b>Export Cache and Exit</b>
-            <ul style="margin: 5px; padding-left: 15px;">
-            <li>Choose custom location to save your cache data</li>
-            <li>Select file format and naming convention</li>
-            <li>Backup your work to specific folder</li>
-            <li>Ideal for sharing or archiving</li>
-            </ul>
-        """)
+        btn_exit.setToolTip(TooltipManager.EXIT)
+        btn_export.setToolTip(TooltipManager.EXIT_EXPORT)
         btn_cancel.setToolTip("Return to application")
 
         # Tambahkan tombol

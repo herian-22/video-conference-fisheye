@@ -1,0 +1,109 @@
+class TooltipManager:
+    # View Limit
+    VIEW_LIMIT = "Select the number of views to display"
+
+    # Anypoint Modes
+    MODE_CAR = "Switch to Car perspective"
+    MODE_TUBE = "Switch to Tube perspective"
+
+    # Navigation
+    NAV_UP = "Move view Up"
+    NAV_LEFT = "Move view Left"
+    NAV_FRONT = "Reset view to Front"
+    NAV_RIGHT = "Move view Right"
+    NAV_DOWN = "Move view Down"
+
+    # Parameters
+    PARAM_X = "Adjust X coordinate"
+    PARAM_Y = "Adjust Y coordinate"
+    PARAM_ALPHA = "Adjust Alpha angle"
+    PARAM_BETA = "Adjust Beta angle"
+    PARAM_ZOOM = "Adjust Zoom level"
+    
+    PARAM_CROP_TOP = "Crop Top edge"
+    PARAM_CROP_BOTTOM = "Crop Bottom edge"
+    PARAM_CROP_LEFT = "Crop Left edge"
+    PARAM_CROP_RIGHT = "Crop Right edge"
+    PARAM_ROTATE = "Rotate Original Image"
+
+    # Edit Label
+    LABEL_NAME = "Enter label name"
+    LABEL_CONFIRM = "Confirm label name"
+    LABEL_FONT_SIZE = "Select font size"
+    LABEL_POSITION = "Select label position"
+
+    # Flip View
+    FLIP_H = "Flip Horizontally"
+    FLIP_V = "Flip Vertically"
+    FLIP_RESET = "Reset Flip"
+
+    # Exit Dialog
+    EXIT = """
+            <b>Auto Save and Exit</b>
+            <ul style="margin: 5px; padding-left: 15px;">
+            <li>Automatically save cache to default location</li>
+            <li>All current settings will be preserved</li>
+            <li>Quick exit without additional prompts</li>
+            <li>Data will be available on next startup</li>
+            </ul>
+        """  
+    EXIT_EXPORT = """
+                <b>Export Cache and Exit</b>
+                <ul style="margin: 5px; padding-left: 15px;">
+                <li>Choose custom location to save your cache data</li>
+                <li>Select file format and naming convention</li>
+                <li>Backup your work to specific folder</li>
+                <li>Ideal for sharing or archiving</li>
+                </ul>
+            """
+
+    # Original View
+    ROTATE_INC = "Increase rotation angle"
+    ROTATE_DEC = "Decrease rotation angle"
+    ROTATE_INPUT = "Set rotation angle manually"
+
+    # Camera View
+    CAM_PAUSE = "Pause camera feed"
+    CAM_STOP = "Stop camera feed"
+    CAM_RESOLUTION = "Select camera resolution"
+    CAM_AI_TRACKING = "Enable/Disable AI Tracking"
+
+    # Modes View
+    MODE_ORIGINAL = "Switch to Original Mode"
+    MODE_DISCUSSION = "Switch to Discussion Mode"
+    MODE_GLOBAL = "Switch to Global Mode"
+    MODE_PATROL = "Switch to Patrol Mode"
+    MODE_PRESENTATION = "Switch to Presentation Mode"
+
+    # Panorama & Label
+    PANO_SHOW = "Show/Hide Panorama View"
+    PANO_SWITCH = "Switch Panorama Mode"
+    LABEL_SHOW = "Show/Hide Labels"
+    LABEL_RESET = "Reset Labels to Default"
+    THRESHOLD_V = "Adjust Vertical Threshold"
+    THRESHOLD_H = "Adjust Horizontal Threshold"
+
+    # Camera Orientation
+    ORIENT_UP = "Set camera orientation to Upside"
+    ORIENT_FRONT = "Set camera orientation to Front"
+    ORIENT_DOWN = "Set camera orientation to Downside"
+
+    # Recorded Videos
+    REC_START = "Start/Stop recording"
+    REC_PAUSE = "Pause/Resume recording"
+    REC_SORT = "Sort video list"
+    REC_REFRESH = "Refresh list"
+    REC_PIN = "Pin/Unpin video"
+    REC_DELETE = "Delete video"
+    REC_PLAY = "Play video"
+
+    # Start Menu
+    START_MEDIA_SOURCE = "Choose the source for the video feed (Camera, Media File, or RTSP Stream)"
+    START_CAM_DEVICE = "Select the available camera device"
+    START_CAM_REFRESH = "Refresh the list of camera devices"
+    START_MEDIA_PATH = "Enter the path to the media file"
+    START_MEDIA_BROWSE = "Browse for a media file on your computer"
+    START_RTSP_URL = "Enter the RTSP stream URL (e.g., rtsp://user:pass@ip:port/stream)"
+    START_CAM_PARAMS = "Select the camera processing parameters"
+    START_BUTTON = "Start the stream with the selected settings"
+    START_HISTORY_ITEM = "Click to load this saved configuration"
