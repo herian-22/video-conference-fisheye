@@ -84,9 +84,10 @@ class RightClickMainFrameController:
         action = menu.addAction(get_icon("info"), "View Information")
         if self.worker.anypoint_on_top and index_view >= self.worker.limit_anypoint_show:
             index_view = -1
-        action.triggered.connect(
-            lambda _, idx=index_view: self.parent.show_camera_information_each_view(idx)
-        )
+        # action.triggered.connect(
+        #     lambda _, idx=index_view: self.parent.show_camera_information_each_view(idx)
+        # )
+        action.triggered.connect(lambda: self.parent._on_menu_clicked("btn_about", "left"))
 
     def _add_save_actions(self, menu, view_mode, index_view):
         save_menu = menu.addMenu(get_icon("download"), "Save Image")
@@ -145,25 +146,24 @@ class RightClickMainFrameController:
         if view_mode in ("discussion_mode", "patrol_mode") and index_view >= 0:
             if show_original:
                 act = menu.addAction(get_icon("hide_image"), "Hide Original Image")
-                act.triggered.connect(lambda: self.parent.show_hide_original_view(index_view + 1, False))
+                act.triggered.connect(lambda: self.parent.model.set_show_original_fisheye_view(index_view + 1))
             else:
                 act = menu.addAction(get_icon("image"), "Show Original Image")
-                act.triggered.connect(lambda: self.parent.show_hide_original_view(index_view + 1, True))
+                act.triggered.connect(lambda: self.parent.model.set_show_original_fisheye_view(index_view + 1))
 
         act = menu.addAction(get_icon("image"), "Show Original View Window")
         act.triggered.connect(lambda: self.parent._on_menu_clicked("btn_original_config", "right"))
 
-
         if view_mode:
             if pause_view:
                 act = menu.addAction(get_icon("start"), "Resume View")
-                act.triggered.connect(lambda _, idx=index_view: self.parent.pause_resume_specific_view(idx, False))
+                act.triggered.connect(lambda _, idx=index_view: self.parent.model.set_pause_view(idx + 1))
             else:
-                act = menu.addAction(get_icon("pause"), "Pause View")
-                act.triggered.connect(lambda _, idx=index_view: self.parent.pause_resume_specific_view(idx, True))
+                act = menu.addAction(get_icon("pause_png"), "Pause View")
+                act.triggered.connect(lambda _, idx=index_view: self.parent.model.set_pause_view(idx + 1))
             if not show_original:
                 cfg = menu.addAction(get_icon("configuration"), "Configuration View Setting")
-                cfg.triggered.connect(lambda _, idx=index_view: self.parent.show_camera_setting_action(idx))
+                cfg.triggered.connect(lambda _, idx=index_view: self.parent._on_menu_clicked("btn_anypoint", "right"))
 
     def _add_transform_options(self, menu, index_view):
         if index_view < 0:
@@ -177,7 +177,7 @@ class RightClickMainFrameController:
 
         if 0 <= index_view < self.worker.limit_anypoint_show:
             act = menu.addAction(get_icon("transform"), "Adjust Perspective Transformation")
-            act.triggered.connect(lambda _, idx=index_view: self.parent.show_transformation_dialog(idx))
+            act.triggered.connect(lambda _, idx=index_view: self.parent._on_menu_clicked("btn_transformation", "right"))
 
             if view_cfg["selected_point_transformation"]:
                 act = menu.addAction(get_icon("refresh"), "Reset Perspective Transformation")
@@ -201,20 +201,13 @@ class RightClickMainFrameController:
         flip_menu.setIcon(get_icon("flip_h"))
         menu.addMenu(flip_menu)
         flip_menu.addAction(get_icon("flip_h"), "Flip Horizontally").triggered.connect(
-            lambda _, idx=index_view: self.parent.flip_horizontal(idx)
+            lambda _, idx=index_view: self.parent.model.set_flip_view(idx+1, horizontal_flip=True)
         )
         flip_menu.addAction(get_icon("flip_v"), "Flip Vertically").triggered.connect(
-            lambda _, idx=index_view: self.parent.flip_vertical(idx)
+            lambda _, idx=index_view: self.parent.model.set_flip_view(idx+1, vertical_flip=True)
         )
-
-        # if self.worker.anypoint_on_top and index_view >= self.worker.limit_anypoint_show:
-        #     index_view = -1
-        # elif index_view < 0:
-        #     index_view = -1
-        # flip_cfg = self.worker.views_config[index_view + 1]
-        # if flip_cfg["horizontal_flip"] or flip_cfg["vertical_flip"]:
         act = flip_menu.addAction(get_icon("refresh"), "Reset Image Orientation")
-        act.triggered.connect(lambda _, idx=index_view: self.parent.reset_flip(idx))
+        act.triggered.connect(lambda _, idx=index_view: self.parent.model.set_flip_view(idx+1, reset_flip=True))
 
     def _add_zoom_options(self, menu, view_mode, index_view):
         if view_mode is not None and view_mode != "global_mode" and index_view >= 0:
@@ -225,15 +218,15 @@ class RightClickMainFrameController:
                 menu.addMenu(zoom)
                 zoom_in = zoom.addAction(get_icon("zoom_in"), " Zoom In")
                 zoom_in.triggered.connect(
-                    lambda checked=False, idx=index_view+1: self.parent.zoom_action(idx, 1, False)
+                    lambda checked=False, idx=index_view+1: self.parent.model.set_zoom_action(idx, 1, False)
                 )
                 zoom_out = zoom.addAction(get_icon("zoom_out"), " Zoom Out")
                 zoom_out.triggered.connect(
-                    lambda checked=False, idx=index_view+1: self.parent.zoom_action(idx, -1, False)
+                    lambda checked=False, idx=index_view+1: self.parent.model.set_zoom_action(idx, -1, False)
                 )
                 reset_zoom = zoom.addAction(get_icon("reset_all"), " Reset Zoom")
                 reset_zoom.triggered.connect(
-                    lambda checked=False, idx=index_view+1: self.parent.zoom_action(idx, 0, True)
+                    lambda checked=False, idx=index_view+1: self.parent.model.set_zoom_action(idx, 0, True)
                 )
 
     def _add_rotate_original_options(self, menu, view_mode, index_view):
@@ -245,15 +238,15 @@ class RightClickMainFrameController:
                 menu.addMenu(rotate_original)
                 rotate_left = rotate_original.addAction(get_icon("rotate_left"), " Rotate Left")
                 rotate_left.triggered.connect(
-                    lambda checked=False, idx=index_view+1: self.parent.rotate_original(idx, 10, False)
+                    lambda checked=False, idx=index_view+1: self.parent.model.set_rotate_original_view(idx, 10, False)
                 )
                 rotate_to_right = rotate_original.addAction(get_icon("rotate_right"), " Rotate Right")
                 rotate_to_right.triggered.connect(
-                    lambda checked=False, idx=index_view+1: self.parent.rotate_original(idx, -10, False)
+                    lambda checked=False, idx=index_view+1: self.parent.model.set_rotate_original_view(idx, -10, False)
                 )
                 reset_rotate = rotate_original.addAction(get_icon("reset_all"), " Reset Rotate")
                 reset_rotate.triggered.connect(
-                    lambda checked=False, idx=index_view+1: self.parent.rotate_original(idx, 0, True)
+                    lambda checked=False, idx=index_view+1: self.parent.model.set_rotate_original_view(idx, 0, True)
                 )
 
     def _add_rotate_anypoint_options(self, menu, view_mode, index_view):
@@ -265,15 +258,15 @@ class RightClickMainFrameController:
                 menu.addMenu(rotate_original)
                 rotate_left = rotate_original.addAction(get_icon("rotate_left"), " Rotate Left")
                 rotate_left.triggered.connect(
-                    lambda checked=False, idx=index_view+1: self.parent.rotate_anypoint(idx, 10, False)
+                    lambda checked=False, idx=index_view+1: self.parent.model.set_rotate_anypoint_view(idx, 10, False)
                 )
                 rotate_to_right = rotate_original.addAction(get_icon("rotate_right"), " Rotate Right")
                 rotate_to_right.triggered.connect(
-                    lambda checked=False, idx=index_view+1: self.parent.rotate_anypoint(idx, -10, False)
+                    lambda checked=False, idx=index_view+1: self.parent.model.set_rotate_anypoint_view(idx, -10, False)
                 )
                 reset_rotate = rotate_original.addAction(get_icon("reset_all"), " Reset Rotate")
                 reset_rotate.triggered.connect(
-                    lambda checked=False, idx=index_view+1: self.parent.rotate_anypoint(idx, 0, True)
+                    lambda checked=False, idx=index_view+1: self.parent.model.set_rotate_anypoint_view(idx, 0, True)
                 )
             else:
                 return

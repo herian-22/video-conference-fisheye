@@ -375,10 +375,17 @@ class CacheModel:
             anypoint_on_top=None,  # boolean
             mode_view=None,  # string
             side_bar_show=None,  # boolean
-            label=None,   # (index, name_label, font_size, position)
-            move_view_config=None,  # (old_index, new_index)
-            change_status_pause=None,  # (index, status, name_camera_parameter)
+            label=None,   # (index (int), name_label (str), font_size (int), position (str))
+            move_view_config=None,  # (old_index (int), new_index (int))
+            change_status_pause=None,  # (index (int), status (bool), name_camera_parameter (str))
             rotation_angle_original_frame=None,  # integer
+            change_status_show_original_fisheye=None,  # (index (int), status (bool))
+            change_point_transformation=None,  # (index (int), point [])
+            change_args=None,  # (index (int), alpha/pitch/alpha_max (int), beta/yaw/alpha (int), zoom/zoom/beta (int))
+            change_rotation_original_view=None,  # (index (int), rotation (int))
+            change_rotation_anypoint_view=None,  # (index (int), rotation (int))
+            change_vertical_flip=None,  # (index (int), status (bool))
+            change_horizontal_flip=None,  # (index (int), status (bool))
     ):
         """
             Satu pintu update cache.
@@ -455,6 +462,20 @@ class CacheModel:
                 placement_camera["views_config"][index]["label"][1] = font_size
                 placement_camera["views_config"][index]["label"][2] = position
 
+            if change_args is not None:
+                index, alpha, beta, zoom = change_args
+                placement_camera["views_config"][index]["args"][0] = alpha
+                placement_camera["views_config"][index]["args"][1] = beta
+                placement_camera["views_config"][index]["args"][2] = zoom
+
+            if change_rotation_original_view is not None:
+                index, rotation_angle = change_rotation_original_view
+                placement_camera["views_config"][index]["rotation_angle"] = rotation_angle
+
+            if change_rotation_anypoint_view is not None:
+                index, rotation_angle = change_rotation_anypoint_view
+                placement_camera["views_config"][index]["rotation_angle_result_anypoint"] = rotation_angle
+
             if move_view_config is not None:
                 old_index, new_index = move_view_config
                 views_config = placement_camera["views_config"]
@@ -470,6 +491,26 @@ class CacheModel:
                 else:
                     placement_camera["views_config"][index][
                         "name_parameter_pause"] = None
+
+            if change_status_show_original_fisheye is not None:
+                index, status = change_status_show_original_fisheye
+                placement_camera["views_config"][index]["show_original_fisheye"] = status
+
+            if change_point_transformation is not None:
+                index, point = change_point_transformation
+                placement_camera["views_config"][index]["selected_point_transformation"] = point
+
+            if change_vertical_flip is not None:
+                index, value = change_vertical_flip
+                placement_camera["views_config"][index]["vertical_flip"] = value
+
+            if change_horizontal_flip is not None:
+                index, value = change_horizontal_flip
+                placement_camera["views_config"][index]["horizontal_flip"] = value
+
+            if change_point_transformation is not None:
+                index, point = change_point_transformation
+                placement_camera["views_config"][index]["selected_point_transformation"] = point
 
             if rotation_angle_original_frame is not None:
                 placement_camera["rotation_angle_original_frame"] = rotation_angle_original_frame

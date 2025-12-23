@@ -156,12 +156,9 @@ class MainController(QMainWindow):
         self.ui.original_image_controller.rotate_original_image_changed.connect(self.on_change_value_rotation)
 
     def show_video_context_menu(self, pos):
-        print("show_video_context_menu")
         worker = getattr(self.model, 'virtual_camera_model', None)
-        print(worker)
         if not worker or not getattr(worker, 'isRunning', lambda: False)():
             return
-        print(pos)
         builder = RightClickMainFrameController(self, self.model.virtual_camera_model)
         menu = builder.build(pos)
         menu.exec(self.ui.video_container.mapToGlobal(pos))
@@ -793,11 +790,11 @@ class MainController(QMainWindow):
             # If user selects a file path, save the image
             if file_path:
                 resized_pixmap.save(file_path)  # Save the resized image
-                QMessageBox.information(self, "Image Saved", f"Image saved as {file_path}")
+                ConfirmationDialog.success(self, f"Image saved as {file_path}", "Image Saved")
             else:
-                QMessageBox.warning(self, "Save Cancelled", "Image saving was cancelled.")
+                ConfirmationDialog.warning(self, "Image saving was cancelled.", "Save Cancelled")
         else:
-            QMessageBox.warning(self, "No Image", "No image available to save.")
+            ConfirmationDialog.warning(self, "No image available to save.", "No Image")
 
     def _download_original_frame(self):
         img = getattr(self.model.virtual_camera_model, "current_frame", None)
@@ -836,9 +833,9 @@ class MainController(QMainWindow):
         # OpenCV expects BGR; saving directly is fine
         ok = cv2.imwrite(fn, img)
         if ok:
-            QMessageBox.information(self, "Download Success", f"Saved: {fn}")
+            ConfirmationDialog.success(self, f"Saved: {fn}", "Download Success")
         else:
-            QMessageBox.critical(self, "Download Failed", f"Failed Save : {fn}")
+            ConfirmationDialog.warning(self, f"Failed Save : {fn}", "Download Failed")
 
     def _download_adjust_panorama(self):
         img = getattr(self.model.virtual_camera_model, "panorama_image_adjust", None)
@@ -877,9 +874,9 @@ class MainController(QMainWindow):
         # OpenCV expects BGR; saving directly is fine
         ok = cv2.imwrite(fn, img)
         if ok:
-            QMessageBox.information(self, "Download Adjusted Panorama", f"Saved: {fn}")
+            ConfirmationDialog.success(self, f"Saved: {fn}", "Download Adjusted Panorama")
         else:
-            QMessageBox.critical(self, "Download Adjusted Panorama", f"Failed Save: {fn}")
+            ConfirmationDialog.warning(self, f"Failed Save: {fn}", "Download Adjusted Panorama")
 
     def _download_panorama(self):
         img = getattr(self.model.virtual_camera_model, "panorama_image", None)
@@ -918,9 +915,9 @@ class MainController(QMainWindow):
         # OpenCV expects BGR; saving directly is fine
         ok = cv2.imwrite(fn, img)
         if ok:
-            QMessageBox.information(self, "Download Panorama", f"Saved: {fn}")
+            ConfirmationDialog.success(self, f"Saved: {fn}", "Download Panorama")
         else:
-            QMessageBox.critical(self, "Download Panorama", f"Failed Save: {fn}")
+            ConfirmationDialog.warning(self, f"Failed Save: {fn}", "Download Panorama")
 
     def _download_anypoint_single(self, index_1_based: int):
         """
@@ -928,7 +925,7 @@ class MainController(QMainWindow):
         """
         # pastikan state ada
         if getattr(self.model.virtual_camera_model, "anypoint_image", None) is None or getattr(self.model.virtual_camera_model, "grid_info", None) is None:
-            QMessageBox.warning(self, "Download Anypoint", "Canvas/grid is not ready.")
+            ConfirmationDialog.warning(self, "Canvas/grid is not ready.", "Download Anypoint")
             return
 
         gi = self.model.virtual_camera_model.grid_info
@@ -958,7 +955,7 @@ class MainController(QMainWindow):
         x1c, y1c = max(0, x1), max(0, y1)
         x2c, y2c = min(W, x2), min(H, y2)
         if x1c >= x2c or y1c >= y2c:
-            QMessageBox.critical(self, "Download Anypoint", "ROI di luar kanvas. Cek grid_info.")
+            ConfirmationDialog.warning(self, "ROI out of canvas!", "Download Anypoint")
             return
 
         # crop (copy saat save untuk menghindari perubahan saat loop terus jalan)
@@ -998,13 +995,13 @@ class MainController(QMainWindow):
 
         ok = cv2.imwrite(fn, cell)
         if ok:
-            QMessageBox.information(self, "Download Success", f"Saved: {fn}")
+            ConfirmationDialog.success(self, f"Saved: {fn}", "Download Success")
         else:
-            QMessageBox.critical(self, "Download Failed", f"Failed Save : {fn}")
+            ConfirmationDialog.warning(self, f"Failed Save : {fn}", "Download Failed")
 
     def _download_anypoint_single_patrol(self, index_1_based: int):
         if getattr(self.model.virtual_camera_model, "anypoint_image", None) is None:
-            QMessageBox.warning(self, "Download Anypoint", "Canvas is not ready")
+            ConfirmationDialog.warning(self, "Canvas is not ready", "Download Anypoint")
             return
 
         base = getattr(self.model.virtual_camera_model, "anypoint_image")
@@ -1050,10 +1047,14 @@ class MainController(QMainWindow):
 
         ok = cv2.imwrite(fn, left_image)
         if ok:
-            QMessageBox.information(self, "Download Patrol Anypoint", f"Saved: {fn}")
+            ConfirmationDialog.success(self, f"Saved: {fn}", "Download Patrol Anypoint")
         else:
-            QMessageBox.critical(self, "Download Patrol Anypoint", f"Failed Save: {fn}")
+            ConfirmationDialog.warning(self, f"Failed Save: {fn}", "Download Patrol Anypoint")
 
+    def delete_cache_when_reset(self, index):
+        confirm = ConfirmationDialog.ask_yes_no(self, "Are you sure you want to reset perspective configuration?", "Confirm Reset")
+        if confirm:
+            self.model.set_point_transformation(index + 1, [])
 
     def closeEvent(self, event):
         """Menangani penutupan aplikasi dengan konfirmasi wajib."""

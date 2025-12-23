@@ -110,4 +110,83 @@ class MainModel:
         self.virtual_camera_model.cache_model.update_cache(cache_path=self.virtual_camera_model.cache_file,
                                                            rotation_angle_original_frame=value)
 
+    def set_show_original_fisheye_view(self, view_number):
+        view_config = self.virtual_camera_model.views_config[view_number]
+        status = view_config.get("show_original_fisheye", True)
+        new_status = not status
+        self.virtual_camera_model.cache_model.update_cache(cache_path=self.virtual_camera_model.cache_file,
+                                                           change_status_show_original_fisheye=(view_number, new_status))
 
+        self.virtual_camera_model.reload_views_config()
+
+    def set_point_transformation(self, view_number, point):
+        self.virtual_camera_model.cache_model.update_cache(cache_path=self.virtual_camera_model.cache_file,
+                                                           change_point_transformation=(view_number, point))
+        self.virtual_camera_model.reload_views_config()
+
+    def set_zoom_action(self, index_view, zoom_value, reset=False):
+        if index_view <= 0:
+            return None
+        view = self.virtual_camera_model.views_config[index_view]
+        alpha, beta, zoom = view["args"]
+        if reset:
+            zoom = 8
+        else:
+            zoom += zoom_value
+        if zoom < 1:
+            zoom = 1
+        self.virtual_camera_model.cache_model.update_cache(cache_path=self.virtual_camera_model.cache_file,
+                                                           change_args=(index_view, alpha, beta, zoom))
+
+        self.virtual_camera_model.reload_views_config()
+        self.virtual_camera_model.generate_specific_map(index_view)
+
+    def set_rotate_original_view(self, index_view, rotate_degree, reset=False):
+        if index_view <= 0:
+            return None
+        view = self.virtual_camera_model.views_config[index_view]
+        rotation_angle = view.get("rotation_angle", 0)
+        if reset:
+            rotation_angle = 0
+        else:
+            rotation_angle += rotate_degree
+
+        self.virtual_camera_model.cache_model.update_cache(cache_path=self.virtual_camera_model.cache_file,
+                                                           change_rotation_original_view=(index_view, rotation_angle))
+        self.virtual_camera_model.reload_views_config()
+        self.virtual_camera_model.generate_specific_map(index_view)
+
+    def set_rotate_anypoint_view(self, index_view, rotate_degree, reset=False):
+        if index_view <= 0:
+            return None
+        view = self.virtual_camera_model.views_config[index_view]
+        rotation_anypoint = view.get("rotation_angle_result_anypoint", 0)
+        if reset:
+            rotation_anypoint = 0
+        else:
+            rotation_anypoint += rotate_degree
+
+        self.virtual_camera_model.cache_model.update_cache(cache_path=self.virtual_camera_model.cache_file,
+                                                           change_rotation_anypoint_view=(index_view, rotation_anypoint))
+        self.virtual_camera_model.reload_views_config()
+        self.virtual_camera_model.generate_specific_map(index_view)
+
+    def set_flip_view(self, index, vertical_flip=None, horizontal_flip=None, reset_flip=None):
+        current_vertical_flip = self.virtual_camera_model.views_config[index].get("vertical_flip", False)
+        current_horizontal_flip = self.virtual_camera_model.views_config[index].get("horizontal_flip", False)
+
+        if vertical_flip is not None:
+            current_vertical_flip = not current_vertical_flip  # Toggle the value
+
+        if horizontal_flip is not None:
+            current_horizontal_flip = not current_horizontal_flip  # Toggle the value
+
+        if reset_flip is not None:
+            current_vertical_flip = False
+            current_horizontal_flip = False
+
+        self.virtual_camera_model.cache_model.update_cache(cache_path=self.virtual_camera_model.cache_file,
+                                                           change_vertical_flip=(index, current_vertical_flip),
+                                                           change_horizontal_flip=(index, current_horizontal_flip))
+        self.virtual_camera_model.reload_views_config()
+        self.virtual_camera_model.generate_specific_map(index)
