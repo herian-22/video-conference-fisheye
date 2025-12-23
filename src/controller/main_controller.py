@@ -30,7 +30,7 @@ class MainController(QMainWindow):
         self.new_width_main_frame = None
         self.new_height_main_frame = None
         self.grid_info_resized = None
-        self.aspect_ratio = 0.95
+        self.aspect_ratio = 0.9
         self._is_stopping = None
         self._first_load = False
         self.ui = ui_main_window
@@ -64,7 +64,7 @@ class MainController(QMainWindow):
             "btn_camera": 235,
             "btn_modes": 235,
             "btn_camera_orientation": 235,
-            "btn_recorded": 350,  
+            "btn_recorded": 350,
             "btn_cache": 235,
             "btn_about": 350,
         }
@@ -116,10 +116,10 @@ class MainController(QMainWindow):
         # Connect start camera signal
 
         self.ui.video_container.customContextMenuRequested.connect(self.show_video_context_menu)
-        # self.ui.video_container.doubleClicked.connect(self.on_double_click)
-        # self.ui.video_container.scrolledUp.connect(self.on_scroll_up)
-        # self.ui.video_container.scrolledDown.connect(self.on_scroll_down)
-        # self.ui.video_container.dragDropped.connect(self.on_drag_drop)
+        self.ui.video_container.doubleClicked.connect(self.on_double_click)
+        self.ui.video_container.scrolledUp.connect(self.on_scroll_up)
+        self.ui.video_container.scrolledDown.connect(self.on_scroll_down)
+        self.ui.video_container.dragDropped.connect(self.on_drag_drop)
         self.ui.start_menu_view.start_camera_btn.clicked.connect(
             self.on_start_camera_clicked)
         self.ui.camera_view_menu.btn_stop.clicked.connect(
@@ -163,6 +163,31 @@ class MainController(QMainWindow):
 
         self.ui.original_image_controller.rotate_original_image_changed.connect(self.on_change_value_rotation)
 
+    def get_view_index_by_point(self, pos_x, pos_y):
+        info = self.grid_info_resized
+        col = (pos_x - info["start_x"]) // info["each_width"]
+        row = (pos_y - info["start_y"]) // info["each_height"]
+        index = row * info["cols"] + col
+        return index
+
+    def get_view_by_point_patrol_mode(self, pos_x, pos_y):
+        # Normalisasi nilai slider ke [0, 1]
+        val = float(self.model.virtual_camera_model.slider_horizontal)
+        if val > 1.0:  # kalau datangnya sebagai persen (0–100)
+            ratio_anypoint_width = val / 100.0
+        else:  # kalau sudah rasio (0–1)
+            ratio_anypoint_width = val
+
+        # Clamp ke [0, 1] untuk mencegah nilai aneh (mis. <0 atau >1)
+        ratio_anypoint_width = max(0.0, min(1.0, ratio_anypoint_width))
+
+        target_width = int(round(self.new_width_main_frame * ratio_anypoint_width))
+
+        # Pastikan pos dalam area kanvas
+        if 0 <= pos_x < target_width and 0 <= pos_y < self.new_height_main_frame:
+            return 0
+        return -1
+
     def show_video_context_menu(self, pos):
         worker = getattr(self.model, 'virtual_camera_model', None)
         if not worker or not getattr(worker, 'isRunning', lambda: False)():
@@ -171,20 +196,212 @@ class MainController(QMainWindow):
         menu = builder.build(pos)
         menu.exec(self.ui.video_container.mapToGlobal(pos))
 
+    def on_double_click(self, x, y):
+        worker = getattr(self.model, 'virtual_camera_model', None)
+        if worker is None or not hasattr(worker, 'isRunning') or not worker.isRunning():
+            return None
+        worker = self.model.virtual_camera_model
+        view_mode = worker.view_mode
+        if view_mode == "discussion_mode":
+            index_view = self.get_view_index_by_point(x, y)
+            if worker.anypoint_on_top and index_view >= worker.limit_anypoint_show:
+                index_view = -1
+            if index_view < 0:
+                return self.model.set_mode("global_mode")
+
+            view_config = worker.views_config[index_view + 1]
+            show_original_fisheye = view_config["show_original_fisheye"]
+            if show_original_fisheye:
+                self.model.set_mode("original_mode")
+            else:
+                self.model.set_default_view_presentation(index_view)
+                self.model.set_mode("presentation_mode")
+        elif view_mode == "presentation_mode":
+            self.model.set_mode("discussion_mode")
+        elif view_mode == "global_mode":
+            self.model.set_mode("discussion_mode")
+        elif view_mode is None:
+            self.model.set_mode("discussion_mode")
+        else:
+            return None
+
+    def on_scroll_up(self, x, y):
+        worker = getattr(self.model, 'virtual_camera_model', None)
+        if worker is None or not hasattr(worker, 'isRunning') or not worker.isRunning():
+            return None
+        worker = self.model.virtual_camera_model
+
+        view_mode = worker.view_mode
+        if view_mode == "discussion_mode":
+            index_view = self.get_view_index_by_point(x, y)
+            index_view += 1
+        elif view_mode == "presentation_mode":
+            index_view = worker.default_view_presentation
+            index_view += 1
+        elif view_mode == "patrol_mode":
+            index_view = 1
+        else:
+            return None
+        # check index anypoint
+        if index_view <= 0:
+            return None
+        self.model.set_zoom_action(index_view, zoom_value=1)
+
+    def on_scroll_down(self, x, y):
+        worker = getattr(self.model, 'virtual_camera_model', None)
+        if worker is None or not hasattr(worker, 'isRunning') or not worker.isRunning():
+            return None
+        worker = self.model.virtual_camera_model
+
+        view_mode = worker.view_mode
+        if view_mode == "discussion_mode":
+            index_view = self.get_view_index_by_point(x, y)
+            index_view += 1
+        elif view_mode == "presentation_mode":
+            index_view = worker.default_view_presentation
+            index_view += 1
+        elif view_mode == "patrol_mode":
+            index_view = 1
+        else:
+            return None
+        # check index anypoint
+        if index_view <= 0:
+            return None
+        self.model.set_zoom_action(index_view, zoom_value=-1)
+
+    def on_drag_drop(self, x_press, y_press, x_release, y_release):
+        # worker = getattr(self.model, 'virtual_camera_model', None)
+        # if worker is None or not hasattr(worker, 'isRunning') or not worker.isRunning():
+        #     return None
+        worker = self.model.virtual_camera_model
+
+        width = self.new_width_main_frame
+        height = self.new_height_main_frame
+
+        if (x_press < 0 or x_press > width or y_press < 0 or y_press > height or
+                x_release < 0 or x_release > width or y_release < 0 or y_release > height):
+            logger.info("on Drag and Drop - x y out of content.")
+            return None
+
+        view_mode = worker.view_mode
+        if view_mode == "discussion_mode":
+            index_drag = self.get_view_index_by_point(x_press, y_press)
+            index_drop = self.get_view_index_by_point(x_release, y_release)
+
+        def calculation_alpha_beta(alpha_old, beta_old, horizontal_flip, vertical_flip):
+            dx = x_press - x_release
+            dy = y_press - y_release
+            sensitivity = 0.1
+
+            flip_adjustments = {
+                (True, False): (-dy * sensitivity, -dx * sensitivity),  # horizontal flip only
+                (False, True): (dy * sensitivity, dx * sensitivity),  # vertical flip only
+                (True, True): (dy * sensitivity, -dx * sensitivity),  # both flips
+                (False, False): (-dy * sensitivity, dx * sensitivity),  # no flip
+            }
+
+            # Check the placement camera condition
+            if worker.placement_camera in ["DOWN", "FRONT"]:
+                # NORMAL (applies to DOWN or FRONT placement)
+                alpha = alpha_old + flip_adjustments[(horizontal_flip, vertical_flip)][0]
+                beta = beta_old + flip_adjustments[(horizontal_flip, vertical_flip)][1]
+            else:
+                # Reverse for other placement camera
+                alpha = alpha_old - flip_adjustments[(horizontal_flip, vertical_flip)][0]
+                beta = beta_old - flip_adjustments[(horizontal_flip, vertical_flip)][1]
+
+            # Batasi nilai pitch dan yaw sesuai range
+            new_alpha = max(0, min(alpha, 90))
+            new_beta = beta
+            return new_alpha, new_beta
+
+        if view_mode == "discussion_mode":
+            # Return none if you get index panorama
+
+            if worker.anypoint_on_top:
+                limit = worker.limit_anypoint_show
+                if index_drag >= limit or index_drop >= limit:
+                    return None
+                elif index_drag >= limit and index_drop == 0:
+                    return None
+                elif index_drag >= limit and index_drop == 0:
+                    return None
+            else:
+
+                if index_drag < 0 or index_drop < 0 or index_drop >= worker.limit_anypoint_show or index_drag >= worker.limit_anypoint_show:
+                    return None
+            # Logic for drag and drop same index for update alpha beda
+            if index_drag == index_drop:
+                index_anypoint = index_drag + 1
+                view = worker.views_config[index_anypoint]
+                alpha_old, beta_old, zoom_old = view["args"]
+                horizontal_flip = view["horizontal_flip"]
+                vertical_flip = view["vertical_flip"]
+                new_alpha, new_beta = calculation_alpha_beta(alpha_old, beta_old, horizontal_flip, vertical_flip)
+                self.model.set_arg_parameter(index_anypoint, new_alpha, new_beta, zoom_old)
+
+            # logic for switch maps anypoint
+            else:
+                if self.model.virtual_camera_model:
+                    print(f"index_drag : {index_drag}")
+                    print(f"index_drop : {index_drop}")
+                    self.model.switch_view(index_drag, index_drop)
+
+        elif view_mode == "presentation_mode":
+            index_view = worker.default_view_presentation
+            index_view += 1
+            view = worker.views_config[index_view]
+            alpha_old, beta_old, zoom_old = view["args"]
+            horizontal_flip = view["horizontal_flip"]
+            vertical_flip = view["vertical_flip"]
+            new_alpha, new_beta = calculation_alpha_beta(alpha_old, beta_old, horizontal_flip, vertical_flip)
+            self.model.set_arg_parameter(index_view, new_alpha, new_beta, zoom_old)
+
+        elif view_mode == "patrol_mode":
+            index_drag = self.get_view_by_point_patrol_mode(x_press, x_press)
+            if index_drag == 0:
+                index_view = 1
+                view = worker.views_config[index_view]
+                alpha_old, beta_old, zoom_old = view["args"]
+                horizontal_flip = view["horizontal_flip"]
+                vertical_flip = view["vertical_flip"]
+                new_alpha, new_beta = calculation_alpha_beta(alpha_old, beta_old, horizontal_flip, vertical_flip)
+                self.model.set_arg_parameter(index_view, new_alpha, new_beta, zoom_old)
+            return None
+        else:
+            return None
+
+    def adjust_right_panel_width(self, width):
+        """Method untuk mengatur lebar right panel secara dinamis"""
+        # --- PERBAIKAN: Gunakan min/max width untuk memastikan lebar 0 dihormati ---
+        self.ui.right_panel.setMinimumWidth(width)
+        self.ui.right_panel.setMaximumWidth(width)
+        self.ui.right_panel.setFixedWidth(width)
+
+        # Atur lebar semua menu yang ada
+        for menu_widget in [
+            self.ui.view_list_menu,
+            self.ui.anypoint_view_menu,
+            self.ui.panorama_setting_menu,
+            self.ui.transform_seting_menu,
+            self.ui.original_view_menu,
+        ]:
+            if hasattr(menu_widget, 'setFixedWidth'):
+                menu_widget.setFixedWidth(width)
     def _on_menu_clicked(self, btn_name: str, side: str):
         # Pilih button dan menu berdasarkan sisi (left atau right)
         bar = getattr(self.ui, f'{side}_bar')
         menu_map = getattr(self, f'_{side}_menu_map')
         active_menu = getattr(self, f'active_menu_{side}')
-        
+
         clicked_btn = getattr(bar, btn_name)
         menu_widget = menu_map.get(btn_name)
-        
+
         # Kalau tidak ada menu untuk tombol ini, langsung keluar saja
         if menu_widget is None:
             self._set_all_menu_buttons_checked(False)
             setattr(self, f'active_menu_{side}', None)
-            
+
             # Untuk left menu, sembunyikan left panel
             if side == 'left':
                 self.adjust_left_panel_width(0)
@@ -192,19 +409,19 @@ class MainController(QMainWindow):
             elif side == 'right':
                 self.adjust_right_panel_width(0)
                 self.ui.right_panel.hide()
-            
+
             for w in menu_map.values():
                 if w is not None:
                     w.hide()
-            self.aspect_ratio = 0.95
+            self.aspect_ratio = 0.9
             return
-        
+
         # 1) Kalau tombol yg diklik adalah menu yang sedang aktif -> toggle off (hide)
         if active_menu == btn_name:
             menu_widget.hide()
             clicked_btn.setChecked(False)
             setattr(self, f'active_menu_{side}', None)
-            
+
             # Untuk menu kiri/kanan, sembunyikan panel
             if side == 'left':
                 self.adjust_left_panel_width(0)
@@ -212,10 +429,10 @@ class MainController(QMainWindow):
             elif side == 'right':
                 self.adjust_right_panel_width(0)
                 self.ui.right_panel.hide()
-            
-            self.aspect_ratio = 0.95
+
+            self.aspect_ratio = 0.9
             return
-        
+
         # 2) Kalau berbeda dengan menu aktif sebelumnya
         #    - sembunyikan menu lama
         #    - uncheck tombol lama
@@ -223,16 +440,16 @@ class MainController(QMainWindow):
             prev_menu_widget = menu_map.get(active_menu)
             if prev_menu_widget is not None:
                 prev_menu_widget.hide()
-            
+
             prev_btn = getattr(bar, active_menu, None)
             if prev_btn is not None:
                 prev_btn.setChecked(False)
-        
+
         # ==== 3A) Tampilkan menu baru di sisi yg diklik ====
         menu_widget.show()
         clicked_btn.setChecked(True)
         setattr(self, f'active_menu_{side}', btn_name)
-        
+
         # ==== ATUR LEBAR DAN VISIBILITY UNTUK MENU ====
         if side == 'left':
             width = self._left_panel_widths.get(btn_name, 235)
@@ -242,38 +459,38 @@ class MainController(QMainWindow):
             width = self.right_panel_width.get(btn_name, 400)
             self.adjust_right_panel_width(width)
             self.ui.right_panel.show()
-        
+
         # ==== 3B) Tutup menu di sisi lain ====
         other_side = 'right' if side == 'left' else 'left'
         other_menu_map = getattr(self, f'_{other_side}_menu_map')
         other_active_menu = getattr(self, f'active_menu_{other_side}')
         other_bar = getattr(self.ui, f'{other_side}_bar')
-        
+
         if other_active_menu is not None:
             # sembunyikan widget menu di sisi lain
             other_menu_widget = other_menu_map.get(other_active_menu)
             if other_menu_widget is not None:
                 other_menu_widget.hide()
-            
+
             # uncheck tombol di sisi lain
             other_btn = getattr(other_bar, other_active_menu, None)
             if other_btn is not None:
                 other_btn.setChecked(False)
-            
+
             # reset active_menu sisi lain
             setattr(self, f'active_menu_{other_side}', None)
-        
-        # Sembunyikan panel sisi lain jika ada
-        if other_side == 'left' and other_active_menu is not None:
+
+        if other_side == 'left' and other_active_menu is not None:  # Jika sisi lain adalah kiri, dan ada menu aktif sebelumnya
             self.adjust_left_panel_width(0)
             self.ui.left_panel.hide()
-        elif other_side == 'right' and other_active_menu is not None:
-            self.adjust_right_panel_width(0)
-            self.ui.right_panel.hide()
-        
+
+        if side == 'right':
+            self.adjust_left_panel_width(0)
+            self.ui.left_panel.hide()
+
         if self.ui.content_layout:
             self.ui.content_layout.update()
-        
+
         self.default_menu_when_open(btn_name)
         self.aspect_ratio = 0.75
         self.update()
@@ -293,24 +510,6 @@ class MainController(QMainWindow):
             self.ui.record_view_menu,
             self.ui.cache_view_menu,
             self.ui.about_view_menu
-        ]:
-            if hasattr(menu_widget, 'setFixedWidth'):
-                menu_widget.setFixedWidth(width)
-    
-    def adjust_right_panel_width(self, width):
-        """Method untuk mengatur lebar right panel secara dinamis"""
-        # --- PERBAIKAN: Gunakan min/max width untuk memastikan lebar 0 dihormati ---
-        self.ui.right_panel.setMinimumWidth(width)
-        self.ui.right_panel.setMaximumWidth(width)
-        self.ui.right_panel.setFixedWidth(width)
-
-        # Atur lebar semua menu yang ada
-        for menu_widget in [
-            self.ui.view_list_menu,
-            self.ui.anypoint_view_menu,
-            self.ui.panorama_setting_menu,
-            self.ui.transform_seting_menu,
-            self.ui.original_view_menu,
         ]:
             if hasattr(menu_widget, 'setFixedWidth'):
                 menu_widget.setFixedWidth(width)
@@ -647,7 +846,6 @@ class MainController(QMainWindow):
         self.ui.left_bar.hide()
         self.ui.right_bar.hide()
         self.ui.left_panel.hide()
-        self.ui.right_panel.hide()
         self.ui.welcome_screen.show()
         self.ui.video_container.hide()
         self.ui.record_timer_overlay.hide()
@@ -659,7 +857,6 @@ class MainController(QMainWindow):
         self.ui.left_bar.hide()
         self.ui.right_bar.hide()
         self.ui.left_panel.hide()
-        self.ui.right_panel.hide()
         self.ui.welcome_screen.hide()
         self.ui.video_container.hide()
 

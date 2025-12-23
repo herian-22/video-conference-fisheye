@@ -48,7 +48,7 @@ class AnypointSettingsPanel(QWidget):
 
         # Thumbnail placeholder
         image_result = QLabel()
-        image_result.setFixedSize(400, 230)
+        image_result.setFixedSize(380, 280)
         image_result.setStyleSheet(
             "background-color: #333; border: 1px solid #555;")
         image_result.setAlignment(Qt.AlignCenter)

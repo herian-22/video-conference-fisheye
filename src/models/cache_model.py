@@ -386,6 +386,7 @@ class CacheModel:
             change_rotation_anypoint_view=None,  # (index (int), rotation (int))
             change_vertical_flip=None,  # (index (int), status (bool))
             change_horizontal_flip=None,  # (index (int), status (bool))
+
     ):
         """
             Satu pintu update cache.

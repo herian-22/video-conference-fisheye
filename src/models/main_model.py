@@ -93,6 +93,15 @@ class MainModel:
                 self.virtual_camera_model.reload_views_config()
                 self.virtual_camera_model.check_pause_8K_first()
 
+    def switch_view(self, index_drag, index_drop):
+        self.virtual_camera_model.maps[index_drag], self.virtual_camera_model.maps[index_drop] = \
+            self.virtual_camera_model.maps[index_drop], self.virtual_camera_model.maps[index_drag]
+        self.virtual_camera_model.swap_cache_and_files_images(index_drag + 1, index_drop + 1)
+        self.virtual_camera_model.cache_model.update_cache(cache_path=self.virtual_camera_model.cache_file,
+                                                           move_view_config=(index_drag + 1, index_drop + 1))
+        self.virtual_camera_model.reload_views_config()
+        self.virtual_camera_model.check_pause_8K_first()
+
     def set_pause_view(self, view_number):
         view_config = self.virtual_camera_model.views_config[view_number]
         pause_status = view_config.get("pause_view", True)
@@ -188,5 +197,17 @@ class MainModel:
         self.virtual_camera_model.cache_model.update_cache(cache_path=self.virtual_camera_model.cache_file,
                                                            change_vertical_flip=(index, current_vertical_flip),
                                                            change_horizontal_flip=(index, current_horizontal_flip))
+        self.virtual_camera_model.reload_views_config()
+        self.virtual_camera_model.generate_specific_map(index)
+
+    def set_default_view_presentation(self, index_view):
+        self.virtual_camera_model.default_view_presentation = index_view
+        self.virtual_camera_model.cache_model.update_cache(cache_path=self.virtual_camera_model.cache_file,
+                                                           index_default_view_presentation_mode=index_view)
+
+    def set_arg_parameter(self, index, alpha, beta, zoom):
+        self.virtual_camera_model.cache_model.update_cache(
+            cache_path=self.virtual_camera_model.cache_file,
+            change_args=(index, alpha, beta, zoom))
         self.virtual_camera_model.reload_views_config()
         self.virtual_camera_model.generate_specific_map(index)

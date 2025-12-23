@@ -44,12 +44,6 @@ class RightClickMainFrameController:
     # -----------------------------
     # Private helpers
     # -----------------------------
-    def get_view_index_by_point(self, pos_x, pos_y):
-        info = self.parent.grid_info_resized
-        col = (pos_x - info["start_x"]) // info["each_width"]
-        row = (pos_y - info["start_y"]) // info["each_height"]
-        index = row * info["cols"] + col
-        return index
 
     def get_view_by_point_patrol_mode(self, pos_x, pos_y):
         # Normalisasi nilai slider ke [0, 1]
@@ -71,11 +65,11 @@ class RightClickMainFrameController:
     def _determine_view_and_index(self, x, y):
         view_mode = self.worker.view_mode
         if view_mode == "discussion_mode":
-            index_view = self.get_view_index_by_point(x, y)
+            index_view = self.parent.get_view_index_by_point(x, y)
         elif view_mode == "presentation_mode":
             index_view = self.worker.default_view_presentation
         elif view_mode == "patrol_mode":
-            index_view = self.worker.get_view_by_point_patrol_mode(x, y)
+            index_view = self.get_view_by_point_patrol_mode(x, y)
         else:
             index_view = -1
         return view_mode, index_view
