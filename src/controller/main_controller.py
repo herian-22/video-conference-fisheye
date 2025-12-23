@@ -378,12 +378,22 @@ class MainController(QMainWindow):
 
     def on_flip_vertical_trigger(self, index):
         self.model.set_flip_view(index=index, vertical_flip=True)
+        self.ui.panorama_setting_controller.update_crop_labels_from_config(
+            self.model.virtual_camera_model.views_config[0]
+        )
 
     def on_flip_horizontal_trigger(self, index):
         self.model.set_flip_view(index=index, horizontal_flip=True)
+        self.ui.panorama_setting_controller.update_crop_labels_from_config(
+            self.model.virtual_camera_model.views_config[0]
+        )
 
     def on_reset_flip_trigger(self, index):
         self.model.set_flip_view(index=index, reset_flip=True)
+        self.ui.panorama_setting_controller.update_crop_labels_from_config(
+            self.model.virtual_camera_model.views_config[0]
+        )
+
 
     def adjust_right_panel_width(self, width):
         """Method untuk mengatur lebar right panel secara dinamis"""

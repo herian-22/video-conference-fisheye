@@ -67,62 +67,59 @@ class ViewPanoramaSettingPanel(QWidget):
         grid_layout.setSpacing(8)
 
         rows = [
-            ("Alpha Max", "crop top", "alpha_max", "crop_top", TooltipManager.PARAM_ALPHA,
-             TooltipManager.PARAM_CROP_TOP),
-            ("Alpha", "crop bottom", "alpha", "crop_bottom", TooltipManager.PARAM_ALPHA,
-             TooltipManager.PARAM_CROP_BOTTOM),
-            ("Beta", "crop left", "beta", "crop_left", TooltipManager.PARAM_BETA,
-             TooltipManager.PARAM_CROP_LEFT),
-            ("", "crop right", None, "crop_right", "", TooltipManager.PARAM_CROP_RIGHT),
+            ("Alpha Max", "crop top",    "alpha_max", "crop_top", TooltipManager.PARAM_ALPHA,TooltipManager.PARAM_CROP_TOP),
+            ("Alpha",     "crop bottom", "alpha",     "crop_bottom", TooltipManager.PARAM_ALPHA, TooltipManager.PARAM_CROP_BOTTOM),
+            ("Beta",      "crop left",   "beta",      "crop_left", TooltipManager.PARAM_BETA, TooltipManager.PARAM_CROP_LEFT),
+            ("",          "crop right",  None,        "crop_right", None, TooltipManager.PARAM_CROP_RIGHT),
         ]
         self.pano_spin = {}
-        for row_idx, (left_label, right_label, left_key, right_key, left_tip, right_tip) in enumerate(rows):
-            # ---- LEFT SIDE (col 0..2) ----
-            grid_layout.addWidget(QLabel(left_label), row_idx, 0)
+        self.pano_label = {}
+
+        for row_idx, (left_text, right_text, left_key, right_key, left_tip, right_tip) in enumerate(rows):
+            # -------- LEFT LABEL --------
+            left_lbl = QLabel(left_text)
+            grid_layout.addWidget(left_lbl, row_idx, 0)
+
             grid_layout.addWidget(QLabel(":" if left_key is not None else ""), row_idx, 1)
 
+            # -------- LEFT SPIN (if any) --------
             if left_key is not None:
                 left_spin = QDoubleSpinBox()
+                left_spin.setStyleSheet(StyleManager.generate_spinbox_style())
                 left_spin.setDecimals(2)
                 left_spin.setRange(-9999.99, 9999.99)
                 left_spin.setSingleStep(0.1)
                 left_spin.setValue(0.0)
                 if left_tip:
                     left_spin.setToolTip(left_tip)
-                left_spin.setStyleSheet(StyleManager.generate_spinbox_style())
                 grid_layout.addWidget(left_spin, row_idx, 2)
                 self.pano_spin[left_key] = left_spin
             else:
-                # kosongkan slot spinbox kiri supaya layout tetap 4 baris rapi
-                grid_layout.addWidget(QLabel(""), row_idx, 2)
+                grid_layout.addWidget(QLabel(""), row_idx, 2)  # kosong, biar tetap 4 baris rapi
 
-            # ---- RIGHT SIDE (col 3..5) ----
-            grid_layout.addWidget(QLabel(right_label), row_idx, 3)
+            # -------- RIGHT LABEL (SIMPAN agar bisa diubah saat flip) --------
+            right_lbl = QLabel(right_text)
+            grid_layout.addWidget(right_lbl, row_idx, 3)
+
+            # label kanan ini yang mau kita flip (crop_top/bottom/left/right)
+            self.pano_label[right_key] = right_lbl
+
             grid_layout.addWidget(QLabel(":"), row_idx, 4)
 
+            # -------- RIGHT SPIN --------
             right_spin = QDoubleSpinBox()
+            right_spin.setStyleSheet(StyleManager.generate_spinbox_style())
             right_spin.setDecimals(2)
             right_spin.setRange(-9999.99, 9999.99)
             right_spin.setSingleStep(0.1)
             right_spin.setValue(0.0)
             right_spin.setToolTip(right_tip)
-            right_spin.setStyleSheet(StyleManager.generate_spinbox_style())
             grid_layout.addWidget(right_spin, row_idx, 5)
-
             self.pano_spin[right_key] = right_spin
-        grid_layout.addWidget(QLabel(right_label), row_idx, 3)
-        grid_layout.addWidget(QLabel(":"), row_idx, 4)
 
-        right_spin = QDoubleSpinBox()
-        right_spin.setDecimals(2)
-        right_spin.setRange(-9999.99, 9999.99)
-        right_spin.setSingleStep(0.1)
-        right_spin.setValue(0.0)
-        right_spin.setToolTip(right_tip)
-        right_spin.setStyleSheet(StyleManager.generate_spinbox_style())
-        grid_layout.addWidget(right_spin, row_idx, 5)
-
-        self.pano_spin[right_key] = right_spin
+        group_layout.addLayout(grid_layout)
+        main_layout.addWidget(group_param, alignment=Qt.AlignHCenter)
+        main_layout.addSpacing(8)
 
         group_layout.addLayout(grid_layout)
 
