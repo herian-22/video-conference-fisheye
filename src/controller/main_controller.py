@@ -402,20 +402,21 @@ class MainController(QMainWindow):
         ]:
             if hasattr(menu_widget, 'setFixedWidth'):
                 menu_widget.setFixedWidth(width)
+                
     def _on_menu_clicked(self, btn_name: str, side: str):
         # Pilih button dan menu berdasarkan sisi (left atau right)
         bar = getattr(self.ui, f'{side}_bar')
         menu_map = getattr(self, f'_{side}_menu_map')
         active_menu = getattr(self, f'active_menu_{side}')
-
+        
         clicked_btn = getattr(bar, btn_name)
         menu_widget = menu_map.get(btn_name)
-
+        
         # Kalau tidak ada menu untuk tombol ini, langsung keluar saja
         if menu_widget is None:
             self._set_all_menu_buttons_checked(False)
             setattr(self, f'active_menu_{side}', None)
-
+            
             # Untuk left menu, sembunyikan left panel
             if side == 'left':
                 self.adjust_left_panel_width(0)
@@ -423,19 +424,19 @@ class MainController(QMainWindow):
             elif side == 'right':
                 self.adjust_right_panel_width(0)
                 self.ui.right_panel.hide()
-
+            
             for w in menu_map.values():
                 if w is not None:
                     w.hide()
-            self.aspect_ratio = 0.9
+            self.aspect_ratio = 0.95
             return
-
+        
         # 1) Kalau tombol yg diklik adalah menu yang sedang aktif -> toggle off (hide)
         if active_menu == btn_name:
             menu_widget.hide()
             clicked_btn.setChecked(False)
             setattr(self, f'active_menu_{side}', None)
-
+            
             # Untuk menu kiri/kanan, sembunyikan panel
             if side == 'left':
                 self.adjust_left_panel_width(0)
@@ -443,10 +444,10 @@ class MainController(QMainWindow):
             elif side == 'right':
                 self.adjust_right_panel_width(0)
                 self.ui.right_panel.hide()
-
-            self.aspect_ratio = 0.9
+            
+            self.aspect_ratio = 0.95
             return
-
+        
         # 2) Kalau berbeda dengan menu aktif sebelumnya
         #    - sembunyikan menu lama
         #    - uncheck tombol lama
@@ -454,16 +455,16 @@ class MainController(QMainWindow):
             prev_menu_widget = menu_map.get(active_menu)
             if prev_menu_widget is not None:
                 prev_menu_widget.hide()
-
+            
             prev_btn = getattr(bar, active_menu, None)
             if prev_btn is not None:
                 prev_btn.setChecked(False)
-
+        
         # ==== 3A) Tampilkan menu baru di sisi yg diklik ====
         menu_widget.show()
         clicked_btn.setChecked(True)
         setattr(self, f'active_menu_{side}', btn_name)
-
+        
         # ==== ATUR LEBAR DAN VISIBILITY UNTUK MENU ====
         if side == 'left':
             width = self._left_panel_widths.get(btn_name, 235)
@@ -473,38 +474,38 @@ class MainController(QMainWindow):
             width = self.right_panel_width.get(btn_name, 400)
             self.adjust_right_panel_width(width)
             self.ui.right_panel.show()
-
+        
         # ==== 3B) Tutup menu di sisi lain ====
         other_side = 'right' if side == 'left' else 'left'
         other_menu_map = getattr(self, f'_{other_side}_menu_map')
         other_active_menu = getattr(self, f'active_menu_{other_side}')
         other_bar = getattr(self.ui, f'{other_side}_bar')
-
+        
         if other_active_menu is not None:
             # sembunyikan widget menu di sisi lain
             other_menu_widget = other_menu_map.get(other_active_menu)
             if other_menu_widget is not None:
                 other_menu_widget.hide()
-
+            
             # uncheck tombol di sisi lain
             other_btn = getattr(other_bar, other_active_menu, None)
             if other_btn is not None:
                 other_btn.setChecked(False)
-
+            
             # reset active_menu sisi lain
             setattr(self, f'active_menu_{other_side}', None)
-
-        if other_side == 'left' and other_active_menu is not None:  # Jika sisi lain adalah kiri, dan ada menu aktif sebelumnya
+        
+        # Sembunyikan panel sisi lain jika ada
+        if other_side == 'left' and other_active_menu is not None:
             self.adjust_left_panel_width(0)
             self.ui.left_panel.hide()
-
-        if side == 'right':
-            self.adjust_left_panel_width(0)
-            self.ui.left_panel.hide()
-
+        elif other_side == 'right' and other_active_menu is not None:
+            self.adjust_right_panel_width(0)
+            self.ui.right_panel.hide()
+        
         if self.ui.content_layout:
             self.ui.content_layout.update()
-
+        
         self.default_menu_when_open(btn_name)
         self.aspect_ratio = 0.75
         self.update()
