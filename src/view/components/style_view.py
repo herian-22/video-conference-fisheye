@@ -919,7 +919,7 @@ class StyleManager:
 
     CONTEXT_MENU_STYLE = """
             QMenu {
-                background-color: #2c3e50;
+                background-color: #4B4B4B;
                 border: 1px solid #34495e;
                 border-radius: 4px;
                 padding: 6px;
@@ -931,10 +931,16 @@ class StyleManager:
                 border-radius: 5px;
             }
             QMenu::item:selected {
-                background-color: #16a085;
+                background-color: #007ACC;
+                color: white;
             }
             QMenu::item:hover {
-                background-color: #1abc9c;
+                background-color: #0064A8;
+            }
+                /* Mengatur margin kanan pada icon */
+            QMenu::icon {
+                margin-right: 10px;  /* <-- Jarak antara icon dan teks */
+                margin-left: 5px;    /* Jarak dari pinggir kiri (opsional) */
             }
         """
 
