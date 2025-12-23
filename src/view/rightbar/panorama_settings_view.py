@@ -34,7 +34,7 @@ class ViewPanoramaSettingPanel(QWidget):
 
         # Thumbnail placeholder
         self.thumbnail_panorama = QLabel()
-        self.thumbnail_panorama.setFixedSize(320, 220)
+        self.thumbnail_panorama.setFixedSize(400, 300)
         self.thumbnail_panorama.setStyleSheet(
             "background-color: #333; border: 1px solid #555;")
         self.thumbnail_panorama.setAlignment(Qt.AlignCenter)
@@ -51,7 +51,7 @@ class ViewPanoramaSettingPanel(QWidget):
 
         group_param = QGroupBox()
         group_param.setStyleSheet(StyleManager.MEDIA_BOX_STYLE)
-        group_param.setFixedWidth(320)
+        group_param.setFixedWidth(400)
 
         # layout for group param
         group_layout = QVBoxLayout()
@@ -122,7 +122,7 @@ class ViewPanoramaSettingPanel(QWidget):
 
         group_flip = QGroupBox()
         group_flip.setStyleSheet(StyleManager.SOURCE_MEDIA_BOX_STYLE)
-        group_flip.setFixedWidth(320)
+        group_flip.setFixedWidth(400)
         mode_flip = QHBoxLayout()
         mode_flip.setSpacing(8 )
 
@@ -155,4 +155,4 @@ class ViewPanoramaSettingPanel(QWidget):
         main_layout.addWidget(group_flip, alignment=Qt.AlignHCenter)
 
         main_layout.addStretch()
-        self.setMinimumWidth(300)
+ 

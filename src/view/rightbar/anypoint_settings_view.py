@@ -30,7 +30,7 @@ class AnypointSettingsPanel(QWidget):
         self.combo_limit.setStyleSheet(StyleManager.generate_combo_purple_style())
         self.combo_limit.addItems(
             ["View 9", "View 6", "View 4", "View 2"])
-        self.combo_limit.setFixedWidth(320)
+        self.combo_limit.setFixedWidth(400)
         self.combo_limit.setToolTip(TooltipManager.VIEW_LIMIT)
         main_layout.addWidget(self.combo_limit, alignment=Qt.AlignHCenter)
         main_layout.addSpacing(8)
@@ -48,7 +48,7 @@ class AnypointSettingsPanel(QWidget):
 
         # Thumbnail placeholder
         image_result = QLabel()
-        image_result.setFixedSize(320, 220)
+        image_result.setFixedSize(400, 220)
         image_result.setStyleSheet(
             "background-color: #333; border: 1px solid #555;")
         image_result.setAlignment(Qt.AlignCenter)
@@ -66,7 +66,7 @@ class AnypointSettingsPanel(QWidget):
 
         group_anypoint = QGroupBox()
         group_anypoint.setStyleSheet(StyleManager.SOURCE_MEDIA_BOX_STYLE)
-        group_anypoint.setFixedWidth(320)
+        group_anypoint.setFixedWidth(400)
         mode_layout = QHBoxLayout()
         mode_layout.setSpacing(8)
 
@@ -99,7 +99,7 @@ class AnypointSettingsPanel(QWidget):
 
         group_param = QGroupBox()
         group_param.setStyleSheet(StyleManager.MEDIA_BOX_STYLE)
-        group_param.setFixedWidth(320)
+        group_param.setFixedWidth(400)
 
         # layout for group param
         group_layout = QVBoxLayout()
@@ -194,7 +194,7 @@ class AnypointSettingsPanel(QWidget):
         main_layout.addWidget(title_edit_label)
         group_edit = QGroupBox()
         group_edit.setStyleSheet(StyleManager.MEDIA_BOX_STYLE)
-        group_edit.setFixedWidth(320)
+        group_edit.setFixedWidth(400)
 
         edit_layout = QVBoxLayout()
         edit_layout.setSpacing(6)
@@ -261,7 +261,7 @@ class AnypointSettingsPanel(QWidget):
 
         group_flip = QGroupBox()
         group_flip.setStyleSheet(StyleManager.SOURCE_MEDIA_BOX_STYLE)
-        group_flip.setFixedWidth(320)
+        group_flip.setFixedWidth(400)
         mode_flip = QHBoxLayout()
         mode_flip.setSpacing(8)
 
