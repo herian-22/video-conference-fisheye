@@ -6,6 +6,7 @@ from PySide6.QtWidgets import (
 from PySide6.QtCore import Qt, QSize, Signal
 from src.controller.icons.icon_controller import get_icon
 from src.view.components.style_view import StyleManager
+from src.view.components.tooltip_manager import TooltipManager
 
 
 def _only_number_from_text(text: str) -> int:
@@ -35,6 +36,7 @@ class ViewListPanel(QWidget):
         # === Dropdown "View Limit" ===
         self.combo_limit = QComboBox()
         self.combo_limit.setMinimumWidth(260)
+        self.combo_limit.setToolTip(TooltipManager.VIEW_LIMIT)
         self.combo_limit.setStyleSheet(StyleManager.generate_combo_purple_style())
         main_layout.addWidget(self.combo_limit)
         main_layout.addSpacing(8)
@@ -106,6 +108,7 @@ class ViewListPanel(QWidget):
                 btn_pause.setIcon(get_icon("start"))
             else:
                 btn_pause.setIcon(get_icon("pause_png"))
+        btn_pause.setToolTip(TooltipManager.REC_PAUSE)
         btn_pause.setFixedSize(24, 24)
         btn_pause.setStyleSheet(
             StyleManager.BUTTON_VARIANT_PRIMARY_STYLE +
@@ -117,6 +120,7 @@ class ViewListPanel(QWidget):
         btn_up = QPushButton()
         btn_up.setIcon(get_icon("up_"))
         btn_up.setFixedSize(24, 24)
+        btn_up.setToolTip(TooltipManager.NAV_UP)
         btn_up.setStyleSheet(StyleManager.BUTTON_VARIANT_PRIMARY_STYLE + """QPushButton {border-radius: 3px;}""")
         btn_up.setCursor(Qt.PointingHandCursor)
         button_layout.addWidget(btn_up)
@@ -124,6 +128,7 @@ class ViewListPanel(QWidget):
         btn_down = QPushButton()
         btn_down.setIcon(get_icon("down"))
         btn_down.setFixedSize(24, 24)
+        btn_down.setToolTip(TooltipManager.NAV_DOWN)
         btn_down.setStyleSheet(StyleManager.BUTTON_VARIANT_PRIMARY_STYLE + """QPushButton {border-radius: 3px;}""")
         btn_down.setCursor(Qt.PointingHandCursor)
         button_layout.addWidget(btn_down)
@@ -132,6 +137,7 @@ class ViewListPanel(QWidget):
         btn_settings.setIcon(get_icon("settings"))
         btn_settings.setIconSize(QSize(14, 14))
         btn_settings.setFixedSize(24, 24)
+        btn_settings.setToolTip(TooltipManager.CAM_SETTINGS)
         btn_settings.setStyleSheet(StyleManager.BUTTON_VARIANT_PRIMARY_STYLE + """QPushButton {border-radius: 3px;}""")
         btn_settings.setCursor(Qt.PointingHandCursor)
         button_layout.addWidget(btn_settings)

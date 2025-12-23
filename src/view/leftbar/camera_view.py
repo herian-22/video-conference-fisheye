@@ -4,6 +4,7 @@ from PySide6.QtWidgets import (
 from PySide6.QtCore import QSize
 from src.controller.icons.icon_controller import get_icon
 from src.view.components.style_view import StyleManager
+from src.view.components.tooltip_manager import TooltipManager
 
 
 class CameraViewPanel(QWidget):
@@ -104,6 +105,7 @@ class CameraViewPanel(QWidget):
             StyleManager.BUTTON_VARIANT_DEFAULT_STYLE 
         )
         self.btn_pause.setIcon(get_icon("pause"))
+        self.btn_pause.setToolTip(TooltipManager.CAM_PAUSE)
         self.btn_pause.setIconSize(QSize(16, 16))
         self.main_layout.addWidget(self.btn_pause)
         self.btn_stop.setStyleSheet(
@@ -111,6 +113,7 @@ class CameraViewPanel(QWidget):
             StyleManager.BUTTON_VARIANT_DANGER_STYLE 
         )
         self.btn_stop.setIcon(get_icon("stop"))
+        self.btn_stop.setToolTip(TooltipManager.CAM_STOP)
         self.btn_stop.setIconSize(QSize(16, 16))
         self.main_layout.addWidget(self.btn_stop)
 
@@ -120,6 +123,7 @@ class CameraViewPanel(QWidget):
         self.main_layout.addWidget(label_resolution)
         self.main_layout.addSpacing(2)
         self.combo_box_resolution = QComboBox()
+        self.combo_box_resolution.setToolTip(TooltipManager.CAM_RESOLUTION)
         self.combo_box_resolution.addItems(["Low", "Medium", "High"])
         self.combo_box_resolution.currentTextChanged.connect(
             self.on_combo_changed)
@@ -134,6 +138,7 @@ class CameraViewPanel(QWidget):
             StyleManager.CAMERA_OPTION_BUTTON_STYLE +
             StyleManager.BUTTON_VARIANT_PRIMARY_STYLE
         )
+        self.btn_tracking.setToolTip(TooltipManager.CAM_AI_TRACKING)
         self.main_layout.addWidget(label_tracking)
         self.main_layout.addSpacing(2)
         self.main_layout.addWidget(self.btn_tracking)

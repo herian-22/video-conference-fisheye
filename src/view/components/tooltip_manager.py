@@ -69,6 +69,7 @@ class TooltipManager:
     CAM_AI_TRACKING = "Enable/Disable AI Tracking"
 
     # Modes View
+    MODES_MENU = "Open Modes Menu"
     MODE_ORIGINAL = "Switch to Original Mode"
     MODE_DISCUSSION = "Switch to Discussion Mode"
     MODE_GLOBAL = "Switch to Global Mode"
@@ -84,11 +85,13 @@ class TooltipManager:
     THRESHOLD_H = "Adjust Horizontal Threshold"
 
     # Camera Orientation
+    CAM_ORIENTATION = "Set Camera Orientation"
     ORIENT_UP = "Set camera orientation to Upside"
     ORIENT_FRONT = "Set camera orientation to Front"
     ORIENT_DOWN = "Set camera orientation to Downside"
 
     # Recorded Videos
+    REC_MENU = " Recorded Videos "
     REC_START = "Start/Stop recording"
     REC_PAUSE = "Pause/Resume recording"
     REC_SORT = "Sort video list"
@@ -107,3 +110,25 @@ class TooltipManager:
     START_CAM_PARAMS = "Select the camera processing parameters"
     START_BUTTON = "Start the stream with the selected settings"
     START_HISTORY_ITEM = "Click to load this saved configuration"
+
+    #camera settings
+    CAM_SETTINGS = "Open Camera Settings"
+
+    # Cache
+    CACHE_MENU = " Open Cache Menu "
+    CACHE_RESET = " Reset all cached data "
+    CACHE_EXPORT = " Export cache to file "
+    CACHE_IMPORT = " Import cache from file "
+    
+    # Documentation
+    DOCUMENT = " Open Documentation "
+
+    # About
+    ABOUT = " About This Application "
+
+    # Perspective Transformation
+    PT_ACTION = " Open Perspective Transformation Settings "
+    PT_RESET = " Reset Perspective Transformation Settings "
+    PT_CANCEL = " Cancel Changes "
+
+    

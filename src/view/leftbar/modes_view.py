@@ -2,6 +2,7 @@ from PySide6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout , QLabel, QPushB
 from PySide6.QtCore import QSize
 from src.controller.icons.icon_controller import get_icon
 from src.view.components.style_view import StyleManager
+from src.view.components.tooltip_manager import TooltipManager
 
 
 class ModesPanel(QWidget):
@@ -31,10 +32,15 @@ class ModesPanel(QWidget):
         layout.addSpacing(4)  # Spasi kecil setelah judul
 
         self.btn_ori_mode = QPushButton("   Original Mode")
+        self.btn_ori_mode.setToolTip(TooltipManager.MODE_ORIGINAL)
         self.btn_discussion_mode = QPushButton("   Discussion Mode")
+        self.btn_discussion_mode.setToolTip(TooltipManager.MODE_DISCUSSION)
         self.btn_global_mode = QPushButton("   Global Mode")
+        self.btn_global_mode.setToolTip(TooltipManager.MODE_GLOBAL)
         self.btn_patrol_mode = QPushButton("   Patrol Mode")
+        self.btn_patrol_mode.setToolTip(TooltipManager.MODE_PATROL)
         self.btn_presentation_mode = QPushButton("   Presentation Mode")
+        self.btn_presentation_mode.setToolTip(TooltipManager.MODE_PRESENTATION)
 
         self.button_info = [
             (self.btn_ori_mode, "original_mode"),
@@ -65,7 +71,9 @@ class ModesPanel(QWidget):
         layout.addSpacing(4)  # ← Tambahkan spasi setelah judul ini juga!
 
         self.btn_hide_show_panorama = QPushButton("   Panorama Show")
+        self.btn_hide_show_panorama.setToolTip(TooltipManager.PANO_SHOW)
         self.btn_switch_panorama = QPushButton("   Switch Panorama")
+        self.btn_switch_panorama.setToolTip(TooltipManager.PANO_SWITCH)
 
         # Set icon & behavior
         self.btn_hide_show_panorama.setIcon(get_icon("visible"))
@@ -93,7 +101,9 @@ class ModesPanel(QWidget):
         layout.addSpacing(4)
 
         self.btn_view_label = QPushButton("   View Label Show")
+        self.btn_view_label.setToolTip(TooltipManager.LABEL_SHOW)
         self.btn_reset_label = QPushButton("   Reset Label Default")
+        self.btn_reset_label.setToolTip(TooltipManager.LABEL_RESET)
 
         # Set icon & behavior
         self.btn_view_label.setIcon(get_icon("visible"))

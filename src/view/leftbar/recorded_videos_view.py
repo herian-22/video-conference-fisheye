@@ -5,6 +5,7 @@ from PySide6.QtWidgets import (
 from PySide6.QtCore import QSize, Qt, Signal, QTimer
 from src.controller.icons.icon_controller import get_icon
 from src.view.components.style_view import StyleManager
+from src.view.components.tooltip_manager import TooltipManager
 
 
 class RecordedVideosPanel(QWidget):
@@ -50,6 +51,7 @@ class RecordedVideosPanel(QWidget):
 
         # === Record Button (Toggle) ===
         self.btn_record = QPushButton("   Start Record")
+        self.btn_record.setToolTip(TooltipManager.REC_START)
         self.btn_record.setIcon(get_icon("record"))
         self.btn_record.setIconSize(QSize(24, 24))
         self.btn_record.setCheckable(True) 
@@ -67,6 +69,7 @@ class RecordedVideosPanel(QWidget):
 
         # Pause Button
         self.btn_pause = QPushButton("   Pause Record")
+        self.btn_pause.setToolTip(TooltipManager.REC_PAUSE) 
         self.btn_pause.setIcon(get_icon("pause_dark"))
         self.btn_pause.setIconSize(QSize(24,24))
         self.btn_pause.setCheckable(True)
@@ -92,6 +95,7 @@ class RecordedVideosPanel(QWidget):
         self.combo_sort = QComboBox()
         self.combo_sort.setStyleSheet(StyleManager.generate_combo_purple_style())
         self.combo_sort.addItems(["Sort: Newest First", "Sort: Oldest First"])
+        self.combo_sort.setToolTip(TooltipManager.REC_SORT)
         control_layout.addWidget(self.combo_sort)
 
         self.btn_refresh = QPushButton()
@@ -101,6 +105,7 @@ class RecordedVideosPanel(QWidget):
         self.btn_refresh.setIconSize(QSize(20, 20))
         self.btn_refresh.setStyleSheet(
             StyleManager.DEVICE_REFRESH_BUTTON_STYLE)
+        self.btn_refresh.setToolTip(TooltipManager.REC_REFRESH)
         control_layout.addWidget(self.btn_refresh)
 
         main_layout.addLayout(control_layout)

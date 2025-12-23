@@ -2,6 +2,7 @@ from PySide6.QtWidgets import QWidget, QVBoxLayout, QLabel, QPushButton
 from PySide6.QtCore import QSize
 from src.controller.icons.icon_controller import get_icon
 from src.view.components.style_view import StyleManager
+from src.view.components.tooltip_manager import TooltipManager
 
 
 class CachePanel(QWidget):
@@ -28,8 +29,11 @@ class CachePanel(QWidget):
 
         # Buttons (Ikon + Label)
         self.btn_reset = QPushButton("   Reset Cache")
+        self.btn_reset.setToolTip(TooltipManager.CACHE_RESET)
         self.btn_export = QPushButton("   Export Cache")
+        self.btn_export.setToolTip(TooltipManager.CACHE_EXPORT)
         self.btn_import = QPushButton("   Import Cache")
+        self.btn_import.setToolTip(TooltipManager.CACHE_IMPORT)
 
         # Set icons + styles
         button_info = [

@@ -2,6 +2,8 @@ from PySide6.QtWidgets import QWidget, QVBoxLayout, QPushButton
 from PySide6.QtCore import QSize
 from src.controller.icons.icon_controller import get_icon
 from src.view.components.style_view import StyleManager
+from src.view.components.tooltip_manager import TooltipManager
+
 
 
 class LeftMenuBar(QWidget):
@@ -14,13 +16,13 @@ class LeftMenuBar(QWidget):
 
         # Buat tombol dengan loop (opsional, untuk kode lebih rapi)
         buttons = [
-            ("camera", "btn_camera", "Camera Settings"),
-            ("modes", "btn_modes", "Modes"),
-            ("camera_orientation", "btn_camera_orientation", "Camera Orientation"),
-            ("recorded", "btn_recorded", "Recorded Videos"),
-            ("cache", "btn_cache", "Cache"),
-            ("documentation", "btn_documentation", "Documentation"),
-            ("info", "btn_about", "About"),
+            ("camera", "btn_camera", TooltipManager.CAM_SETTINGS),
+            ("modes", "btn_modes", TooltipManager.MODES_MENU),
+            ("camera_orientation", "btn_camera_orientation", TooltipManager.CAM_ORIENTATION),
+            ("recorded", "btn_recorded", TooltipManager.REC_MENU),
+            ("cache", "btn_cache", TooltipManager.CACHE_MENU),
+            ("documentation", "btn_documentation", TooltipManager.DOCUMENT),
+            ("info", "btn_about", TooltipManager.ABOUT),
         ]
 
         for icon_name, attr_name, tooltip in buttons[:-2]:  # Tombol atas

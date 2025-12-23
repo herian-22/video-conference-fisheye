@@ -5,7 +5,7 @@ from PySide6.QtWidgets import (
 from PySide6.QtCore import Qt, QSize
 from src.controller.icons.icon_controller import get_icon
 from src.view.components.style_view import StyleManager
-
+from src.view.components.tooltip_manager import TooltipManager
 
 class ViewTransformSettingPanel(QWidget):
 
@@ -29,6 +29,7 @@ class ViewTransformSettingPanel(QWidget):
         self.combo_limit.setStyleSheet(StyleManager.generate_combo_purple_style())
         self.combo_limit.addItems(
             ["View 9", "View 6", "View 4", "View 2"])
+        self.combo_limit.setToolTip(TooltipManager.VIEW_LIMIT)
         self.combo_limit.setFixedWidth(320)
         main_layout.addWidget(self.combo_limit, alignment=Qt.AlignHCenter)
         main_layout.addSpacing(8)
@@ -85,23 +86,26 @@ class ViewTransformSettingPanel(QWidget):
         mode_action = QHBoxLayout()
         mode_action.setSpacing(8 )
 
-        btn_flip_horizontal = QPushButton("Action")
-        btn_flip_horizontal.setStyleSheet(
+        btn_action = QPushButton("Action")
+        btn_action.setStyleSheet(
             StyleManager.BUTTON_BASE_NORMAL_STYLE + StyleManager.BUTTON_VARIANT_PRIMARY_STYLE
         )
-        btn_flip_horizontal.setChecked(True)
+        btn_action.setToolTip(TooltipManager.PT_ACTION)
+        btn_action.setChecked(True)
 
-        btn_flip_vertical = QPushButton("Cancel")
-        btn_flip_vertical.setStyleSheet(
+        btn_cancel = QPushButton("Cancel")
+        btn_cancel.setStyleSheet(
             StyleManager.BUTTON_BASE_NORMAL_STYLE + StyleManager.BUTTON_VARIANT_DEFAULT_STYLE
         )
+        btn_cancel.setToolTip(TooltipManager.PT_CANCEL)
         btn_reset = QPushButton("Reset")
         btn_reset.setStyleSheet(
             StyleManager.BUTTON_BASE_NORMAL_STYLE + StyleManager.BUTTON_VARIANT_DANGER_STYLE
         )
+        btn_reset.setToolTip(TooltipManager.PT_RESET)
 
-        mode_action.addWidget(btn_flip_horizontal)
-        mode_action.addWidget(btn_flip_vertical)
+        mode_action.addWidget(btn_action)
+        mode_action.addWidget(btn_cancel)
         mode_action.addWidget(btn_reset) 
         group_action.setLayout(mode_action)
         main_layout.addWidget(group_action, alignment=Qt.AlignHCenter)

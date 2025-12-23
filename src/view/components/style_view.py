@@ -187,17 +187,7 @@ class StyleManager:
             background-color: #666;
         }}
 
-        QToolTip {{
-            background-color: #00473E;
-            color: white;
-            padding: 5px 9px;            
-            border-radius: 8px;
-            font-family: Arial, sans-serif;
-            font-size: 14px;
-            border: none;
-            white-space: nowrap;         
-                           
-        }}
+        
         """
         return style
     

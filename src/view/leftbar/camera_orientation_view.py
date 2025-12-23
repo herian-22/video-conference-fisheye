@@ -2,6 +2,7 @@ from PySide6.QtWidgets import QWidget, QVBoxLayout, QLabel, QPushButton
 from PySide6.QtCore import QSize
 from src.controller.icons.icon_controller import get_icon
 from src.view.components.style_view import StyleManager
+from src.view.components.tooltip_manager import TooltipManager
 
 
 class CameraOrientationPanel(QWidget):
@@ -28,8 +29,11 @@ class CameraOrientationPanel(QWidget):
 
         # Buttons (Ikon + Label)
         self.btn_cam_upside = QPushButton("   Upside")
+        self.btn_cam_upside.setToolTip(TooltipManager.ORIENT_UP)
         self.btn_cam_front = QPushButton("   Front")
+        self.btn_cam_front.setToolTip(TooltipManager.ORIENT_FRONT)
         self.btn_cam_down = QPushButton("   Downside")
+        self.btn_cam_down.setToolTip(TooltipManager.ORIENT_DOWN)
 
         # Set icons + styles
         self.button_info = [
