@@ -5,6 +5,7 @@ from PySide6.QtWidgets import (
 from PySide6.QtCore import Qt, QSize
 from src.controller.icons.icon_controller import get_icon
 from src.view.components.style_view import StyleManager
+from src.view.components.tooltip_manager import TooltipManager
 
 
 class ViewOriginalImagePanel(QWidget):
@@ -55,7 +56,7 @@ class ViewOriginalImagePanel(QWidget):
             StyleManager.BUTTON_BASE_NORMAL_STYLE + StyleManager.BUTTON_VARIANT_PRIMARY_STYLE
         )
         # self.btn_left.setIcon(get_icon("open"))
-        self.btn_left.setToolTip("Increase angle)")
+        self.btn_left.setToolTip(TooltipManager.ROTATE_INC)
 
         self.rotate_input = QDoubleSpinBox()
         self.rotate_input.setRange(-360, 360)
@@ -65,12 +66,14 @@ class ViewOriginalImagePanel(QWidget):
         self.rotate_input.setDecimals(0)
         self.rotate_input.setStyleSheet(StyleManager.generate_spinbox_style())
         self.rotate_input.setMinimumWidth(70)
+        self.rotate_input.setToolTip(TooltipManager.ROTATE_INPUT)
 
         self.btn_right = QPushButton("Decrease")
         self.btn_right.setStyleSheet(
             StyleManager.BUTTON_BASE_NORMAL_STYLE + StyleManager.BUTTON_VARIANT_PRIMARY_STYLE
         )
         # self.btn_right.setIcon(get_icon("rotate_right"))
+        self.btn_right.setToolTip(TooltipManager.ROTATE_DEC)
 
 
         mode_layout.addWidget(self.btn_left)

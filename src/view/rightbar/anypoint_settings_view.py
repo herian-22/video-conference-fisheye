@@ -5,6 +5,9 @@ from PySide6.QtWidgets import (
 from PySide6.QtCore import Qt, QSize
 from src.controller.icons.icon_controller import get_icon
 from src.view.components.style_view import StyleManager
+from src.view.components.tooltip_manager import TooltipManager
+
+
 
 
 class AnypointSettingsPanel(QWidget):
@@ -28,6 +31,7 @@ class AnypointSettingsPanel(QWidget):
         self.combo_limit.addItems(
             ["View 9", "View 6", "View 4", "View 2"])
         self.combo_limit.setFixedWidth(320)
+        self.combo_limit.setToolTip(TooltipManager.VIEW_LIMIT)
         main_layout.addWidget(self.combo_limit, alignment=Qt.AlignHCenter)
         main_layout.addSpacing(8)
 
@@ -72,12 +76,14 @@ class AnypointSettingsPanel(QWidget):
             StyleManager.BUTTON_BASE_NORMAL_STYLE + StyleManager.BUTTON_VARIANT_PRIMARY_STYLE
         )
         btn_car.setChecked(True)
+        btn_car.setToolTip(TooltipManager.MODE_CAR)
 
         btn_tube = QPushButton("Tube")
         btn_tube.setFixedWidth(140)
         btn_tube.setStyleSheet(
             StyleManager.BUTTON_BASE_NORMAL_STYLE + StyleManager.BUTTON_VARIANT_DEFAULT_STYLE
         )
+        btn_tube.setToolTip(TooltipManager.MODE_TUBE)
 
         mode_layout.addWidget(btn_car)
         mode_layout.addWidget(btn_tube)
@@ -111,15 +117,16 @@ class AnypointSettingsPanel(QWidget):
         btn_down = QPushButton()
 
         directions = [
-            ("up_", btn_up),
-            ("left", btn_left),
-            ("front", btn_front),
-            ("right", btn_right),
-            ("down", btn_down)
+            ("up_", btn_up, TooltipManager.NAV_UP),
+            ("left", btn_left, TooltipManager.NAV_LEFT),
+            ("front", btn_front, TooltipManager.NAV_FRONT),
+            ("right", btn_right, TooltipManager.NAV_RIGHT),
+            ("down", btn_down, TooltipManager.NAV_DOWN)
         ]
 
-        for name, btn in directions:
+        for name, btn, tooltip in directions:
             btn.setIcon(get_icon(name))
+            btn.setToolTip(tooltip)
             btn.setStyleSheet(StyleManager.BUTTON_BASE_SMALL_STYLE + StyleManager.BUTTON_VARIANT_PRIMARY_STYLE)
 
         btn_up.setChecked(True)
@@ -137,20 +144,21 @@ class AnypointSettingsPanel(QWidget):
 
         
         rows = [
-            ("x", "crop top"),
-            ("y", "crop bottom"),
-            ("Alpha", "crop left"),
-            ("Beta", "crop right"),
-            ("Zoom", "rotate original"),
+            ("x", "crop top", TooltipManager.PARAM_X, TooltipManager.PARAM_CROP_TOP),
+            ("y", "crop bottom", TooltipManager.PARAM_Y, TooltipManager.PARAM_CROP_BOTTOM),
+            ("Alpha", "crop left", TooltipManager.PARAM_ALPHA, TooltipManager.PARAM_CROP_LEFT),
+            ("Beta", "crop right", TooltipManager.PARAM_BETA, TooltipManager.PARAM_CROP_RIGHT),
+            ("Zoom", "rotate original", TooltipManager.PARAM_ZOOM, TooltipManager.PARAM_ROTATE),
         ]
 
-        for row_idx, (left_label, right_label) in enumerate(rows):
+        for row_idx, (left_label, right_label, left_tip, right_tip) in enumerate(rows):
             # Left spinbox
             left_spinbox = QDoubleSpinBox()
             left_spinbox.setStyleSheet(StyleManager.generate_spinbox_style())  
             left_spinbox.setDecimals(2)
             left_spinbox.setRange(-1000.0, 1000.0)
             left_spinbox.setSingleStep(0.1)
+            left_spinbox.setToolTip(left_tip)
             
             # Right spinbox
             right_spinbox = QDoubleSpinBox()
@@ -158,6 +166,7 @@ class AnypointSettingsPanel(QWidget):
             right_spinbox.setDecimals(2)
             right_spinbox.setRange(-1000.0, 1000.0)
             right_spinbox.setSingleStep(0.1)
+            right_spinbox.setToolTip(right_tip)
             
             # Tambahkan ke grid
             grid_layout.addWidget(QLabel(left_label), row_idx, 0)
@@ -198,9 +207,11 @@ class AnypointSettingsPanel(QWidget):
         name_layout.addWidget(name_label)
         name_input = QLineEdit()
         name_input.setStyleSheet("background-color: #333; color: white; border: 1px solid #555; padding: 2px;")
+        name_input.setToolTip(TooltipManager.LABEL_NAME)
         name_layout.addWidget(name_input)
         confirm_btn = QPushButton("Confirm")
         confirm_btn.setStyleSheet(StyleManager.BUTTON_BASE_NORMAL_STYLE + StyleManager.BUTTON_VARIANT_PRIMARY_STYLE)
+        confirm_btn.setToolTip(TooltipManager.LABEL_CONFIRM)
         name_layout.addWidget(confirm_btn)
         edit_layout.addLayout(name_layout)
 
@@ -221,6 +232,7 @@ class AnypointSettingsPanel(QWidget):
             StyleManager.BUTTON_VARIANT_PRIMARY_STYLE +
             "padding: 2px 6px; font-size: 14px; min-width: 60px;"
         )
+        self.font_size_combo.setToolTip(TooltipManager.LABEL_FONT_SIZE)
         font_pos_layout.addWidget(self.font_size_combo)
 
         # --- Position Combo ---
@@ -236,6 +248,7 @@ class AnypointSettingsPanel(QWidget):
             StyleManager.BUTTON_VARIANT_PRIMARY_STYLE +
             "padding: 2px 6px; font-size: 14px; min-width: 60px;"
         )
+        self.position_combo.setToolTip(TooltipManager.LABEL_POSITION)
         font_pos_layout.addWidget(self.position_combo)
 
         edit_layout.addLayout(font_pos_layout)
@@ -259,6 +272,7 @@ class AnypointSettingsPanel(QWidget):
         btn_flip_horizontal.setChecked(True)
         btn_flip_horizontal.setIcon(get_icon("flip_h"))
         btn_flip_horizontal.setIconSize(QSize(16,16))
+        btn_flip_horizontal.setToolTip(TooltipManager.FLIP_H)
 
         btn_flip_vertical = QPushButton("Vertical")
         btn_flip_vertical.setStyleSheet(
@@ -266,10 +280,12 @@ class AnypointSettingsPanel(QWidget):
         )
         btn_flip_vertical.setIcon(get_icon("flip_v"))
         btn_flip_vertical.setIconSize(QSize(16,16))
+        btn_flip_vertical.setToolTip(TooltipManager.FLIP_V)
         btn_reset = QPushButton("Reset")
         btn_reset.setStyleSheet(
             StyleManager.BUTTON_BASE_NORMAL_STYLE + StyleManager.BUTTON_VARIANT_DANGER_STYLE
         )
+        btn_reset.setToolTip(TooltipManager.FLIP_RESET)
 
         mode_flip.addWidget(btn_flip_horizontal)
         mode_flip.addWidget(btn_flip_vertical)
