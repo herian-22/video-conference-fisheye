@@ -469,6 +469,8 @@ class MainController(QMainWindow):
             self.on_record_menu_clicked()
         if btn_name == 'btn_original_config':
             self.on_rotate_original_menu_clicked()
+        if btn_name == 'btn_panorama_config':
+            self.on_panorama_menu_clicked()
 
     def on_change_status_pause_view_limit(self, index_view):
         self.model.set_pause_view(index_view)
@@ -498,6 +500,12 @@ class MainController(QMainWindow):
 
     def on_record_menu_clicked(self):
         self.ui.record_view_menu_controller.set_status_recording(self.model.virtual_camera_model.record_status)
+
+    def on_panorama_menu_clicked(self):
+        self.ui.panorama_setting_controller.set_original_panorama_image(
+            self.model.virtual_camera_model.frame_fisheye,
+            self.model.virtual_camera_model.maps_pano[0]
+        )
 
     def on_rotate_original_menu_clicked(self):
         self.ui.original_image_controller.set_value_rotation(

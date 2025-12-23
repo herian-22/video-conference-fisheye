@@ -4,6 +4,7 @@ from PySide6.QtWidgets import QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, QL
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QPixmap
 from src.controller.components.mouse_event_frame_controller import MouseEventFrameController
+from src.controller.rightbar.panorama_setting_controller import PanoramaSettingController
 from src.view.topbar.tittle_bar_view import CustomTitleBar
 from src.view.leftbar.left_menu_bar_view import LeftMenuBar
 from src.view.leftbar.camera_orientation_view import CameraOrientationPanel
@@ -224,6 +225,7 @@ class UiMainWindow(object):
 
         # Panorama Settings Panel
         self.panorama_setting_menu = ViewPanoramaSettingPanel()
+        self.panorama_setting_controller = PanoramaSettingController(self.panorama_setting_menu)
         self.right_layout.addWidget(self.panorama_setting_menu)
         self.panorama_setting_menu.hide()
 

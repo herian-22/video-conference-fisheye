@@ -32,13 +32,13 @@ class ViewPanoramaSettingPanel(QWidget):
         item_layout.setSpacing(12)
 
         # Thumbnail placeholder
-        thumbnail = QLabel()
-        thumbnail.setFixedSize(320, 220)
-        thumbnail.setStyleSheet(
+        self.thumbnail_panorama = QLabel()
+        self.thumbnail_panorama.setFixedSize(320, 220)
+        self.thumbnail_panorama.setStyleSheet(
             "background-color: #333; border: 1px solid #555;")
-        thumbnail.setAlignment(Qt.AlignCenter)
-        thumbnail.setText("🖼️")
-        item_layout.addWidget(thumbnail)
+        self.thumbnail_panorama.setAlignment(Qt.AlignCenter)
+        self.thumbnail_panorama.setText("🖼️")
+        item_layout.addWidget(self.thumbnail_panorama)
 
         main_layout.addWidget(item_widget)
         
