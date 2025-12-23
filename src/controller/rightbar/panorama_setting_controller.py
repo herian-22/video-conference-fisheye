@@ -1,35 +1,38 @@
 import logging
 
 import cv2
-from PySide6.QtCore import QObject
+from PySide6.QtCore import QObject, Signal
 from PySide6.QtGui import QImage, QPixmap, Qt
 
-from src.models.main_model import MainModel
 from src.models.util.moilutils import MoilUtils
 
 logger = logging.getLogger(__name__)
 
 
 class PanoramaSettingController(QObject):
+    flip_horizontal_trigger = Signal(int)
+    flip_vertical_trigger = Signal(int)
+    reset_flip_trigger = Signal(int)
+
     def __init__(self, ui):
         super().__init__()
         self.ui = ui
-        self.model = MainModel()
         self.views_config = None
         self._connect_signals()
 
     def _connect_signals(self):
-        """Connecting View signals to Controller handlers and Model to View."""
-        try:
-            self.ui.btn_flip_horizontal.clicked.connect(self.on_btn_flip_horizontal_clicked)
-
-        except Exception as e:
-            logger.error(f"Error connecting signals Panorama Settings: {e}")
+        self.ui.btn_flip_horizontal.clicked.connect(self.on_btn_flip_horizontal_clicked)
+        self.ui.btn_flip_vertical.clicked.connect(self.on_btn_flip_vertical_clicked)
+        self.ui.btn_reset_flip.clicked.connect(self.on_btn_reset_flip_clicked)
 
     def on_btn_flip_horizontal_clicked(self):
-        """Handle button horizontal flipping."""
-        self.model.virtual_camera_model.update_json_flip(0, horizontal_flip=True)
-        self.views_config = self.model.virtual_camera_model.views_config
+        self.flip_horizontal_trigger.emit(0)
+
+    def on_btn_flip_vertical_clicked(self):
+        self.flip_vertical_trigger.emit(0)
+
+    def on_btn_reset_flip_clicked(self):
+        self.reset_flip_trigger.emit(0)
 
     def calculate_new_size(self, original_width, original_height, target_width, target_height):
         aspect_ratio = original_width / original_height
