@@ -17,6 +17,7 @@ logger = logging.getLogger(__name__)
 
 class CameraController(QObject):
     pause_triggered = Signal(bool)
+    resolution_changed = Signal(str)
 
     def __init__(self, view):
         super().__init__()
@@ -45,7 +46,31 @@ class CameraController(QObject):
             self.ui.open_file_btn.clicked.connect(self.on_open_file_clicked)
         else:
             self.ui.btn_pause.clicked.connect(self.on_btn_pause_clicked)
+
+            self.ui.combo_box_resolution.currentTextChanged.connect(self.on_combo_box_resolution_changed)
         # self.ui.start_menu.start_camera_btn.clicked.connect(self.on_start_camera_clicked)
+
+    def on_combo_box_resolution_changed(self):
+        self.resolution_changed.emit(self.ui.combo_box_resolution.currentText())
+
+    def set_combo_box_default(self, resolution):
+        print(resolution)
+        if resolution == "3480x2160":
+            value = "Extreme"
+        elif resolution == "2560x1440":
+            value = "Ultra"
+        elif resolution == "1920x1080":
+            value = "High"
+        elif resolution == "1280x720":
+            value = "Medium"
+        else:
+            value = "Low"
+        index = self.ui.combo_box_resolution.findText(value)
+        print(index)
+        if index != -1:  # Jika nilai ditemukan dalam daftar
+            self.ui.combo_box_resolution.setCurrentIndex(index)
+        else:
+            self.ui.combo_box_resolution.setCurrentIndex(0)
 
     def on_btn_pause_clicked(self):
         self.pause_triggered.emit(True)
