@@ -1,5 +1,6 @@
 import sys
 import os
+from PySide6.QtCore import QCoreApplication
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from PySide6.QtGui import QFontDatabase, QFont
 from PySide6.QtWidgets import QApplication
@@ -28,6 +29,8 @@ class MainWindow:
         an instance of the Ui_MainWindow class, and an instance of the Controller
         class with the Ui_MainWindow and Model instances. The window is then shown.
         """
+        QCoreApplication.setOrganizationName("PerseveranceTechnology")
+        QCoreApplication.setApplicationName("MoilMeet")
         ui_main_window = UiMainWindow()
         self.win = MainController(ui_main_window)
         self.win.show()

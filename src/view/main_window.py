@@ -5,6 +5,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtGui import QPixmap
 from src.controller.components.mouse_event_frame_controller import MouseEventFrameController
 from src.controller.rightbar.panorama_setting_controller import PanoramaSettingController
+from src.controller.rightbar.perspective_transform_controller import PerspectiveTransformController
 from src.view.topbar.tittle_bar_view import CustomTitleBar
 from src.view.leftbar.left_menu_bar_view import LeftMenuBar
 from src.view.leftbar.camera_orientation_view import CameraOrientationPanel
@@ -231,6 +232,7 @@ class UiMainWindow(object):
 
         # Transform Settings Panel
         self.transform_seting_menu = ViewTransformSettingPanel()
+        self.trasform_setting_controller = PerspectiveTransformController(self.transform_seting_menu)
         self.right_layout.addWidget(self.transform_seting_menu)
         self.transform_seting_menu.hide()
         
