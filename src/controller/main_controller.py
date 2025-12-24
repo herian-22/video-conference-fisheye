@@ -139,6 +139,8 @@ class MainController(QMainWindow):
                 lambda checked=False, n=name: self.on_right_menu_clicked(n)
             )
 
+        self.ui.camera_view_menu_controller.pause_triggered.connect(self.pause_resume_main_frame)
+
         self.ui.modes_view_menu_controller.mode_changed.connect(self.model.set_mode)
         self.ui.modes_view_menu_controller.panorama_show_changed.connect(self.model.set_panorama_show)
         self.ui.modes_view_menu_controller.switch_panorama_changed.connect(self.model.set_switch_panorama)
@@ -167,6 +169,11 @@ class MainController(QMainWindow):
 
         self.ui.original_image_controller.rotate_original_image_changed.connect(self.on_change_value_rotation)
         self.ui.panorama_setting_controller.pano_params_changed.connect(self.on_change_panorama_params)
+
+    def pause_resume_main_frame(self):
+        self.model.set_pause_resume_main_frame()
+        status = self.model.virtual_camera_model.virtual_status
+        self.ui.camera_view_menu_controller.set_style_pause_resume_button(status)
 
     def get_view_index_by_point(self, pos_x, pos_y):
         info = self.grid_info_resized
@@ -718,6 +725,8 @@ class MainController(QMainWindow):
             self._is_stopping = False
 
     def default_menu_when_open(self, btn_name):
+        if btn_name == 'btn_camera':
+            self.on_camera_menu_clicked()
         if btn_name == 'btn_modes':
             self.on_modes_clicked()
         if btn_name == 'btn_camera_orientation':
@@ -743,6 +752,10 @@ class MainController(QMainWindow):
         initial_limit = f"View Limit {self.model.virtual_camera_model.limit_anypoint_show}"
         view_config = self.model.virtual_camera_model.views_config
         self.ui.view_list_menu_controller.set_initial_limit(initial_limit, view_config)
+
+    def on_camera_menu_clicked(self):
+        status = self.model.virtual_camera_model.virtual_status
+        self.ui.camera_view_menu_controller.set_style_pause_resume_button(status)
 
     def on_modes_clicked(self):
         self.ui.modes_view_menu_controller.set_mode_from_value(self.model.virtual_camera_model.view_mode)

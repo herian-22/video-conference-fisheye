@@ -15,6 +15,17 @@ class MainModel:
     def start_virtual_camera(self, source, camera_parameter, device,):
         self.virtual_camera_model = VirtualCameraThreadModel(source, camera_parameter, device,)
 
+    def set_pause_resume_main_frame(self):
+        self.virtual_camera_model.virtual_status = not self.virtual_camera_model.virtual_status
+        self.virtual_camera_model.save_delete_image(-1, not self.virtual_camera_model.virtual_status)
+        if self.virtual_camera_model.virtual_status:
+            if self.virtual_camera_model.record_status == "pause":
+                self.virtual_camera_model.resume_recording()
+        else:
+            if self.virtual_camera_model.record_status == "record":
+                self.virtual_camera_model.pause_recording()
+        return self.virtual_camera_model.virtual_status
+
     def set_mode(self, mode):
         self.virtual_camera_model.view_mode = mode
         self.virtual_camera_model.cache_model.update_cache(cache_path=self.virtual_camera_model.cache_file,

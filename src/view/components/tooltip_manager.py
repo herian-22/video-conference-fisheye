@@ -65,6 +65,7 @@ class TooltipManager:
     # Camera View
     CAM_PAUSE = "Pause camera feed"
     CAM_STOP = "Stop camera feed"
+    CAM_RESUME = "Resume camera feed"
     CAM_RESOLUTION = "Select camera resolution"
     CAM_AI_TRACKING = "Enable/Disable AI Tracking"
 

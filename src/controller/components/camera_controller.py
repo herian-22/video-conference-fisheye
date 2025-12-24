@@ -1,8 +1,11 @@
 import os
 
-from PySide6.QtCore import QStandardPaths
+from PySide6.QtCore import QStandardPaths, Signal, QObject
 from PySide6.QtWidgets import QFileDialog
 
+from src.controller.icons.icon_controller import get_icon
+from src.view.components.style_view import StyleManager
+from src.view.components.tooltip_manager import TooltipManager
 from src.models.components.camera_model import CameraModel
 
 from src.view.components.confirmation_dialog_view import ConfirmationDialog
@@ -12,8 +15,11 @@ import logging
 logger = logging.getLogger(__name__)
 
 
-class CameraController:
+class CameraController(QObject):
+    pause_triggered = Signal(bool)
+
     def __init__(self, view):
+        super().__init__()
         print(view.objectName())
         self.ui = view
         self.model = CameraModel()
@@ -37,7 +43,12 @@ class CameraController:
             self.ui.device_refresh_btn.clicked.connect(lambda: self.populate_camera_devices(refresh=True))
             self.ui.media_source_combo.currentIndexChanged.connect(self.update_form)
             self.ui.open_file_btn.clicked.connect(self.on_open_file_clicked)
+        else:
+            self.ui.btn_pause.clicked.connect(self.on_btn_pause_clicked)
         # self.ui.start_menu.start_camera_btn.clicked.connect(self.on_start_camera_clicked)
+
+    def on_btn_pause_clicked(self):
+        self.pause_triggered.emit(True)
 
     def get_available_cameras(self):
         """Get the list of available cameras from the model."""
@@ -128,3 +139,22 @@ class CameraController:
         )
         if file_path:
             self.ui.media_path_input.setText(file_path)
+
+    def set_style_pause_resume_button(self, status):
+        if status:
+
+            self.ui.btn_pause.setText("   Pause Record")
+            self.ui.btn_pause.setIcon(get_icon("pause"))
+            self.ui.btn_pause.setStyleSheet(
+                StyleManager.CAMERA_OPTION_BUTTON_STYLE +
+                StyleManager.BUTTON_VARIANT_DEFAULT_STYLE
+            )
+            self.ui.btn_pause.setToolTip(TooltipManager.CAM_PAUSE)
+        else:
+            self.ui.btn_pause.setText("   Resume Camera")
+            self.ui.btn_pause.setIcon(get_icon("start"))
+            self.ui.btn_pause.setStyleSheet(
+                StyleManager.CAMERA_OPTION_BUTTON_STYLE +
+                StyleManager.BUTTON_VARIANT_PRIMARY_STYLE
+            )
+            self.ui.btn_pause.setToolTip(TooltipManager.CAM_RESUME)
