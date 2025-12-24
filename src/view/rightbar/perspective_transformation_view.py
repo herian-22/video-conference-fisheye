@@ -25,13 +25,13 @@ class ViewTransformSettingPanel(QWidget):
         main_layout.addSpacing(8)
 
         # === Dropdown "View Limit 9" berwarna ungu ===
-        self.combo_limit = QComboBox()
-        self.combo_limit.setStyleSheet(StyleManager.generate_combo_purple_style())
-        self.combo_limit.addItems(
-            ["View 9", "View 6", "View 4", "View 2"])
-        self.combo_limit.setToolTip(TooltipManager.VIEW_LIMIT)
-        self.combo_limit.setFixedWidth(320)
-        main_layout.addWidget(self.combo_limit, alignment=Qt.AlignHCenter)
+        self.combo_limit_perspective_transform = QComboBox()
+        self.combo_limit_perspective_transform.setStyleSheet(StyleManager.generate_combo_purple_style())
+        self.combo_limit_perspective_transform.addItems(
+            ["View 1", "View 2", "View 3", "View 4", "View 5", "View 6", "View 7", "View 8", "View 9"])
+        self.combo_limit_perspective_transform.setToolTip(TooltipManager.VIEW_LIMIT)
+        self.combo_limit_perspective_transform.setFixedWidth(320)
+        main_layout.addWidget(self.combo_limit_perspective_transform, alignment=Qt.AlignHCenter)
         main_layout.addSpacing(8)
 
         # =============== ITEM VIDEO STATIS  ===============

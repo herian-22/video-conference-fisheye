@@ -1,9 +1,9 @@
+from __future__ import annotations
 import logging
-import time
 import cv2
-from functools import partial
 from PySide6.QtCore import QObject, Signal, QTimer
 from PySide6.QtGui import QImage, QPixmap, Qt
+from PySide6.QtWidgets import QDoubleSpinBox
 from src.models.main_model import MainModel
 from src.models.util.moilutils import MoilUtils
 
@@ -24,12 +24,48 @@ class PanoramaSettingController(QObject):
         self.views_config = None
         self.is_h_flipped = False
         self.is_v_flipped = False
-        self._emit_timer = QTimer(self)
-        self._emit_timer.setSingleShot(True)
-        self._emit_timer.timeout.connect(self._emit_all_params)
-        self._connect_signals()
+        self.last_pano_changed_key = None
+        self.pano_spin_configured = False
+        self.emit_timer = QTimer(self)
+        self.emit_timer.setSingleShot(True)
+        self.emit_timer.timeout.connect(self.emit_all_params)
+        self.connect_signals()
+        self.configure_panorama_spinboxes()
 
-    def _connect_signals(self):
+    def configure_panorama_spinboxes(self):
+        """
+        Configuring a spinbox range via the controller:
+        The View creates the widget, the Controller sets the behavior/constraints.
+        """
+        if self.pano_spin_configured:
+            return
+
+        spin_map = getattr(self.ui, "pano_spin", None)
+        if not isinstance(spin_map, dict):
+            return
+
+        rules = {
+            # key: (min, max, decimals, step)
+            "alpha_max": (0.0, 110.0, 2, 1),
+            "alpha": (-110.0, 110.0, 2, 1),
+            "beta": (-360.0, 360.0, 2, 1),
+        }
+
+        for key, rule in rules.items():
+            sp = spin_map.get(key)
+            if not isinstance(sp, QDoubleSpinBox):
+                continue
+
+            mn, mx, decimals, step = rule
+            sp.blockSignals(True)
+            sp.setDecimals(decimals)
+            sp.setSingleStep(step)
+            sp.setRange(mn, mx)
+            sp.blockSignals(False)
+
+        self.pano_spin_configured = True
+
+    def connect_signals(self):
         """Connecting View signals to Controller handlers and Model to View."""
         try:
             self.ui.btn_flip_horizontal.clicked.connect(self.on_btn_flip_horizontal_clicked)
@@ -49,12 +85,91 @@ class PanoramaSettingController(QObject):
     def on_btn_reset_flip_clicked(self):
         self.reset_flip_trigger.emit(0)
 
-    def on_pano_spin_changed(self):
-        self._emit_timer.start(150)
+    def connect_pano_spin_signals(self):
+        self.last_pano_changed_key = None
 
-    def _emit_all_params(self):
+        for key, sp in self.ui.pano_spin.items():
+            sp.valueChanged.connect(lambda _v, k=key: self.on_pano_spin_changed(k))
+
+    def on_pano_spin_changed(self, key: str):
+        self.last_pano_changed_key = key
+        self.emit_timer.start(150)
+
+    def emit_all_params(self):
+        self.apply_crop_constraints(self.last_pano_changed_key)
         payload = {k: float(sp.value()) for k, sp in self.ui.pano_spin.items()}
         self.pano_params_changed.emit(payload)
+
+    def apply_crop_constraints(self, changed_key: str | None):
+        spin = self.ui.pano_spin
+
+        top_sp = spin.get("crop_top")
+        btm_sp = spin.get("crop_bottom")
+        right_sp = spin.get("crop_right")
+        left_sp = spin.get("crop_left")
+        if not all([top_sp, btm_sp, right_sp, left_sp]):
+            return
+
+        LIMIT = 70.0
+
+        def set_silent(sp, v: float):
+            sp.blockSignals(True)
+            sp.setValue(v)
+            sp.blockSignals(False)
+
+        # ---- Read current values ----
+        top = float(top_sp.value())
+        btm = float(btm_sp.value())
+        right = float(right_sp.value())
+        left = float(left_sp.value())
+
+        if top < 0.0:
+            top = 0.0
+            set_silent(top_sp, top)
+
+        if btm < 0.0:
+            btm = 0.0
+            set_silent(btm_sp, btm)
+
+        if right < 0.0:
+            right = 0.0
+            set_silent(right_sp, right)
+
+        if left < 0.0:
+            left = 0.0
+            set_silent(left_sp, left)
+
+        # ---- Enforce vertical: top + bottom <= LIMIT ----
+        total_v = top + btm
+        if total_v > LIMIT:
+            if changed_key == "crop_top":
+                max_allowed_btm = max(0.0, LIMIT - top)
+                btm = max_allowed_btm
+                set_silent(btm_sp, btm)
+            elif changed_key == "crop_bottom":
+                max_allowed_top = max(0.0, LIMIT - btm)
+                top = max_allowed_top
+                set_silent(top_sp, top)
+            else:
+                max_allowed_btm = max(0.0, LIMIT - top)
+                btm = max_allowed_btm
+                set_silent(btm_sp, btm)
+
+        # ---- Enforce horizontal: right + left <= LIMIT ----
+        total_h = right + left
+        if total_h > LIMIT:
+            if changed_key == "crop_right":
+                max_allowed_left = max(0.0, LIMIT - right)
+                left = max_allowed_left
+                set_silent(left_sp, left)
+            elif changed_key == "crop_left":
+                max_allowed_right = max(0.0, LIMIT - left)
+                right = max_allowed_right
+                set_silent(right_sp, right)
+            else:
+                max_allowed_left = max(0.0, LIMIT - right)
+                left = max_allowed_left
+                set_silent(left_sp, left)
 
     def calculate_new_size(self, original_width, original_height, target_width, target_height):
         aspect_ratio = original_width / original_height
