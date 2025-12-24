@@ -739,6 +739,8 @@ class MainController(QMainWindow):
             self.on_rotate_original_menu_clicked()
         if btn_name == 'btn_panorama_config':
             self.on_panorama_menu_clicked()
+        if btn_name == 'btn_transformation':
+            self.on_transform_clicked()
 
     def on_change_status_pause_view_limit(self, index_view):
         self.model.set_pause_view(index_view)
@@ -780,6 +782,13 @@ class MainController(QMainWindow):
         )
         self.ui.panorama_setting_controller.set_panorama_settings(
             self.model.virtual_camera_model.views_config[0]
+        )
+
+    def on_transform_clicked(self):
+        self.ui.trasform_setting_controller.load_perspective_view(
+            self.model.virtual_camera_model.frame_fisheye,
+            self.model.virtual_camera_model.maps,
+            self.model.virtual_camera_model.views_config
         )
 
     def on_rotate_original_menu_clicked(self):
