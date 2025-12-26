@@ -174,6 +174,7 @@ class MainController(QMainWindow):
         self.ui.anypoint_view_controller.flip_horizontal_trigger.connect(self.on_flip_horizontal_trigger_anypoint)
         self.ui.anypoint_view_controller.flip_vertical_trigger.connect(self.on_flip_vertical_trigger_anypoint)
         self.ui.anypoint_view_controller.reset_flip_trigger.connect(self.on_reset_flip_trigger_anypoint)
+        self.ui.anypoint_view_controller.anypoint_params_changed.connect(self.on_change_anypoint_params)
 
     def resolution_changed(self, value):
         print(value)
@@ -874,6 +875,20 @@ class MainController(QMainWindow):
         self.ui.panorama_setting_controller.set_original_panorama_image(
             self.model.virtual_camera_model.frame_fisheye,
             self.model.virtual_camera_model.maps_pano[0]
+        )
+
+    def on_change_anypoint_params(self, index: int, value: dict):
+        # update json + maps
+        self.model.set_params_anypoint(index, value)
+
+        # refresh thumbnail/preview
+        self.ui.anypoint_view_controller.set_original_fisheye_image(
+            self.model.virtual_camera_model.frame_fisheye,
+            self.model.virtual_camera_model.views_config,
+            self.model.virtual_camera_model.maps,
+            self.model.virtual_camera_model.generate8K,
+            self.model.virtual_camera_model.moildev,
+            self.model.virtual_camera_model.moildev_tmp
         )
 
     def on_view_clicked(self):

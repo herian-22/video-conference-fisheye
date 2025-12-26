@@ -146,6 +146,31 @@ class MainModel:
         right = float(value.get("crop_right", 0.0))
         self.virtual_camera_model.update_json_and_generate_map_pano(0, alpha_max, alpha, beta, top, btm, right, left)
 
+    def set_params_anypoint(self, index: int, value: dict):
+        alpha = float(value.get("alpha", 0.0))
+        beta = float(value.get("beta", 0.0))
+        zoom = float(value.get("zoom", 5.0))
+
+        top = float(value.get("crop_top", 0.0))
+        btm = float(value.get("crop_bottom", 0.0))
+        left = float(value.get("crop_left", 0.0))
+        right = float(value.get("crop_right", 0.0))
+
+        rotation_angle = float(value.get("rotate_original", 0.0))
+        rotation_anypoint = float(value.get("rotate_anypoint", 0.0))
+
+        x = float(value.get("x", 0.0))
+        y = float(value.get("y", 0.0))
+
+        self.virtual_camera_model.update_json_and_generate_map(
+            index,
+            alpha, beta, zoom,
+            rotation_angle = rotation_angle,
+            top=top, btm=btm, right=right, left=left,
+            rotation_anypoint=rotation_anypoint,
+            x_input=x, y_input=y
+        )
+
     def set_show_original_fisheye_view(self, view_number):
         view_config = self.virtual_camera_model.views_config[view_number]
         status = view_config.get("show_original_fisheye", True)

@@ -185,8 +185,8 @@ class AnypointSettingsPanel(QWidget):
             right_spinbox = QDoubleSpinBox()
             right_spinbox.setStyleSheet(StyleManager.generate_spinbox_style())
             right_spinbox.setDecimals(2)
-            right_spinbox.setRange(-8000.0, 8000.0)
-            right_spinbox.setSingleStep(0.1)
+            right_spinbox.setRange(0, 360)
+            right_spinbox.setSingleStep(1)
             if right_tip:
                 right_spinbox.setToolTip(right_tip)
 
