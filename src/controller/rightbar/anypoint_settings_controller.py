@@ -3,7 +3,7 @@ import logging
 import os
 import cv2
 import numpy as np
-from PySide6.QtCore import QObject, Qt
+from PySide6.QtCore import QObject, Qt, Signal
 from PySide6.QtGui import QPixmap, QImage
 from PySide6.QtWidgets import QComboBox
 from src.models.rightbar.anypoint_settings_model import AnypointSettingsModel
@@ -13,6 +13,10 @@ logger = logging.getLogger(__name__)
 
 
 class AnypointSettingsController(QObject):
+    flip_horizontal_trigger = Signal(int)
+    flip_vertical_trigger = Signal(int)
+    reset_flip_trigger = Signal(int)
+
     def __init__(self, ui, anypoint_settings_model: AnypointSettingsModel | None = None):
         super().__init__()
         self.view_cfg = None
@@ -44,8 +48,14 @@ class AnypointSettingsController(QObject):
         self.connect_signals()
 
     def connect_signals(self):
-        cb: QComboBox = self.ui.combo_limit_anypoint
-        cb.currentIndexChanged.connect(self.on_combo_changed)
+        try:
+            cb: QComboBox = self.ui.combo_limit_anypoint
+            cb.currentIndexChanged.connect(self.on_combo_changed)
+            self.ui.btn_flip_horizontal.clicked.connect(self.on_btn_flip_horizontal_clicked)
+            self.ui.btn_flip_vertical.clicked.connect(self.on_btn_flip_vertical_clicked)
+            self.ui.btn_reset.clicked.connect(self.on_btn_reset_flip_clicked)
+        except Exception as e:
+            logger.error(f"Error connecting signals Panorama Settings: {e}")
 
     def restore_combo_state(self):
         cb: QComboBox = self.ui.combo_limit_anypoint
@@ -295,3 +305,12 @@ class AnypointSettingsController(QObject):
             labels["crop_top"].setText("crop bottom" if vertical_flip else "crop top")
         if "crop_bottom" in labels:
             labels["crop_bottom"].setText("crop top" if vertical_flip else "crop bottom")
+
+    def on_btn_flip_horizontal_clicked(self):
+        self.flip_horizontal_trigger.emit(self.index)
+
+    def on_btn_flip_vertical_clicked(self):
+        self.flip_vertical_trigger.emit(self.index)
+
+    def on_btn_reset_flip_clicked(self):
+        self.reset_flip_trigger.emit(self.index)

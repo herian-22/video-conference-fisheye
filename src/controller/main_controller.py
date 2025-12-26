@@ -167,9 +167,13 @@ class MainController(QMainWindow):
         self.ui.panorama_setting_controller.flip_horizontal_trigger.connect(self.on_flip_horizontal_trigger)
         self.ui.panorama_setting_controller.flip_vertical_trigger.connect(self.on_flip_vertical_trigger)
         self.ui.panorama_setting_controller.reset_flip_trigger.connect(self.on_reset_flip_trigger)
+        self.ui.panorama_setting_controller.pano_params_changed.connect(self.on_change_panorama_params)
 
         self.ui.original_image_controller.rotate_original_image_changed.connect(self.on_change_value_rotation)
-        self.ui.panorama_setting_controller.pano_params_changed.connect(self.on_change_panorama_params)
+
+        self.ui.anypoint_view_controller.flip_horizontal_trigger.connect(self.on_flip_horizontal_trigger_anypoint)
+        self.ui.anypoint_view_controller.flip_vertical_trigger.connect(self.on_flip_vertical_trigger_anypoint)
+        self.ui.anypoint_view_controller.reset_flip_trigger.connect(self.on_reset_flip_trigger_anypoint)
 
     def resolution_changed(self, value):
         print(value)
@@ -429,6 +433,23 @@ class MainController(QMainWindow):
             self.model.virtual_camera_model.views_config[0]
         )
 
+    def on_flip_vertical_trigger_anypoint(self, index):
+        self.model.set_flip_view(index=index, vertical_flip=True)
+        self.ui.anypoint_view_controller.update_crop_labels_from_config(
+            self.model.virtual_camera_model.views_config
+        )
+
+    def on_flip_horizontal_trigger_anypoint(self, index):
+        self.model.set_flip_view(index=index, horizontal_flip=True)
+        self.ui.anypoint_view_controller.update_crop_labels_from_config(
+            self.model.virtual_camera_model.views_config
+        )
+
+    def on_reset_flip_trigger_anypoint(self, index):
+        self.model.set_flip_view(index=index, reset_flip=True)
+        self.ui.anypoint_view_controller.update_crop_labels_from_config(
+            self.model.virtual_camera_model.views_config
+        )
 
     def adjust_right_panel_width(self, width):
         """Method untuk mengatur lebar right panel secara dinamis"""
