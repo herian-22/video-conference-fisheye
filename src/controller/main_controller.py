@@ -140,6 +140,7 @@ class MainController(QMainWindow):
             )
 
         self.ui.camera_view_menu_controller.pause_triggered.connect(self.pause_resume_main_frame)
+        self.ui.camera_view_menu_controller.resolution_changed.connect(self.resolution_changed)
 
         self.ui.modes_view_menu_controller.mode_changed.connect(self.model.set_mode)
         self.ui.modes_view_menu_controller.panorama_show_changed.connect(self.model.set_panorama_show)
@@ -169,6 +170,33 @@ class MainController(QMainWindow):
 
         self.ui.original_image_controller.rotate_original_image_changed.connect(self.on_change_value_rotation)
         self.ui.panorama_setting_controller.pano_params_changed.connect(self.on_change_panorama_params)
+
+    def resolution_changed(self, value):
+        print(value)
+        if value == "Extreme":
+            resolusi_canvas = "3480x2160"
+            resolution_maps = "3200x2400"
+        elif value == "Ultra":
+            resolusi_canvas = "2560x1440"
+            resolution_maps = "2240x1680"
+        elif value == "High":
+            resolusi_canvas = "1920x1080"
+            resolution_maps = "1600x1200"
+        elif value == "Medium":
+            resolusi_canvas = "1280x720"
+            resolution_maps = "960x720"
+        else:
+            resolusi_canvas = "854x480"
+            resolution_maps = "640x480"
+
+        width, height = map(int, resolusi_canvas.split('x'))
+        width_maps, height_maps = map(int, resolution_maps.split('x'))
+        self.model.set_resolution(width, height, width_maps, height_maps)
+        self.hide_ui_progress_generate_maps()
+        self.process_generate_maps_thread(False)
+        # self._on_menu_clicked("btn_camera", "left")
+        # self._on_menu_clicked("btn_camera", "left")
+
 
     def pause_resume_main_frame(self):
         self.model.set_pause_resume_main_frame()
@@ -668,16 +696,12 @@ class MainController(QMainWindow):
             ConfirmationDialog().warning(self, massage, "Error starting camera")
 
     def on_change_camera_orientation(self, orientation):
-        if self.active_menu_left == 'btn_camera_orientation':
-            self.ui.camera_orientation_menu.hide()
-            self.ui.left_bar.btn_camera_orientation.setChecked(False)
-            self.active_menu_left = None
-            self.adjust_left_panel_width(0)
-            self.ui.left_panel.hide()
-            self.aspect_ratio = 0.95
         self.model.set_orientation_camera(orientation)
         self.hide_ui_progress_generate_maps()
         self.process_generate_maps_thread(False)
+        self._on_menu_clicked("btn_camera_orientation", "left")
+        self._on_menu_clicked("btn_camera_orientation", "left")
+        self.ui.camera_orientation_menu_controller.set_orientation_from_value(orientation)
 
     def on_stop_camera_clicked(self):
         if getattr(self, '_is_stopping', False):
@@ -760,6 +784,11 @@ class MainController(QMainWindow):
     def on_camera_menu_clicked(self):
         status = self.model.virtual_camera_model.virtual_status
         self.ui.camera_view_menu_controller.set_style_pause_resume_button(status)
+
+        width = self.model.virtual_camera_model.canvas_width
+        height = self.model.virtual_camera_model.canvas_height
+        resolution = f"{width}x{height}"
+        self.ui.camera_view_menu_controller.set_combo_box_default(resolution)
 
     def on_modes_clicked(self):
         self.ui.modes_view_menu_controller.set_mode_from_value(self.model.virtual_camera_model.view_mode)

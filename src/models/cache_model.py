@@ -386,7 +386,8 @@ class CacheModel:
             change_rotation_anypoint_view=None,  # (index (int), rotation (int))
             change_vertical_flip=None,  # (index (int), status (bool))
             change_horizontal_flip=None,  # (index (int), status (bool))
-
+            resolution_maps=None,   # (width, height) (int).
+            resolution_canvas=None,  # (width, height) (int).
     ):
         """
             Satu pintu update cache.
@@ -456,6 +457,16 @@ class CacheModel:
 
             if mode_view is not None:
                 placement_camera["mode_view"] = str(mode_view)
+
+            if resolution_maps is not None:
+                width, height = resolution_maps
+                placement_camera["resolution_maps"]["width"] = width
+                placement_camera["resolution_maps"]["height"] = height
+
+            if resolution_canvas is not None:
+                width, height = resolution_canvas
+                placement_camera["resolution_canvas"]["width"] = width
+                placement_camera["resolution_canvas"]["height"] = height
 
             if label is not None:
                 index, name_label, font_size, position = label

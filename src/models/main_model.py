@@ -15,6 +15,12 @@ class MainModel:
     def start_virtual_camera(self, source, camera_parameter, device,):
         self.virtual_camera_model = VirtualCameraThreadModel(source, camera_parameter, device,)
 
+    def set_resolution(self, width, height, width_maps, height_maps):
+        self.virtual_camera_model.cache_model.update_cache(cache_path=self.virtual_camera_model.cache_file,
+                                                           resolution_canvas=(width, height),
+                                                           resolution_maps=(width_maps, height_maps))
+        self.virtual_camera_model.reload_views_config()
+
     def set_pause_resume_main_frame(self):
         self.virtual_camera_model.virtual_status = not self.virtual_camera_model.virtual_status
         self.virtual_camera_model.save_delete_image(-1, not self.virtual_camera_model.virtual_status)
