@@ -220,22 +220,18 @@ class AnypointSettingsController(QObject):
             logger.exception(f"view_config tidak ditemukan untuk index={self.index}")
             return
 
+        args = cfg.get("args", []) or []
+        alpha = float(args[0]) if len(args) > 0 else 0.0
+        beta = float(args[1]) if len(args) > 1 else 0.0
         rotation_angle = float(cfg.get("rotation_angle", 0.0) or 0.0)
-        pause_view = bool(cfg.get("pause_view", False))
+        self.update_rotation_frame(self.current_frame, rotation_angle)
+        x, y = self.moildev.get_coordinate_from_alpha_beta(alpha, beta, self.anypoint_mode)
+        # pause_view = bool(cfg.get("pause_view", False))
 
         map_x_data, map_y_data = self.maps[self.maps_index]
         if map_x_data is None or map_y_data is None:
             logger.warning("Maps belum tersedia atau index di luar batas")
             return
-
-        self.update_rotation_frame(frame, rotation_angle)
-
-        args = cfg.get("args", []) or []
-        alpha = float(args[0]) if len(args) > 0 else 0.0
-        beta = float(args[1]) if len(args) > 1 else 0.0
-        zoom = float(args[2]) if len(args) > 2 else 5.0
-
-        x, y = self.moildev.get_coordinate_from_alpha_beta(alpha, beta, self.anypoint_mode)
 
         frame_with_polygon = MoilUtils.draw_polygon(
             self.frame_rotation, map_x_data, map_y_data, is_fov=False, center_x=x, center_y=y
@@ -255,13 +251,17 @@ class AnypointSettingsController(QObject):
 
         resized_frame = cv2.resize(frame_with_polygon, (new_width, new_height), interpolation=cv2.INTER_AREA)
 
+        self.displayed_width_original = new_width
+        self.displayed_height_original = new_height
+        self.x_offset = (target_width - new_width) // 2
+        self.y_offset = (target_height - new_height) // 2
+
         rgb_frame = cv2.cvtColor(resized_frame, cv2.COLOR_BGR2RGB)
         bytes_per_line = 3 * new_width
 
-        image = QImage(rgb_frame.data, new_width, new_height, bytes_per_line, QImage.Format_RGB888)
+        image = QImage(rgb_frame.data, new_width, new_height, bytes_per_line, QImage.Format_RGB888).copy()
         pixmap = QPixmap.fromImage(image)
 
-        self.ui.thumbnail_anypoint.setFixedSize(target_width, target_height)
         scaled_pixmap = pixmap.scaled(target_width, target_height, Qt.KeepAspectRatio, Qt.SmoothTransformation)
         self.ui.thumbnail_anypoint.setPixmap(scaled_pixmap)
 
@@ -275,6 +275,7 @@ class AnypointSettingsController(QObject):
             self.view_cfg = cfg  # simpan cfg view aktif
 
             method_raw = str(cfg.get("method", ""))
+            self.method = method_raw
             self.anypoint_mode = 1 if "maps_anypoint_mode1" in method_raw else 2
 
             args = cfg.get("args", []) or []

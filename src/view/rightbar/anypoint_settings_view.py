@@ -48,7 +48,7 @@ class AnypointSettingsPanel(QWidget):
 
         # Thumbnail placeholder
         self.thumbnail_anypoint = QLabel()
-        self.thumbnail_anypoint.setFixedSize(380, 280)
+        self.thumbnail_anypoint.setFixedSize(325, 246)
         self.thumbnail_anypoint.setStyleSheet(
             "background-color: #333; border: 1px solid #555;")
         self.thumbnail_anypoint.setAlignment(Qt.AlignCenter)
@@ -56,8 +56,6 @@ class AnypointSettingsPanel(QWidget):
         item_layout_image.addWidget(self.thumbnail_anypoint)
 
         main_layout.addWidget(item_image)
-
-        
 
         # === AnyPoint Modes ===
         title_anypoint_modes = QLabel(" Anypoint Modes")
