@@ -741,6 +741,8 @@ class MainController(QMainWindow):
             self.on_panorama_menu_clicked()
         if btn_name == 'btn_transformation':
             self.on_transform_clicked()
+        if btn_name == 'btn_anypoint':
+            self.on_anypoint_menu_clicked()
 
     def on_change_status_pause_view_limit(self, index_view):
         self.model.set_pause_view(index_view)
@@ -774,6 +776,19 @@ class MainController(QMainWindow):
 
     def on_record_menu_clicked(self):
         self.ui.record_view_menu_controller.set_status_recording(self.model.virtual_camera_model.record_status)
+
+    def on_anypoint_menu_clicked(self):
+        self.ui.anypoint_view_controller.set_original_fisheye_image(
+            self.model.virtual_camera_model.frame_fisheye,
+            self.model.virtual_camera_model.views_config,
+            self.model.virtual_camera_model.maps,
+            self.model.virtual_camera_model.generate8K,
+            self.model.virtual_camera_model.moildev,
+            self.model.virtual_camera_model.moildev_tmp
+        )
+        self.ui.anypoint_view_controller.set_anypoint_settings(
+            self.model.virtual_camera_model.views_config
+        )
 
     def on_panorama_menu_clicked(self):
         self.ui.panorama_setting_controller.set_original_panorama_image(

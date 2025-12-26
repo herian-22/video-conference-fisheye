@@ -4,6 +4,7 @@ from PySide6.QtWidgets import QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, QL
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QPixmap
 from src.controller.components.mouse_event_frame_controller import MouseEventFrameController
+from src.controller.rightbar.anypoint_settings_controller import AnypointSettingsController
 from src.controller.rightbar.panorama_setting_controller import PanoramaSettingController
 from src.controller.rightbar.perspective_transform_controller import PerspectiveTransformController
 from src.view.topbar.tittle_bar_view import CustomTitleBar
@@ -221,6 +222,7 @@ class UiMainWindow(object):
 
         # Anypoint Settings Panel
         self.anypoint_view_menu = AnypointSettingsPanel()
+        self.anypoint_view_controller = AnypointSettingsController(self.anypoint_view_menu)
         self.right_layout.addWidget(self.anypoint_view_menu)
         self.anypoint_view_menu.hide()
 

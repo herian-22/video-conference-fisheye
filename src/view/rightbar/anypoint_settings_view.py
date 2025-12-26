@@ -26,13 +26,13 @@ class AnypointSettingsPanel(QWidget):
         main_layout.addWidget(title_view)
 
         # === Dropdown "View Limit" ===
-        self.combo_limit = QComboBox()
-        self.combo_limit.setStyleSheet(StyleManager.generate_combo_purple_style())
-        self.combo_limit.addItems(
-            ["View 9", "View 6", "View 4", "View 2"])
-        self.combo_limit.setFixedWidth(400)
-        self.combo_limit.setToolTip(TooltipManager.VIEW_LIMIT)
-        main_layout.addWidget(self.combo_limit, alignment=Qt.AlignHCenter)
+        self.combo_limit_anypoint = QComboBox()
+        self.combo_limit_anypoint.setStyleSheet(StyleManager.generate_combo_purple_style())
+        self.combo_limit_anypoint.addItems(
+            ["View 1", "View 2", "View 3", "View 4", "View 5", "View 6", "View 7", "View 8", "View 9"])
+        self.combo_limit_anypoint.setFixedWidth(400)
+        self.combo_limit_anypoint.setToolTip(TooltipManager.VIEW_LIMIT)
+        main_layout.addWidget(self.combo_limit_anypoint, alignment=Qt.AlignHCenter)
         main_layout.addSpacing(8)
 
         # Label Video
@@ -47,13 +47,13 @@ class AnypointSettingsPanel(QWidget):
         item_layout_image.setSpacing(12)
 
         # Thumbnail placeholder
-        image_result = QLabel()
-        image_result.setFixedSize(380, 280)
-        image_result.setStyleSheet(
+        self.thumbnail_anypoint = QLabel()
+        self.thumbnail_anypoint.setFixedSize(380, 280)
+        self.thumbnail_anypoint.setStyleSheet(
             "background-color: #333; border: 1px solid #555;")
-        image_result.setAlignment(Qt.AlignCenter)
-        image_result.setText("🖼️")
-        item_layout_image.addWidget(image_result)
+        self.thumbnail_anypoint.setAlignment(Qt.AlignCenter)
+        self.thumbnail_anypoint.setText("🖼️")
+        item_layout_image.addWidget(self.thumbnail_anypoint)
 
         main_layout.addWidget(item_image)
 
@@ -138,45 +138,72 @@ class AnypointSettingsPanel(QWidget):
         grid_layout = QGridLayout()
         grid_layout.setSpacing(8)
 
-        
         rows = [
-            ("x", "crop top", TooltipManager.PARAM_X, TooltipManager.PARAM_CROP_TOP),
-            ("y", "crop bottom", TooltipManager.PARAM_Y, TooltipManager.PARAM_CROP_BOTTOM),
-            ("Alpha", "crop left", TooltipManager.PARAM_ALPHA, TooltipManager.PARAM_CROP_LEFT),
-            ("Beta", "crop right", TooltipManager.PARAM_BETA, TooltipManager.PARAM_CROP_RIGHT),
-            ("Zoom", "rotate original", TooltipManager.PARAM_ZOOM, TooltipManager.PARAM_ROTATE),
+            ("x", "crop top", "x", "crop_top", TooltipManager.PARAM_X, TooltipManager.PARAM_CROP_TOP),
+            ("y", "crop bottom", "y", "crop_bottom", TooltipManager.PARAM_Y, TooltipManager.PARAM_CROP_BOTTOM),
+            ("Alpha", "crop left", "alpha", "crop_left", TooltipManager.PARAM_ALPHA, TooltipManager.PARAM_CROP_LEFT),
+            ("Beta", "crop right", "beta", "crop_right", TooltipManager.PARAM_BETA, TooltipManager.PARAM_CROP_RIGHT),
+            ("Zoom", "rotate original", "zoom", "rotate_original", TooltipManager.PARAM_ZOOM,
+             TooltipManager.PARAM_ROTATE),
+
+            # baris tambahan: hanya kanan
+            (None, "rotate anypoint", None, "rotate_anypoint", None, TooltipManager.PARAM_ROTATE),
         ]
 
-        for row_idx, (left_label, right_label, left_tip, right_tip) in enumerate(rows):
-            # Left spinbox
-            left_spinbox = QDoubleSpinBox()
-            left_spinbox.setStyleSheet(StyleManager.generate_spinbox_style())  
-            left_spinbox.setDecimals(2)
-            left_spinbox.setRange(-1000.0, 1000.0)
-            left_spinbox.setSingleStep(0.1)
-            left_spinbox.setToolTip(left_tip)
-            
-            # Right spinbox
+        self.anypoint_spin = {}  # key -> QDoubleSpinBox
+        self.anypoint_label = {}  # key -> QLabel
+
+        for row_idx, (left_label, right_label, left_key, right_key, left_tip, right_tip) in enumerate(rows):
+
+            # ===== LEFT (optional) =====
+            if left_label is not None and left_key is not None:
+                left_lbl = QLabel(left_label)
+                left_spinbox = QDoubleSpinBox()
+                left_spinbox.setStyleSheet(StyleManager.generate_spinbox_style())
+                left_spinbox.setDecimals(2)
+                left_spinbox.setRange(-8000.0, 8000.0)
+                left_spinbox.setSingleStep(0.1)
+                if left_tip:
+                    left_spinbox.setToolTip(left_tip)
+
+                # Add to dict (left)
+                self.anypoint_label[left_key] = left_lbl
+                self.anypoint_spin[left_key] = left_spinbox
+
+                # Add to grid (left)
+                grid_layout.addWidget(left_lbl, row_idx, 0)
+                grid_layout.addWidget(QLabel(":"), row_idx, 1)
+                grid_layout.addWidget(left_spinbox, row_idx, 2)
+            else:
+                # kosongkan kolom kiri (biar layout rapi)
+                grid_layout.addWidget(QLabel(""), row_idx, 0)
+                grid_layout.addWidget(QLabel(""), row_idx, 1)
+                grid_layout.addWidget(QLabel(""), row_idx, 2)
+
+            # ===== RIGHT (always) =====
+            right_lbl = QLabel(right_label if right_label is not None else "")
             right_spinbox = QDoubleSpinBox()
-            right_spinbox.setStyleSheet(StyleManager.generate_spinbox_style())  
+            right_spinbox.setStyleSheet(StyleManager.generate_spinbox_style())
             right_spinbox.setDecimals(2)
-            right_spinbox.setRange(-1000.0, 1000.0)
+            right_spinbox.setRange(-8000.0, 8000.0)
             right_spinbox.setSingleStep(0.1)
-            right_spinbox.setToolTip(right_tip)
-            
-            # Tambahkan ke grid
-            grid_layout.addWidget(QLabel(left_label), row_idx, 0)
-            grid_layout.addWidget(QLabel(":"), row_idx, 1)
-            grid_layout.addWidget(left_spinbox, row_idx, 2)
-            grid_layout.addWidget(QLabel(right_label), row_idx, 3)
+            if right_tip:
+                right_spinbox.setToolTip(right_tip)
+
+            # Add to dict (right) - hanya kalau key valid
+            if right_key is not None:
+                self.anypoint_label[right_key] = right_lbl
+                self.anypoint_spin[right_key] = right_spinbox
+
+            # Add to grid (right)
+            grid_layout.addWidget(right_lbl, row_idx, 3)
             grid_layout.addWidget(QLabel(":"), row_idx, 4)
             grid_layout.addWidget(right_spinbox, row_idx, 5)
-            
-            # Jika ingin style khusus untuk Zoom
-            if left_label == "Zoom":
-                left_spinbox.setStyleSheet(StyleManager.generate_spinbox_style())
-                left_spinbox.setRange(0.1, 10.0)
-                left_spinbox.setValue(1.0)
+
+            # Special case: Zoom
+            if left_key == "zoom":
+                self.anypoint_spin["zoom"].setRange(0.1, 10.0)
+                self.anypoint_spin["zoom"].setValue(1.0)
 
         group_layout.addLayout(grid_layout)
 

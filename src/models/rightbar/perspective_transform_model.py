@@ -1,4 +1,3 @@
-# src/models/settings_model.py
 from PySide6.QtCore import QSettings
 
 class PerspectiveTransformModel:
