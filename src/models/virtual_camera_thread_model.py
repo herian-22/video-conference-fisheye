@@ -898,7 +898,7 @@ class VirtualCameraThreadModel(QThread):
         self.emit_moil_icon()
 
     def emit_moil_icon(self):
-        pixmap = get_icon("moil").pixmap(200, 200)
+        pixmap = get_icon("moil_logo").pixmap(679, 466)
         self.frame_processed.emit(pixmap)
 
     def change_value_slider_vertical(self, value):
@@ -1713,42 +1713,64 @@ class VirtualCameraThreadModel(QThread):
         fitted[y_offset:y_offset + new_height, x_offset:x_offset + new_width] = resized
         return fitted
 
-    def place_view_on_canvas(self, canvas, view, x_start, y_start, target_width, target_height,
-                             custom_x_offset=None, custom_y_offset=None, padding=2, padding_color=(0, 0, 0),
-                             add_green_padding=False, transformation=None):
+    def place_view_on_canvas(
+            self,
+            canvas,
+            view,
+            x_start,
+            y_start,
+            target_width,
+            target_height,
+            custom_x_offset=None,
+            custom_y_offset=None,
+            padding_color=(0, 0, 0),
+            add_green_padding=False,
+            transformation=None,
+            padding_scale=0.005,  # <- dinamis
+    ):
         """
-        Crop, resize, and place a view on the canvas with optional custom offsets and padding colors.
-        The function adds optional green padding inside the black padding.
+        Crop, resize, and place a view on the canvas dengan padding dinamis.
+        Model padding tetap sama seperti kode kamu:
+          - inner padding (green / padding_color) = padding
+          - outer padding (padding_color) = padding
+        """
 
-        Args:
-            canvas: Target canvas where the view will be placed.
-            view: Input image or frame to be placed on the canvas.
-            x_start: Starting x-coordinate on the canvas.
-            y_start: Starting y-coordinate on the canvas.
-            target_width: Desired width for the view on the canvas.
-            target_height: Desired height for the view on the canvas.
-            custom_x_offset: Custom x offset for cropping the view. Defaults to centering.
-            custom_y_offset: Custom y offset for cropping the view. Defaults to centering.
-            padding: Padding size in pixels around the view.
-            padding_color: Color of the outer padding (default: black).
-            green_margin_color: Color of the inner padding (default: green).
-            add_green_padding: If True, adds green padding around the view inside the black padding.
-        """
         green_margin_color = (0, 255, 0)
+
+        # --- padding dinamis ---
+        base = target_width if target_width < target_height else target_height
+        padding = int(base * padding_scale)
+        if padding < 1:
+            padding = 1
+
         original_height, original_width = view.shape[:2]
-        effective_width = target_width - 2 * padding * 2  # Double padding for both inner (green) and outer (black)
-        effective_height = target_height - 2 * padding * 2
+
+        # effective area untuk konten setelah 2 lapis padding (total 4*padding)
+        effective_width = target_width - 4 * padding
+        effective_height = target_height - 4 * padding
+        if effective_width < 1:
+            effective_width = 1
+        if effective_height < 1:
+            effective_height = 1
+
+        # hitung crop agar aspect ratio view terjaga
         scale = max(effective_width / original_width, effective_height / original_height)
         crop_width = int(effective_width / scale)
         crop_height = int(effective_height / scale)
+
+        if crop_width < 1:
+            crop_width = 1
+        if crop_height < 1:
+            crop_height = 1
+        if crop_width > original_width:
+            crop_width = original_width
+        if crop_height > original_height:
+            crop_height = original_height
 
         if transformation:
             resized_view = self.place_with_aspect_ratio(view, target_width, target_height)
             resized_view = cv2.resize(resized_view, (effective_width, effective_height), interpolation=cv2.INTER_CUBIC)
         else:
-            # Calculate scaling factor to fit the view within the target dimensions minus padding
-
-            # Determine x and y offsets for cropping
             x_offset = custom_x_offset if custom_x_offset is not None else (original_width - crop_width) // 2
             y_offset = custom_y_offset if custom_y_offset is not None else (original_height - crop_height) // 2
 
@@ -1760,23 +1782,38 @@ class VirtualCameraThreadModel(QThread):
             cropped_view = view[y_offset:y_offset + crop_height, x_offset:x_offset + crop_width]
             resized_view = cv2.resize(cropped_view, (effective_width, effective_height), interpolation=cv2.INTER_CUBIC)
 
-        # Step 1: Add green padding inside (if requested)
-        if add_green_padding:
-            green_margin_view = np.full((effective_height + padding * 2, effective_width + padding * 2, 3),
-                                        green_margin_color, dtype=np.uint8)
-            green_margin_view[padding:effective_height + padding, padding:effective_width + padding] = resized_view
-        else:
-            # If no green padding, just use the resized view with black padding
-            green_margin_view = np.full((effective_height + padding * 2, effective_width + padding * 2, 3),
-                                        padding_color, dtype=np.uint8)
-            green_margin_view[padding:effective_height + padding, padding:effective_width + padding] = resized_view
+        # Step 1: inner padding
+        inner_color = green_margin_color if add_green_padding else padding_color
+        green_margin_view = np.full(
+            (effective_height + padding * 2, effective_width + padding * 2, 3),
+            inner_color,
+            dtype=np.uint8
+        )
+        green_margin_view[padding:effective_height + padding, padding:effective_width + padding] = resized_view
 
-        # Step 2: Add black padding around the green margin
+        # Step 2: outer padding
         padded_view = np.full((target_height, target_width, 3), padding_color, dtype=np.uint8)
         padded_view[padding:target_height - padding, padding:target_width - padding] = green_margin_view
 
-        # Step 3: Place the final padded view onto the canvas
-        canvas[y_start:y_start + target_height, x_start:x_start + target_width] = padded_view
+        # Step 3: place ke canvas (aman dari out-of-bounds)
+        canvas_h, canvas_w = canvas.shape[:2]
+        x_end = x_start + target_width
+        y_end = y_start + target_height
+
+        x0 = max(0, x_start)
+        y0 = max(0, y_start)
+        x1 = min(canvas_w, x_end)
+        y1 = min(canvas_h, y_end)
+
+        roi_w = x1 - x0
+        roi_h = y1 - y0
+        if roi_w <= 0 or roi_h <= 0:
+            return
+
+        src_x0 = x0 - x_start
+        src_y0 = y0 - y_start
+
+        canvas[y0:y1, x0:x1] = padded_view[src_y0:src_y0 + roi_h, src_x0:src_x0 + roi_w]
 
     def place_view_on_canvas_new(self, canvas, view, x_start, y_start, target_width, target_height,
                                  custom_x_offset=None, custom_y_offset=None, padding=1, padding_color=(0, 0, 0)):
@@ -1978,7 +2015,7 @@ class VirtualCameraThreadModel(QThread):
                 cv2.LINE_AA
             )
 
-    def add_icon_to_canvas(self, canvas, icon_path, x_offset=20, y_offset=20, icon_width=25, icon_height=25):
+    def add_icon_to_canvas(self, canvas, icon_path, x_offset=20, y_offset=20):
         """
         Add a PNG icon to the canvas at a specified position.
 
@@ -1996,28 +2033,33 @@ class VirtualCameraThreadModel(QThread):
         if icon is None:
             raise FileNotFoundError(logger.error(f"Icon file not found or unsupported format: {icon_path}"))
 
+        h, w = canvas.shape[:2]
+        base = min(h, w)
+        # icon size dinamis (square)
+        icon_size = int(base * 0.035)
+
         # Resize the icon (if needed)
-        resized_icon = cv2.resize(icon, (icon_width, icon_height), interpolation=cv2.INTER_AREA)
+        resized_icon = cv2.resize(icon, (icon_size, icon_size), interpolation=cv2.INTER_AREA)
 
         # Determine the position on the canvas
         canvas_height, canvas_width = canvas.shape[:2]
         x_start = x_offset
-        y_start = canvas_height - icon_height - y_offset
+        y_start = canvas_height - icon_size - y_offset
 
         # Ensure the icon fits within the canvas bounds
-        if x_start + icon_width > canvas_width or y_start + icon_height > canvas_height or x_start < 0 or y_start < 0:
+        if x_start + icon_size > canvas_width or y_start + icon_size > canvas_height or x_start < 0 or y_start < 0:
             raise ValueError(logger.error("Icon position or size exceeds canvas dimensions."))
 
         # Add the icon to the canvas
         if resized_icon.shape[2] == 4:  # Check if the icon has an alpha channel
             alpha_channel = resized_icon[:, :, 3] / 255.0
             for c in range(3):  # Apply alpha blending for RGB channels
-                canvas[y_start:y_start + icon_height, x_start:x_start + icon_width, c] = (
-                        canvas[y_start:y_start + icon_height, x_start:x_start + icon_width, c] * (1 - alpha_channel) +
+                canvas[y_start:y_start + icon_size, x_start:x_start + icon_size, c] = (
+                        canvas[y_start:y_start + icon_size, x_start:x_start + icon_size, c] * (1 - alpha_channel) +
                         resized_icon[:, :, c] * alpha_channel
                 )
         else:
-            canvas[y_start:y_start + icon_height, x_start:x_start + icon_width] = resized_icon
+            canvas[y_start:y_start + icon_size, x_start:x_start + icon_size] = resized_icon
 
     def put_icon_by_view(self, canvas):
         if self.view_mode == "discussion_mode":

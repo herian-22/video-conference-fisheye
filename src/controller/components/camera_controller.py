@@ -54,23 +54,21 @@ class CameraController(QObject):
         self.resolution_changed.emit(self.ui.combo_box_resolution.currentText())
 
     def set_combo_box_default(self, resolution):
-        print(resolution)
-        if resolution == "3480x2160":
-            value = "Extreme"
-        elif resolution == "2560x1440":
-            value = "Ultra"
-        elif resolution == "1920x1080":
+        width, height = map(int, resolution.lower().split('x'))
+        if width >= 1600:
             value = "High"
-        elif resolution == "1280x720":
+        elif width >= 960:
             value = "Medium"
         else:
             value = "Low"
         index = self.ui.combo_box_resolution.findText(value)
-        print(index)
+        self.ui.combo_box_resolution.blockSignals(True)
         if index != -1:  # Jika nilai ditemukan dalam daftar
             self.ui.combo_box_resolution.setCurrentIndex(index)
         else:
             self.ui.combo_box_resolution.setCurrentIndex(0)
+
+        self.ui.combo_box_resolution.blockSignals(False)
 
     def on_btn_pause_clicked(self):
         self.pause_triggered.emit(True)

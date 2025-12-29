@@ -66,7 +66,7 @@ class CameraViewPanel(QWidget):
         self.main_layout.addSpacing(2)
         self.combo_box_resolution = QComboBox()
         self.combo_box_resolution.setToolTip(TooltipManager.CAM_RESOLUTION)
-        self.combo_box_resolution.addItems(["Low", "Medium", "High", "Ultra", "Extreme"])
+        self.combo_box_resolution.addItems(["Low", "Medium", "High"])
         self.combo_box_resolution.setStyleSheet(StyleManager.generate_combo_purple_style())
         self.main_layout.addWidget(self.combo_box_resolution)
         label_tracking = QLabel("AI Tracking")
@@ -85,93 +85,3 @@ class CameraViewPanel(QWidget):
         self.main_layout.addSpacing(8)
 
         self.main_layout.addStretch()
-
-        # Tidak perlu panggil setLayout() lagi karena sudah dipass ke QVBoxLayout(self)
-
-    def on_combo_changed(self, text):
-        data = self.media_source_combo.currentData()
-        if data == "camera":
-            self.show_camera_form()
-        elif data == "media":
-            self.show_media_form()
-        elif data == "camUrl":
-            self.show_camera_url_form()
-
-    def on_refresh_clicked(self):
-        print("Refresh device list")
-        # Tambahkan logika refresh perangkat di sini jika diperlukan
-
-    def show_camera_form(self):
-        for widget in self.camera_widgets:
-            widget.setVisible(True)
-        for widget in self.media_widgets:
-            widget.setVisible(False)
-        for widget in self.camera_url_widgets:
-            widget.setVisible(False)
-
-    def show_media_form(self):
-        for widget in self.media_widgets:
-            widget.setVisible(True)
-        for widget in self.camera_widgets:
-            widget.setVisible(False)
-        for widget in self.camera_url_widgets:
-            widget.setVisible(False)
-
-    def show_camera_url_form(self):
-        for widget in self.camera_url_widgets:
-            widget.setVisible(True)
-        for widget in self.camera_widgets:
-            widget.setVisible(False)
-        for widget in self.media_widgets:
-            widget.setVisible(False)
-
-    def _create_camera_form(self):
-        self.label_device = QLabel("Device :")
-        self.label_device.setStyleSheet(StyleManager.CAMERA_PANEL_TITLE_STYLE)
-        self.main_layout.addWidget(self.label_device)
-
-        self.device_combo = QComboBox()
-        self.device_combo.setFixedWidth(150)
-        self.device_combo.setStyleSheet(StyleManager.COMBO_BOX_STYLE)
-        self.device_layout.addWidget(self.device_combo)
-
-
-        self.device_refresh_btn = QPushButton()
-        self.device_refresh_btn.setFixedWidth(40)
-        self.device_refresh_btn.setIcon(get_icon("refresh"))
-        self.device_refresh_btn.setStyleSheet(StyleManager.DEVICE_REFRESH_BUTTON_STYLE)
-        self.device_refresh_btn.clicked.connect(self.on_refresh_clicked)
-        self.device_layout.addWidget(self.device_refresh_btn)
-        self.camera_widgets.extend([self.label_device, self.device_combo, self.device_refresh_btn])
-
-    def _create_media_form(self):
-        self.media_label = QLabel("Media :")
-        self.media_label.setStyleSheet(StyleManager.CAMERA_PANEL_TITLE_STYLE)
-        self.main_layout.addWidget(self.media_label)
-
-        self.media_path_input = QLineEdit()
-        self.media_path_input.setStyleSheet(StyleManager.LINE_EDIT_STYLE)
-        self.media_path_input.setPlaceholderText("Select or enter file path...")
-        self.media_path_input.setMinimumHeight(30)
-        self.device_layout.addWidget(self.media_path_input)
-
-        self.open_file_btn = QPushButton("Browse...")
-        self.open_file_btn.setFixedSize(80, 30)
-        self.open_file_btn.setStyleSheet(StyleManager.DEVICE_REFRESH_BUTTON_STYLE)
-        # self.open_file_btn.clicked.connect(self.on_refresh_clicked)
-        self.device_layout.addWidget(self.open_file_btn)
-
-        self.media_widgets.extend([self.media_label, self.media_path_input, self.open_file_btn])
-
-    def _create_camera_url_form(self):
-        self.camera_url_label = QLabel("Camera URL :")
-        self.camera_url_label.setStyleSheet(StyleManager.CAMERA_PANEL_TITLE_STYLE)
-        self.main_layout.addWidget(self.camera_url_label)
-
-        self.camera_url_input = QLineEdit()
-        self.camera_url_input.setStyleSheet(StyleManager.LINE_EDIT_STYLE)
-        self.camera_url_input.setPlaceholderText("rtsp://user:pass@ip:port/stream")
-        self.camera_url_input.setMinimumHeight(30)
-        self.device_layout.addWidget(self.camera_url_input)
-
-        self.camera_url_widgets.extend([self.camera_url_label, self.camera_url_input])

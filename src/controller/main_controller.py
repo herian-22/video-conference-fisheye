@@ -179,7 +179,7 @@ class MainController(QMainWindow):
     def resolution_changed(self, value):
         print(value)
         if value == "Extreme":
-            resolusi_canvas = "3480x2160"
+            resolusi_canvas = "3840x2160"
             resolution_maps = "3200x2400"
         elif value == "Ultra":
             resolusi_canvas = "2560x1440"
@@ -197,11 +197,10 @@ class MainController(QMainWindow):
         width, height = map(int, resolusi_canvas.split('x'))
         width_maps, height_maps = map(int, resolution_maps.split('x'))
         self.model.set_resolution(width, height, width_maps, height_maps)
-        self.hide_ui_progress_generate_maps()
-        self.process_generate_maps_thread(False)
-        # self._on_menu_clicked("btn_camera", "left")
-        # self._on_menu_clicked("btn_camera", "left")
-
+        self.on_stop_camera_clicked(True)
+        self.check_last_source(True)
+        self._on_menu_clicked("btn_camera", "left")
+        self._on_menu_clicked("btn_camera", "left")
 
     def pause_resume_main_frame(self):
         self.model.set_pause_resume_main_frame()
@@ -495,7 +494,7 @@ class MainController(QMainWindow):
             for w in menu_map.values():
                 if w is not None:
                     w.hide()
-            self.aspect_ratio = 0.95
+            self.aspect_ratio = 0.9
             return
         
         # 1) Kalau tombol yg diklik adalah menu yang sedang aktif -> toggle off (hide)
@@ -512,7 +511,7 @@ class MainController(QMainWindow):
                 self.adjust_right_panel_width(0)
                 self.ui.right_panel.hide()
             
-            self.aspect_ratio = 0.95
+            self.aspect_ratio = 0.9
             return
         
         # 2) Kalau berbeda dengan menu aktif sebelumnya
@@ -603,8 +602,6 @@ class MainController(QMainWindow):
         self._on_menu_clicked(btn_name, 'right')
 
     def _set_all_menu_buttons_checked(self, checked: bool):
-        print("end frame")
-
         for name in self._left_menu_buttons:
             btn = getattr(self.ui.left_bar, name, None)
             if btn is not None:
@@ -668,7 +665,7 @@ class MainController(QMainWindow):
             logger.info("Scripts running under root.")
             return True
 
-    def check_last_source(self):
+    def check_last_source(self, skip_confirmation=False):
         if platform.system() == 'Linux':
             check = self.check_root()
             if not check:
@@ -676,8 +673,14 @@ class MainController(QMainWindow):
 
         latest_source = self.ui.start_menu_controller.model.latest_source
         if latest_source is not None:
-            response = ConfirmationDialog().ask_yes_no(self, f"Do you want to use the last used resource from "
-                                                             f"{latest_source}?", "Use Last Resource?")
+            if skip_confirmation:
+                response = True
+            else:
+                response = ConfirmationDialog().ask_yes_no(
+                    self,
+                    f"Do you want to use the last used resource from {latest_source}?",
+                    "Use Last Resource?"
+                )
             if response:
                 ok, massage, device, parameters = self.ui.start_menu_controller.model.check_latest_source_available(
                     latest_source)
@@ -725,7 +728,7 @@ class MainController(QMainWindow):
         self._on_menu_clicked("btn_camera_orientation", "left")
         self.ui.camera_orientation_menu_controller.set_orientation_from_value(orientation)
 
-    def on_stop_camera_clicked(self):
+    def on_stop_camera_clicked(self, skip_confirmation=False):
         if getattr(self, '_is_stopping', False):
             return
 
@@ -734,10 +737,11 @@ class MainController(QMainWindow):
             if self.model.virtual_camera_model is None:
                 return
 
-            confirm = ConfirmationDialog.ask_yes_no(self, "Are you sure you want to stop the camera?")
+            if not skip_confirmation:
+                confirm = ConfirmationDialog.ask_yes_no(self, "Are you sure you want to stop the camera?")
 
-            if not confirm:
-                return
+                if not confirm:
+                    return
 
             if self.model.virtual_camera_model and self.model.virtual_camera_model.isRunning():
                 # Hentikan perekaman jika aktif
@@ -807,8 +811,8 @@ class MainController(QMainWindow):
         status = self.model.virtual_camera_model.virtual_status
         self.ui.camera_view_menu_controller.set_style_pause_resume_button(status)
 
-        width = self.model.virtual_camera_model.canvas_width
-        height = self.model.virtual_camera_model.canvas_height
+        width = self.model.virtual_camera_model.new_width
+        height = self.model.virtual_camera_model.new_height
         resolution = f"{width}x{height}"
         self.ui.camera_view_menu_controller.set_combo_box_default(resolution)
 
