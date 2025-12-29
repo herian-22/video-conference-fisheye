@@ -91,12 +91,12 @@ class ViewTransformSettingPanel(QWidget):
         mode_action = QHBoxLayout()
         mode_action.setSpacing(8 )
 
-        btn_action = QPushButton("Action")
-        btn_action.setStyleSheet(
+        btn_apply = QPushButton("Apply")
+        btn_apply.setStyleSheet(
             StyleManager.BUTTON_BASE_NORMAL_STYLE + StyleManager.BUTTON_VARIANT_PRIMARY_STYLE
         )
-        btn_action.setToolTip(TooltipManager.PT_ACTION)
-        btn_action.setChecked(True)
+        btn_apply.setToolTip(TooltipManager.PT_ACTION)
+        btn_apply.setChecked(True)
 
         btn_cancel = QPushButton("Cancel")
         btn_cancel.setStyleSheet(
@@ -109,7 +109,7 @@ class ViewTransformSettingPanel(QWidget):
         )
         self.btn_reset_perspective.setToolTip(TooltipManager.PT_RESET)
 
-        mode_action.addWidget(btn_action)
+        mode_action.addWidget(btn_apply)
         mode_action.addWidget(btn_cancel)
         mode_action.addWidget(self.btn_reset_perspective)
         group_action.setLayout(mode_action)
