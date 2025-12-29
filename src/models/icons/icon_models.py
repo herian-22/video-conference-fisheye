@@ -21,6 +21,7 @@ ICONS: dict[str, str] = {
     "recorded": os.path.join(ICON_DIR, "recorded.svg"),
     "settings": os.path.join(ICON_DIR, "set.png"),
     "moil": os.path.join(ICON_DIR, "moil.svg"),
+    "moil_logo": os.path.join(ICON_DIR, "moil_logo.png"),
     "panorama": os.path.join(ICON_DIR, "panorama.svg"),
     "resolution": os.path.join(ICON_DIR, "resolution.svg"),
     "fisheyecam": os.path.join(ICON_DIR, "fisheyecam.svg"),

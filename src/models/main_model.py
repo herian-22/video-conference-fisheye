@@ -19,7 +19,6 @@ class MainModel:
         self.virtual_camera_model.cache_model.update_cache(cache_path=self.virtual_camera_model.cache_file,
                                                            resolution_canvas=(width, height),
                                                            resolution_maps=(width_maps, height_maps))
-        self.virtual_camera_model.reload_views_config()
 
     def set_pause_resume_main_frame(self):
         self.virtual_camera_model.virtual_status = not self.virtual_camera_model.virtual_status
