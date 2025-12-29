@@ -38,6 +38,7 @@ class MainController(QMainWindow):
         self.trigger_to_run()
         self.active_menu_left = None
         self.active_menu_right = None
+        self.is_video_playing = False
         self.setMinimumSize(1000, 760)
 
         # left menu
@@ -665,6 +666,13 @@ class MainController(QMainWindow):
             logger.info("Scripts running under root.")
             return True
 
+    def is_video_file(self, file_path):
+        if not isinstance(file_path, str):
+            return False
+        video_extensions = ['.mp4', '.avi', '.mov', '.mkv', '.webm', '.flv', '.wmv']
+        _, ext = os.path.splitext(file_path)
+        return ext.lower() in video_extensions
+
     def check_last_source(self, skip_confirmation=False):
         if platform.system() == 'Linux':
             check = self.check_root()
@@ -686,6 +694,11 @@ class MainController(QMainWindow):
                     latest_source)
                 if ok:
                     self.hide_ui_progress_generate_maps()
+
+                    self.is_video_playing = False
+                    if latest_source == "media" and self.is_video_file(device):
+                        self.is_video_playing = True
+
                     self.model.start_virtual_camera(latest_source, parameters, device)
                     if self.model.virtual_camera_model:
                         self.model.virtual_camera_model.record_time_updated.connect(self.update_record_timer)
@@ -713,6 +726,11 @@ class MainController(QMainWindow):
         if ok:
             self.hide_ui_progress_generate_maps()
             self.cache_model.update_cache(latest_source=source)
+
+            self.is_video_playing = False
+            if source == "media" and self.is_video_file(device):
+                self.is_video_playing = True
+
             self.model.start_virtual_camera(source, parameters, device)
             if self.model.virtual_camera_model:
                 self.model.virtual_camera_model.record_time_updated.connect(self.update_record_timer)
@@ -977,6 +995,11 @@ class MainController(QMainWindow):
         self.ui.welcome_screen.hide()
         self.ui.video_container.show()
         self.ui.video_playback_container.show()
+        if self.is_video_playing:
+            self.ui.playback_container.show()
+            self.ui.playback_control.show()
+        else:
+            self.ui.playback_container.hide()
         self.ui.video_container.show()
 
     def hide_ui_panels(self):

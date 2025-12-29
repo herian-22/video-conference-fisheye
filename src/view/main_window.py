@@ -195,6 +195,8 @@ class UiMainWindow(object):
         playback_container_layout.setSpacing(5)
 
         self.playback_control = PlaybackControl()
+        self.playback_control.hide()
+
         playback_container_layout.addWidget(self.playback_control)
 
         video_playback_layout.addWidget(self.playback_container)
