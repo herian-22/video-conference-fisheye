@@ -588,6 +588,8 @@ class StyleManager:
         padding: 4px;
         border: none;
         border-radius: 6px;
+        selection-background-color: #007ACC;
+        selection-color: white;
     }
     QLineEdit:focus {
         border: 1px solid #007ACC;
