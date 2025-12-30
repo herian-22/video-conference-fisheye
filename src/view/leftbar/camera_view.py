@@ -69,19 +69,19 @@ class CameraViewPanel(QWidget):
         self.combo_box_resolution.addItems(["Low", "Medium", "High"])
         self.combo_box_resolution.setStyleSheet(StyleManager.generate_combo_purple_style())
         self.main_layout.addWidget(self.combo_box_resolution)
-        label_tracking = QLabel("AI Tracking")
-        label_tracking.setStyleSheet(StyleManager.CAMERA_PANEL_TITLE_STYLE)
-        self.btn_tracking = QPushButton("   AI Tracking")
-        self.btn_tracking.setIcon(get_icon("reset"))
-        self.btn_tracking.setIconSize(QSize(16, 16))
-        self.btn_tracking.setStyleSheet(
-            StyleManager.CAMERA_OPTION_BUTTON_STYLE +
-            StyleManager.BUTTON_VARIANT_PRIMARY_STYLE
-        )
-        self.btn_tracking.setToolTip(TooltipManager.CAM_AI_TRACKING)
-        self.main_layout.addWidget(label_tracking)
-        self.main_layout.addSpacing(2)
-        self.main_layout.addWidget(self.btn_tracking)
+        # label_tracking = QLabel("AI Tracking")
+        # label_tracking.setStyleSheet(StyleManager.CAMERA_PANEL_TITLE_STYLE)
+        # self.btn_tracking = QPushButton("   AI Tracking")
+        # self.btn_tracking.setIcon(get_icon("reset"))
+        # self.btn_tracking.setIconSize(QSize(16, 16))
+        # self.btn_tracking.setStyleSheet(
+        #     StyleManager.CAMERA_OPTION_BUTTON_STYLE +
+        #     StyleManager.BUTTON_VARIANT_PRIMARY_STYLE
+        # )
+        # self.btn_tracking.setToolTip(TooltipManager.CAM_AI_TRACKING)
+        # self.main_layout.addWidget(label_tracking)
+        # self.main_layout.addSpacing(2)
+        # self.main_layout.addWidget(self.btn_tracking)
         self.main_layout.addSpacing(8)
 
         self.main_layout.addStretch()

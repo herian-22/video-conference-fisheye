@@ -678,7 +678,7 @@ class MainController(QMainWindow):
             check = self.check_root()
             if not check:
                 return None
-
+        self.ui.start_menu_controller.model.load_camera_parameters_cache_from_json()
         latest_source = self.ui.start_menu_controller.model.latest_source
         if latest_source is not None:
             if skip_confirmation:
