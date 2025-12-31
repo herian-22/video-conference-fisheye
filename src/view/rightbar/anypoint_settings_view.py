@@ -28,8 +28,8 @@ class AnypointSettingsPanel(QWidget):
         # === Dropdown "View Limit" ===
         self.combo_limit_anypoint = QComboBox()
         self.combo_limit_anypoint.setStyleSheet(StyleManager.generate_combo_purple_style())
-        self.combo_limit_anypoint.addItems(
-            ["View 1", "View 2", "View 3", "View 4", "View 5", "View 6", "View 7", "View 8", "View 9"])
+        # self.combo_limit_anypoint.addItems(
+        #     ["View 1", "View 2", "View 3", "View 4", "View 5", "View 6", "View 7", "View 8", "View 9"])
         self.combo_limit_anypoint.setFixedWidth(400)
         self.combo_limit_anypoint.setToolTip(TooltipManager.VIEW_LIMIT)
         main_layout.addWidget(self.combo_limit_anypoint, alignment=Qt.AlignHCenter)

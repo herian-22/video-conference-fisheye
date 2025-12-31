@@ -179,6 +179,10 @@ class MainController(QMainWindow):
         self.ui.anypoint_view_controller.reset_flip_trigger.connect(self.on_reset_flip_trigger_anypoint)
         self.ui.anypoint_view_controller.anypoint_params_changed.connect(self.on_change_anypoint_params)
 
+        self.ui.view_list_menu_controller.limit_selected.connect(self.on_limit_view_changed)
+        self.ui.view_list_menu_controller.limit_selected.connect(self.on_limit_view_changed)
+        self.check_and_initialize_dropdowns()
+
     def resolution_changed(self, value):
         print(value)
         if value == "Extreme":
@@ -853,6 +857,7 @@ class MainController(QMainWindow):
         self.ui.record_view_menu_controller.set_status_recording(self.model.virtual_camera_model.record_status)
 
     def on_anypoint_menu_clicked(self):
+        # Panggil metode yang sudah ada
         self.ui.anypoint_view_controller.set_original_fisheye_image(
             self.model.virtual_camera_model.frame_fisheye,
             self.model.virtual_camera_model.views_config,
@@ -864,6 +869,10 @@ class MainController(QMainWindow):
         self.ui.anypoint_view_controller.set_anypoint_settings(
             self.model.virtual_camera_model.views_config
         )
+    
+        # Update dropdown sesuai limit view saat ini
+        current_limit = self.model.virtual_camera_model.limit_anypoint_show
+        self.ui.anypoint_view_controller.update_limit_views(current_limit)
 
     def on_panorama_menu_clicked(self):
         self.ui.panorama_setting_controller.set_original_panorama_image(
@@ -880,6 +889,10 @@ class MainController(QMainWindow):
             self.model.virtual_camera_model.maps,
             self.model.virtual_camera_model.views_config
         )
+    
+        # Update dropdown sesuai limit view saat ini
+        current_limit = self.model.virtual_camera_model.limit_anypoint_show
+        self.ui.trasform_setting_controller.update_limit_views(current_limit)
 
     def on_rotate_original_menu_clicked(self):
         self.ui.original_image_controller.set_value_rotation(
@@ -1502,3 +1515,15 @@ class MainController(QMainWindow):
             except Exception as e:
                 logger.error("Auto save error: %s", e)
         event.accept()
+
+    def on_limit_view_changed(self, limit: int):
+        if hasattr(self.ui, 'anypoint_view_controller'):
+            self.ui.anypoint_view_controller.update_limit_views(limit)
+
+        if hasattr(self.ui, 'trasform_setting_controller'):
+            self.ui.trasform_setting_controller.update_limit_views(limit)
+
+    def check_and_initialize_dropdowns(self):
+        if hasattr(self.model, 'virtual_camera_model') and self.model.virtual_camera_model:
+            current_limit = self.model.virtual_camera_model.limit_anypoint_show
+            self.on_limit_view_changed(current_limit)

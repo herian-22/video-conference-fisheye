@@ -78,7 +78,7 @@ def setup_shortcuts(window):
         window.model.set_record_status(new_status)
         window.set_record_timer(new_status)
         if hasattr(window.ui, "record_view_menu_controller"):
-             window.ui.record_view_menu_controller.set_status_recording(new_status)
+            window.ui.record_view_menu_controller.set_status_recording(new_status)
 
     sc_record.activated.connect(run_if_worker_running("R", toggle_record))
     shortcuts.append(sc_record)

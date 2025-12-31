@@ -109,3 +109,13 @@ class ViewListController(QObject):
         # Tambahkan stretch/spacer setelah daftar untuk menjaga tata letak
         self.ui.view_list_layout.addStretch()
 
+    def handle_limit_changed(self, text: str):
+        try:
+            is_changed = self.model.set_limit_by_text(text)
+            if is_changed:
+                # Kirim angka limit (misal: "View Limit 6" -> 6)
+                selected_id_int = self.model.get_limit_count_by_text(text)
+                self.limit_selected.emit(selected_id_int)  # Ini akan mengirim angka 6
+                self.limit_changed.emit()
+        except Exception as e:
+            logger.error(f"Error handling limit change: {e}")

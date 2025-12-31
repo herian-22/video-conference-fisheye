@@ -1,3 +1,4 @@
+import re
 from PySide6.QtCore import QObject
 
 
@@ -85,3 +86,9 @@ class ViewListModel(QObject):
             })
 
         return final_views
+    
+    def get_limit_count_by_text(self, text: str) -> int:
+        match = re.search(r'\d+', text)
+        if match:
+            return int(match.group())
+        return 1  # Default jika tidak ditemukan

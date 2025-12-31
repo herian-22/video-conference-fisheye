@@ -262,3 +262,34 @@ class PerspectiveTransformController(QObject):
         ]
         self.ui.thumbnail_perspective.set_points(self.current_points)
         self.update_transformed_image()
+
+    def update_limit_views(self, limit: int):
+
+        cb: QComboBox = self.ui.combo_limit_perspective_transform
+        current_id = self.view_id
+        
+        # Simpan data untuk semua view (1-9)
+        all_items_data = []
+        for i in range(1, 10):
+            all_items_data.append((f"View {i}", i))
+        
+        # Tampilkan hanya view sesuai limit
+        cb.blockSignals(True)
+        cb.clear()
+        
+        # Tambahkan item sesuai limit
+        for i in range(1, limit + 1):
+            cb.addItem(f"View {i}", i)
+        
+        # Jika view_id saat ini masih dalam range, pertahankan
+        if current_id is not None and 1 <= current_id <= limit:
+            idx = self.find_index_by_id(cb, current_id)
+            if idx >= 0:
+                cb.setCurrentIndex(idx)
+        else:
+            # Jika view_id di luar range, set ke view pertama
+            cb.setCurrentIndex(0)
+            if cb.count() > 0:
+                self.view_id = cb.itemData(0)
+        
+        cb.blockSignals(False)
