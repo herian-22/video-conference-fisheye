@@ -42,7 +42,8 @@ def setup_shortcuts(window):
     def toggle_panorama():
         worker = window.model.virtual_camera_model
         if worker.view_mode == "discussion_mode":
-            window.model.set_panorama_show(not worker.set_panorama_show)
+            window.model.set_panorama_show()
+            window.ui.modes_view_menu_controller.set_panorama_show(worker.set_panorama_show)
 
     sc_remove_panorama.activated.connect(run_if_worker_running(
         "P",
@@ -116,7 +117,8 @@ def setup_shortcuts(window):
 
     def toggle_label():
         worker = window.model.virtual_camera_model
-        window.model.set_view_label_show(not worker.set_identify_show)
+        window.model.set_view_label_show()
+        window.ui.modes_view_menu_controller.set_show_view_label(worker.set_identify_show)
 
     sc_view_label.activated.connect(run_if_worker_running("Ctrl+V", toggle_label))
     shortcuts.append(sc_view_label)
@@ -133,6 +135,26 @@ def setup_shortcuts(window):
     sc_swap_panorama_down = QShortcut(QKeySequence("Ctrl+Down"), window)
     sc_swap_panorama_down.activated.connect(run_if_worker_running("Ctrl+Down", lambda: swap_layout_down(window)))
     shortcuts.append(sc_swap_panorama_down)
+
+    # Menu Shortcuts F1-F11 (Except Documentation)
+    menu_shortcuts = [
+        ("F1", "btn_camera", "left"),
+        ("F2", "btn_modes", "left"),
+        ("F3", "btn_camera_orientation", "left"),
+        ("F4", "btn_recorded", "left"),
+        ("F5", "btn_cache", "left"),
+        ("F6", "btn_about", "left"),
+        ("F7", "btn_view", "right"),
+        ("F8", "btn_anypoint", "right"),
+        ("F9", "btn_panorama_config", "right"),
+        ("F10", "btn_transformation", "right"),
+        ("F11", "btn_original_config", "right"),
+    ]
+
+    for key, btn_name, side in menu_shortcuts:
+        sc = QShortcut(QKeySequence(key), window)
+        sc.activated.connect(run_if_worker_running(key, lambda b=btn_name, s=side: window._on_menu_clicked(b, s)))
+        shortcuts.append(sc)
 
     return shortcuts
 
@@ -167,7 +189,9 @@ def swap_layout_up(window):
         return
 
     if worker.view_mode == "discussion_mode":
-        window.model.set_switch_panorama(False)
+        if worker.anypoint_on_top:
+            window.model.set_switch_panorama()
+            window.ui.modes_view_menu_controller.set_switch_panorama(worker.anypoint_on_top)
 
 def swap_layout_down(window):
     worker = getattr(window.model, "virtual_camera_model", None)
@@ -176,4 +200,6 @@ def swap_layout_down(window):
         return
 
     if worker.view_mode == "discussion_mode":
-        window.model.set_switch_panorama(True)
+        if not worker.anypoint_on_top:
+            window.model.set_switch_panorama()
+            window.ui.modes_view_menu_controller.set_switch_panorama(worker.anypoint_on_top)
