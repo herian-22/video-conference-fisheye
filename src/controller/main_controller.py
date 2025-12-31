@@ -41,7 +41,6 @@ class MainController(QMainWindow):
         self.active_menu_right = None
         self.is_video_playing = False
         self.current_source_type = None
-        self.current_source_type = None
         self.setMinimumSize(1000, 760)
 
         # left menu
@@ -704,6 +703,9 @@ class MainController(QMainWindow):
                 if ok:
                     self.hide_ui_progress_generate_maps()
                     self.current_source_type = latest_source
+                    self.is_video_playing = False
+                    if latest_source == "media" and self.is_video_file(device):
+                        self.is_video_playing = True
                     self.model.start_virtual_camera(latest_source, parameters, device)
                     if self.model.virtual_camera_model:
                         self.model.virtual_camera_model.record_time_updated.connect(self.update_record_timer)
@@ -731,6 +733,9 @@ class MainController(QMainWindow):
         if ok:
             self.hide_ui_progress_generate_maps()
             self.cache_model.update_cache(latest_source=source)
+            self.is_video_playing = False
+            if source == "media" and self.is_video_file(device):
+                self.is_video_playing = True
             self.model.start_virtual_camera(source, parameters, device)
             if self.model.virtual_camera_model:
                 self.model.virtual_camera_model.record_time_updated.connect(self.update_record_timer)
@@ -1002,6 +1007,11 @@ class MainController(QMainWindow):
         self.ui.welcome_screen.hide()
         self.ui.video_container.show()
         self.ui.video_playback_container.show()
+        if self.is_video_playing:
+            self.ui.playback_container.show()
+            self.ui.playback_control.show()
+        else:
+            self.ui.playback_container.hide()
         self.ui.video_container.show()
 
     def hide_ui_panels(self):
@@ -1015,6 +1025,17 @@ class MainController(QMainWindow):
         self.ui.record_timer_overlay.hide()
         self.ui.video_playback_container.hide()
         self.ui.video_container.hide()
+        self.new_width_main_frame = None
+        self.new_height_main_frame = None
+        self.grid_info_resized = None
+        self.aspect_ratio = 0.9
+        self._is_stopping = None
+        self._first_load = False
+        self.active_menu_left = None
+        self.active_menu_right = None
+        self.is_video_playing = False
+        self.current_source_type = None
+        self._set_all_menu_buttons_checked(False)
 
     def hide_ui_progress_generate_maps(self):
         self.ui.start_panel.hide()
