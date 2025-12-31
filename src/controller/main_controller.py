@@ -11,6 +11,7 @@ from PySide6.QtGui import QDesktopServices, Qt, QPixmap
 from PySide6.QtWidgets import QApplication, QMainWindow, QMessageBox, QFileDialog
 
 from src.controller.components.right_click_main_frame_controller import RightClickMainFrameController
+from src.controller.components.shortcut import setup_shortcuts
 
 from src.models.main_model import MainModel
 from src.models.generate_maps_thread_model import GenerateMapsThreadModel
@@ -111,6 +112,7 @@ class MainController(QMainWindow):
         self.ui.setup_ui(self)
         self.cache_model = CacheModel()
         self.cache_model.load_views_config()
+        self.shortcuts = setup_shortcuts(self)
 
     def _connect_signals(self):
         """Hubungkan semua signal dari UI ke controller."""
