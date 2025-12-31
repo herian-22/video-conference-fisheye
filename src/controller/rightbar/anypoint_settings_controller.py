@@ -242,12 +242,26 @@ class AnypointSettingsController(QObject):
         self.emit_all_params()
 
     def on_scroll_up(self):
+        self.pause_emit_parameter = True
+        self.ui.anypoint_spin['x'].setValue(self._x_backup)
+        self.ui.anypoint_spin['y'].setValue(self._y_backup)
+        self.ui.anypoint_spin['alpha'].setValue(self._alpha_backup)
+        self.ui.anypoint_spin['beta'].setValue(self._beta_backup)
         zoom = self.ui.anypoint_spin["zoom"].value()
         self.ui.anypoint_spin["zoom"].setValue(zoom+1)
+        self.pause_emit_parameter = False
+        self.emit_all_params()
 
     def on_scroll_down(self):
+        self.pause_emit_parameter = True
+        self.ui.anypoint_spin['x'].setValue(self._x_backup)
+        self.ui.anypoint_spin['y'].setValue(self._y_backup)
+        self.ui.anypoint_spin['alpha'].setValue(self._alpha_backup)
+        self.ui.anypoint_spin['beta'].setValue(self._beta_backup)
         zoom = self.ui.anypoint_spin["zoom"].value()
         self.ui.anypoint_spin["zoom"].setValue(zoom-1)
+        self.pause_emit_parameter = False
+        self.emit_all_params()
 
     def configure_anypoint_spinboxes(self):
         """
