@@ -6,7 +6,7 @@ from PySide6.QtCore import Qt, QSize
 from src.controller.icons.icon_controller import get_icon
 from src.view.components.style_view import StyleManager
 from src.view.components.tooltip_manager import TooltipManager
-
+from src.controller.components.mouse_event_frame_controller import ClickableLabelFisheyeOriginal
 
 
 
@@ -47,13 +47,14 @@ class AnypointSettingsPanel(QWidget):
         item_layout_image.setSpacing(12)
 
         # Thumbnail placeholder
-        self.thumbnail_anypoint = QLabel()
-        self.thumbnail_anypoint.setFixedSize(325, 246)
-        self.thumbnail_anypoint.setStyleSheet(
+        self.thumbnail_original_fisheye = QLabel()
+        self.thumbnail_original_fisheye = ClickableLabelFisheyeOriginal()
+        self.thumbnail_original_fisheye.setFixedSize(325, 246)
+        self.thumbnail_original_fisheye.setStyleSheet(
             "background-color: #333; border: 1px solid #555;")
-        self.thumbnail_anypoint.setAlignment(Qt.AlignCenter)
-        self.thumbnail_anypoint.setText("🖼️")
-        item_layout_image.addWidget(self.thumbnail_anypoint)
+        self.thumbnail_original_fisheye.setAlignment(Qt.AlignCenter)
+        self.thumbnail_original_fisheye.setText("🖼️")
+        item_layout_image.addWidget(self.thumbnail_original_fisheye)
 
         main_layout.addWidget(item_image)
 

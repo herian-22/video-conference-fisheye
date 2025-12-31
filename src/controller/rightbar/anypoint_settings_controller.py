@@ -20,6 +20,14 @@ class AnypointSettingsController(QObject):
 
     def __init__(self, ui, anypoint_settings_model: AnypointSettingsModel | None = None):
         super().__init__()
+        self._beta_backup = None
+        self._alpha_backup = None
+        self._y_backup = None
+        self._x_backup = None
+        self._previewing = None
+        self.pause_emit_parameter = False
+        self.original_frame_width = None
+        self.original_frame_height = None
         self.view_cfg = None
         self.views_config_all = None
         self.is_v_flipped = False
@@ -47,11 +55,12 @@ class AnypointSettingsController(QObject):
         self.restore_combo_state()
         self.last_anypoint_changed_key = None
         self.anypoint_spin_configured = False
-        self.emit_timer = QTimer(self)
-        self.emit_timer.setSingleShot(True)
-        self.emit_timer.timeout.connect(self.emit_all_params)
+
+        # self.emit_timer = QTimer(self)
+        # self.emit_timer.setSingleShot(True)
+        # self.emit_timer.timeout.connect(self.emit_all_params)
         self.connect_signals()
-        self.configure_panorama_spinboxes()
+        self.configure_anypoint_spinboxes()
 
     def connect_signals(self):
         try:
@@ -62,10 +71,185 @@ class AnypointSettingsController(QObject):
             self.ui.btn_reset.clicked.connect(self.on_btn_reset_flip_clicked)
             for key, spin in self.ui.anypoint_spin.items():
                 spin.valueChanged.connect(lambda _v, k=key: self.on_anypoint_spin_changed(k))
+
+            self.ui.thumbnail_original_fisheye.scrolledUp.connect(self.on_scroll_up)
+            self.ui.thumbnail_original_fisheye.scrolledDown.connect(self.on_scroll_down)
+            self.ui.thumbnail_original_fisheye.clicked.connect(self.handle_click_on_video)
+            # self.ui.thumbnail_original_fisheye.mouseDoubleClick.connect(self.on_double_click)
+            self.ui.thumbnail_original_fisheye.mouseMoved.connect(self.handle_mouse_move)
+            self.ui.thumbnail_original_fisheye.dragging.connect(self.on_dragging)
+            self.ui.thumbnail_original_fisheye.mouseLeft.connect(self.reset_preview_inputs)
         except Exception as e:
             logger.error(f"Error connecting signals Panorama Settings: {e}")
 
-    def configure_panorama_spinboxes(self):
+    def handle_click_on_video(self, x, y):
+        """Mengonversi koordinat klik dari QLabel ke resolusi asli frame sebelum resize, hanya jika klik berada dalam gambar."""
+        if self.current_frame is None:
+            logger.warning("Frame belum tersedia!")
+            return
+
+        if self.original_frame_width == 0 or self.original_frame_height == 0:
+            # logger.info("Ukuran asli frame tidak diketahui!")
+            return
+
+        if x < self.x_offset or x > self.x_offset + self.displayed_width_original or \
+                y < self.y_offset or y > self.y_offset + self.displayed_width_original:
+            return
+
+        # Hitung rasio skala antara ukuran tampilan dan ukuran asli frame
+        scale_x = self.original_frame_width / self.displayed_width_original
+        scale_y = self.original_frame_height / self.displayed_height_original
+
+        # Konversi koordinat klik ke pixel asli dalam video
+        real_x = int((x - self.x_offset) * scale_x)
+        real_y = int((y - self.y_offset) * scale_y)
+
+        if self.views_config_all is None or not (0 <= self.index < len(self.views_config_all)):
+            logger.error(f"Error: Konfigurasi view dengan index {self.index} tidak ditemukan.")
+            return
+
+        # Pilih konfigurasi berdasarkan indeks
+        view_config = self.views_config_all[self.view_id]
+
+        # Ambil rotation_angle dari konfigurasi
+        method = str(view_config["method"])
+        method = method.split()
+        method = method[2]
+
+        result = 2 if method == "Moildev.maps_anypoint_mode2" else 1
+        alpha, beta = self.moildev.get_alpha_beta(real_x, real_y, result)
+        logger.info(f"Klik pada QLabel: Alpha={alpha}, Beta={beta}")
+
+        if alpha is not None and beta is not None and alpha <= 110 and beta <= 359:
+            self.ui.anypoint_spin['x'].setValue(real_x)
+            self.ui.anypoint_spin['y'].setValue(real_y)
+            self.ui.anypoint_spin['alpha'].setValue(alpha)
+            self.ui.anypoint_spin['beta'].setValue(beta)
+            self._x_backup = real_x
+            self._y_backup = real_y
+            self._alpha_backup = alpha
+            self._beta_backup = beta
+            self.pause_emit_parameter = False
+            self._previewing = False
+            self.emit_all_params()
+
+    def handle_mouse_move(self, x, y):
+
+        if self.current_frame is None:
+            return
+
+        if self.original_frame_width == 0 or self.original_frame_height == 0:
+            return
+
+        if x < self.x_offset or x > self.x_offset + self.displayed_width_original or \
+                y < self.y_offset or y > self.y_offset + self.displayed_height_original:
+            return
+
+        scale_x = self.original_frame_width / self.displayed_width_original
+        scale_y = self.original_frame_height / self.displayed_height_original
+
+        real_x = int((x - self.x_offset) * scale_x)
+        real_y = int((y - self.y_offset) * scale_y)
+
+        if self.views_config_all is None or not (0 <= self.index < len(self.views_config_all)):
+            logger.error(f"Error: Konfigurasi view dengan index {self.index} tidak ditemukan.")
+            return
+
+        view_config = self.views_config_all[self.view_id]
+        method = str(view_config["method"]).split()[2]
+        result = 2 if method == "Moildev.maps_anypoint_mode2" else 1
+
+        alpha_beta = self.moildev.get_alpha_beta(real_x, real_y, result)
+        if not alpha_beta or alpha_beta[0] is None or alpha_beta[1] is None or alpha_beta[0] > 110 or \
+                alpha_beta[1] > 359:
+            return
+        alpha, beta = alpha_beta
+
+        # backup hanya sekali
+        if not hasattr(self, "_previewing") or not self._previewing:
+            self._x_backup = self.ui.anypoint_spin['x'].value()
+            self._y_backup = self.ui.anypoint_spin['y'].value()
+            self._alpha_backup = self.ui.anypoint_spin['alpha'].value()
+            self._beta_backup = self.ui.anypoint_spin['beta'].value()
+            self._previewing = True
+
+        self.pause_emit_parameter = True
+        # preview
+        self.ui.anypoint_spin['x'].setValue(float(real_x))
+        self.ui.anypoint_spin['y'].setValue(float(real_y))
+        self.ui.anypoint_spin['alpha'].setValue(float(alpha))
+        self.ui.anypoint_spin['beta'].setValue(float(beta))
+
+    def reset_preview_inputs(self):
+        if hasattr(self, "_previewing") and self._previewing:
+            self.ui.anypoint_spin['x'].setValue(self._x_backup)
+            self.ui.anypoint_spin['y'].setValue(self._y_backup)
+            self.ui.anypoint_spin['alpha'].setValue(self._alpha_backup)
+            self.ui.anypoint_spin['beta'].setValue(self._beta_backup)
+            self._previewing = False
+            self.pause_emit_parameter = False
+
+    def on_dragging(self, x, y):
+        if self.current_frame is None:
+            return
+        if not (self.original_frame_width and self.original_frame_height):
+            return
+        if self.displayed_width_original <= 0 or self.displayed_height_original <= 0:
+            return
+
+        inside_x = self.x_offset <= x < self.x_offset + self.displayed_width_original
+        inside_y = self.y_offset <= y < self.y_offset + self.displayed_height_original
+        if not (inside_x and inside_y):
+            return
+
+        # Map label coords -> image coords
+        scale_x = self.original_frame_width / self.displayed_width_original
+        scale_y = self.original_frame_height / self.displayed_height_original
+        real_x = int((x - self.x_offset) * scale_x)
+        real_y = int((y - self.y_offset) * scale_y)
+
+        # View config
+        if not (self.views_config_all and 0 <= self.index < len(self.views_config_all)):
+            return
+        view_config = self.views_config_all[self.view_id]
+        method_str = str(view_config.get("method", "")).lower()
+        result = 2 if ("maps_anypoint_mode2" in method_str or "mode2" in method_str) else 1
+        # Alpha/beta mapping (catch errors)
+        try:
+            alpha, beta = self.moildev.get_alpha_beta(real_x, real_y, result)
+            if alpha is None or beta is None or alpha > 110 or beta > 359:
+                return
+        except Exception as e:
+            logger.exception("get_alpha_beta failed: %s", e)
+            return
+        self.pause_emit_parameter = True
+        try:
+            widgets_ok = all(w is not None for w in (
+                self.ui.anypoint_spin['x'], self.ui.anypoint_spin['y'], self.ui.anypoint_spin['alpha'], self.ui.anypoint_spin['beta']
+            ))
+            if (alpha is not None) or (beta is not None) and widgets_ok:
+                self.ui.anypoint_spin['x'].setValue(real_x)
+                self.ui.anypoint_spin['y'].setValue(real_y)
+                self.ui.anypoint_spin['alpha'].setValue(alpha)
+                self.ui.anypoint_spin['beta'].setValue(beta)
+        except Exception as e:
+            logger.exception("Updating fields failed: %s", e)
+            return
+        self.pause_emit_parameter = False
+        # Backups
+        self._x_backup, self._y_backup = real_x, real_y
+        self._alpha_backup, self._beta_backup = alpha, beta
+        self.emit_all_params()
+
+    def on_scroll_up(self):
+        zoom = self.ui.anypoint_spin["zoom"].value()
+        self.ui.anypoint_spin["zoom"].setValue(zoom+1)
+
+    def on_scroll_down(self):
+        zoom = self.ui.anypoint_spin["zoom"].value()
+        self.ui.anypoint_spin["zoom"].setValue(zoom-1)
+
+    def configure_anypoint_spinboxes(self):
         """
         Configuring a spinbox range via the controller:
         The View creates the widget, the Controller sets the behavior/constraints.
@@ -239,14 +423,14 @@ class AnypointSettingsController(QObject):
         frame_with_polygon = MoilUtils.draw_center_point_original(frame_with_polygon, self.moildev.icx,
                                                                   self.moildev.icy)
 
-        original_frame_width = frame_with_polygon.shape[1]
-        original_frame_height = frame_with_polygon.shape[0]
+        self.original_frame_width = frame_with_polygon.shape[1]
+        self.original_frame_height = frame_with_polygon.shape[0]
 
-        target_width = max(1, self.ui.thumbnail_anypoint.width())
-        target_height = max(1, self.ui.thumbnail_anypoint.height())
+        target_width = max(1, self.ui.thumbnail_original_fisheye.width())
+        target_height = max(1, self.ui.thumbnail_original_fisheye.height())
 
         new_width, new_height = self.calculate_new_size(
-            original_frame_width, original_frame_height, target_width, target_height
+            self.original_frame_width, self.original_frame_height, target_width, target_height
         )
 
         resized_frame = cv2.resize(frame_with_polygon, (new_width, new_height), interpolation=cv2.INTER_AREA)
@@ -263,7 +447,7 @@ class AnypointSettingsController(QObject):
         pixmap = QPixmap.fromImage(image)
 
         scaled_pixmap = pixmap.scaled(target_width, target_height, Qt.KeepAspectRatio, Qt.SmoothTransformation)
-        self.ui.thumbnail_anypoint.setPixmap(scaled_pixmap)
+        self.ui.thumbnail_original_fisheye.setPixmap(scaled_pixmap)
 
     def set_anypoint_settings(self, views_config):
         try:
@@ -361,16 +545,17 @@ class AnypointSettingsController(QObject):
 
     def on_anypoint_spin_changed(self, key: str):
         self.last_anypoint_changed_key = key
-        self.emit_timer.start(150)
+        self.emit_all_params()
 
     def emit_all_params(self):
-        self.apply_crop_constraints(self.last_anypoint_changed_key)
+        if not self.pause_emit_parameter:
+            self.apply_crop_constraints(self.last_anypoint_changed_key)
 
-        payload = {k: float(sp.value()) for k, sp in self.ui.anypoint_spin.items()}
+            payload = {k: float(sp.value()) for k, sp in self.ui.anypoint_spin.items()}
 
-        # pastikan index valid
-        idx = int(self.view_id) if self.view_id is not None else 1
-        self.anypoint_params_changed.emit(idx, payload)
+            # pastikan index valid
+            idx = int(self.view_id) if self.view_id is not None else 1
+            self.anypoint_params_changed.emit(idx, payload)
 
     def apply_crop_constraints(self, changed_key: str | None):
         spin = self.ui.anypoint_spin
