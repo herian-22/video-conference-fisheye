@@ -885,13 +885,13 @@ class MainController(QMainWindow):
         self.ui.original_image_controller.set_value_rotation(
             self.model.virtual_camera_model.rotation_angle_original_frame)
         self.ui.original_image_controller.set_original_image(
-            self.model.virtual_camera_model.frame_fisheye
+            self.model.virtual_camera_model.frame_fisheye_before_rotate
         )
 
     def on_change_value_rotation(self, value):
         self.model.set_rotation_original_image(value)
         self.ui.original_image_controller.set_original_image(
-            self.model.virtual_camera_model.frame_fisheye
+            self.model.virtual_camera_model.frame_fisheye_before_rotate
         )
 
     def on_change_panorama_params(self, value: dict):

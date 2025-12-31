@@ -485,7 +485,7 @@ class VirtualCameraThreadModel(QThread):
                         else:
                             self.current_frame = frame.copy()
 
-                    self.frame_fisheye = frame
+                    self.frame_fisheye = self.current_frame
                     self.frame_original.emit(self.current_frame)
 
                     # ======================
