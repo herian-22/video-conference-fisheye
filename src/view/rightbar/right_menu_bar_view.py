@@ -2,6 +2,7 @@ from PySide6.QtWidgets import QWidget, QVBoxLayout, QPushButton
 from PySide6.QtCore import QSize
 from src.controller.icons.icon_controller import get_icon
 from src.view.components.style_view import StyleManager
+from src.view.components.tooltip_manager import TooltipManager
 
 
 class RightMenuBar(QWidget):
@@ -10,11 +11,11 @@ class RightMenuBar(QWidget):
 
         # Daftar tombol: (nama ikon, nama atribut)
         button_configs = [
-            ("view_list", "btn_view", "View List"),
-            ("anypoint_setting", "btn_anypoint", "Anypoint Setting"),
-            ("panorama_config", "btn_panorama_config", "Panorama Config"),
-            ("transformation", "btn_transformation", "Transformation"),
-            ("original_fe", "btn_original_config", "Original Fisheye Config"),
+            ("view_list", "btn_view", TooltipManager.VIEW_LIST),
+            ("anypoint_setting", "btn_anypoint", TooltipManager.ANYPOINT_MODE),
+            ("panorama_config", "btn_panorama_config", TooltipManager.PANO_SET),
+            ("transformation", "btn_transformation", TooltipManager.PT_ACTION),
+            ("original_fe", "btn_original_config", TooltipManager.ORIGINAL_MENU),
         ]
 
         layout = QVBoxLayout(self)
@@ -26,7 +27,7 @@ class RightMenuBar(QWidget):
             btn = QPushButton()
             btn.setIcon(get_icon(icon_name))
             btn.setCheckable(True)
-            btn.setStyleSheet(StyleManager.BUTTON_ICON_STYLE + StyleManager.TOOLTIP_STYLE)
+            btn.setStyleSheet(StyleManager.BUTTON_ICON_STYLE)
             btn.setMinimumSize(QSize(40, 40))
             btn.setIconSize(QSize(24, 24))
             btn.setToolTip(tooltip)

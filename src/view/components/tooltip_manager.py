@@ -1,8 +1,10 @@
 class TooltipManager:
     # View Limit
-    VIEW_LIMIT = "Select the number of views to display"
+    VIEW_LIMIT = "Select the number of views to display "
+    VIEW_LIST = "Open View List (F7)"
 
     # Anypoint Modes
+    ANYPOINT_MODE = "Open Anypoint Settings (F8) "
     MODE_CAR = "Switch to Car perspective"
     MODE_TUBE = "Switch to Tube perspective"
 
@@ -27,7 +29,7 @@ class TooltipManager:
     PARAM_ROTATE = "Rotate Original Image"
 
     # Edit Label
-    LABEL_NAME = "Enter label name"
+    LABEL_NAME = "Enter label name "
     LABEL_CONFIRM = "Confirm label name"
     LABEL_FONT_SIZE = "Select font size"
     LABEL_POSITION = "Select label position"
@@ -58,43 +60,45 @@ class TooltipManager:
             """
 
     # Original View
+    ORIGINAL_MENU = " Open Original Fisheye Config (F11) "
     ROTATE_INC = "Increase rotation angle"
     ROTATE_DEC = "Decrease rotation angle"
     ROTATE_INPUT = "Set rotation angle manually"
 
     # Camera View
-    CAM_PAUSE = "Pause camera feed"
+    CAM_PAUSE = "Pause camera feed (space)"
     CAM_STOP = "Stop camera feed"
-    CAM_RESUME = "Resume camera feed"
+    CAM_RESUME = "Resume camera feed (space)"
     CAM_RESOLUTION = "Select camera resolution"
     CAM_AI_TRACKING = "Enable/Disable AI Tracking"
 
     # Modes View
-    MODES_MENU = "Open Modes Menu"
-    MODE_ORIGINAL = "Switch to Original Mode"
-    MODE_DISCUSSION = "Switch to Discussion Mode"
-    MODE_GLOBAL = "Switch to Global Mode"
-    MODE_PATROL = "Switch to Patrol Mode"
+    MODES_MENU = "Open Modes Menu (F2)"
+    MODE_ORIGINAL = "Switch to Original Mode (O)"
+    MODE_DISCUSSION = "Switch to Discussion Mode (D)"
+    MODE_GLOBAL = "Switch to Global Mode (G)"
+    MODE_PATROL = "Switch to Patrol Mode (Alt + P)"
     MODE_PRESENTATION = "Switch to Presentation Mode"
 
     # Panorama & Label
-    PANO_SHOW = "Show/Hide Panorama View"
+    PANO_SET = "Configure Panorama Settings (F9)"
+    PANO_SHOW = "Show/Hide Panorama View "
     PANO_SWITCH = "Switch Panorama Mode"
-    LABEL_SHOW = "Show/Hide Labels"
+    LABEL_SHOW = "Show/Hide Labels (CTRL + V)"
     LABEL_RESET = "Reset Labels to Default"
     THRESHOLD_V = "Adjust Vertical Threshold"
     THRESHOLD_H = "Adjust Horizontal Threshold"
 
     # Camera Orientation
-    CAM_ORIENTATION = "Set Camera Orientation"
-    ORIENT_UP = "Set camera orientation to Upside"
-    ORIENT_FRONT = "Set camera orientation to Front"
-    ORIENT_DOWN = "Set camera orientation to Downside"
+    CAM_ORIENTATION = "Set Camera Orientation (F3)"
+    ORIENT_UP = "Set camera orientation to Upside (CTRL + U)"
+    ORIENT_FRONT = "Set camera orientation to Front (CTRL + F)"
+    ORIENT_DOWN = "Set camera orientation to Downside (CTRL + D)"
 
     # Recorded Videos
-    REC_MENU = " Recorded Videos "
-    REC_START = "Start/Stop recording"
-    REC_PAUSE = "Pause/Resume recording"
+    REC_MENU = " Recorded Videos (F4)"
+    REC_START = "Start/Stop recording (R)"
+    REC_PAUSE = "Pause/Resume recording (R)"
     REC_SORT = "Sort video list"
     REC_REFRESH = "Refresh list"
     REC_PIN = "Pin/Unpin video"
@@ -113,10 +117,10 @@ class TooltipManager:
     START_HISTORY_ITEM = "Click to load this saved configuration"
 
     #camera settings
-    CAM_SETTINGS = "Open Camera Settings"
+    CAM_SETTINGS = "Open Camera Settings (F1)"
 
     # Cache
-    CACHE_MENU = " Open Cache Menu "
+    CACHE_MENU = " Open Cache Menu (F5)"
     CACHE_RESET = " Reset all cached data "
     CACHE_EXPORT = " Export cache to file "
     CACHE_IMPORT = " Import cache from file "
@@ -125,11 +129,12 @@ class TooltipManager:
     DOCUMENT = " Open Documentation "
 
     # About
-    ABOUT = " About This Application "
+    ABOUT = " About This Application (F6)"
 
     # Perspective Transformation
-    PT_ACTION = " Open Perspective Transformation Settings "
+    PT_ACTION = " Open Perspective Transformation Settings (F10) "
     PT_RESET = " Reset Perspective Transformation Settings "
     PT_CANCEL = " Cancel Changes "
+    PT_MENU = " Open Perspective Transformation Settings "
 
     

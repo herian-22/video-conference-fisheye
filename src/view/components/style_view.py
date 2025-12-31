@@ -678,7 +678,7 @@ class StyleManager:
     QPushButton {
         background-color: #F5F5F5;
         color: #444444;
-        border: 1px solid #C0C0C0;
+        border: none;
     }
     QPushButton:hover {
         background-color: #FFFFFF;
@@ -691,7 +691,7 @@ class StyleManager:
     QPushButton {
         background-color: #00A085;
         color: #FFFFFF;
-        border: 1px solid #00A085;
+        border: none;
     }
     QPushButton:hover {
         background-color: #008F73;
@@ -705,7 +705,7 @@ class StyleManager:
         QPushButton {
             background-color: #FAB11E;
             color: #FFFFFF;
-            border: 1px solid #FAB11E;
+            border: none    ;
         }
         QPushButton:hover {
             background-color: #E7A41C;

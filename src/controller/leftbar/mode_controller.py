@@ -2,6 +2,7 @@ from PySide6.QtCore import QObject, Signal, QSize
 from src.controller.icons.icon_controller import get_icon
 from src.view.components.style_view import StyleManager
 from src.view.components.confirmation_dialog_view import ConfirmationDialog
+from src.view.components.tooltip_manager import TooltipManager
 import logging
 
 logger = logging.getLogger(__name__)
@@ -87,7 +88,7 @@ class ModeController(QObject):
             self.value_show_label = True
             self.ui.btn_view_label.setText("   View Label Show")
             self.ui.btn_view_label.setIcon(get_icon("visible"))
-            self.ui.btn_view_label.setToolTip("Switch Hide View Label")
+            self.ui.btn_view_label.setToolTip(TooltipManager.LABEL_SHOW)
             self.ui.btn_view_label.setIconSize(QSize(16, 16))
             self.ui.btn_view_label.setStyleSheet(
                 StyleManager.CAMERA_OPTION_BUTTON_STYLE +
@@ -98,7 +99,7 @@ class ModeController(QObject):
             self.ui.btn_view_label.setText("   View Label Hide")
             self.ui.btn_view_label.setIcon(get_icon("invisible"))
             self.ui.btn_view_label.setIconSize(QSize(16, 16))
-            self.ui.btn_view_label.setToolTip("Switch Show View Label")
+            self.ui.btn_view_label.setToolTip(TooltipManager.LABEL_SHOW)
             self.ui.btn_view_label.setStyleSheet(
                 StyleManager.CAMERA_OPTION_BUTTON_STYLE +
                 StyleManager.BUTTON_VARIANT_DANGER_STYLE
