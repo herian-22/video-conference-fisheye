@@ -18,10 +18,32 @@ class TooltipManager:
     # Parameters
     PARAM_X = "Adjust X coordinate"
     PARAM_Y = "Adjust Y coordinate"
-    PARAM_ALPHA = "Adjust Alpha angle"
-    PARAM_BETA = "Adjust Beta angle"
+    PARAM_ALPHA = "Alpha Angle (Field of View Direction)\n\n"\
+                  "• Controls the vertical viewing direction in Tube Mode\n"\
+                  "• Range: 0° to 110° from the optical center\n"\
+                  "• 0°: Looking straight forward\n"\
+                  "• 90°: Looking directly upward/downward\n"\
+                  "• Higher values provide more extreme viewing angles"
+    PARAM_BETA = "Beta Angle (Panoramic Rotation)\n\n"\
+                 "• Controls the horizontal rotation around the optical center\n"\
+                 "• Range: -359° to +359° (full circle)\n"\
+                 "• 0°: Forward direction\n"\
+                 "• 90°: Right side\n"\
+                 "• 180°: Backward direction\n"\
+                 "• -90°: Left side"
     PARAM_ZOOM = "Adjust Zoom level"
-    
+    PARAM_PITCH = "Pitch Angle (Vertical Rotation)\n\n"\
+                  "• Controls the vertical rotation in Car Mode\n"\
+                  "• Range: -110° to +110°\n"\
+                  "• Positive values: Tilt upward\n"\
+                  "• Negative values: Tilt downward\n"\
+                  "• 0°: Level/horizontal view"
+    PARAM_YAW = "Yaw Angle (Horizontal Rotation)\n\n"\
+                "• Controls the horizontal rotation in Car Mode\n"\
+                "• Range: -110° to +110°\n"\
+                "• Positive values: Rotate to the right\n"\
+                "• Negative values: Rotate to the left\n"\
+                "• 0°: Straight ahead"
     PARAM_CROP_TOP = "Crop Top edge"
     PARAM_CROP_BOTTOM = "Crop Bottom edge"
     PARAM_CROP_LEFT = "Crop Left edge"

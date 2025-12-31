@@ -170,6 +170,13 @@ class MainModel:
             x_input=x, y_input=y
         )
 
+    def set_anypoint_mode(self, index: int, mode: str):
+        self.virtual_camera_model.cache_model.update_cache(cache_path=self.virtual_camera_model.cache_file,
+                                                           change_method_maps=(index, mode))
+
+        self.virtual_camera_model.reload_views_config()
+        self.virtual_camera_model.generate_specific_map(index)
+
     def set_show_original_fisheye_view(self, view_number):
         view_config = self.virtual_camera_model.views_config[view_number]
         status = view_config.get("show_original_fisheye", True)

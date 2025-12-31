@@ -178,6 +178,7 @@ class MainController(QMainWindow):
         self.ui.anypoint_view_controller.flip_vertical_trigger.connect(self.on_flip_vertical_trigger_anypoint)
         self.ui.anypoint_view_controller.reset_flip_trigger.connect(self.on_reset_flip_trigger_anypoint)
         self.ui.anypoint_view_controller.anypoint_params_changed.connect(self.on_change_anypoint_params)
+        self.ui.anypoint_view_controller.change_mode_anypoint.connect(self.on_change_anypoint_mode)
 
         self.ui.view_list_menu_controller.limit_selected.connect(self.on_limit_view_changed)
         self.ui.view_list_menu_controller.limit_selected.connect(self.on_limit_view_changed)
@@ -857,22 +858,7 @@ class MainController(QMainWindow):
         self.ui.record_view_menu_controller.set_status_recording(self.model.virtual_camera_model.record_status)
 
     def on_anypoint_menu_clicked(self):
-        # Panggil metode yang sudah ada
-        self.ui.anypoint_view_controller.set_original_fisheye_image(
-            self.model.virtual_camera_model.frame_fisheye,
-            self.model.virtual_camera_model.views_config,
-            self.model.virtual_camera_model.maps,
-            self.model.virtual_camera_model.generate8K,
-            self.model.virtual_camera_model.moildev,
-            self.model.virtual_camera_model.moildev_tmp
-        )
-        self.ui.anypoint_view_controller.set_anypoint_settings(
-            self.model.virtual_camera_model.views_config
-        )
-    
-        # Update dropdown sesuai limit view saat ini
-        current_limit = self.model.virtual_camera_model.limit_anypoint_show
-        self.ui.anypoint_view_controller.update_limit_views(current_limit)
+        self.update_current_data_anypoint()
 
     def on_panorama_menu_clicked(self):
         self.ui.panorama_setting_controller.set_original_panorama_image(
@@ -889,7 +875,7 @@ class MainController(QMainWindow):
             self.model.virtual_camera_model.maps,
             self.model.virtual_camera_model.views_config
         )
-    
+
         # Update dropdown sesuai limit view saat ini
         current_limit = self.model.virtual_camera_model.limit_anypoint_show
         self.ui.trasform_setting_controller.update_limit_views(current_limit)
@@ -919,6 +905,19 @@ class MainController(QMainWindow):
         self.model.set_params_anypoint(index, value)
 
         # refresh thumbnail/preview
+        self.update_current_data_anypoint()
+
+    def on_change_anypoint_mode(self, index: int, mode: str):
+        self.model.set_anypoint_mode(index, mode)
+        self.update_current_data_anypoint()
+
+    def update_current_data_anypoint(self):
+        current_limit = self.model.virtual_camera_model.limit_anypoint_show
+        self.ui.anypoint_view_controller.update_limit_views(current_limit)
+
+        self.ui.anypoint_view_controller.set_anypoint_settings(
+            self.model.virtual_camera_model.views_config
+        )
         self.ui.anypoint_view_controller.set_original_fisheye_image(
             self.model.virtual_camera_model.frame_fisheye,
             self.model.virtual_camera_model.views_config,

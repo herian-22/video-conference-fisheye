@@ -8,6 +8,8 @@ from PySide6.QtGui import QPixmap, QImage
 from PySide6.QtWidgets import QComboBox, QDoubleSpinBox
 from src.models.rightbar.anypoint_settings_model import AnypointSettingsModel
 from src.models.util.moilutils import MoilUtils
+from src.view.components.style_view import StyleManager
+from src.view.components.tooltip_manager import TooltipManager
 
 logger = logging.getLogger(__name__)
 
@@ -18,6 +20,7 @@ class AnypointSettingsController(QObject):
     reset_flip_trigger = Signal(int)
     anypoint_params_changed = Signal(int, dict)
     combo_view_changed = Signal(int)
+    change_mode_anypoint = Signal(int, str)
 
     def __init__(self, ui, anypoint_settings_model: AnypointSettingsModel | None = None):
         super().__init__()
@@ -76,10 +79,12 @@ class AnypointSettingsController(QObject):
             self.ui.thumbnail_original_fisheye.scrolledUp.connect(self.on_scroll_up)
             self.ui.thumbnail_original_fisheye.scrolledDown.connect(self.on_scroll_down)
             self.ui.thumbnail_original_fisheye.clicked.connect(self.handle_click_on_video)
-            # self.ui.thumbnail_original_fisheye.mouseDoubleClick.connect(self.on_double_click)
             self.ui.thumbnail_original_fisheye.mouseMoved.connect(self.handle_mouse_move)
             self.ui.thumbnail_original_fisheye.dragging.connect(self.on_dragging)
             self.ui.thumbnail_original_fisheye.mouseLeft.connect(self.reset_preview_inputs)
+            self.ui.btn_mode_car.clicked.connect(lambda: self.on_change_mode("maps_anypoint_mode1"))
+            self.ui.btn_mode_tube.clicked.connect(lambda: self.on_change_mode("maps_anypoint_mode2"))
+
         except Exception as e:
             logger.error(f"Error connecting signals Panorama Settings: {e}")
 
@@ -108,17 +113,7 @@ class AnypointSettingsController(QObject):
         if self.views_config_all is None or not (0 <= self.index < len(self.views_config_all)):
             logger.error(f"Error: Konfigurasi view dengan index {self.index} tidak ditemukan.")
             return
-
-        # Pilih konfigurasi berdasarkan indeks
-        view_config = self.views_config_all[self.view_id]
-
-        # Ambil rotation_angle dari konfigurasi
-        method = str(view_config["method"])
-        method = method.split()
-        method = method[2]
-
-        result = 2 if method == "Moildev.maps_anypoint_mode2" else 1
-        alpha, beta = self.moildev.get_alpha_beta(real_x, real_y, result)
+        alpha, beta = self.moildev.get_alpha_beta(real_x, real_y, self.anypoint_mode)
         logger.info(f"Klik pada QLabel: Alpha={alpha}, Beta={beta}")
 
         if alpha is not None and beta is not None and alpha <= 110 and beta <= 359:
@@ -152,15 +147,7 @@ class AnypointSettingsController(QObject):
         real_x = int((x - self.x_offset) * scale_x)
         real_y = int((y - self.y_offset) * scale_y)
 
-        if self.views_config_all is None or not (0 <= self.index < len(self.views_config_all)):
-            logger.error(f"Error: Konfigurasi view dengan index {self.index} tidak ditemukan.")
-            return
-
-        view_config = self.views_config_all[self.view_id]
-        method = str(view_config["method"]).split()[2]
-        result = 2 if method == "Moildev.maps_anypoint_mode2" else 1
-
-        alpha_beta = self.moildev.get_alpha_beta(real_x, real_y, result)
+        alpha_beta = self.moildev.get_alpha_beta(real_x, real_y, self.anypoint_mode)
         if not alpha_beta or alpha_beta[0] is None or alpha_beta[1] is None or alpha_beta[0] > 110 or \
                 alpha_beta[1] > 359:
             return
@@ -209,15 +196,8 @@ class AnypointSettingsController(QObject):
         real_x = int((x - self.x_offset) * scale_x)
         real_y = int((y - self.y_offset) * scale_y)
 
-        # View config
-        if not (self.views_config_all and 0 <= self.index < len(self.views_config_all)):
-            return
-        view_config = self.views_config_all[self.view_id]
-        method_str = str(view_config.get("method", "")).lower()
-        result = 2 if ("maps_anypoint_mode2" in method_str or "mode2" in method_str) else 1
-        # Alpha/beta mapping (catch errors)
         try:
-            alpha, beta = self.moildev.get_alpha_beta(real_x, real_y, result)
+            alpha, beta = self.moildev.get_alpha_beta(real_x, real_y, self.anypoint_mode)
             if alpha is None or beta is None or alpha > 110 or beta > 359:
                 return
         except Exception as e:
@@ -474,8 +454,11 @@ class AnypointSettingsController(QObject):
             self.view_cfg = cfg  # simpan cfg view aktif
 
             method_raw = str(cfg.get("method", ""))
-            self.method = method_raw
             self.anypoint_mode = 1 if "maps_anypoint_mode1" in method_raw else 2
+            if self.anypoint_mode == 1:
+                self.set_anypoint_mode("maps_anypoint_mode1")
+            else:
+                self.set_anypoint_mode("maps_anypoint_mode2")
 
             args = cfg.get("args", []) or []
             crop = cfg.get("crop_value", []) or []
@@ -643,24 +626,64 @@ class AnypointSettingsController(QObject):
                 left = max_allowed_left
                 set_silent(left_sp, left)
 
+    def on_change_mode(self, mode):
+        self.change_mode_anypoint.emit(self.view_id, mode)
+        self.set_anypoint_mode(mode)
+
+    def set_anypoint_mode(self, value):
+        self.pause_emit_parameter = True
+        if value == "maps_anypoint_mode1":
+            self.ui.btn_mode_car.setStyleSheet(
+                StyleManager.BUTTON_BASE_NORMAL_STYLE + StyleManager.BUTTON_VARIANT_PRIMARY_STYLE
+            )
+            self.ui.btn_mode_tube.setStyleSheet(
+                StyleManager.BUTTON_BASE_NORMAL_STYLE + StyleManager.BUTTON_VARIANT_DEFAULT_STYLE
+            )
+            self.ui.anypoint_label['alpha'].setText("Alpha")
+            self.ui.anypoint_label['alpha'].setToolTip(TooltipManager.PARAM_ALPHA)
+            self.ui.anypoint_spin['alpha'].setToolTip(TooltipManager.PARAM_ALPHA)
+            self.ui.anypoint_label['beta'].setText("Beta")
+            self.ui.anypoint_label['beta'].setToolTip(TooltipManager.PARAM_BETA)
+            self.ui.anypoint_spin['beta'].setToolTip(TooltipManager.PARAM_BETA)
+            self.ui.anypoint_spin['alpha'].setRange(0, 110)
+            self.ui.anypoint_spin['beta'].setRange(-359, 359)
+            self.anypoint_mode = 1
+        else:
+            self.ui.btn_mode_car.setStyleSheet(
+                StyleManager.BUTTON_BASE_NORMAL_STYLE + StyleManager.BUTTON_VARIANT_DEFAULT_STYLE
+            )
+            self.ui.btn_mode_tube.setStyleSheet(
+                StyleManager.BUTTON_BASE_NORMAL_STYLE + StyleManager.BUTTON_VARIANT_PRIMARY_STYLE
+            )
+            self.ui.anypoint_label['alpha'].setText("Pitch")
+            self.ui.anypoint_label['alpha'].setToolTip(TooltipManager.PARAM_PITCH)
+            self.ui.anypoint_spin['alpha'].setToolTip(TooltipManager.PARAM_PITCH)
+            self.ui.anypoint_label['beta'].setText("Yaw")
+            self.ui.anypoint_label['beta'].setToolTip(TooltipManager.PARAM_YAW)
+            self.ui.anypoint_spin['beta'].setToolTip(TooltipManager.PARAM_YAW)
+            self.ui.anypoint_spin['alpha'].setRange(-110, 110)
+            self.ui.anypoint_spin['beta'].setRange(-110, 110)
+            self.anypoint_mode = 2
+
+        self.pause_emit_parameter = False
 
     def update_limit_views(self, limit: int):
         cb: QComboBox = self.ui.combo_limit_anypoint
         current_id = self.view_id
-        
+
         # Simpan data untuk semua view (1-9)
         all_items_data = []
         for i in range(1, 10):
             all_items_data.append((f"View {i}", i))
-        
+
         # Tampilkan hanya view sesuai limit
         cb.blockSignals(True)
         cb.clear()
-        
+
         # Tambahkan item sesuai limit
         for i in range(1, limit + 1):
             cb.addItem(f"View {i}", i)
-        
+
         # Jika view_id saat ini masih dalam range, pertahankan
         if current_id is not None and 1 <= current_id <= limit:
             idx = self.find_index_by_id(cb, current_id)
@@ -671,17 +694,17 @@ class AnypointSettingsController(QObject):
             cb.setCurrentIndex(0)
             if cb.count() > 0:
                 self.view_id = cb.itemData(0)
-        
+
         cb.blockSignals(False)
 
     def set_view_by_number(self, view_number: int):
         cb: QComboBox = self.ui.combo_limit_anypoint
-        
+
         # Pastikan view_number valid
         if not (1 <= view_number <= 9):
             logger.warning(f"Invalid view number: {view_number}")
             return
-        
+
         # Cari index di combo box
         idx = self.find_index_by_id(cb, view_number)
         if idx >= 0:
@@ -689,20 +712,20 @@ class AnypointSettingsController(QObject):
             cb.blockSignals(True)
             cb.setCurrentIndex(idx)
             cb.blockSignals(False)
-            
+
             # Update view_id
             self.view_id = view_number
             self.settings.set_value(self.settings_key, int(view_number))
-            
+
             logger.info(f"AnyPoint view set to: View {view_number}")
         else:
             logger.warning(f"View {view_number} not found in combo box")
-            
+
             # Jika tidak ditemukan, mungkin karena limit, set ke view terakhir yang tersedia
             if cb.count() > 0:
                 cb.blockSignals(True)
                 cb.setCurrentIndex(cb.count() - 1)  # Set ke item terakhir
                 cb.blockSignals(False)
-                
+
                 self.view_id = cb.itemData(cb.count() - 1)
                 self.settings.set_value(self.settings_key, int(self.view_id))

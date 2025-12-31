@@ -69,21 +69,21 @@ class AnypointSettingsPanel(QWidget):
         mode_layout = QHBoxLayout()
         mode_layout.setSpacing(8)
 
-        btn_car = QPushButton("Car Mode")
-        btn_car.setStyleSheet(
+        self.btn_mode_car = QPushButton("Car Mode")
+        self.btn_mode_car.setStyleSheet(
             StyleManager.BUTTON_BASE_NORMAL_STYLE + StyleManager.BUTTON_VARIANT_PRIMARY_STYLE
         )
-        btn_car.setChecked(True)
-        btn_car.setToolTip(TooltipManager.MODE_CAR)
+        self.btn_mode_car.setChecked(True)
+        self.btn_mode_car.setToolTip(TooltipManager.MODE_CAR)
 
-        btn_tube = QPushButton("Tube Mode")
-        btn_tube.setStyleSheet(
+        self.btn_mode_tube = QPushButton("Tube Mode")
+        self.btn_mode_tube.setStyleSheet(
             StyleManager.BUTTON_BASE_NORMAL_STYLE + StyleManager.BUTTON_VARIANT_DEFAULT_STYLE
         )
-        btn_tube.setToolTip(TooltipManager.MODE_TUBE)
+        self.btn_mode_tube.setToolTip(TooltipManager.MODE_TUBE)
 
-        mode_layout.addWidget(btn_car)
-        mode_layout.addWidget(btn_tube)
+        mode_layout.addWidget(self.btn_mode_car)
+        mode_layout.addWidget(self.btn_mode_tube)
         group_anypoint.setLayout(mode_layout)
         main_layout.addWidget(group_anypoint, alignment=Qt.AlignHCenter)
 

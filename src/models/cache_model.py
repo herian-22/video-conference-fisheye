@@ -388,6 +388,7 @@ class CacheModel:
             change_horizontal_flip=None,  # (index (int), status (bool))
             resolution_maps=None,   # (width, height) (int).
             resolution_canvas=None,  # (width, height) (int).
+            change_method_maps=None,  # (index, method) (int, str)
     ):
         """
             Satu pintu update cache.
@@ -487,6 +488,10 @@ class CacheModel:
             if change_rotation_anypoint_view is not None:
                 index, rotation_angle = change_rotation_anypoint_view
                 placement_camera["views_config"][index]["rotation_angle_result_anypoint"] = rotation_angle
+
+            if change_method_maps is not None:
+                index, method = change_method_maps
+                placement_camera["views_config"][index]["method"] = method
 
             if move_view_config is not None:
                 old_index, new_index = move_view_config
