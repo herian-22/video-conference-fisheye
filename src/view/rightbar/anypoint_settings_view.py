@@ -105,18 +105,18 @@ class AnypointSettingsPanel(QWidget):
         param_setting_btn_layout = QHBoxLayout()
         param_setting_btn_layout.setSpacing(8)
 
-        btn_up = QPushButton()
-        btn_left = QPushButton()
-        btn_front = QPushButton()
-        btn_right = QPushButton()
-        btn_down = QPushButton()
+        self.btn_up = QPushButton()
+        self.btn_left = QPushButton()
+        self.btn_front = QPushButton()
+        self.btn_right = QPushButton()
+        self.btn_down = QPushButton()
 
         directions = [
-            ("up_", btn_up, TooltipManager.NAV_UP),
-            ("left", btn_left, TooltipManager.NAV_LEFT),
-            ("front", btn_front, TooltipManager.NAV_FRONT),
-            ("right", btn_right, TooltipManager.NAV_RIGHT),
-            ("down", btn_down, TooltipManager.NAV_DOWN)
+            ("up_", self.btn_up, TooltipManager.NAV_UP),
+            ("left", self.btn_left, TooltipManager.NAV_LEFT),
+            ("front", self.btn_front, TooltipManager.NAV_FRONT),
+            ("right", self.btn_right, TooltipManager.NAV_RIGHT),
+            ("down", self.btn_down, TooltipManager.NAV_DOWN)
         ]
 
         for name, btn, tooltip in directions:
@@ -124,12 +124,12 @@ class AnypointSettingsPanel(QWidget):
             btn.setToolTip(tooltip)
             btn.setStyleSheet(StyleManager.BUTTON_BASE_NORMAL_STYLE + StyleManager.BUTTON_VARIANT_PRIMARY_STYLE)
 
-        btn_up.setChecked(True)
-        param_setting_btn_layout.addWidget(btn_up)
-        param_setting_btn_layout.addWidget(btn_left)
-        param_setting_btn_layout.addWidget(btn_front)
-        param_setting_btn_layout.addWidget(btn_right)
-        param_setting_btn_layout.addWidget(btn_down)
+        self.btn_up.setChecked(True)
+        param_setting_btn_layout.addWidget(self.btn_up)
+        param_setting_btn_layout.addWidget(self.btn_left)
+        param_setting_btn_layout.addWidget(self.btn_front)
+        param_setting_btn_layout.addWidget(self.btn_right)
+        param_setting_btn_layout.addWidget(self.btn_down)
 
         group_layout.addLayout(param_setting_btn_layout)
 

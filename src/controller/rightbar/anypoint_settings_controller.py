@@ -85,6 +85,17 @@ class AnypointSettingsController(QObject):
             self.ui.btn_mode_car.clicked.connect(lambda: self.on_change_mode("maps_anypoint_mode1"))
             self.ui.btn_mode_tube.clicked.connect(lambda: self.on_change_mode("maps_anypoint_mode2"))
 
+            self.ui.btn_front.setObjectName("center_button")
+            self.ui.btn_front.clicked.connect(self.onclick_anypoint_navigator)
+            self.ui.btn_up.setObjectName("up_button")
+            self.ui.btn_up.clicked.connect(self.onclick_anypoint_navigator)
+            self.ui.btn_down.setObjectName("down_button")
+            self.ui.btn_down.clicked.connect(self.onclick_anypoint_navigator)
+            self.ui.btn_left.setObjectName("left_button")
+            self.ui.btn_left.clicked.connect(self.onclick_anypoint_navigator)
+            self.ui.btn_right.setObjectName("right_button")
+            self.ui.btn_right.clicked.connect(self.onclick_anypoint_navigator)
+
         except Exception as e:
             logger.error(f"Error connecting signals Panorama Settings: {e}")
 
@@ -729,3 +740,62 @@ class AnypointSettingsController(QObject):
 
                 self.view_id = cb.itemData(cb.count() - 1)
                 self.settings.set_value(self.settings_key, int(self.view_id))
+
+    def get_alpha_beta_for_radio_mode(self, button_name):
+        """
+        Get alpha and beta angles for Anypoint View in radio mode.
+
+        This method returns the alpha and beta angles based on the button name in radio mode of Anypoint View.
+
+        Arg:
+            button_name (str): The name of the button clicked in radio mode.
+
+        Return:
+            tuple: A tuple containing the alpha and beta angles.
+        """
+        alpha, beta = 0, 0
+        if self.anypoint_mode == 1:
+            if button_name == "up_button":
+                alpha = 70
+            elif button_name == "down_button":
+                alpha = 70
+                beta = 180
+            elif button_name == "center_button":
+                alpha, beta = 0, 0
+            elif button_name == "left_button":
+                alpha = 70
+                beta = -90
+            elif button_name == "right_button":
+                alpha = 70
+                beta = 90
+        elif self.anypoint_mode == 2:
+            if button_name == "up_button":
+                alpha = 70
+                beta = 0
+            elif button_name == "down_button":
+                alpha = -70
+                beta = 0
+            elif button_name == "center_button":
+                alpha, beta = 0, 0
+            elif button_name == "left_button":
+                alpha = 0
+                beta = -90
+            elif button_name == "right_button":
+                alpha = 0
+                beta = 90
+        return alpha, beta
+
+    def onclick_anypoint_navigator(self):
+        self.pause_emit_parameter = True
+        sender_button = self.sender()
+        if sender_button:
+            button_name = sender_button.objectName()  # Dapatkan nama objek
+            alpha, beta = self.get_alpha_beta_for_radio_mode(button_name)
+            x, y = self.moildev.get_coordinate_from_alpha_beta(alpha, beta, self.anypoint_mode)
+            self.ui.anypoint_spin['x'].setValue(x)
+            self.ui.anypoint_spin['y'].setValue(y)
+            self.ui.anypoint_spin['alpha'].setValue(alpha)
+            self.ui.anypoint_spin['beta'].setValue(beta)
+
+        self.pause_emit_parameter = False
+        self.emit_all_params()
