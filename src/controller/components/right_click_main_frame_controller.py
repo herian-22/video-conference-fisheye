@@ -158,10 +158,10 @@ class RightClickMainFrameController:
             if not show_original:
                 cfg = menu.addAction(get_icon("configuration"), "Configuration View Setting")
                 if index_view+1 <= 0:
-                    cfg.triggered.connect(lambda _, idx=index_view: self.parent._on_menu_clicked("btn_panorama_config", "right"))
+                    cfg.triggered.connect(lambda: self.parent.open_panorama_config())
                 else:
                     cfg.triggered.connect(
-                        lambda _, idx=index_view: self.parent._on_menu_clicked("btn_anypoint", "right"))
+                        lambda _, idx=index_view: self.parent.open_anypoint_config(idx+1))
 
     def _add_transform_options(self, menu, index_view):
         if index_view < 0:

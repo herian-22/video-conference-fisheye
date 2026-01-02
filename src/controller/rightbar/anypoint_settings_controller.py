@@ -752,7 +752,7 @@ class AnypointSettingsController(QObject):
 
             # Update view_id
             self.view_id = view_number
-            self.settings.set_value(self.settings_key, int(view_number))
+            self.on_combo_changed(idx)
 
             logger.info(f"AnyPoint view set to: View {view_number}")
         else:

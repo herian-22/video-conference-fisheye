@@ -178,7 +178,7 @@ def handle_number_settings_shortcut(window, num):
 
     # Cek kondisi
     if 0 <= num <= limit:
-        window.open_anypoint_config()
+        window.open_anypoint_config(num+1)
     else:
         logger.info(f"Ignored key {num}: di luar batas (limit={limit})")
 
@@ -190,8 +190,7 @@ def swap_layout_up(window):
 
     if worker.view_mode == "discussion_mode":
         if worker.anypoint_on_top:
-            window.model.set_switch_panorama()
-            window.ui.modes_view_menu_controller.set_switch_panorama(worker.anypoint_on_top)
+            window.model.set_switch_panorama_with_value(False)
 
 def swap_layout_down(window):
     worker = getattr(window.model, "virtual_camera_model", None)
@@ -201,5 +200,4 @@ def swap_layout_down(window):
 
     if worker.view_mode == "discussion_mode":
         if not worker.anypoint_on_top:
-            window.model.set_switch_panorama()
-            window.ui.modes_view_menu_controller.set_switch_panorama(worker.anypoint_on_top)
+            window.model.set_switch_panorama_with_value(True)

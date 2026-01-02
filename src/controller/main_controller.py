@@ -931,8 +931,16 @@ class MainController(QMainWindow):
         self.ui.right_bar.show()
         self.ui.right_layout.setContentsMargins(100, 100, 100, 100)
 
-    def open_anypoint_config(self):
-        self._on_menu_clicked("btn_anypoint", "right")
+    def open_anypoint_config(self, index=None):
+        if index is not None:
+            self.update_current_data_anypoint()
+            self.ui.anypoint_view_controller.set_view_by_number(index)
+        if self.active_menu_right != "btn_anypoint":
+            self._on_menu_clicked("btn_anypoint", "right")
+
+    def open_panorama_config(self):
+        if self.active_menu_right != "btn_panorama_config":
+            self._on_menu_clicked("btn_panorama_config", "right")
 
     @staticmethod
     def on_documentation_clicked():

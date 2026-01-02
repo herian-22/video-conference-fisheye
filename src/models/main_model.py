@@ -49,6 +49,12 @@ class MainModel:
                                                            anypoint_on_top=self.virtual_camera_model.anypoint_on_top)
         self.virtual_camera_model.view_parameters_dirty = True
 
+    def set_switch_panorama_with_value(self, value: bool):
+        self.virtual_camera_model.anypoint_on_top = value
+        self.virtual_camera_model.cache_model.update_cache(cache_path=self.virtual_camera_model.cache_file,
+                                                           anypoint_on_top=self.virtual_camera_model.anypoint_on_top)
+        self.virtual_camera_model.view_parameters_dirty = True
+
     def set_view_label_show(self):
         self.virtual_camera_model.set_identify_show = not self.virtual_camera_model.set_identify_show
         self.virtual_camera_model.view_parameters_dirty = True
