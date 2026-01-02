@@ -306,6 +306,7 @@ class AnypointSettingsController(QObject):
             return
         self.view_id = view_id
         self.settings.set_value(self.settings_key, int(view_id))
+        self.set_anypoint_settings(self.views_config_all)
         self.set_original_fisheye_image(
             self.current_frame,
             self.views_config_all,
@@ -314,7 +315,6 @@ class AnypointSettingsController(QObject):
             self.moildev_original,
             self.moildev_temporary
         )
-        self.set_anypoint_settings(self.views_config_all)
 
     def find_index_by_id(self, cb: QComboBox, target_id: int) -> int:
         for i in range(cb.count()):
