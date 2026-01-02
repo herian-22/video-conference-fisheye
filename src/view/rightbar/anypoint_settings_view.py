@@ -231,7 +231,7 @@ class AnypointSettingsPanel(QWidget):
         name_input.setStyleSheet("background-color: #333; color: white; border: 1px solid #555; padding: 2px;")
         name_input.setToolTip(TooltipManager.LABEL_NAME)
         name_layout.addWidget(name_input)
-        confirm_btn = QPushButton("Confirm")
+        confirm_btn = QPushButton("Save")
         confirm_btn.setStyleSheet(StyleManager.BUTTON_BASE_NORMAL_STYLE + StyleManager.BUTTON_VARIANT_PRIMARY_STYLE)
         confirm_btn.setToolTip(TooltipManager.LABEL_CONFIRM)
         name_layout.addWidget(confirm_btn)
@@ -263,8 +263,15 @@ class AnypointSettingsPanel(QWidget):
         font_pos_layout.addWidget(pos_label)
 
         self.position_combo = QComboBox()
-        self.position_combo.addItems(["small", "medium", "large", "center"])
-        self.position_combo.setCurrentText("small")
+        self.position_combo.addItems(["Center",
+                                      "Top",
+                                      "Top Right",
+                                      "Top Left",
+                                      "Bottom",
+                                      "Bottom Left",
+                                      "Bottom Right"]
+                                     )
+        self.position_combo.setCurrentText("Center")
         self.position_combo.setEditable(False)
         self.position_combo.setStyleSheet(
             StyleManager.BUTTON_VARIANT_PRIMARY_STYLE +

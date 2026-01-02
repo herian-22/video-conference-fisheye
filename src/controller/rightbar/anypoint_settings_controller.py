@@ -1,9 +1,7 @@
 from __future__ import annotations
 import logging
-import os
 import cv2
-import numpy as np
-from PySide6.QtCore import QObject, Qt, Signal, QTimer
+from PySide6.QtCore import QObject, Qt, Signal
 from PySide6.QtGui import QPixmap, QImage
 from PySide6.QtWidgets import QComboBox, QDoubleSpinBox
 from src.models.rightbar.anypoint_settings_model import AnypointSettingsModel
@@ -59,10 +57,6 @@ class AnypointSettingsController(QObject):
         self.restore_combo_state()
         self.last_anypoint_changed_key = None
         self.anypoint_spin_configured = False
-
-        # self.emit_timer = QTimer(self)
-        # self.emit_timer.setSingleShot(True)
-        # self.emit_timer.timeout.connect(self.emit_all_params)
         self.connect_signals()
         self.configure_anypoint_spinboxes()
 
@@ -558,6 +552,30 @@ class AnypointSettingsController(QObject):
 
     def emit_all_params(self):
         if not self.pause_emit_parameter:
+            if self.last_anypoint_changed_key in ['x', 'y']:
+                self.pause_emit_parameter = True
+                x = int(self.ui.anypoint_spin["x"].value())
+                y = int(self.ui.anypoint_spin["y"].value())
+                alpha, beta = self.moildev.get_alpha_beta(x, y, self.anypoint_mode)
+                self.ui.anypoint_spin['alpha'].setValue(alpha)
+                self.ui.anypoint_spin['beta'].setValue(beta)
+                self.pause_emit_parameter = False
+                self.last_anypoint_changed_key = None
+                self.emit_all_params()
+                return
+
+            if self.last_anypoint_changed_key in ['alpha', 'beta']:
+                self.pause_emit_parameter = True
+                alpha = self.ui.anypoint_spin["alpha"].value()
+                beta = self.ui.anypoint_spin["beta"].value()
+                x, y = self.moildev.get_coordinate_from_alpha_beta(int( alpha), int(beta), self.anypoint_mode)
+                self.ui.anypoint_spin['x'].setValue(x)
+                self.ui.anypoint_spin['y'].setValue(y)
+                self.pause_emit_parameter = False
+                self.last_anypoint_changed_key = None
+                self.emit_all_params()
+                return
+
             self.apply_crop_constraints(self.last_anypoint_changed_key)
 
             payload = {k: float(sp.value()) for k, sp in self.ui.anypoint_spin.items()}
@@ -640,6 +658,14 @@ class AnypointSettingsController(QObject):
     def on_change_mode(self, mode):
         self.change_mode_anypoint.emit(self.view_id, mode)
         self.set_anypoint_mode(mode)
+        x = int(self.ui.anypoint_spin["x"].value())
+        y = int(self.ui.anypoint_spin["y"].value())
+        alpha, beta = self.moildev.get_alpha_beta(x, y, self.anypoint_mode)
+        self.pause_emit_parameter = True
+        self.ui.anypoint_spin['alpha'].setValue(alpha)
+        self.ui.anypoint_spin['beta'].setValue(beta)
+        self.pause_emit_parameter = False
+        self.emit_all_params()
 
     def set_anypoint_mode(self, value):
         self.pause_emit_parameter = True
