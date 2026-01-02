@@ -227,14 +227,15 @@ class AnypointSettingsPanel(QWidget):
         name_label = QLabel("Label Name:")
         name_label.setStyleSheet("color: #fff; font-size: 14px;")
         name_layout.addWidget(name_label)
-        name_input = QLineEdit()
-        name_input.setStyleSheet("background-color: #333; color: white; border: 1px solid #555; padding: 2px;")
-        name_input.setToolTip(TooltipManager.LABEL_NAME)
-        name_layout.addWidget(name_input)
-        confirm_btn = QPushButton("Save")
-        confirm_btn.setStyleSheet(StyleManager.BUTTON_BASE_NORMAL_STYLE + StyleManager.BUTTON_VARIANT_PRIMARY_STYLE)
-        confirm_btn.setToolTip(TooltipManager.LABEL_CONFIRM)
-        name_layout.addWidget(confirm_btn)
+        self.name_input = QLineEdit()
+        self.name_input.setMaxLength(13)
+        self.name_input.setStyleSheet("background-color: #333; color: white; border: 1px solid #555; padding: 2px;")
+        self.name_input.setToolTip(TooltipManager.LABEL_NAME)
+        name_layout.addWidget(self.name_input)
+        self.save_btn = QPushButton("Save")
+        self.save_btn.setStyleSheet(StyleManager.BUTTON_BASE_NORMAL_STYLE + StyleManager.BUTTON_VARIANT_PRIMARY_STYLE)
+        self.save_btn.setToolTip(TooltipManager.LABEL_CONFIRM)
+        name_layout.addWidget(self.save_btn)
         edit_layout.addLayout(name_layout)
 
        # Font Size & Position (dengan ComboBox)
@@ -246,16 +247,17 @@ class AnypointSettingsPanel(QWidget):
         font_size_label.setStyleSheet("color: #fff; font-size: 14px;")
         font_pos_layout.addWidget(font_size_label)
 
-        self.font_size_combo = QComboBox()
-        self.font_size_combo.addItems(["10px", "12px", "14px", "16px"])
-        self.font_size_combo.setCurrentText("12px")  # default
-        self.font_size_combo.setEditable(False)
-        self.font_size_combo.setStyleSheet(
-            StyleManager.BUTTON_VARIANT_PRIMARY_STYLE +
-            "padding: 2px 6px; font-size: 14px; min-width: 60px;"
-        )
-        self.font_size_combo.setToolTip(TooltipManager.LABEL_FONT_SIZE)
-        font_pos_layout.addWidget(self.font_size_combo)
+        self.font_size_input = QDoubleSpinBox()
+        self.font_size_input.setFixedWidth(80)
+        self.font_size_input.setRange(10, 24)
+        self.font_size_input.setSingleStep(1)
+        self.font_size_input.setValue(10)
+        self.font_size_input.setSuffix(" px")
+        self.font_size_input.setDecimals(0)
+        self.font_size_input.setStyleSheet(StyleManager.generate_spinbox_style() +
+                                           "padding: 2px 6px; font-size: 14px; min-width: 30px;"
+                                           )
+        font_pos_layout.addWidget(self.font_size_input)
 
         # --- Position Combo ---
         pos_label = QLabel("position :")

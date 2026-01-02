@@ -180,6 +180,7 @@ class MainController(QMainWindow):
         self.ui.anypoint_view_controller.reset_flip_trigger.connect(self.on_reset_flip_trigger_anypoint)
         self.ui.anypoint_view_controller.anypoint_params_changed.connect(self.on_change_anypoint_params)
         self.ui.anypoint_view_controller.change_mode_anypoint.connect(self.on_change_anypoint_mode)
+        self.ui.anypoint_view_controller.label_config_trigger.connect(self.on_change_label_anypoint)
 
         self.ui.view_list_menu_controller.limit_selected.connect(self.on_limit_view_changed)
         self.ui.view_list_menu_controller.limit_selected.connect(self.on_limit_view_changed)
@@ -907,6 +908,10 @@ class MainController(QMainWindow):
 
     def on_change_anypoint_mode(self, index: int, mode: str):
         self.model.set_anypoint_mode(index, mode)
+        self.update_current_data_anypoint()
+
+    def on_change_label_anypoint(self, index: int, label: str, font_size: int, position: str):
+        self.model.set_anypoint_label(index, label, font_size, position)
         self.update_current_data_anypoint()
 
     def update_current_data_anypoint(self):

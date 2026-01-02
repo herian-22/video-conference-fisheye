@@ -183,6 +183,12 @@ class MainModel:
         self.virtual_camera_model.reload_views_config()
         self.virtual_camera_model.generate_specific_map(index)
 
+    def set_anypoint_label(self, index: int, label: str, font_size: int, position: str):
+        self.virtual_camera_model.cache_model.update_cache(cache_path=self.virtual_camera_model.cache_file,
+                                                           label=(index, label, font_size, position))
+
+        self.virtual_camera_model.reload_views_config()
+
     def set_show_original_fisheye_view(self, view_number):
         view_config = self.virtual_camera_model.views_config[view_number]
         status = view_config.get("show_original_fisheye", True)

@@ -19,6 +19,7 @@ class AnypointSettingsController(QObject):
     anypoint_params_changed = Signal(int, dict)
     combo_view_changed = Signal(int)
     change_mode_anypoint = Signal(int, str)
+    label_config_trigger = Signal(int, str, int, str)
 
     def __init__(self, ui, anypoint_settings_model: AnypointSettingsModel | None = None):
         super().__init__()
@@ -89,6 +90,8 @@ class AnypointSettingsController(QObject):
             self.ui.btn_left.clicked.connect(self.onclick_anypoint_navigator)
             self.ui.btn_right.setObjectName("right_button")
             self.ui.btn_right.clicked.connect(self.onclick_anypoint_navigator)
+
+            self.ui.save_btn.clicked.connect(self.on_btn_save_label_clicked)
 
         except Exception as e:
             logger.error(f"Error connecting signals Panorama Settings: {e}")
@@ -509,6 +512,7 @@ class AnypointSettingsController(QObject):
             self.not_update_maps_directly = False
 
             self.update_crop_labels_from_config(self.views_config_all)
+            self.set_label_view_config()
 
         except Exception as e:
             logger.exception(f"Error set_anypoint_settings: views_config.json tidak valid. Detail: {e}")
@@ -536,6 +540,19 @@ class AnypointSettingsController(QObject):
             labels["crop_top"].setText("crop bottom" if vertical_flip else "crop top")
         if "crop_bottom" in labels:
             labels["crop_bottom"].setText("crop top" if vertical_flip else "crop bottom")
+
+    def set_label_view_config(self):
+        config = self.get_view_cfg(self.views_config_all, self.index)
+        label, font_size, position = config["label"]
+        self.ui.name_input.setText(label)
+        self.ui.font_size_input.setValue(int(font_size))
+        self.ui.position_combo.setCurrentText(str(position))
+
+    def on_btn_save_label_clicked(self):
+        label = self.ui.name_input.text()
+        font_size = self.ui.font_size_input.value()
+        position = self.ui.position_combo.currentText()
+        self.label_config_trigger.emit(self.index, label, font_size, position)
 
     def on_btn_flip_horizontal_clicked(self):
         self.flip_horizontal_trigger.emit(self.index)
