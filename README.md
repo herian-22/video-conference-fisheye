@@ -14,6 +14,7 @@
     - [A. Change Working Directory](#a-change-working-directory)
     - [B. Set Up Virtual Environment](#b-set-up-virtual-environment)
   - [3. Run Program](#3-run-program)
+  - [4. Build for AArch64 (Raspberry Pi/Jetson Nano) using Docker](#4-build-for-aarch64-raspberry-pijetson-nano-using-docker)
 
 - [User Instalation Guide](#user-instalation-guide)
   - [Download and Instal Moil Meeting (OS Windows)](#download-and-instal-moil-meeting-os-windows)
@@ -121,6 +122,35 @@ You can use the PyCharm IDE to develop or modify the code of Video Conference Us
 - Run the main.py
 
 Now, you can run the Video Conference Using Fisheye project. Once the program is running, you will see the view as shown in the figure below.
+
+### [4. Build for AArch64 (Raspberry Pi/Jetson Nano) using Docker](#outline)
+This project provides a cross-compilation pipeline to build a standalone executable for Linux AArch64 architectures (e.g., Raspberry Pi 4/5, Jetson Nano). Since cross-compiling AArch64 Python applications natively on Windows is not supported, we use Docker with QEMU CPU emulation.
+
+#### **Steps to Build:**
+1. Ensure **Docker Desktop** is installed and running on your Windows machine.
+2. Open PowerShell and navigate to the project directory.
+3. Run the provided build script:
+   ```powershell
+   .\build_aarch64.ps1
+   ```
+4. **Wait patiently.** The compilation may take anywhere from 30 minutes to 2 hours because the CPU architecture is being emulated.
+5. Once completed, the standalone ELF binary will be located inside the `dist_aarch64` folder.
+
+#### **Common Errors & Troubleshooting:**
+
+**1. "A required privilege is not held by the client" (Windows Symlink Error)**
+- **Cause:** When Docker extracts the built files from the Linux container to your Windows host, it attempts to create symbolic links (symlinks, mostly used by Qt/OpenCV libraries like `libQt5Core.so`). Windows by default denies the creation of symlinks for non-administrator users.
+- **Impact:** The folder is extracted, but running the program on the AArch64 board might result in a `library not found` crash due to fractured links.
+- **Solution:** Compress the `dist` folder into a `.tar.gz` archive *inside* the Docker container before extracting it to Windows. You can run this command to safely package and extract the archive:
+  ```powershell
+  docker run --name temp_builder --platform linux/arm64 vidcon-aarch64-builder sh -c "pyinstaller --clean -y video-conference-using-fisheye.spec && cd dist && tar -czvf FisheyeVideoConferenceSystem-AArch64.tar.gz FisheyeVideoConferenceSystem" ; docker cp "temp_builder:/app/dist/FisheyeVideoConferenceSystem-AArch64.tar.gz" "./FisheyeVideoConferenceSystem-AArch64.tar.gz" ; docker rm temp_builder
+  ```
+  Transfer the `.tar.gz` file directly to your target embedded device and extract it there to perfectly preserve all native symlinks.
+
+**2. ModuleNotFoundError for 'torch' or 'ultralytics' on AArch64**
+- **Cause:** Heavy ML libraries like `torch` and `ultralytics` are omitted from the AArch64 build pipeline (`requirements-aarch64.txt`) due to severe cross-compilation complexities and their massive runtime footprint on limited embedded boards.
+- **Impact:** Using AI-based face tracking or YOLO functionalities on the AArch64 board will lead to a crash.
+- **Solution:** Deploy the application as a lightweight client without engaging the AI tracking features on embedded systems.
 
 ----
 ## [User Instalation Guide](#outline)

@@ -165,3 +165,7 @@ cython_debug/
 src/models/util/token_params.txt
 cache/
 src/models/util/camera_parameters.json
+
+# AArch64 Build Artifacts
+dist_aarch64/
+FisheyeVideoConferenceSystem-AArch64.tar.gz
