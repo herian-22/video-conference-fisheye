@@ -585,7 +585,7 @@ Medium              Several active views, periodic   Stable latency, balanced qu
 Heavy               Many views, high resolution,     Protect latency, cap CPU usage, allow quality
                     frequent detection, limited CPU. degradation.
 Burst               Sudden increase in views/streams Fast recovery, short-term quality drop allowed,
-                    or simultaneous detection.       prevent UI freeze.
+                    or simultaneous detection.       Prevent UI freeze.
 ==================  ===============================  ==========================================
 
 Scheduling Options to Consider
