@@ -563,8 +563,8 @@ Scheduling Scenarios and Algorithm Options
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 This section provides scheduling scenarios and alternative algorithms you can apply to balance latency, quality, and fairness in the Fisheye Video Conference workflow.
 
-Process Context to Determine
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Determine Process Context
+^^^^^^^^^^^^^^^^^^^^^^^^^
 Before choosing a scheduler, determine which pipeline stages are being scheduled and the primary target:
 
 - **Pipeline stages**: object detection / AI tracking, anypoint view update, encoding/streaming, UI/render, file recording.
