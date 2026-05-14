@@ -557,3 +557,71 @@ Right-Clicked Features
 .. tip::
 
    Use **Transformation** and **Adjusted Transform** to focus on specific objects while still referencing the original image.
+
+
+Scheduling Scenarios and Algorithm Options
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+This section provides scheduling scenarios and alternative algorithms you can apply to balance latency, quality, and fairness in the Fisheye Video Conference workflow.
+
+Process Context to Confirm
+^^^^^^^^^^^^^^^^^^^^^^^^^^
+Before choosing a scheduler, confirm which pipeline stages are being scheduled and the primary target:
+
+- **Pipeline stages**: object detection / AI tracking, anypoint view update, encoding/streaming, UI/render, file recording.
+- **Primary target**: lowest latency, best visual quality, or fairness across views.
+- **Constraints**: CPU/GPU limit, memory ceiling, max number of active views, acceptable frame drops.
+
+Load Scenarios and Goals
+^^^^^^^^^^^^^^^^^^^^^^^^
+Use the following scenarios to evaluate scheduler behavior:
+
+==================  ===============================  ==========================================
+Scenario            Process Characteristics          Targets
+==================  ===============================  ==========================================
+Light               Few views, low resolution,       CPU headroom, steady FPS, minimal jitter.
+                    rare detection.
+Medium              Several active views, periodic   Stable latency, balanced quality, no stalls.
+                    detection, normal mapping update.
+Heavy               Many views, high resolution,     Protect latency, cap CPU usage, allow quality
+                    frequent detection, limited CPU. degradation.
+Burst               Sudden increase in views/streams Fast recovery, short-term quality drop allowed,
+                    or simultaneous detection.       prevent UI freeze.
+==================  ===============================  ==========================================
+
+Scheduling Options to Consider
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+- **Round-Robin (RR)**: Fairness across tasks, but latency can suffer without priorities.
+- **Weighted Round-Robin (WRR)**: Prioritize critical tasks while keeping fairness.
+- **Priority + Aging**: Fast response for critical tasks; aging prevents starvation.
+- **Earliest Deadline First (EDF)**: Deadline-aware scheduling for tight latency targets.
+- **Rate Monotonic (RM)**: Stable for periodic tasks like frame updates or tracking ticks.
+- **Token/Leaky Bucket**: Throttle heavy tasks to stabilize CPU usage.
+- **Load Shedding**: Drop frames or lower quality when overloaded to preserve responsiveness.
+
+Mapping Algorithms to Needs
+^^^^^^^^^^^^^^^^^^^^^^^^^^^
+- **Tight latency** → EDF or priority scheduling.
+- **Fairness across views** → WRR.
+- **Stable CPU usage** → token/leaky bucket + load shedding.
+- **Periodic tasks** → RM.
+
+Decision Matrix per Scenario
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+==================  ==============================  ============================================
+Scenario            Primary Algorithm               Fallback / Overload Action
+==================  ==============================  ============================================
+Light               RR                              None or light token throttling.
+Medium              WRR                             Priority + aging for critical tasks.
+Heavy               Priority or EDF                 Token bucket + load shedding.
+Burst               Priority or EDF                 Aggressive load shedding + temporary RR limit.
+==================  ==============================  ============================================
+
+Evaluation Indicators
+^^^^^^^^^^^^^^^^^^^^^
+Track these indicators to validate scheduler effectiveness:
+
+- **CPU usage** (average and peak).
+- **FPS / end-to-end latency** (mean and 95th percentile).
+- **Dropped frames** (count and burst frequency).
+- **Jitter stability** (variance in frame times).
+- **Output quality** (resolution level or degradation steps applied).
