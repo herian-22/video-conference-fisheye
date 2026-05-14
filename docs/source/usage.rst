@@ -585,7 +585,7 @@ Medium              Several active views, periodic   Stable latency, balanced qu
 Heavy               Many views, high resolution,     Protect latency, cap CPU usage, allow quality
                     frequent detection, limited CPU. degradation.
 Burst               Sudden increase in views/streams Fast recovery, short-term quality drop allowed,
-                    or simultaneous detection.       Prevent UI freeze.
+                    or simultaneous detection.       prevent UI freeze.
 ==================  ===============================  ==========================================
 
 Scheduling Options to Consider
@@ -613,7 +613,7 @@ Scenario            Primary Algorithm               Fallback / Overload Action
 Light               RR                              None or light token throttling.
 Medium              WRR                             Priority + aging for critical tasks.
 Heavy               Priority or EDF                 Token bucket + load shedding.
-Burst               Priority or EDF                 Aggressive load shedding + temporary cap on tasks per cycle.
+Burst               Priority or EDF                 Aggressive load shedding + temporary cap on tasks per scheduling tick (e.g., per frame).
 ==================  ==============================  ============================================
 
 Evaluation Indicators
