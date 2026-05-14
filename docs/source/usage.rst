@@ -613,7 +613,7 @@ Scenario            Primary Algorithm               Fallback / Overload Action
 Light               RR                              None or light token throttling.
 Medium              WRR                             Priority + aging for critical tasks.
 Heavy               Priority or EDF                 Token bucket + load shedding.
-Burst               Priority or EDF                 Aggressive load shedding + temporary Round-Robin task cap.
+Burst               Priority or EDF                 Aggressive load shedding + temporary cap on Round-Robin tasks per cycle.
 ==================  ==============================  ============================================
 
 Evaluation Indicators
