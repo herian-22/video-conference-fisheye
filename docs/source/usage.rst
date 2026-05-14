@@ -563,9 +563,9 @@ Scheduling Scenarios and Algorithm Options
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 This section provides scheduling scenarios and alternative algorithms you can apply to balance latency, quality, and fairness in the Fisheye Video Conference workflow.
 
-Process Context to Confirm
-^^^^^^^^^^^^^^^^^^^^^^^^^^
-Before choosing a scheduler, confirm which pipeline stages are being scheduled and the primary target:
+Process Context to Determine
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Before choosing a scheduler, determine which pipeline stages are being scheduled and the primary target:
 
 - **Pipeline stages**: object detection / AI tracking, anypoint view update, encoding/streaming, UI/render, file recording.
 - **Primary target**: lowest latency, best visual quality, or fairness across views.
@@ -613,7 +613,7 @@ Scenario            Primary Algorithm               Fallback / Overload Action
 Light               RR                              None or light token throttling.
 Medium              WRR                             Priority + aging for critical tasks.
 Heavy               Priority or EDF                 Token bucket + load shedding.
-Burst               Priority or EDF                 Aggressive load shedding + temporary RR limit.
+Burst               Priority or EDF                 Aggressive load shedding + temporary RR task cap.
 ==================  ==============================  ============================================
 
 Evaluation Indicators
